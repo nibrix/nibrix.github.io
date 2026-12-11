@@ -103,7 +103,7 @@ window.SITE_DATA = {
       "name": "مخزوني",
       "nameEn": "Makhzoni",
       "visible": true,
-      "version": "3.4.1",
+      "version": "3.4.2",
       "platform": "ويندوز",
       "price": "",
       "color": "#34d399",
@@ -122,12 +122,12 @@ window.SITE_DATA = {
         {
           "label": "نسخة 64 بت",
           "note": "ويندوز 10 / 11 (64 بت)",
-          "url": ""
+          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/makhzoni-3.4.2/Makhzoni_Setup_64bit_Win10_11.exe"
         },
         {
           "label": "نسخة 32 بت",
           "note": "ويندوز 7 أو الأجهزة الضعيفة",
-          "url": ""
+          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/makhzoni-3.4.2/Makhzoni_Setup_32bit.exe"
         }
       ],
       "showCta": true,
