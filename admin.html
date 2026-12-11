@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم — Nibrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1222;--card:#111c33;--card2:#16233f;--line:#24345a;--text:#e8eefb;--muted:#9fb0cc;--a:#34d399;--b:#3b82f6;--red:#f87171;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding-bottom:90px}
+header{position:sticky;top:0;z-index:10;background:rgba(10,18,34,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:1.1rem;font-weight:800;flex:1}
+.status{font-size:.8rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.status.ok{color:var(--a);border-color:var(--a)}
+.tabs{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.tab{padding:9px 16px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--text);border-color:var(--a)}
+main{max-width:1000px;margin:0 auto;padding:18px 16px}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:1.05rem;margin-bottom:12px}
+label{display:block;font-size:.88rem;color:var(--muted);margin:10px 0 4px;font-weight:600}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1529;color:var(--text);font:inherit;font-size:.95rem}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--b);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+.hint{font-size:.8rem;color:var(--muted);margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.main{background:linear-gradient(135deg,var(--a),var(--b));color:#04101f;border:0}
+.btn.red{color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:.82rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.plist{display:grid;gap:8px}
+.pitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);cursor:pointer}
+.pitem.on{border-color:var(--a)}
+.pitem .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:900;color:#06101f;flex:none;overflow:hidden}
+.pitem .ic img{width:100%;height:100%;object-fit:cover}
+.pitem .nm{flex:1;font-weight:700}
+.pitem .hid{font-size:.75rem;color:var(--amber)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.thumb{width:130px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1529}
+.thumb img{width:100%;height:80px;object-fit:cover;display:block}
+.thumb .tb{display:flex;justify-content:space-between;padding:4px}
+.thumb .tb button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 6px}
+.thumb .tb button:hover{color:var(--text)}
+.imgfield{display:flex;gap:10px;align-items:center}
+.imgfield .pv{width:54px;height:54px;border-radius:12px;border:1px solid var(--line);background:#0b1529 center/cover no-repeat;flex:none}
+.dlrow{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:620px){.dlrow{grid-template-columns:1fr 1fr}.dlrow .u{grid-column:1/-1}}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px}
+.check input{width:auto}
+.banner{background:#3a2a06;border:1px solid var(--amber);color:#fde68a;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:.9rem;display:none}
+.banner.on{display:block}
+.bar{position:fixed;bottom:0;inset-inline:0;background:rgba(10,18,34,.96);border-top:1px solid var(--line);padding:10px 16px;z-index:10}
+.bar .in{max-width:1000px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .msg{flex:1;font-size:.85rem;color:var(--muted);min-width:150px}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--a);padding:10px 18px;border-radius:12px;z-index:30;display:none;max-width:90vw}
+.toast.err{border-color:var(--red)}
+.li{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.li .lt{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.li label{margin-top:4px}
+.empty{color:var(--muted);text-align:center;padding:30px}
+code{background:#0b1529;padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
+ol.steps{padding-right:20px;color:var(--muted);font-size:.9rem}
+ol.steps li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1>لوحة التحكم</h1><span class="status" id="ghStatus">مش متوصل بـ GitHub</span><a class="btn sm" href="index.html" target="_blank">فتح الموقع</a></div>
+  <div class="tabs">
+    <button class="tab on" data-t="site">بيانات الموقع</button>
+    <button class="tab" data-t="cats">الأقسام</button>
+    <button class="tab" data-t="programs">المنتجات</button>
+    <button class="tab" data-t="gh">الربط بـ GitHub</button>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="draftBanner">عندك تعديلات محفوظة على الجهاز ده ولسه ما اتنشرتش. <button class="btn sm" id="discardDraft">تجاهلها وارجع للمنشور</button></div>
+
+  <!-- بيانات الموقع -->
+  <section class="pane on" id="pane-site">
+    <div class="card"><h2>الأساسيات</h2>
+      <div class="row">
+        <div><label>اسم الشركة (إنجليزي)</label><input data-s="name" dir="ltr"></div>
+        <div><label>اسم الشركة (عربي)</label><input data-s="nameAr"></div>
+      </div>
+      <label>الجملة التعريفية</label><input data-s="tagline">
+      <label>نبذة</label><textarea data-s="about"></textarea>
+      <label>اللوجو</label>
+      <div class="imgfield"><div class="pv" id="logoPv"></div><input data-s="logo" placeholder="images/logo.png"><button class="btn sm" data-upload="logo">رفع صورة</button></div>
+      <div class="hint">سيبها فاضية لو مش عايز لوجو (هيظهر أول حرف من الاسم).</div>
+    </div>
+    <div class="card"><h2>التواصل</h2>
+      <div class="row">
+        <div><label>رقم الواتساب (بكود الدولة)</label><input data-s="whatsapp" dir="ltr" placeholder="201012345678"><div class="hint">مثال لمصر: 2 + الرقم من غير أول صفر ← 201012345678</div></div>
+        <div><label>رسالة الواتساب الافتراضية</label><input data-s="whatsappMessage"></div>
+      </div>
+      <div class="row">
+        <div><label>رقم تليفون (اختياري)</label><input data-s="phone" dir="ltr"></div>
+        <div><label>إيميل (اختياري)</label><input data-s="email" dir="ltr"></div>
+      </div>
+      <label>نص الفوتر</label><input data-s="footer">
+    </div>
+    <div class="card"><h2>المميزات اللي تحت العنوان</h2>
+      <textarea id="highlights" placeholder="كل ميزة في سطر"></textarea><div class="hint">كل ميزة في سطر لوحدها.</div>
+    </div>
+    <div class="card"><h2>عناوين الأقسام</h2>
+      <div class="row">
+        <div><label>عنوان قسم المنتجات</label><input data-s="productsTitle"></div>
+        <div><label>الجملة اللي تحته</label><input data-s="productsSub"></div>
+      </div>
+      <label>عنوان قسم الخدمات</label><input data-s="servicesTitle">
+    </div>
+    <div class="card"><h2>الخدمات</h2>
+      <div id="servicesEd"></div>
+      <div class="hint">لو مسحت كل الخدمات، القسم هيختفي من الموقع.</div>
+    </div>
+    <div class="card"><h2>جزء «أنهي نسخة أحمّلها؟»</h2>
+      <label class="check"><input type="checkbox" id="showWhich"> يظهر في الموقع</label>
+      <label>العنوان</label><input data-s="whichTitle">
+      <label>الكروت</label><div id="whichEd"></div>
+      <label>ملاحظة تحت الكروت</label><input data-s="whichNote">
+    </div>
+  </section>
+
+  <!-- الأقسام -->
+  <section class="pane" id="pane-cats">
+    <div class="card"><h2>أقسام المنتجات</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">زي «برامج الأعمال» و«ألعاب». تقدر تضيف قسم جديد (مثلاً «تطبيقات موبايل») وترتّبهم. لو حذفت قسم، منتجاته هتظهر تحت «أخرى» لحد ما تنقلها.</p>
+      <div id="catsEd"></div>
+    </div>
+  </section>
+
+  <!-- المنتجات -->
+  <section class="pane" id="pane-programs">
+    <div class="card"><h2>قايمة المنتجات</h2>
+      <div class="plist" id="plist"></div>
+      <div class="btns"><button class="btn main" id="addProg">+ إضافة منتج جديد (برنامج أو لعبة)</button></div>
+    </div>
+    <div id="editor"></div>
+  </section>
+
+  <!-- GitHub -->
+  <section class="pane" id="pane-gh">
+    <div class="card"><h2>الربط بـ GitHub</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:8px">الربط ده بيخلي زرار «نشر» يحفظ التعديلات على الموقع على طول، ويرفع الصور. البيانات دي بتتحفظ على الجهاز ده بس، ومحدش غيرك يقدر يعدّل من غيرها.</p>
+      <div class="row">
+        <div><label>اسم المستخدم في GitHub</label><input id="ghOwner" dir="ltr"></div>
+        <div><label>اسم المستودع (Repository)</label><input id="ghRepo" dir="ltr"></div>
+      </div>
+      <div class="row">
+        <div><label>الفرع (Branch)</label><input id="ghBranch" dir="ltr" value="main"></div>
+        <div><label>التوكن (Token)</label><input id="ghToken" type="password" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="btns"><button class="btn main" id="ghConnect">ربط واختبار</button><button class="btn red" id="ghForget">فك الربط ومسح التوكن من الجهاز</button></div>
+    </div>
+    <div class="card"><h2>إزاي تعمل التوكن</h2>
+      <ol class="steps">
+        <li>ادخل GitHub ← صورتك فوق ← <b>Settings</b> ← <b>Developer settings</b> ← <b>Personal access tokens</b> ← <b>Fine-grained tokens</b> ← <b>Generate new token</b>.</li>
+        <li>في <b>Repository access</b> اختار <b>Only select repositories</b> واختار مستودع الموقع بس.</li>
+        <li>في <b>Permissions</b> ← <b>Contents</b> اختار <b>Read and write</b>.</li>
+        <li>اختار مدة صلاحية (مثلاً سنة)، واعمل Generate وانسخ التوكن وحطه هنا.</li>
+      </ol>
+      <p class="hint">لو استخدمت جهاز مش بتاعك، دوس «فك الربط» بعد ما تخلص.</p>
+    </div>
+    <div class="card"><h2>من غير ربط</h2>
+      <p class="hint" style="font-size:.9rem">تقدر تنزّل ملف <code>data.js</code> بعد التعديل وترفعه بنفسك على المستودع مكان القديم.</p>
+      <div class="btns"><button class="btn" id="downloadData">تحميل data.js</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="bar"><div class="in">
+  <span class="msg" id="barMsg">كل تعديل بيتحفظ على الجهاز تلقائياً لحد ما تنشر.</span>
+  <a class="btn" href="index.html?preview=1" target="_blank">معاينة</a>
+  <button class="btn main" id="publish">نشر على الموقع</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" accept="image/*" hidden>
+
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
