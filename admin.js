@@ -12,6 +12,7 @@
   var published = clone(window.SITE_DATA || { site: {}, programs: [] });
   var data;
   var current = 0;           // البرنامج المفتوح للتعديل
+  var relAssets = null;      // ملفات Releases اللي اتجابت من GitHub في الجلسة دي
   var imgCache = {};         // صور اترفعت في الجلسة دي (للمعاينة قبل ما الموقع يتحدّث)
   var gh = loadGh();
 
@@ -255,7 +256,11 @@
       return '<div class="dlrow"><input data-dl="' + i + '" data-k="label" placeholder="مثلاً: نسخة 64 بت" value="' + esc(d.label) + '">' +
         '<input data-dl="' + i + '" data-k="note" placeholder="مثلاً: ويندوز 10/11" value="' + esc(d.note) + '">' +
         '<input class="u" data-dl="' + i + '" data-k="url" dir="ltr" placeholder="رابط التحميل (من GitHub Releases)" value="' + esc(d.url) + '">' +
-        '<button class="btn sm red" data-dldel="' + i + '">حذف</button></div>';
+        '<button class="btn sm red" data-dldel="' + i + '">حذف</button>' +
+        (relAssets && relAssets.length ? '<select class="u" data-pick="' + i + '" style="grid-column:1/-1"><option value="">اختار ملف من GitHub…</option>' +
+          relAssets.map(function (a) {
+            return '<option value="' + esc(a.url) + '"' + (a.url === d.url ? " selected" : "") + ">" + esc(a.tag + " — " + a.name + " (" + a.mb + " ميجا)") + "</option>";
+          }).join("") + "</select>" : "") + "</div>";
     }).join("");
     var shots = (p.screenshots || []).map(function (s, i) {
       return '<div class="thumb"><img src="' + esc(src(s)) + '"><div class="tb"><button data-sl="' + i + '" title="يمين">→</button><button data-sd="' + i + '" title="حذف">✕</button><button data-sr="' + i + '" title="شمال">←</button></div></div>';
@@ -281,9 +286,13 @@
       '<label class="check"><input type="checkbox" data-cta ' + (p.showCta !== false ? "checked" : "") + "> يظهر زرار واتساب للمنتج ده</label>" +
       '<label>نص زرار الواتساب</label><input data-p="ctaText" placeholder="اطلب مفتاح التفعيل / اشتري اللعبة / استفسار" value="' + esc(p.ctaText) + '"></div>' +
 
-      '<div class="card"><h2>روابط التحميل</h2>' + dl +
+      '<div class="card"><h2>روابط التحميل</h2>' +
+      '<div class="btns" style="margin:0 0 12px"><button class="btn main sm" id="newRel">① رفع إصدار جديد على GitHub</button><button class="btn sm" id="fetchRel">② جيب الملفات من GitHub</button></div>' +
+      '<ol class="steps" style="margin-bottom:12px"><li>لو ده إصدار جديد، غيّر «رقم الإصدار» فوق الأول.</li>' +
+      '<li>دوس ① هتفتحلك صفحة GitHub والاسم جاهز: اسحب ملفات الـ setup ودوس <b>Publish release</b>. خلي في اسم الملف <code>x64</code> أو <code>x86</code> (أو 64 / 32).</li>' +
+      '<li>ارجع هنا ودوس ② والروابط هتتحط لوحدها، وبعدين <b>نشر على الموقع</b>.</li></ol>' + dl +
       '<div class="btns"><button class="btn sm" id="addDl">+ رابط تحميل</button></div>' +
-      '<div class="hint">ارفع ملف الـ setup.exe في GitHub Releases وانسخ رابطه هنا. لو الرابط فاضي، الزرار هيظهر «قريباً».</div></div>' +
+      '<div class="hint">لو الرابط فاضي، الزرار في الموقع هيظهر «قريباً».</div></div>' +
 
       '<div class="card"><h2>صور من البرنامج</h2><div class="thumbs">' + (shots || '<div class="hint">مفيش صور لسه</div>') + "</div>" +
       '<div class="btns"><button class="btn sm" id="upShot">+ رفع صورة</button></div></div>' +
@@ -315,12 +324,17 @@
     if (e.target.dataset.vis != null) { data.programs[current].visible = e.target.checked; renderList(); saveDraft(); }
     if (e.target.dataset.cta != null) { data.programs[current].showCta = e.target.checked; saveDraft(); }
     if (e.target.dataset.p === "category") { data.programs[current].category = e.target.value; saveDraft(); }
+    if (e.target.dataset.pick != null && e.target.value) {
+      data.programs[current].downloads[+e.target.dataset.pick].url = e.target.value; saveDraft(); renderEditor();
+    }
   });
   $("#editor").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var p = data.programs[current], s = p.screenshots || [];
     if (b.id === "upIcon") return pickImage({ kind: "icon" });
     if (b.id === "upShot") return pickImage({ kind: "shot" });
+    if (b.id === "newRel") return openNewRelease(p);
+    if (b.id === "fetchRel") return fetchReleases(p);
     if (b.id === "addDl") { (p.downloads = p.downloads || []).push({ label: "", note: "", url: "" }); }
     else if (b.dataset.dldel != null) { p.downloads.splice(+b.dataset.dldel, 1); }
     else if (b.dataset.sd != null) { s.splice(+b.dataset.sd, 1); }
@@ -332,6 +346,52 @@
     } else return;
     saveDraft(); renderPrograms();
   });
+
+  // ---------- Releases ----------
+  function relTag(p) { return (slug(p.id) || "app") + "-" + String(p.version || "1.0.0").trim().replace(/\s+/g, "-"); }
+  function archOf(txt) {
+    var t = String(txt || "").toLowerCase();
+    if (/x64|amd64|win64|64/.test(t)) return "64";
+    if (/x86|win32|i386|32/.test(t)) return "32";
+    return "";
+  }
+  function openNewRelease(p) {
+    if (!gh.owner || !gh.repo) { toast("اربط GitHub الأول من تبويب «الربط بـ GitHub»", true); switchTab("gh"); return; }
+    var url = "https://github.com/" + gh.owner + "/" + gh.repo + "/releases/new?tag=" + encodeURIComponent(relTag(p)) +
+      "&title=" + encodeURIComponent((p.name || "") + (p.nameEn ? " " + p.nameEn : "") + " " + (p.version || ""));
+    window.open(url, "_blank");
+    $("#barMsg").textContent = "بعد ما تدوس Publish release في GitHub، ارجع هنا ودوس «جيب الملفات من GitHub».";
+  }
+  function fetchReleases(p) {
+    if (!ghReady()) { toast("اربط GitHub الأول من تبويب «الربط بـ GitHub»", true); switchTab("gh"); return; }
+    $("#barMsg").textContent = "بجيب الملفات من GitHub...";
+    api("/releases?per_page=100").then(function (rels) {
+      rels = (rels || []).filter(function (r) { return !r.draft; });
+      relAssets = [];
+      rels.forEach(function (r) {
+        (r.assets || []).forEach(function (a) {
+          relAssets.push({ tag: r.tag_name, name: a.name, url: a.browser_download_url, mb: (a.size / 1048576).toFixed(1) });
+        });
+      });
+      if (!relAssets.length) { renderEditor(); toast("مفيش ملفات مرفوعة على Releases لسه", true); $("#barMsg").textContent = ""; return; }
+      // الإصدارات الخاصة بالبرنامج ده (التاج بيبدأ بالمعرّف بتاعه)، الأحدث الأول
+      var pre = (slug(p.id) || "") + "-";
+      var mine = rels.filter(function (r) { return r.tag_name.toLowerCase().indexOf(pre) === 0 && (r.assets || []).length; });
+      if (!mine.length) { renderEditor(); toast("ملقتش إصدار تاجه بيبدأ بـ «" + pre + "». اختار الملفات بإيدك من القايمة تحت كل رابط.", true); $("#barMsg").textContent = ""; return; }
+      var latest = mine[0], n = 0;
+      (p.downloads || []).forEach(function (d) {
+        var want = archOf(d.label + " " + d.note), hit = null;
+        latest.assets.forEach(function (a) { if (!hit && want && archOf(a.name) === want) hit = a; });
+        if (!hit && latest.assets.length === 1 && p.downloads.length === 1) hit = latest.assets[0];
+        if (hit) { d.url = hit.browser_download_url; n++; }
+      });
+      var v = latest.tag_name.slice(pre.length);
+      if (v) p.version = v;
+      saveDraft(); renderPrograms();
+      toast(n ? "اتحط " + n + " رابط من إصدار " + latest.tag_name + ". دوس «نشر على الموقع»." : "لقيت الإصدار بس مقدرتش أعرف أنهي ملف 64 وأنهي 32، اختارهم من القايمة تحت كل رابط.", !n);
+      $("#barMsg").textContent = n ? "الروابط جاهزة. دوس «نشر على الموقع» عشان تظهر للعملاء." : "";
+    }).catch(function (e) { toast("مقدرتش أجيب الملفات: " + e.message, true); $("#barMsg").textContent = ""; });
+  }
 
   function renderPrograms() { renderList(); renderEditor(); }
   function renderAll() {
