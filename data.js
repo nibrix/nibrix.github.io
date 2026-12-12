@@ -219,13 +219,7 @@ window.SITE_DATA = {
       "description": "",
       "features": [],
       "screenshots": [],
-      "downloads": [
-        {
-          "label": "نسخة تجريبية",
-          "note": "كل الاجهزة",
-          "url": ""
-        }
-      ]
+      "downloads": []
     }
   ]
 };
