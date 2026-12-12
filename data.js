@@ -176,6 +176,31 @@ window.SITE_DATA = {
           "url": "https://nibrix.github.io/file-zero/"
         }
       ]
+    },
+    {
+      "id": "osta",
+      "category": "business",
+      "platform": "كل الاجهزة",
+      "price": "",
+      "showCta": true,
+      "ctaText": "استفسار على واتساب",
+      "name": "الاسطي",
+      "nameEn": "Osta",
+      "visible": true,
+      "version": "1.0.0",
+      "color": "#3b82f6",
+      "icon": "images/1797112294006-icon-512.png",
+      "short": "",
+      "description": "",
+      "features": [],
+      "screenshots": [],
+      "downloads": [
+        {
+          "label": "نسخة تجريبية",
+          "note": "كل الاجزة",
+          "url": "https://nibrix.github.io/osta/"
+        }
+      ]
     }
   ]
 };
