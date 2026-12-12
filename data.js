@@ -188,7 +188,7 @@ window.SITE_DATA = {
       "nameEn": "Osta",
       "visible": true,
       "version": "1.0.0",
-      "color": "#3b82f6",
+      "color": "#a77a40",
       "icon": "images/1797112294006-icon-512.png",
       "short": "",
       "description": "",
