@@ -7,7 +7,7 @@ window.SITE_DATA = {
     "logo": "images/1797103600245-icon-512.png",
     "whatsapp": "994404540632",
     "whatsappMessage": "السلام عليكم، عايز أستفسر عن منتجات نيبركس",
-    "phone": "01016153032",
+    "phone": "01016153832",
     "email": "",
     "footer": "كل الحقوق محفوظة",
     "highlights": [
