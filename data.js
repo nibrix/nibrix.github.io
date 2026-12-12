@@ -188,7 +188,7 @@ window.SITE_DATA = {
       "nameEn": "Osta",
       "visible": true,
       "version": "1.0.0",
-      "color": "#a77a40",
+      "color": "#3b82f6",
       "icon": "images/1797112294006-icon-512.png",
       "short": "",
       "description": "",
@@ -199,6 +199,31 @@ window.SITE_DATA = {
           "label": "نسخة تجريبية",
           "note": "كل الاجزة",
           "url": "https://nibrix.github.io/osta/"
+        }
+      ]
+    },
+    {
+      "id": "pmxl09cmi",
+      "category": "games",
+      "platform": "كل الاجهزة",
+      "price": "",
+      "showCta": true,
+      "ctaText": "استفسار على واتساب",
+      "name": "مين فينا",
+      "nameEn": "",
+      "visible": true,
+      "version": "1.0.0",
+      "color": "#3b82f6",
+      "icon": "",
+      "short": "",
+      "description": "",
+      "features": [],
+      "screenshots": [],
+      "downloads": [
+        {
+          "label": "نسخة تجريبية",
+          "note": "كل الاجهزة",
+          "url": ""
         }
       ]
     }
