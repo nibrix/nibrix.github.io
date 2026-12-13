@@ -112,16 +112,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
   <div class="sec">أرشيف القضايا <small>قضية جديدة كل يوم</small></div>
   <div class="list" id="arch"></div>
   <div class="row" style="margin-top:20px"><button class="btn ghost" id="profBtn">ملفك أنت</button><button class="btn ghost" id="howBtn">إزاي تلعب</button></div>
-  <div class="pro" id="proBox">
-    <h3>النسخة الكاملة</h3>
-    <ul>
-      <li>10 قضايا كمان، والملف صفر يتقفل في الآخر</li>
-      <li>3 همسات كل يوم بدل همسة واحدة</li>
-      <li>إعادة فتح أي قضية فشلت فيها وفك الكلام المتشطّب</li>
-      <li>نهاية بتتغير حسب قراراتك</li>
-    </ul>
-    <button class="btn gold" data-pro>افتح النسخة الكاملة</button>
-  </div>
 </template>
 
 <style>
@@ -349,7 +339,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 
 <script src="cases.js"></script>
 <script src="season.js"></script>
-<script src="codes.js"></script>
 <script>
 {
 /* ---------- القضايا ---------- */
@@ -448,7 +437,7 @@ let fc=0;$('frags').innerHTML=CASES.map((c,i)=>{const r=S.solved[i];if(!r)return
 $('fragCount').textContent=ar(fc)+' من '+ar(CASES.length);
 $('arch').innerHTML=CASES.map((c,i)=>{const r=S.solved[i],u=unlocked(i);const tag=r?(r.res==='full'?'<span class="tag full">اتكشف</span>':r.res==='part'?'<span class="tag part">نص كشف</span>':'<span class="tag">هرب</span>'):(i>=NBX.free&&!S.pro&&!S.dev)?'<span class="tag part">النسخة الكاملة</span>':u?'<span class="tag">مفتوحة</span>':'<span class="tag">بعد '+ar(i-dayIdx())+' يوم</span>';return'<button class="it'+(u?'':' locked')+'" data-c="'+i+'" '+(u?'':'disabled')+'><span class="t">'+ar(i+1)+'. '+(u?esc(c.t):'؟؟؟')+'</span>'+tag+'</button>'}).join('');
 $('arch').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c;S.solved[i]?showResult(i):(i>=NBX.free&&!S.pro&&!S.dev)?payModal():openCase(i)};
-$('profBtn').onclick=profile;$('howBtn').onclick=how;if(S.pro)$('proBox').innerHTML='<h3>النسخة الكاملة مفتوحة</h3><p class="sub" style="margin:0">شكراً إنك مكمّل في الملف.</p>'};
+$('profBtn').onclick=profile;$('howBtn').onclick=how;};
 
 /* ---------- الشخصيات ---------- */
 const shade=(h,p)=>{const n=parseInt(h.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(c*(1+p))));return'#'+[n>>16,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
@@ -523,7 +512,7 @@ mount('caseT');stab();
 $('backBtn').onclick=home;$('cNo').textContent='قضية رقم '+ar(i+1);$('cTitle').textContent=c.t;type($('cBrief'),nm(c.b));
 render();
 $('noteBtn').onclick=notes;
-$('hintBtn').onclick=()=>{if(S.hintDay===today()&&(S.hintN||0)>=(S.pro?3:1)&&!C.hint){modal('خلصت همسة النهارده','<p>في النسخة الكاملة عندك 3 همسات كل يوم.</p>',[['افتح النسخة الكاملة',proModal],['مش دلوقتي',null,1]]);return}if(S.hintDay!==today()){S.hintDay=today();S.hintN=0}if(!C.hint)S.hintN=(S.hintN||0)+1;save();C.hint=true;render();const g=document.querySelector('.loc.glow');g&&g.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});toast('فيه مكان واحد يستاهل خطوة أكتر من غيره.')};
+$('hintBtn').onclick=()=>{if(S.hintDay===today()&&(S.hintN||0)>=(S.pro?3:1)&&!C.hint){modal('خلصت همسات النهارده','<p>عندك 3 همسات كل يوم. ارجع بكرة... أو اعتمد على عينك.</p>');return}if(S.hintDay!==today()){S.hintDay=today();S.hintN=0}if(!C.hint)S.hintN=(S.hintN||0)+1;save();C.hint=true;render();const g=document.querySelector('.loc.glow');g&&g.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});toast('فيه مكان واحد يستاهل خطوة أكتر من غيره.')};
 $('accBtn').onclick=()=>toast('ادخل أوضة استجواب المشتبه، وادوس «اتّهمه».')};
 const render=()=>{const c=CASES[C.i];
 $('dots').innerHTML=Array.from({length:STEPS},(_,k)=>'<i class="'+(k<C.used?'u':'')+'"></i>').join('');
@@ -652,9 +641,11 @@ $('rTruth').innerHTML=c.truth.map(t=>'<p>'+esc(nm(t))+'</p>').join('');
 $('rPsy').innerHTML=r.psy.map(p=>'<p>'+esc(p)+'</p>').join('');
 const ff=i===14&&r.zero?ZEROF:c.f;$('rFrag').innerHTML='<div class="k">ورقة '+ar(i+1)+(r.res==='fail'&&!r.zero?' — جزء منها اتشطّب لأنك فشلت':'')+'</div>'+(r.res==='fail'&&!r.zero?redact(ff):fillF(ff));
 const done=Object.keys(S.solved).length;
-$('rNext').innerHTML=(done>=CASES.length?'ده آخر ورق في الموسم الأول. الموسم التاني قريب.':(i+1>=NBX.free&&!S.pro&&!S.dev)?'القضية الجاية في النسخة الكاملة.':(unlocked(i+1)&&!S.solved[i+1]?'القضية الجاية مفتوحة دلوقتي.':'القضية الجاية هتوصل بعد '+midnight()+'.'))+(r.res==='fail'?'<br>عايز تفك الكلام المتشطّب؟ <button class="tag" data-pro style="min-height:32px">إعادة فتح القضية</button>':'');
-$('homeBtn').onclick=home};
+$('rNext').innerHTML=(done>=CASES.length?'ده آخر ورق في الموسم الأول. الموسم التاني قريب.':(i+1>=NBX.free&&!S.pro&&!S.dev)?'القضية الجاية في النسخة الكاملة.':(unlocked(i+1)&&!S.solved[i+1]?'القضية الجاية مفتوحة دلوقتي.':'القضية الجاية هتوصل بعد '+midnight()+'.'))+(r.res==='fail'&&!r.zero?'<br>عايز تفك الكلام المتشطّب؟ <button class="tag" id="replay" style="min-height:32px">افتح القضية تاني</button>':'');
+$('homeBtn').onclick=()=>adBreak(home);const rp=$('replay');if(rp)rp.onclick=()=>{delete S.solved[i];save();openCase(i)}};
 
+/* مكان الإعلانات بعدين (نسخة جوجل بلاي): لو window.NBXAd موجود بيتعرض إعلان بين القضايا */
+const adBreak=cb=>{try{if(window.NBXAd&&window.NBXAd.show){window.NBXAd.show(cb);return}}catch(e){}cb()};
 /* ---------- ملفك ---------- */
 const traits=()=>{const H=S.hist||[],n=H.length;if(!n)return['مابيقولش كتير، وبيراقب أكتر ما بيتكلم'];const T=[],avgT=H.reduce((a,h)=>a+h.time,0)/n/1e3,avgU=H.reduce((a,h)=>a+h.used,0)/n;
 T.push(avgT<180?'بيحكم بسرعة، وبيثق في أول إحساس':'بطيء في الحكم، وبيقلّب الكلام كتير قبل ما يصدّق');
@@ -680,7 +671,7 @@ T.push('ملاحظة مش بخطك: «لسه ماعرفش هو مين بالظب
 $('pTraits').innerHTML=T.map(t=>'<p>'+esc(t)+'</p>').join('');
 $('resetBtn').onclick=()=>modal('تمسح كل حاجة؟','<p>هتتمسح القضايا والورق والنقط وملفك، وتبدأ من أول قضية.</p>',[['امسح',()=>{try{localStorage.removeItem(KEY)}catch(e){}S={solved:{},hist:[],pts:0};intro()}],['لأ',null,1]])};
 
-load();if(S.name)home();else intro();
+load();S.pro=true;if(S.name)home();else intro();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

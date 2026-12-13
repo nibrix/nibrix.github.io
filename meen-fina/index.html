@@ -166,7 +166,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 <div id="modal" class="mod hide" role="dialog" aria-modal="true"><div class="box"><h3 id="mT"></h3><div id="mB" class="sub"></div><div class="row" id="mA" style="margin-top:14px"></div></div></div>
 
 <script src="packs.js"></script>
-<script src="codes.js"></script>
 <script>
 {
 const MODES=[{id:'v',n:'مين فينا؟',d:'تصويت سري، وتوقّع الشلة هتختار مين.'},{id:'t',n:'الخاين',d:'كله عارف الكلمة إلا واحد.'},{id:'o',n:'السؤال التاني',d:'واحد بس جاله سؤال مختلف.'},{id:'c',n:'اعترافات',d:'آه ولا لأ في السر.'},{id:'w',n:'مين كتب ده؟',d:'إجابات من غير أسامي. خمّنوا صاحبها.',nw:1}];
@@ -186,7 +185,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const owned=id=>{const p=PACKS.find(x=>x.id===id);return!!(p&&(p.free||S.owned.includes(id)||S.owned.includes('all')||S.dev))};
+const owned=id=>!!PACKS.find(x=>x.id===id);
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)};
 const modal=(t,html,acts)=>{$('mT').textContent=t;$('mB').innerHTML=html;$('mA').innerHTML='';(acts||[['تمام',null,1]]).forEach(([l,f,g])=>{const x=document.createElement('button');x.className='btn'+(g?' ghost':'')+' grow';x.textContent=l;x.onclick=()=>{if(f&&f()===false)return;$('modal').classList.add('hide')};$('mA').appendChild(x)});$('modal').classList.remove('hide')};
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.add('hide')});
@@ -236,13 +235,9 @@ $('start').onclick=startGame;draw()};
 
 /* ---------- المتجر والأكواد ---------- */
 const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nbx-meen|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const shop=focus=>{const f=PACKS.filter(p=>!p.free);const wa=NBX.wa?'https://wa.me/'+NBX.wa+'?text='+encodeURIComponent('أهلاً نيبركس، عايز كود باقات لعبة مين فينا'):'';
-modal('الباقات','<p>باقة «الشلة» مجانية. كل باقة تانية فيها أسئلة جديدة لكل الألعاب، وبتتفتح بكود من نيبركس. وفيه كود واحد بيفتح كل الباقات.</p>'+f.map(p=>'<p style="margin:10px 0 0;'+(focus===p.id?'color:var(--card)':'')+'"><b style="color:var(--card)">'+p.n+'</b> — '+(owned(p.id)?'<span style="color:var(--teal)">مفتوحة</span>':'مقفولة')+'<br><span style="font-size:14px">'+p.d+' مثال: «'+esc(p.v[0])+'»</span></p>').join('')+(NBX.price?'<p style="color:var(--gold);margin-top:12px">'+esc(NBX.price)+'</p>':'')+(wa?'<p style="margin-top:10px"><a href="'+wa+'" style="color:var(--gold);font-weight:800">اطلب الكود على واتساب نيبركس</a></p>':'<p style="margin-top:10px">اطلب الكود من نيبركس.</p>')+'<div style="margin-top:12px"><input id="codeIn" placeholder="MF-XXXX-XXXX" autocomplete="off" aria-label="كود التفعيل"></div><p id="codeMsg" style="min-height:1.4em;margin:6px 0 0"></p>',
-[['فعّل الكود',()=>{activate();return false}],['قفل',null,1]])};
-const activate=async()=>{const v=($('codeIn').value||'').trim().toUpperCase().replace(/\s+/g,'');if(!v)return;let h;try{h=await sha(v)}catch(e){$('codeMsg').textContent='المتصفح ده مش بيدعم التفعيل. جرّب Chrome.';return}
-const k=(window.CODES||{})[h];if(!k){$('codeMsg').textContent='الكود ده مش صح.';return}if(!S.owned.includes(k))S.owned.push(k);if(k==='all')S.packs=PACKS.map(p=>p.id);else if(!S.packs.includes(k))S.packs.push(k);save();$('modal').classList.add('hide');boom();
-toast(k==='all'?'كل الباقات اتفتحت':'باقة «'+PACKS.find(p=>p.id===k).n+'» اتفتحت');if(!G)setup()};
-
+const shop=()=>modal('الباقات','<p>كل الباقات مفتوحة ببلاش. اختاروا اللي يناسب القعدة من شاشة «يلا نلعب».</p>'+PACKS.map(p=>'<p style="margin:10px 0 0"><b style="color:var(--card)">'+p.n+'</b><br><span style="font-size:14px">'+p.d+' مثال: «'+esc(p.v[0])+'»</span></p>').join(''));
+/* مكان الإعلانات بعدين (نسخة جوجل بلاي): لو window.NBXAd موجود بيتعرض إعلان بين الجولات */
+const adBreak=cb=>{try{if(window.NBXAd&&window.NBXAd.show){window.NBXAd.show(cb);return}}catch(e){}cb()};
 /* ---------- اللعبة ---------- */
 const startGame=()=>{const P=S.players.map(n=>({n,pts:0,topV:0,recv:0,pred:0,selfV:0,trW:0,trC:0,oddW:0,oddC:0,yes:0,catchR:0,fool:0,guessed:0,mute:0}));
 const pool={v:[],c:[],t:[],o:[],w:[]};S.packs.filter(owned).forEach(id=>{const p=PACKS.find(x=>x.id===id);['v','c','o','w'].forEach(k=>pool[k].push(...(p[k]||[])));(p.t||[]).forEach(([cat,ws])=>ws.forEach(w=>pool.t.push([cat,w,ws])))});
@@ -263,7 +258,8 @@ const nextRound=()=>{G.mult=1;G.ev=null;G.mute=-1;if(G.r>=G.plan.length){endGame
 const run=()=>({v:roundV,c:roundC,t:roundT,o:roundO,w:roundW})[m](q);
 if(S.evs&&G.r>0&&Math.random()<.3){const opts=EVENTS.filter(e=>!e.need||e.need===m),ev=rnd(opts);G.ev=ev.id;if(ev.id==='x2')G.mult=2;if(ev.id==='mute')G.mute=Math.floor(Math.random()*G.P.length);
 scr(head('مفاجأة')+'<div class="stage ev"><p class="sub">مفاجأة!</p><div class="big">'+ev.n+'</div>'+(ev.id==='mute'?'<div>'+av(G.mute,'xl')+'</div><h2 style="font-size:34px">'+esc(G.P[G.mute].n)+'</h2>':'')+'<p style="font-size:19px">'+ev.d+'</p><button class="btn gold wide" id="b">تمام</button></div>');bindQuit();boom();$('b').onclick=run}else run()};
-const done=()=>{if(G.mute>=0)modal('الصامت','<p>'+esc(G.P[G.mute].n)+' اتكلم في الجولة دي؟</p>',[['اتكلم (−١)',()=>{G.P[G.mute].pts--;G.P[G.mute].mute++;G.r++;nextRound()}],['ساكت',()=>{G.r++;nextRound()},1]]);else{G.r++;nextRound()}};
+const nxt=()=>{G.r++;G.r%3===0&&G.r<G.plan.length?adBreak(nextRound):nextRound()};
+const done=()=>{if(G.mute>=0)modal('الصامت','<p>'+esc(G.P[G.mute].n)+' اتكلم في الجولة دي؟</p>',[['اتكلم (−١)',()=>{G.P[G.mute].pts--;G.P[G.mute].mute++;nxt()}],['ساكت',nxt,1]]);else nxt()};
 const pass=(i,title,cb)=>{scr((G.r<G.plan.length&&title!=='المهمات السرية'?head(title):head0())+'<div class="stage"><div class="cover">'+av(i,'xl')+'<p class="sub">سلّم الموبايل لـ</p><h2>'+esc(G.P[i].n)+'</h2><p class="sub">ماحدش يبص غيره.</p><button class="btn" id="me">أنا '+esc(G.P[i].n)+'، وريني</button></div></div>');bindQuit();$('me').onclick=()=>{tap();cb()}};
 const picks=()=>'<div class="picks">'+G.P.map((p,i)=>'<button class="pick" data-i="'+i+'">'+av(i)+'<span>'+esc(p.n)+'</span></button>').join('')+'</div>';
 const onPick=cb=>{let used=false;app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(used)return;used=true;b.classList.add('sel');tap();setTimeout(()=>cb(+b.dataset.i),200)})};
