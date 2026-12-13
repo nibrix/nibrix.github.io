@@ -393,6 +393,33 @@
     }).catch(function (e) { toast("مقدرتش أجيب الملفات: " + e.message, true); $("#barMsg").textContent = ""; });
   }
 
+  // ---------- الإحصائيات ----------
+  function loadStats() {
+    if (!ghReady()) { toast("اربط GitHub الأول من تبويب «الربط بـ GitHub»", true); switchTab("gh"); return; }
+    $("#statsBox").innerHTML = '<div class="empty">بجيب الأرقام...</div>';
+    api("/releases?per_page=100").then(function (rels) {
+      rels = (rels || []).filter(function (r) { return !r.draft; });
+      var rows = [], totals = {}, all = 0;
+      rels.forEach(function (r) {
+        var pr = null;
+        data.programs.forEach(function (p) { if (r.tag_name.toLowerCase().indexOf((slug(p.id) || "") + "-") === 0) pr = p; });
+        var name = pr ? pr.name : r.tag_name;
+        (r.assets || []).forEach(function (a) {
+          rows.push({ name: name, tag: r.tag_name, file: a.name, n: a.download_count, date: (r.published_at || "").slice(0, 10) });
+          totals[name] = (totals[name] || 0) + a.download_count; all += a.download_count;
+        });
+      });
+      if (!rows.length) { $("#statsBox").innerHTML = '<div class="empty">مفيش ملفات مرفوعة على Releases لسه</div>'; return; }
+      rows.sort(function (x, y) { return y.n - x.n; });
+      $("#statsBox").innerHTML = '<div class="tot"><div>كل التحميلات<b>' + all + "</b></div>" +
+        Object.keys(totals).map(function (k) { return "<div>" + esc(k) + "<b>" + totals[k] + "</b></div>"; }).join("") + "</div>" +
+        '<div style="overflow-x:auto"><table class="st"><tr><th>المنتج</th><th>الإصدار</th><th>الملف</th><th>اتنشر</th><th>تحميلات</th></tr>' +
+        rows.map(function (r) { return "<tr><td>" + esc(r.name) + '</td><td dir="ltr">' + esc(r.tag) + '</td><td dir="ltr">' + esc(r.file) + "</td><td>" + esc(r.date) + '</td><td class="n">' + r.n + "</td></tr>"; }).join("") +
+        "</table></div>";
+    }).catch(function (e) { $("#statsBox").innerHTML = ""; toast("مقدرتش أجيب الأرقام: " + e.message, true); });
+  }
+  $("#loadStats").addEventListener("click", loadStats);
+
   function renderPrograms() { renderList(); renderEditor(); }
   function renderAll() {
     data.site = data.site || {}; data.programs = data.programs || []; data.categories = data.categories || [];

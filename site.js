@@ -13,6 +13,11 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // إحصائيات Umami: كل ضغطة مهمة بتتسجل باسم حدث + اسم المنتج
+  function ev(name, product, extra) {
+    return ' data-umami-event="' + esc(name) + '"' + (product ? ' data-umami-event-product="' + esc(product) + '"' : "") +
+      (extra ? ' data-umami-event-file="' + esc(extra) + '"' : "");
+  }
   function waLink(msg) {
     var n = String(S.whatsapp || "").replace(/\D/g, "");
     if (!n) return "";
@@ -56,7 +61,7 @@
     (S.nameAr ? ' <span class="ar">' + esc(S.nameAr) + "</span>" : "") + "<br>" + esc(S.tagline) + "</h1>" +
     "<p>" + esc(S.about) + "</p>" +
     '<div class="actions"><a class="btn btn-main" href="#products">' + esc(S.productsTitle || "منتجاتنا") + "</a>" +
-    (wa ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa + '">كلمنا واتساب</a>' : "") + "</div>" +
+    (wa ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa + '"' + ev("واتساب", "الرئيسية") + '>كلمنا واتساب</a>' : "") + "</div>" +
     '<div class="chips">' + (S.highlights || []).map(function (h) { return '<span class="chip">' + esc(h) + "</span>"; }).join("") + "</div></div>";
 
   // products by category
@@ -71,7 +76,7 @@
     return '<div class="cat" id="cat-' + esc(c.id) + '"><div class="cat-head"><h3>' + esc(c.name) + "</h3>" +
       (c.desc ? "<p>" + esc(c.desc) + "</p>" : "") + '</div><div class="grid">' +
       (list.length ? list.map(function (p) {
-        return '<a class="glass pcard" style="--c:' + esc(p.color || "#34d399") + '" href="#p-' + esc(p.id) + '">' +
+        return '<a class="glass pcard" style="--c:' + esc(p.color || "#34d399") + '" href="#p-' + esc(p.id) + '"' + ev("فتح منتج", p.name) + '>' +
           '<div class="top">' + icon(p) + "<div><h3>" + esc(p.name) + '</h3><div class="en">' + esc(p.nameEn) + "</div></div></div>" +
           "<p>" + esc(p.short) + "</p>" + tags(p) + "</a>";
       }).join("") : '<div class="glass soon">قريباً… حاجات جديدة في الطريق</div>') + "</div></div>";
@@ -82,7 +87,7 @@
     var dls = (p.downloads || []).map(function (d) {
       var ok = !!d.url;
       return '<div class="dl-item"><div><b>' + esc(d.label) + "</b><small>" + esc(d.note) + "</small></div>" +
-        '<a class="btn btn-sm ' + (ok ? "btn-main" : "btn-ghost") + '" ' + (ok ? 'href="' + esc(d.url) + '"' : 'aria-disabled="true"') + ">" + (ok ? "تحميل" : "قريباً") + "</a></div>";
+        '<a class="btn btn-sm ' + (ok ? "btn-main" : "btn-ghost") + '" ' + (ok ? 'href="' + esc(d.url) + '"' + ev("تحميل", p.name, d.label) : 'aria-disabled="true"') + ">" + (ok ? "تحميل" : "قريباً") + "</a></div>";
     }).join("");
     var act = p.showCta !== false ? waLink((p.ctaText || "استفسار") + " — " + p.name + (p.nameEn ? " (" + p.nameEn + ")" : "")) : "";
     var shots = (p.screenshots || []).length
@@ -96,7 +101,7 @@
       '<p class="desc">' + esc(p.description) + "</p>" +
       '<div class="cols">' + feats +
       "<div>" + (dls ? '<div class="box-title">التحميل</div><div class="dl">' + dls + "</div>" : "") +
-      (act ? '<a class="btn btn-wa activate" target="_blank" rel="noopener" href="' + act + '">' + esc(p.ctaText || "استفسار على واتساب") + "</a>" : "") +
+      (act ? '<a class="btn btn-wa activate" target="_blank" rel="noopener" href="' + act + '"' + ev("طلب تفعيل", p.name) + '>' + esc(p.ctaText || "استفسار على واتساب") + "</a>" : "") +
       "</div></div>" + shots + "</article>";
   }).join("") + "</div></section>";
 
@@ -117,15 +122,23 @@
 
   // contact
   html += '<section id="contact"><div class="wrap"><div class="glass contact"><h2 class="sec-title">تواصل معانا</h2><p class="sec-sub" style="margin:0">للاستفسار أو التفعيل أو لو عايز برنامج مخصوص لشغلك</p><div class="actions">' +
-    (wa ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa + '">واتساب</a>' : "") +
+    (wa ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa + '"' + ev("واتساب", "تواصل") + '>واتساب</a>' : "") +
     (S.phone ? '<a class="btn btn-ghost" href="tel:' + esc(S.phone) + '">اتصال: <span dir="ltr">' + esc(S.phone) + "</span></a>" : "") +
     (S.email ? '<a class="btn btn-ghost" href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a>" : "") +
     "</div></div></div></section></main>";
 
   html += '<footer><div class="wrap">© ' + new Date().getFullYear() + " " + esc(S.name) + (S.nameAr ? " | " + esc(S.nameAr) : "") + " — " + esc(S.footer) + "</div></footer>";
-  if (wa) html += '<a class="fab" target="_blank" rel="noopener" href="' + wa + '" aria-label="واتساب">' + waSvg + "</a>";
+  if (wa) html += '<a class="fab" target="_blank" rel="noopener" href="' + wa + '" aria-label="واتساب"' + ev("واتساب", "الزرار العائم") + '>' + waSvg + "</a>";
 
   document.getElementById("app").innerHTML = html;
+
+  // تشغيل Umami لو فيه Website ID في بيانات الموقع (ومش في وضع المعاينة)
+  var uid = String(S.umamiId || "").trim();
+  if (uid && !isPreview && /^[0-9a-f-]{36}$/i.test(uid)) {
+    var us = document.createElement("script");
+    us.defer = true; us.src = "https://cloud.umami.is/script.js"; us.setAttribute("data-website-id", uid);
+    document.head.appendChild(us);
+  }
   document.title = (S.name || "") + (S.nameAr ? " | " + S.nameAr : "") + (S.tagline ? " — " + S.tagline : "");
   var md = document.querySelector('meta[name="description"]'); if (md) md.content = S.about || "";
 

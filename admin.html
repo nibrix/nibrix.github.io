@@ -65,6 +65,7 @@ input:focus,textarea:focus{outline:2px solid var(--b);border-color:transparent}
 .li{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .li .lt{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
 .li label{margin-top:4px}
+table.st{width:100%;border-collapse:collapse;font-size:.9rem}table.st th,table.st td{padding:8px;border-bottom:1px solid var(--line);text-align:right}table.st th{color:var(--muted);font-weight:600}table.st td.n{font-weight:800;color:var(--a);direction:ltr;text-align:left}.tot{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tot div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.tot b{display:block;font-size:1.4rem;color:var(--a)}
 .empty{color:var(--muted);text-align:center;padding:30px}
 code{background:#0b1529;padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
 ol.steps{padding-right:20px;color:var(--muted);font-size:.9rem}
@@ -78,6 +79,7 @@ ol.steps li{margin-bottom:4px}
     <button class="tab on" data-t="site">بيانات الموقع</button>
     <button class="tab" data-t="cats">الأقسام</button>
     <button class="tab" data-t="programs">المنتجات</button>
+    <button class="tab" data-t="stats">الإحصائيات</button>
     <button class="tab" data-t="gh">الربط بـ GitHub</button>
   </div>
 </header>
@@ -146,6 +148,21 @@ ol.steps li{margin-bottom:4px}
       <div class="btns"><button class="btn main" id="addProg">+ إضافة منتج جديد (برنامج أو لعبة)</button></div>
     </div>
     <div id="editor"></div>
+  </section>
+
+  <!-- الإحصائيات -->
+  <section class="pane" id="pane-stats">
+    <div class="card"><h2>عدد التحميلات</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">الأرقام دي جاية من GitHub مباشرة: كل مرة حد حمّل ملف من الموقع بتتحسب.</p>
+      <div class="btns" style="margin:0 0 12px"><button class="btn main sm" id="loadStats">تحديث الأرقام</button></div>
+      <div id="statsBox"><div class="empty">دوس «تحديث الأرقام»</div></div>
+    </div>
+    <div class="card"><h2>الزيارات والضغطات (Umami)</h2>
+      <p class="hint" style="font-size:.9rem">عدد الزوار، والصفحات، والدول، والأجهزة، وكل ضغطة على منتج أو تحميل أو واتساب أو طلب تفعيل.</p>
+      <label>Website ID من Umami</label><input data-s="umamiId" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+      <div class="hint">انسخه من Umami وحطه هنا، وبعدين دوس «نشر على الموقع». سيبه فاضي لو مش عايز إحصائيات.</div>
+      <div class="btns"><a class="btn sm" href="https://cloud.umami.is" target="_blank">افتح لوحة Umami</a><a class="btn sm" href="https://search.google.com/search-console" target="_blank">افتح Search Console</a></div>
+    </div>
   </section>
 
   <!-- GitHub -->
