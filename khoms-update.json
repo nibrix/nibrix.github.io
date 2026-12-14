@@ -1,8 +1,7 @@
 {
- "version": "2.0.8",
+ "version": "2.3.0",
  "notes": [
-  "شاشة ترحيب",
-  "خصائص جديدة"
+  "صفحة عروض اسعار"
  ],
- "url": "https://nibrix.github.io/khoms-update.json"
+ "url": "https://nibrix.github.io/"
 }
