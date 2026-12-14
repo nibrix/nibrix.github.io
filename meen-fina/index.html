@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مين فينا؟</title>
-<meta name="claude:search" content="مين فينا؟ لعبة سهرة جماعية بالعامية المصرية على موبايل واحد بيتلف على الشلة. خمس ألعاب: تصويت سري وتوقع، الخاين، السؤال التاني، اعترافات مجهولة، ومين كتب ده. فيها مهمات سرية ومفاجآت بين الجولات وكشف بالسبوت لايت وملف نفسي للشلة في الآخر. ألوان دافية غامقة وكروت كريمي وأحمر طماطم.">
+<meta name="claude:search" content="مين فينا؟ لعبة سهرة غامضة بالعامية المصرية على موبايل واحد بيتلف على الشلة، فيها راوي بيحكي الليلة ومندس بيلعب ضد الشلة في السر وأدلة ومحاكمة. ست ألعاب: تصويت سري وتوقع، الخاين، السؤال التاني، اعترافات مجهولة، ومين كتب ده. فيها مهمات سرية ومفاجآت بين الجولات وكشف بالسبوت لايت وملف نفسي للشلة في الآخر. ألوان دافية غامقة وكروت كريمي وأحمر طماطم.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15100f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -164,201 +164,320 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .lb div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 </style>
 <div id="modal" class="mod hide" role="dialog" aria-modal="true"><div class="box"><h3 id="mT"></h3><div id="mB" class="sub"></div><div class="row" id="mA" style="margin-top:14px"></div></div></div>
+<style>
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,214,150,.10),transparent 55%);animation:lamp 7s infinite}
+@keyframes lamp{0%,90%,100%{opacity:1}91%{opacity:.4}92%{opacity:1}95%{opacity:.6}}
+.nar{display:flex;gap:12px;align-items:flex-start;background:#0d0a09;border:1px solid #4a2e27;border-radius:16px;padding:12px 14px}
+.nar .ey{flex:none;width:40px;height:26px;border-radius:50%;background:var(--card);position:relative;overflow:hidden;margin-top:4px;animation:blink 4s infinite}
+.nar .ey::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--hot);top:6px;left:13px;animation:lk 5s ease-in-out infinite}
+@keyframes lk{30%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+.nar small{display:block;font-family:Lalezar;color:var(--hot);font-size:15px;letter-spacing:0}
+.nar p{margin:0;font-size:17px;line-height:1.7;color:var(--card);min-height:1.7em}
+.bets{display:flex;gap:8px}
+.bets button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);font-weight:800}
+.bets button.on{border-color:var(--gold);background:#3a2a0c;color:var(--gold)}
+.env{background:#0b0909;border:2px solid var(--gold);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.env.m{border-color:var(--hot);box-shadow:0 0 50px rgba(255,77,46,.25)}
+.env h2{font-size:clamp(36px,11vw,56px);color:var(--hot)}
+.env .ms{color:var(--gold);font-weight:800;font-size:19px}
+.clues{display:flex;flex-direction:column;gap:8px}
+.clues div{background:#0d0a09;border-inline-start:4px solid var(--hot);border-radius:8px;padding:8px 12px}
+.lies{display:flex;flex-direction:column;gap:10px}
+.lie{background:var(--card);color:var(--cink);border-radius:16px;padding:14px 16px;font-weight:800;font-size:19px;text-align:start;border:3px solid transparent}
+.lie.sel{border-color:var(--hot)}
+.lie.bad{background:var(--hot);color:#fff}
+.li3{display:flex;flex-direction:column;gap:8px}
+.li3 label{display:flex;gap:8px;align-items:center}
+.li3 input[type=text]{flex:1;font:inherit;font-size:17px;background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:0 12px;min-height:50px}
+.li3 input[type=radio]{width:24px;height:24px;accent-color:var(--hot)}
+.badge{display:inline-block;background:var(--gold);color:#2a1d00;border-radius:20px;padding:0 10px;font-size:13px;font-weight:800;margin:2px}
+.map{width:100%;max-width:420px;align-self:center}
+.mem{background:#0d0a09;border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:15px}
+.mem b{color:var(--gold)}
+.wait{opacity:.5}
+</style>
 
 <script src="packs.js"></script>
 <script>
 {
-const MODES=[{id:'v',n:'مين فينا؟',d:'تصويت سري، وتوقّع الشلة هتختار مين.'},{id:'t',n:'الخاين',d:'كله عارف الكلمة إلا واحد.'},{id:'o',n:'السؤال التاني',d:'واحد بس جاله سؤال مختلف.'},{id:'c',n:'اعترافات',d:'آه ولا لأ في السر.'},{id:'w',n:'مين كتب ده؟',d:'إجابات من غير أسامي. خمّنوا صاحبها.',nw:1}];
-const MN={v:'مين فينا؟',t:'الخاين',o:'السؤال التاني',c:'اعترافات',w:'مين كتب ده؟'};
+const MODES=[{id:'v',n:'مين فينا؟',d:'صوّت في السر، واتوقّع اختيار الشلة وراهن.'},{id:'t',n:'الخاين',d:'واحد معاه كلمة تانية... وممكن مايعرفش.'},{id:'o',n:'السؤال التاني',d:'واحد بس جاله سؤال مختلف.'},{id:'c',n:'اعترافات',d:'آه ولا لأ في السر.'},{id:'w',n:'مين كتب ده؟',d:'إجابات من غير أسامي.'},{id:'l',n:'الكدبة الوحيدة',d:'٣ حاجات عن حد... واحدة كدب.',nw:1}];
 const COLS=['#ff4d2e','#2ec4b6','#ffc94d','#9be15d','#ff8fab','#7cc6fe','#f4a259','#c3a6ff','#f25f5c','#e9d985'];
 const DARES=['قول للشلة: تفتكر اختاروك ليه؟','احكي موقف يثبت إنهم صح.','دافع عن نفسك في ٣٠ ثانية.','خمّن مين أول واحد صوّتلك.','قول حاجة عن نفسك محدش هنا يعرفها.','اختار حد من الشلة يحكي موقف عنك.'];
-const EVENTS=[{id:'x2',n:'جولة بالضعف',d:'كل النقط في الجولة دي بتتضرب في ٢.'},{id:'open',n:'التصويت المكشوف',d:'الجولة دي هنعرف مين صوّت لمين. محدش يستخبى.',need:'v'},{id:'mute',n:'الصامت',d:'ممنوع يتكلم طول الجولة دي. لو اتكلم، يخسر نقطة.'}];
+const EVENTS=[{id:'x2',n:'جولة بالضعف',d:'كل النقط في الجولة دي بتتضرب في ٢.'},{id:'open',n:'التصويت المكشوف',d:'الجولة دي هنعرف مين صوّت لمين.',need:'v'},{id:'mute',n:'الصامت',d:'ممنوع يتكلم طول الجولة. لو اتكلم، يخسر نقطة.'}];
+const OMEN=['فيه حد هنا بيضحك... وهو مش مبسوط.','الليلة لسه في أولها. والوشوش لسه ماوقعتش.','كل جولة بتكشف حاجة. حتى لو محدش واخد باله.','بصّوا لبعض كويس. مش كله زي ما باين.','الكدب أسهل في الضلمة. واللمبة دي بتترعش.','أنا شايف كل حاجة. حتى الحاجات اللي انتوا فاكرينها في السر.','حد فيكم بيعرف أكتر ما بيقول.','الهدوء ده مريب.'];
+const BADGES={catch:'كاشف المندس',escape:'هرب كمندس',reader:'قارئ العقول',better:'المراهن',fooler:'المخادع',liar:'الكداب المحترف',champ:'بطل القعدة',night5:'ابن الليل',traitor:'الخاين الذكي'};
 
 /* ---------- الحالة ---------- */
-const KEY='meen_v2';let S={};
+const KEY='meen_v3';let S={};
 const load=()=>{try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-if(!S.players){try{const o=JSON.parse(localStorage.getItem('meen_v1'));if(o&&o.players)S.players=o.players}catch(e){}}
-S.players=S.players||[];S.modes=S.modes||['v','t','o','c','w'];S.packs=S.packs||['shilla'];S.owned=S.owned||[];S.rounds=S.rounds||10;if(S.miss===undefined)S.miss=true;if(S.evs===undefined)S.evs=true};
+if(!S.players){try{const o=JSON.parse(localStorage.getItem('meen_v2'))||JSON.parse(localStorage.getItem('meen_v1'));if(o&&o.players)S.players=o.players}catch(e){}}
+S.players=S.players||[];S.modes=S.modes||['v','t','o','c','w','l'];S.packs=S.packs||['shilla','dark'];S.rounds=S.rounds||12;S.groups=S.groups||{};
+['miss','evs','spy'].forEach(k=>{if(S[k]===undefined)S[k]=true})};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app'),$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const owned=id=>!!PACKS.find(x=>x.id===id);
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)};
 const modal=(t,html,acts)=>{$('mT').textContent=t;$('mB').innerHTML=html;$('mA').innerHTML='';(acts||[['تمام',null,1]]).forEach(([l,f,g])=>{const x=document.createElement('button');x.className='btn'+(g?' ghost':'')+' grow';x.textContent=l;x.onclick=()=>{if(f&&f()===false)return;$('modal').classList.add('hide')};$('mA').appendChild(x)});$('modal').classList.remove('hide')};
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.add('hide')});
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-const av=(i,cls)=>{const P=G?G.P:null,n=P?P[i].n:S.players[i],c=COLS[i%COLS.length];return'<span class="av '+(cls||'')+'" style="--c:'+c+'">'+esc((n||'؟').trim()[0])+'</span>'};
+const sig=()=>S.players.slice().sort().join('|');
+const grp=()=>{const k=sig();S.groups[k]=S.groups[k]||{nights:0,pl:{},pairs:{},last:null};return S.groups[k]};
+const av=(i,cls)=>{const n=G?G.P[i].n:S.players[i];return'<span class="av '+(cls||'')+'" style="--c:'+COLS[i%COLS.length]+'">'+esc((n||'؟').trim()[0])+'</span>'};
 const scr=h=>{app.innerHTML='<div class="scr">'+h+'</div>';scrollTo(0,0)};
+/* الراوي */
+const nar=(txt,id)=>'<div class="nar"><span class="ey" aria-hidden="true"></span><div><small>الراوي</small><p id="'+(id||'nr')+'" data-t="'+esc(txt)+'"></p></div></div>';
+const typeNar=()=>app.querySelectorAll('.nar p[data-t]').forEach(el=>{const t=el.dataset.t;el.removeAttribute('data-t');if(reduce){el.textContent=t;return}let i=0;const go=()=>{if(!el.isConnected)return;el.textContent=t.slice(0,++i);if(i%3===0)snd(900+Math.random()*200,.02,.012);if(i<t.length)setTimeout(go,t[i-1]==='.'?260:34)};go()});
 /* صوت */
 let AC=null;const snd=(f,d,g,t)=>{if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gg=AC.createGain();o.type=t||'sine';o.frequency.value=f;gg.gain.value=g||.06;gg.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gg);gg.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}};
 const tap=()=>snd(520,.06,.04),boom=()=>{snd(110,.5,.12,'triangle');snd(55,.7,.1);buzz([60,40,120])},beat=()=>{snd(62,.14,.12);setTimeout(()=>snd(55,.14,.09),150)};
-let taps=0,tt;document.addEventListener('click',e=>{if(e.target.closest('#logo')){taps++;clearTimeout(tt);tt=setTimeout(()=>{if(taps<7&&!G)home();taps=0},450);if(taps>=7){taps=0;S.dev=!S.dev;save();toast(S.dev?'وضع التجربة: كل الباقات مفتوحة':'وضع التجربة اتقفل');if(!G)home()}}});
+let taps=0,tt;document.addEventListener('click',e=>{if(e.target.closest('#logo')){taps++;clearTimeout(tt);tt=setTimeout(()=>{if(!G)home();taps=0},450)}});
 const top=extra=>'<div class="top"><button class="logo" id="logo" aria-label="الرئيسية">مين <i>فينا؟</i></button><div class="chips">'+(extra||'')+'</div></div>';
+/* مكان الإعلانات بعدين (نسخة جوجل بلاي) */
+const adBreak=cb=>{try{if(window.NBXAd&&window.NBXAd.show){window.NBXAd.show(cb);return}}catch(e){}cb()};
 
 /* ---------- الرئيسية ---------- */
 let G=null;
-const home=()=>{G=null;app.onclick=null;scr(top('<button class="chip" id="sndB">الصوت: '+(S.sound?'شغّال':'مقفول')+'</button>')+
-'<section class="hero"><div class="eyes" aria-hidden="true"><div class="eye"><i></i></div><div class="eye"><i></i></div></div><h1>مين<span>فينا؟</span></h1><p class="sub" style="font-size:19px">لعبة سهرة على موبايل واحد. لفّوه على بعض، وكل واحد في السر.</p><div class="tags"><span>من ٣ لـ ١٠ لاعبين</span><span>٥ ألعاب</span><span>مهمات سرية</span><span>من غير نت</span></div></section>'+
-'<button class="btn wide" id="go">يلا نلعب</button><div class="row" style="margin-top:12px"><button class="btn ghost grow" id="howB">إزاي بنلعب</button><button class="btn ghost grow" id="packB">الباقات</button></div>');
-$('go').onclick=setup;$('howB').onclick=how;$('packB').onclick=()=>shop();$('sndB').onclick=()=>{S.sound=!S.sound;save();home();tap()};
+const home=()=>{G=null;app.onclick=null;const g=S.players.length>=3?S.groups[sig()]:null;
+scr(top('<button class="chip" id="sndB">الصوت: '+(S.sound?'شغّال':'مقفول')+'</button>')+
+'<section class="hero"><div class="eyes" aria-hidden="true"><div class="eye"><i></i></div><div class="eye"><i></i></div></div><h1>مين<span>فينا؟</span></h1><p class="sub" style="font-size:19px">ليلة واحدة. موبايل واحد. وواحد منكم مش زي ما باين.</p><div class="tags"><span>٣ لـ ١٠ لاعبين</span><span>٦ ألعاب</span><span>المندس</span><span>من غير نت</span></div></section>'+
+(g&&g.nights?'<div class="mem" style="margin-bottom:12px">الشلة دي لعبت <b>'+ar(g.nights)+'</b> '+(g.nights>1?'ليالي':'ليلة')+' قبل كده.'+(g.last&&g.last.mandas?' آخر مندس كان <b>'+esc(g.last.mandas)+'</b>... و'+(g.last.caught?'اتكشف.':'هرب.'):'')+'</div>':'')+
+'<button class="btn wide" id="go">ابدأوا الليلة</button><div class="row" style="margin-top:12px"><button class="btn ghost grow" id="howB">إزاي بنلعب</button><button class="btn ghost grow" id="recB">سجل الشلة</button></div>');
+$('go').onclick=setup;$('howB').onclick=how;$('recB').onclick=records;$('sndB').onclick=()=>{S.sound=!S.sound;save();home();tap()};
 const eyes=[...document.querySelectorAll('.eye i')];const mv=(x,y)=>eyes.forEach(e=>{const r=e.parentNode.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.hypot(dx,dy)||1;e.style.transform='translate('+(dx/d*12)+'px,'+(dy/d*6)+'px)'});
 document.onpointermove=e=>{if(document.querySelector('.hero'))mv(e.clientX,e.clientY)};let a=0;const idle=setInterval(()=>{if(!document.querySelector('.hero')){clearInterval(idle);return}a+=1.3;mv(innerWidth/2+Math.cos(a)*300,200+Math.sin(a)*200)},1400)};
-const how=()=>modal('إزاي بنلعب','<p>اكتبوا أساميكم واختاروا الألعاب. الموبايل بيتلف على كل واحد في دوره، وكل حاجة بتتعمل في السر.</p><p><b>مين فينا؟</b> صوّت في السر، واتوقّع الشلة كلها هتختار مين. التوقّع الصح بنقطة.</p><p><b>الخاين:</b> كله بياخد نفس الكلمة إلا واحد. كل واحد يقول كلمة توصفها، وبعدين تكشفوه.</p><p><b>السؤال التاني:</b> كله بيجاوب على سؤال، إلا واحد جاله سؤال تاني وهو مش عارف. التصويت بيتكشف، ولازم تعرفوه.</p><p><b>اعترافات:</b> آه ولا لأ في السر. العدد بس اللي بيبان.</p><p><b>مين كتب ده؟</b> كل واحد يكتب إجابة في السر، والإجابات تظهر من غير أسامي. خمّنوا صاحبها.</p><p><b>مهمات سرية:</b> كل واحد بياخد مهمة في أول اللعبة. في الآخر بتتكشف... واللي نفّذها ياخد ٣ نقط.</p><p><b>مفاجآت:</b> بين الجولات ممكن تطلع جولة بالضعف، أو تصويت مكشوف، أو حد ممنوع يتكلم.</p>');
+const how=()=>modal('إزاي بنلعب','<p>الموبايل بيتلف على كل واحد في دوره، وكل حاجة في السر. والراوي بيحكي الليلة وبيعلّق عليكم.</p><p><b>المندس:</b> في أول الليلة واحد منكم بيبقى المندس. بتوصله أوامر سرية، وهدفه يلخبطكم من غير ما يتكشف. الراوي بيكشف أدلة عنه من لعبه الحقيقي، وفي الآخر فيه محاكمة.</p><p><b>مين فينا؟</b> صوّت في السر، واتوقّع اختيار الشلة، وراهن بـ ١ أو ٢ أو ٣. الصح بيكسب الرهان والغلط بيخسره.</p><p><b>الخاين:</b> كله معاه نفس الكلمة إلا واحد معاه كلمة قريبة... وهو نفسه ممكن مايعرفش.</p><p><b>السؤال التاني:</b> واحد بس جاله سؤال مختلف. التصويت بيتكشف، ولازم تعرفوه.</p><p><b>اعترافات:</b> آه ولا لأ في السر. العدد بس اللي بيبان.</p><p><b>مين كتب ده؟</b> إجابات من غير أسامي. خمّنوا صاحبها.</p><p><b>الكدبة الوحيدة:</b> واحد يكتب ٣ حاجات عن نفسه، واحدة منهم كدب. اكشفوها.</p><p><b>مهمات سرية وإنجازات:</b> كل واحد معاه مهمة. والإنجازات بتتجمع من ليلة لليلة.</p>');
+const records=()=>{if(S.players.length<3){toast('اكتبوا أسامي الشلة الأول');return}const g=S.groups[sig()];if(!g||!g.nights){modal('سجل الشلة','<p>الشلة دي لسه مالعبتش ولا ليلة.</p>');return}
+const L=Object.entries(g.pl).sort((a,b)=>b[1].pts-a[1].pts);
+modal('سجل الشلة','<p>'+ar(g.nights)+' ليالي.</p><div class="lb">'+L.map(([n,r])=>'<div><span><b>'+esc(n)+'</b><br><span style="font-size:13px">'+(r.badges||[]).map(b=>'<span class="badge">'+BADGES[b]+'</span>').join('')+'</span></span><span style="text-align:end"><b style="color:var(--gold)">'+ar(r.pts)+'</b><br><span style="font-size:12px">'+ar(r.wins||0)+' مرة بطل</span></span></div>').join('')+'</div>')};
 
 /* ---------- الإعداد ---------- */
 const setup=()=>{scr(top('<button class="chip" id="backH">رجوع</button>')+
-'<div class="sec">مين بيلعب؟</div><div class="players" id="pls"></div><div class="add" style="margin-top:10px"><input id="nm" maxlength="14" placeholder="اسم لاعب" autocomplete="off" aria-label="اسم لاعب"><button class="btn alt" id="addB" style="min-height:52px;padding:0 18px">ضيف</button></div><p class="sub" id="pHint" style="font-size:14px;margin-top:6px"></p>'+
+'<div class="sec">مين قاعد الليلة؟</div><div class="players" id="pls"></div><div class="add" style="margin-top:10px"><input id="nm" maxlength="14" placeholder="اسم لاعب" autocomplete="off" aria-label="اسم لاعب"><button class="btn alt" id="addB" style="min-height:52px;padding:0 18px">ضيف</button></div><p class="sub" id="pHint" style="font-size:14px;margin-top:6px"></p>'+
 '<div class="sec">الألعاب</div><div class="modes" id="mds"></div>'+
 '<div class="sec">الباقات</div><div style="display:grid;gap:8px" id="pks"></div>'+
 '<div class="sec">الإضافات</div><div class="opts" id="ops"></div>'+
 '<div class="sec">عدد الجولات</div><div class="stepper"><button id="rm" aria-label="أقل">−</button><b id="rn"></b><button id="rp" aria-label="أكتر">+</button></div>'+
-'<div style="margin-top:24px"><button class="btn wide" id="start">ابدأ</button></div>');
+'<div style="margin-top:24px"><button class="btn wide" id="start">ابدأوا</button></div>');
 $('backH').onclick=home;
 const draw=()=>{$('pls').innerHTML=S.players.map((p,i)=>'<span class="pl">'+av(i)+esc(p)+'<button data-del="'+i+'" aria-label="شيل '+esc(p)+'">×</button></span>').join('')||'<span class="sub">لسه مفيش حد.</span>';
-$('pHint').textContent=S.players.length<3?'محتاجين ٣ لاعبين على الأقل.':ar(S.players.length)+' لاعبين (لحد ١٠).';
+$('pHint').textContent=S.players.length<3?'محتاجين ٣ لاعبين على الأقل.':S.players.length<4?'المندس محتاج ٤ لاعبين على الأقل.':ar(S.players.length)+' لاعبين (لحد ١٠).';
 $('mds').innerHTML=MODES.map(m=>'<button class="mode'+(S.modes.includes(m.id)?' on':'')+'" data-m="'+m.id+'">'+(m.nw?'<span class="new">جديد</span>':'')+'<b>'+m.n+'</b><small>'+m.d+'</small></button>').join('');
-$('pks').innerHTML=PACKS.map(p=>'<button class="pk'+(S.packs.includes(p.id)&&owned(p.id)?' on':'')+'" data-p="'+p.id+'"><span><span class="t">'+p.n+'</span><small>'+p.d+'</small></span>'+(owned(p.id)?(S.packs.includes(p.id)?'<span class="lock ok">مختارة</span>':''):'<span class="lock">افتحها</span>')+'</button>').join('');
-$('ops').innerHTML=[['miss','مهمات سرية','كل واحد بياخد مهمة في السر في أول اللعبة.'],['evs','مفاجآت','أحداث بتقلب الجولات من وقت للتاني.']].map(([k,t,d])=>'<button class="opt'+(S[k]?' on':'')+'" data-o="'+k+'"><span><b>'+t+'</b><small>'+d+'</small></span><span class="sw"></span></button>').join('');
+$('pks').innerHTML=PACKS.map(p=>'<button class="pk'+(S.packs.includes(p.id)?' on':'')+'" data-p="'+p.id+'"><span><span class="t">'+p.n+'</span><small>'+p.d+'</small></span>'+(S.packs.includes(p.id)?'<span class="lock ok">مختارة</span>':'')+'</button>').join('');
+$('ops').innerHTML=[['spy','المندس','واحد منكم بيلعب ضدكم في السر طول الليلة.'],['miss','مهمات سرية','كل واحد بياخد مهمة في السر.'],['evs','مفاجآت','أحداث بتقلب الجولات.']].map(([k,t,d])=>'<button class="opt'+(S[k]?' on':'')+'" data-o="'+k+'"><span><b>'+t+'</b><small>'+d+'</small></span><span class="sw"></span></button>').join('');
 $('rn').textContent=ar(S.rounds);$('start').disabled=S.players.length<3||!S.modes.length};
 const addP=()=>{const v=$('nm').value.trim();if(!v)return;if(S.players.length>=10){toast('أقصى حاجة ١٠ لاعبين');return}if(S.players.includes(v)){toast('الاسم ده موجود');return}S.players.push(v);$('nm').value='';save();draw();tap();$('nm').focus()};
 $('addB').onclick=addP;$('nm').onkeydown=e=>{if(e.key==='Enter')addP()};
 app.onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.players.splice(+d.dataset.del,1);save();draw();return}
 const m=e.target.closest('[data-m]');if(m){const id=m.dataset.m;S.modes=S.modes.includes(id)?S.modes.filter(x=>x!==id):[...S.modes,id];save();draw();tap();return}
 const o=e.target.closest('[data-o]');if(o){S[o.dataset.o]=!S[o.dataset.o];save();draw();tap();return}
-const p=e.target.closest('[data-p]');if(p){const id=p.dataset.p;if(!owned(id)){shop(id);return}S.packs=S.packs.includes(id)?S.packs.filter(x=>x!==id):[...S.packs,id];if(!S.packs.length)S.packs=['shilla'];save();draw();tap()}};
-$('rm').onclick=()=>{S.rounds=Math.max(3,S.rounds-1);save();draw()};$('rp').onclick=()=>{S.rounds=Math.min(30,S.rounds+1);save();draw()};
+const p=e.target.closest('[data-p]');if(p){const id=p.dataset.p;S.packs=S.packs.includes(id)?S.packs.filter(x=>x!==id):[...S.packs,id];if(!S.packs.length)S.packs=['shilla'];save();draw();tap()}};
+$('rm').onclick=()=>{S.rounds=Math.max(4,S.rounds-1);save();draw()};$('rp').onclick=()=>{S.rounds=Math.min(30,S.rounds+1);save();draw()};
 $('start').onclick=startGame;draw()};
 
-/* ---------- المتجر والأكواد ---------- */
-const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nbx-meen|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const shop=()=>modal('الباقات','<p>كل الباقات مفتوحة ببلاش. اختاروا اللي يناسب القعدة من شاشة «يلا نلعب».</p>'+PACKS.map(p=>'<p style="margin:10px 0 0"><b style="color:var(--card)">'+p.n+'</b><br><span style="font-size:14px">'+p.d+' مثال: «'+esc(p.v[0])+'»</span></p>').join(''));
-/* مكان الإعلانات بعدين (نسخة جوجل بلاي): لو window.NBXAd موجود بيتعرض إعلان بين الجولات */
-const adBreak=cb=>{try{if(window.NBXAd&&window.NBXAd.show){window.NBXAd.show(cb);return}}catch(e){}cb()};
-/* ---------- اللعبة ---------- */
-const startGame=()=>{const P=S.players.map(n=>({n,pts:0,topV:0,recv:0,pred:0,selfV:0,trW:0,trC:0,oddW:0,oddC:0,yes:0,catchR:0,fool:0,guessed:0,mute:0}));
-const pool={v:[],c:[],t:[],o:[],w:[]};S.packs.filter(owned).forEach(id=>{const p=PACKS.find(x=>x.id===id);['v','c','o','w'].forEach(k=>pool[k].push(...(p[k]||[])));(p.t||[]).forEach(([cat,ws])=>ws.forEach(w=>pool.t.push([cat,w,ws])))});
-['v','c','t','o','w'].forEach(k=>pool[k]=shuf(pool[k]));
+/* ---------- بداية الليلة ---------- */
+const startGame=()=>{const n=S.players.length;const P=S.players.map(nm=>({n:nm,pts:0,topV:0,recv:0,pred:0,selfV:0,trW:0,trC:0,oddW:0,oddC:0,yes:0,no:0,catchR:0,fool:0,guessed:0,mute:0,lieW:0,bigBet:0,fast:99}));
+const pool={v:[],c:[],t:[],o:[],w:[]};S.packs.forEach(id=>{const p=PACKS.find(x=>x.id===id);if(!p)return;['v','c','o','w'].forEach(k=>pool[k].push(...(p[k]||[])));(p.t||[]).forEach(([cat,ws])=>ws.forEach(w=>pool.t.push([cat,w,ws])))});
+['v','c','t','o','w'].forEach(k=>pool[k]=shuf(pool[k]));pool.l=Array(40).fill(1);
 const modes=S.modes.filter(m=>pool[m].length);if(!modes.length){toast('مفيش أسئلة كفاية في الباقات دي');return}
 let plan=[];for(let i=0;i<S.rounds;i++)plan.push(modes[i%modes.length]);plan=shuf(plan);
-app.onclick=null;G={P,pool,plan,r:0,mult:1,ev:null,mute:-1};
-if(S.miss){const can=m=>!m.need||[...m.need].some(x=>plan.includes(x));const auto=shuf(MISSIONS.filter(m=>m.ck&&can(m))),hon=shuf(MISSIONS.filter(m=>!m.ck));
-P.forEach((p,i)=>{p.ms=(i%2===0&&auto.length?auto.pop():hon.pop())||auto.pop()||rnd(MISSIONS)});deal(0)}else nextRound()};
-const deal=i=>{if(i>=G.P.length){scr(head0()+'<div class="stage ev"><div class="big">المهمات اتوزّعت</div><p class="sub">كل واحد عنده سر دلوقتي. في آخر اللعبة كل المهمات هتتكشف.</p><button class="btn wide" id="b">نبدأ</button></div>');bindQuit();$('b').onclick=nextRound;return}
-pass(i,'المهمات السرية',()=>{scr(head0()+'<div class="stage"><div class="role" id="rl" role="button" tabindex="0" aria-label="اقلب الكارت"><div class="in"><div class="f1">مهمتك السرية</div><div class="f2 ms"><span>مهمتك يا '+esc(G.P[i].n)+'</span><b>'+esc(G.P[i].ms.t)+'</b><span style="font-size:14px">نفّذها من غير ما حد ياخد باله. ٣ نقط.</span></div></div></div><button class="btn wide" id="ok">حفظتها، اقفل</button></div>');bindQuit();
-$('rl').onclick=()=>{$('rl').classList.toggle('flip');tap()};$('ok').onclick=()=>deal(i+1)})};
+app.onclick=null;
+G={P,pool,plan,r:0,mult:1,ev:null,mute:-1,spy:S.spy&&n>=4?Math.floor(Math.random()*n):-1,order:null,clues:[],usedC:{},pairs:{},lastTop:-1,lp:Math.floor(Math.random()*n),done:{},line:null,vR:0,cR:0};
+if(S.miss){const can=m=>!m.need||[...m.need].some(x=>plan.includes(x));const auto=shuf(MISSIONS.filter(m=>m.ck&&can(m))),hon=shuf(MISSIONS.filter(m=>!m.ck));P.forEach((p,i)=>{p.ms=(i%2===0&&auto.length?auto.pop():hon.pop())||auto.pop()||rnd(MISSIONS)})}
+const g=grp();const nth=g.nights+1;
+const intro='الليلة رقم '+ar(nth)+' للشلة دي. '+ar(n)+' وشوش قاعدين حوالين موبايل واحد.'+(G.spy>=0?' وواحد منهم... مش زي ما باين.':'')+(g.last&&g.last.mandas?' آخر مرة '+g.last.mandas+' كان المندس، و'+(g.last.caught?'اتكشف.':'محدش كشفه.'):'');
+scr(head0()+'<div class="stage">'+nar(intro)+''+(G.spy>=0||S.miss?'<p class="sub">قبل ما نبدأ، كل واحد هياخد ظرف في السر.'+(G.spy>=0?' واحد من الظروف دي فيه كلمة «المندس».':'')+'</p><button class="btn wide" id="b">وزّعوا الظروف</button>':'<button class="btn wide" id="b">أول جولة</button>')+'</div>');bindQuit();typeNar();boom();$('b').onclick=()=>G.spy>=0||S.miss?deal(0):nextRound()};
+const deal=i=>{if(i>=G.P.length){scr(head0()+'<div class="stage">'+nar(G.spy>=0?'الظروف اتوزعت. المندس دلوقتي عارف نفسه... وانتوا لأ. يلا نبدأ.':'الظروف اتوزعت. كل واحد معاه سر.')+'<button class="btn wide" id="b">أول جولة</button></div>');bindQuit();typeNar();$('b').onclick=nextRound;return}
+pass(i,'الظروف',()=>{const p=G.P[i],isS=i===G.spy;
+scr(head0()+'<div class="stage"><div class="env'+(isS?' m':'')+'">'+(isS?'<p class="sub">إنت</p><h2>المندس</h2><p>هدفك: تلخبط الشلة وماتتكشفش. هتوصلك أوامر سرية، وكل أمر تنفّذه بنقطتين. لو هربت من المحاكمة في الآخر، تاخد ٦ نقط.</p>':(G.spy>=0?'<p class="sub">إنت</p><h2 style="color:var(--teal)">بريء</h2><p>في واحد مندس بينكم. ركّز في أدلة الراوي.</p>':'<p class="sub">ظرفك</p>'))+(p.ms?'<hr style="border-color:var(--line);width:100%"><p class="sub">مهمتك السرية (+٣):</p><p class="ms">'+esc(p.ms.t)+'</p>':'')+'</div><button class="btn wide" id="ok" disabled>حفظت، اقفل</button><p class="sub" style="text-align:center" id="wt">اقرا كويس...</p></div>');bindQuit();
+let w=3;const t=setInterval(()=>{w--;if(!$('ok')){clearInterval(t);return}if(w<=0){clearInterval(t);$('ok').disabled=false;$('wt').textContent=''}},1000);$('ok').onclick=()=>deal(i+1)})};
 const head0=()=>top('<button class="chip" id="lbB">الترتيب</button><button class="chip" id="quit">إنهاء</button>');
 const head=k=>head0()+'<div class="rnd"><span>جولة '+ar(Math.min(G.r+1,G.plan.length))+' من '+ar(G.plan.length)+(G.mult>1?' <span class="x2">×٢</span>':'')+'</span><span>'+k+'</span></div><div class="prog"><i style="width:'+(G.r/G.plan.length*100)+'%"></i></div>';
-const bindQuit=()=>{const q=$('quit');if(q)q.onclick=()=>modal('تنهوا اللعبة؟','<p>هتتكشف المهمات وتشوفوا ملف الشلة لحد هنا.</p>',[['أيوه',()=>{endGame()}],['لأ',null,1]]);const l=$('lbB');if(l)l.onclick=()=>{const P=G.P.map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts);modal('الترتيب','<div class="lb">'+P.map((p,k)=>'<div><span class="row" style="gap:8px">'+av(p.i)+'<b>'+esc(p.n)+'</b></span><b style="color:var(--gold)">'+ar(p.pts)+'</b></div>').join('')+'</div>')}};
+const bindQuit=()=>{const q=$('quit');if(q)q.onclick=()=>modal('تنهوا الليلة؟','<p>هنروح على '+(G.spy>=0?'المحاكمة و':'')+'ملف الشلة على طول.</p>',[['أيوه',()=>{G.r=G.plan.length;endGame()}],['لأ',null,1]]);const l=$('lbB');if(l)l.onclick=()=>{const P=G.P.map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts);modal('الترتيب','<div class="lb">'+P.map(p=>'<div><span class="row" style="gap:8px">'+av(p.i)+'<b>'+esc(p.n)+'</b></span><b style="color:var(--gold)">'+ar(p.pts)+'</b></div>').join('')+'</div>')}};
 const add=(i,n)=>{G.P[i].pts+=n*G.mult};
-const nextRound=()=>{G.mult=1;G.ev=null;G.mute=-1;if(G.r>=G.plan.length){endGame();return}const m=G.plan[G.r];const q=G.pool[m].pop();if(!q){G.r++;nextRound();return}
-const run=()=>({v:roundV,c:roundC,t:roundT,o:roundO,w:roundW})[m](q);
-if(S.evs&&G.r>0&&Math.random()<.3){const opts=EVENTS.filter(e=>!e.need||e.need===m),ev=rnd(opts);G.ev=ev.id;if(ev.id==='x2')G.mult=2;if(ev.id==='mute')G.mute=Math.floor(Math.random()*G.P.length);
-scr(head('مفاجأة')+'<div class="stage ev"><p class="sub">مفاجأة!</p><div class="big">'+ev.n+'</div>'+(ev.id==='mute'?'<div>'+av(G.mute,'xl')+'</div><h2 style="font-size:34px">'+esc(G.P[G.mute].n)+'</h2>':'')+'<p style="font-size:19px">'+ev.d+'</p><button class="btn gold wide" id="b">تمام</button></div>');bindQuit();boom();$('b').onclick=run}else run()};
-const nxt=()=>{G.r++;G.r%3===0&&G.r<G.plan.length?adBreak(nextRound):nextRound()};
-const done=()=>{if(G.mute>=0)modal('الصامت','<p>'+esc(G.P[G.mute].n)+' اتكلم في الجولة دي؟</p>',[['اتكلم (−١)',()=>{G.P[G.mute].pts--;G.P[G.mute].mute++;nxt()}],['ساكت',nxt,1]]);else nxt()};
-const pass=(i,title,cb)=>{scr((G.r<G.plan.length&&title!=='المهمات السرية'?head(title):head0())+'<div class="stage"><div class="cover">'+av(i,'xl')+'<p class="sub">سلّم الموبايل لـ</p><h2>'+esc(G.P[i].n)+'</h2><p class="sub">ماحدش يبص غيره.</p><button class="btn" id="me">أنا '+esc(G.P[i].n)+'، وريني</button></div></div>');bindQuit();$('me').onclick=()=>{tap();cb()}};
+const pass=(i,title,cb)=>{scr((G.r<G.plan.length&&title!=='الظروف'?head(title):head0())+'<div class="stage"><div class="cover">'+av(i,'xl')+'<p class="sub">سلّم الموبايل لـ</p><h2>'+esc(G.P[i].n)+'</h2><p class="sub">ماحدش يبص غيره.</p><button class="btn" id="me">أنا '+esc(G.P[i].n)+'، وريني</button></div></div>');bindQuit();$('me').onclick=()=>{tap();cb()}};
 const picks=()=>'<div class="picks">'+G.P.map((p,i)=>'<button class="pick" data-i="'+i+'">'+av(i)+'<span>'+esc(p.n)+'</span></button>').join('')+'</div>';
-const onPick=cb=>{let used=false;app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(used)return;used=true;b.classList.add('sel');tap();setTimeout(()=>cb(+b.dataset.i),200)})};
+const onPick=cb=>{let used=false;const t0=Date.now();app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(used)return;used=true;b.classList.add('sel');tap();const dt=(Date.now()-t0)/1e3;setTimeout(()=>cb(+b.dataset.i,dt),200)})};
 const suspense=(cb,txt)=>{let n=3;scr(head('النتيجة')+'<div class="stage"><p class="sub" style="text-align:center;font-size:19px">'+(txt||'')+'</p><div class="drum" id="dr">٣</div></div>');bindQuit();beat();const t=setInterval(()=>{n--;if(!$('dr')){clearInterval(t);return}if(n<=0){clearInterval(t);cb()}else{$('dr').textContent=ar(n);beat()}},reduce?300:850)};
 const spotlight=(win,cb,txt)=>{scr(head('النتيجة')+'<div class="stage"><p class="sub" style="text-align:center;font-size:19px">'+(txt||'')+'</p><div class="spot">'+G.P.map((p,i)=>'<div data-s="'+i+'">'+av(i,'lg')+'<span>'+esc(p.n)+'</span></div>').join('')+'</div></div>');bindQuit();
 const els=[...app.querySelectorAll('[data-s]')],n=els.length;if(reduce){els[win].classList.add('win');setTimeout(cb,700);return}
-let k=Math.floor(Math.random()*n),steps=n*2+((win-k+n)%n)+n,dl=70;const go=()=>{els.forEach(e=>e.classList.remove('on'));if(steps<=0){els[win].classList.add('win');boom();setTimeout(cb,1300);return}k=(k+1)%n;els[k].classList.add('on');snd(300+k*40,.05,.04);steps--;dl*=steps<n?1.28:1.04;setTimeout(go,dl)};go()};
+let k=Math.floor(Math.random()*n),steps=n*2+((win-k+n)%n)+n,dl=70;const go=()=>{if(!els[0].isConnected)return;els.forEach(e=>e.classList.remove('on'));if(steps<=0){els[win].classList.add('win');boom();setTimeout(cb,1300);return}k=(k+1)%n;els[k].classList.add('on');snd(300+k*40,.05,.04);steps--;dl*=steps<n?1.28:1.04;setTimeout(go,dl)};go()};
+const nextBtn=(lbl)=>'<button class="btn wide" id="nx">'+(lbl||'الجولة الجاية')+'</button>';
+const finish=(html,k)=>{scr(head(k)+'<div class="stage">'+nar(comment())+html+nextBtn()+'</div>');bindQuit();typeNar();$('nx').onclick=done};
 
-/* مين فينا؟ */
-const roundV=q=>{const votes=[],preds=[];
-scr(head('مين فينا؟')+'<div class="stage"><div class="qcard"><div class="k">السؤال</div><h2>'+esc(q)+'</h2></div><p class="sub">كل واحد هيصوّت في السر، وبعدها يتوقّع: الشلة كلها هتختار مين؟'+(G.ev==='open'?' <b style="color:var(--gold)">والمرة دي التصويت هيتكشف.</b>':'')+'</p><button class="btn wide" id="b">يلا نصوّت</button></div>');bindQuit();
+/* تعليقات الراوي */
+const comment=()=>{const c=[],L=G.line||{};G.line=null;
+if(L.fast)c.push(L.fast);if(L.self)c.push('فيه حد صوّت لنفسه الجولة دي. ومش هقول مين... لسه.');if(L.again)c.push(L.again);if(L.order)c.push('الأمر اللي بعته اتنفذ. حد فيكم بيحرّككم من غير ما تحسوا.');
+const ld=G.P.map((p,i)=>i).sort((a,b)=>G.P[b].pts-G.P[a].pts)[0];if(G.P[ld].pts>=4&&Math.random()<.3)c.push(G.P[ld].n+' في الصدارة. والصدارة الليلة دي... خطر.');
+if(!c.length||Math.random()<.2)c.push(rnd(OMEN));return c[0]};
+
+/* ---------- الجولات ---------- */
+const nextRound=()=>{G.mult=1;G.ev=null;G.mute=-1;if(G.r>=G.plan.length){endGame();return}
+if(G.spy>=0&&G.r>0&&G.r%3===0&&!G.done['m'+G.r]){G.done['m'+G.r]=1;message();return}
+const m=G.plan[G.r];const q=G.pool[m].pop();if(!q){G.r++;nextRound();return}
+const run=()=>({v:roundV,c:roundC,t:roundT,o:roundO,w:roundW,l:roundL})[m](q);
+if(S.evs&&G.r>0&&Math.random()<.28){const opts=EVENTS.filter(e=>!e.need||e.need===m),ev=rnd(opts);G.ev=ev.id;if(ev.id==='x2')G.mult=2;if(ev.id==='mute')G.mute=Math.floor(Math.random()*G.P.length);
+scr(head('مفاجأة')+'<div class="stage ev"><p class="sub">مفاجأة!</p><div class="big">'+ev.n+'</div>'+(ev.id==='mute'?'<div>'+av(G.mute,'xl')+'</div><h2 style="font-size:34px">'+esc(G.P[G.mute].n)+'</h2>':'')+'<p style="font-size:19px">'+ev.d+'</p><button class="btn gold wide" id="b">تمام</button></div>');bindQuit();boom();$('b').onclick=run}else run()};
+const nxt=()=>{G.r++;G.r%3===0&&G.r<G.plan.length?adBreak(nextRound):nextRound()};
+const done=()=>{if(G.mute>=0)modal('الصامت','<p>'+esc(G.P[G.mute].n)+' اتكلم في الجولة دي؟</p>',[['اتكلم (−١)',()=>{G.P[G.mute].pts--;G.P[G.mute].mute++;nxt()}],['ساكت',nxt,1]]);else nxt()};
+
+/* رسالة المندس + الأدلة */
+const makeOrder=()=>{const left=G.plan.slice(G.r),others=G.P.map((p,i)=>i).filter(i=>i!==G.spy),t=rnd(others),o=[];
+if(left.includes('v'))o.push({k:'top',t:t,x:'خلّي الشلة تختار «'+G.P[t].n+'» في أول جولة «مين فينا؟» جاية. اتكلم عنه، لمّح، اعمل اللي تقدر عليه.'});
+if(left.includes('t'))o.push({k:'tr',x:'في أول جولة «الخاين» جاية، اتهم حد بريء وخلّي الشلة تصدّقك.'});
+if(left.includes('o'))o.push({k:'odd',x:'في أول جولة «السؤال التاني» جاية، خلّي الشلة تختار غلط.'});
+return o.length?rnd(o):{k:'none',x:'اقعد هادي الجولات الجاية. الهدوء بيحميك.'}};
+const makeClue=()=>{const P=G.P,s=G.spy,C=[];const others=P.filter((p,i)=>i!==s);const amb=f=>others.filter(f).length;
+const sl=[...new Set([...P[s].n.replace(/\s/g,'')])].filter(ch=>'اأإآويى'.indexOf(ch)<0&&others.some(p=>p.n.includes(ch)));if(sl.length)C.push(['l'+sl[0],'اسم المندس فيه حرف «'+sl[0]+'».',1]);
+if(G.vR){if(P[s].topV>0)C.push(['top','الشلة اختارت المندس في «مين فينا؟» قبل كده.',amb(p=>p.topV>0)]);else C.push(['ntop','الشلة عمرها ما اختارت المندس في «مين فينا؟».',amb(p=>!p.topV)]);
+if(P[s].selfV>0)C.push(['self','المندس صوّت لنفسه مرة على الأقل.',amb(p=>p.selfV>0)]);C.push(['pred','المندس توقّع صح '+ar(P[s].pred)+' '+(P[s].pred===1?'مرة':'مرات')+'.',amb(p=>p.pred===P[s].pred)])}
+if(G.cR){if(P[s].yes>0)C.push(['yes','المندس قال «آه» في اعتراف واحد على الأقل.',amb(p=>p.yes>0)]);else C.push(['no','المندس قال «لأ» في كل الاعترافات.',amb(p=>!p.yes)])}
+const len=P[s].n.length;C.push(['len','اسم المندس '+(len>4?'أطول من':len<4?'أقصر من':'فيه بالظبط')+' ٤ حروف.',amb(p=>len>4?p.n.length>4:len<4?p.n.length<4:p.n.length===4)]);
+const ok=C.filter(c=>!G.usedC[c[0]]&&c[2]>0);const pick=(ok.length?ok:C.filter(c=>!G.usedC[c[0]])).sort((a,b)=>b[2]-a[2])[0];if(!pick)return null;G.usedC[pick[0]]=1;return pick[1]};
+const message=()=>{const o=makeOrder();G.order={...o,ok:false};
+scr(head('رسالة')+'<div class="stage">'+nar('وصلت رسالة. لواحد فيكم بس. كل واحد هياخد الموبايل ويقرا... علشان محدش يعرف مين.')+'<button class="btn wide" id="b">لفّوا الموبايل</button></div>');bindQuit();typeNar();beat();
+const turn=i=>{if(i>=G.P.length){clue();return}pass(i,'رسالة',()=>{const isS=i===G.spy;
+scr(head('رسالة')+'<div class="stage"><div class="env'+(isS?' m':'')+'">'+(isS?'<p class="sub">أمر للمندس</p><p class="ms" style="color:var(--card);font-size:20px">'+esc(o.x)+'</p><p class="sub">لو نفّذته: +٢</p>':'<p class="sub">رسالة ليك</p><p class="ms" style="font-size:20px">مفيش حاجة ليك المرة دي. اعمل نفسك بتقرا... وبص على وشوشهم وهم بيقروا.</p>')+'</div><button class="btn wide" id="ok" disabled>اقفل</button></div>');bindQuit();
+let w=4;const t=setInterval(()=>{w--;if(!$('ok')){clearInterval(t);return}if(w<=0){clearInterval(t);$('ok').disabled=false}},1000);$('ok').onclick=()=>turn(i+1)})};
+const clue=()=>{const c=makeClue();if(c)G.clues.push(c);scr(head('دليل')+'<div class="stage">'+nar(c?'خدوا دي مني ببلاش: '+c:'المندس شاطر. ماسابش أثر لحد دلوقتي.')+(G.clues.length>1?'<div class="clues">'+G.clues.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>':'')+'<button class="btn wide" id="nx">نكمّل</button></div>');bindQuit();typeNar();boom();$('nx').onclick=nextRound};
+$('b').onclick=()=>turn(0)};
+
+/* مين فينا؟ + الرهان */
+const roundV=q=>{const votes=[],preds=[],bets=[],times=[];G.vR++;
+scr(head('مين فينا؟')+'<div class="stage"><div class="qcard"><div class="k">السؤال</div><h2>'+esc(q)+'</h2></div><p class="sub">صوّت في السر، وبعدها اتوقّع الشلة كلها هتختار مين، وراهن.'+(G.ev==='open'?' <b style="color:var(--gold)">والمرة دي التصويت هيتكشف.</b>':'')+'</p><button class="btn wide" id="b">يلا نصوّت</button></div>');bindQuit();
 const turn=i=>{if(i>=G.P.length){result();return}pass(i,'مين فينا؟',()=>{
 scr(head('صوت '+G.P[i].n)+'<div class="stage"><div class="qcard sm"><h2>'+esc(q)+'</h2></div><p class="sub">صوتك لمين؟</p>'+picks()+'</div>');bindQuit();
-onPick(v=>{votes[i]=v;if(v===i)G.P[i].selfV++;
-scr(head('توقّع '+G.P[i].n)+'<div class="stage"><div class="qcard dark sm"><h2>والشلة كلها... هتختار مين؟</h2></div><p class="sub">لو توقّعك صح، بتاخد نقطة.</p>'+picks()+'</div>');bindQuit();
-onPick(p=>{preds[i]=p;turn(i+1)})})})};
-const result=()=>suspense(()=>{const cnt=G.P.map(()=>0);votes.forEach(v=>cnt[v]++);const mx=Math.max(...cnt),tops=cnt.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
-tops.forEach(t=>G.P[t].topV++);cnt.forEach((c,i)=>G.P[i].recv+=c);const right=[];preds.forEach((p,i)=>{if(tops.includes(p)){add(i,1);G.P[i].pred++;right.push(i)}});
+onPick((v,dt)=>{votes[i]=v;times[i]=dt;if(v===i)G.P[i].selfV++;let bet=1;
+scr(head('توقّع '+G.P[i].n)+'<div class="stage"><div class="qcard dark sm"><h2>والشلة كلها... هتختار مين؟</h2></div><p class="sub">راهن بكام؟ لو صح تكسبهم، ولو غلط تخسرهم.</p><div class="bets">'+[1,2,3].map(b=>'<button data-b="'+b+'"'+(b===1?' class="on"':'')+'>'+ar(b)+'</button>').join('')+'</div>'+picks()+'</div>');bindQuit();
+app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bet=+b.dataset.b;app.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===b));tap()});
+onPick(p=>{preds[i]=p;bets[i]=bet;turn(i+1)})})})};
+const result=()=>suspense(()=>{const cnt=G.P.map(()=>0);votes.forEach((v,i)=>{cnt[v]++;const k=i+'>'+v;if(v!==i)G.pairs[k]=(G.pairs[k]||0)+1});const mx=Math.max(...cnt),tops=cnt.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
+tops.forEach(t=>G.P[t].topV++);cnt.forEach((c,i)=>G.P[i].recv+=c);const res=[];
+preds.forEach((p,i)=>{if(tops.includes(p)){add(i,bets[i]);G.P[i].pred++;if(bets[i]===3)G.P[i].bigBet++;res.push('<b style="color:var(--teal)">'+esc(G.P[i].n)+' +'+ar(bets[i]*G.mult)+'</b>')}else{G.P[i].pts-=bets[i];res.push('<span style="color:#ff8a75">'+esc(G.P[i].n)+' −'+ar(bets[i])+'</span>')}});
+const fi=times.indexOf(Math.min(...times));G.P[fi].fast=Math.min(G.P[fi].fast,times[fi]);G.line={};if(times[fi]<3)G.line.fast=G.P[fi].n+' صوّت في '+ar(Math.max(1,Math.round(times[fi])))+' ثانية. يا ترى كان عارف الإجابة قبل السؤال؟';
+if(votes.some((v,i)=>v===i))G.line.self=1;if(tops.includes(G.lastTop))G.line.again=G.P[G.lastTop].n+' للمرة التانية ورا بعض. الشلة مش بتنسى.';G.lastTop=tops[0];
+if(G.order&&G.order.k==='top'&&!G.order.ok&&!G.order.used){G.order.used=1;if(tops.includes(G.order.t)){G.order.ok=1;G.P[G.spy].pts+=2;G.line.order=1}}
 spotlight(tops[0],()=>{const order=G.P.map((p,i)=>i).sort((a,b)=>cnt[b]-cnt[a]);
-scr(head('النتيجة')+'<div class="stage"><div class="qcard sm" style="padding:14px 18px"><h2>'+esc(q)+'</h2></div><div class="stamp">'+tops.map(t=>esc(G.P[t].n)).join(' و ')+'</div><div class="bars">'+order.map(i=>'<div class="bar'+(tops.includes(i)?' top':'')+'">'+av(i)+'<span class="n">'+esc(G.P[i].n)+'</span><div class="tr"><div class="f" data-w="'+(cnt[i]/G.P.length*100)+'">'+(cnt[i]?ar(cnt[i]):'')+'</div></div></div>').join('')+'</div>'+
+finish('<div class="qcard sm" style="padding:14px 18px"><h2>'+esc(q)+'</h2></div><div class="stamp">'+tops.map(t=>esc(G.P[t].n)).join(' و ')+'</div><div class="bars">'+order.map(i=>'<div class="bar'+(tops.includes(i)?' top':'')+'">'+av(i)+'<span class="n">'+esc(G.P[i].n)+'</span><div class="tr"><div class="f" data-w="'+(cnt[i]/G.P.length*100)+'">'+(cnt[i]?ar(cnt[i]):'')+'</div></div></div>').join('')+'</div>'+
 (G.ev==='open'?'<div class="vlist">'+votes.map((v,i)=>'<div><span>'+esc(G.P[i].n)+'</span><span>صوّت لـ <b>'+esc(G.P[v].n)+'</b></span></div>').join('')+'</div>':'')+
-'<div class="verdict"><p><b style="color:var(--gold)">الحكم على '+esc(G.P[tops[0]].n)+':</b> '+rnd(DARES)+'</p><p class="sub">'+(right.length?'توقّعوا صح (+'+ar(G.mult)+'): '+right.map(i=>esc(G.P[i].n)).join('، '):'محدش توقّع صح. الشلة دي مش عارفة نفسها.')+'</p></div><button class="btn wide" id="nx">الجولة الجاية</button></div>');bindQuit();
-requestAnimationFrame(()=>setTimeout(()=>app.querySelectorAll('.f').forEach(f=>f.style.width=Math.max(+f.dataset.w,4)+'%'),60));$('nx').onclick=done},'الشلة اختارت...')},'الأصوات بتتعد...');
+'<div class="verdict"><p><b style="color:var(--gold)">الحكم على '+esc(G.P[tops[0]].n)+':</b> '+rnd(DARES)+'</p><p style="font-size:15px">الرهانات: '+res.join(' · ')+'</p></div>','النتيجة');
+requestAnimationFrame(()=>setTimeout(()=>app.querySelectorAll('.f').forEach(f=>f.style.width=Math.max(+f.dataset.w,4)+'%'),60))},'الشلة اختارت...')},'الأصوات بتتعد...');
 $('b').onclick=()=>turn(0)};
 
 /* اعترافات */
-const roundC=q=>{let yes=0;scr(head('اعترافات')+'<div class="stage"><div class="qcard dark"><div class="k">اعتراف في السر</div><h2>'+esc(q)+'</h2></div><p class="sub">كل واحد هيجاوب آه أو لأ في السر. محدش هيعرف مين قال إيه... العدد بس.</p><button class="btn wide" id="b">ابدأوا</button></div>');bindQuit();
-const turn=i=>{if(i>=G.P.length){suspense(show,'كام واحد قال آه؟');return}pass(i,'اعترافات',()=>{scr(head('اعتراف '+G.P[i].n)+'<div class="stage"><div class="qcard dark"><h2 style="font-size:clamp(24px,7vw,34px)">'+esc(q)+'</h2></div><div class="yn"><button class="yes" id="y">آه</button><button class="no" id="n">لأ</button></div><p class="sub" style="text-align:center">إجابتك مش بتتحفظ في أي حتة.</p></div>');bindQuit();
-$('y').onclick=()=>{yes++;G.P[i].yes++;tap();turn(i+1)};$('n').onclick=()=>{tap();turn(i+1)}})};
-const show=()=>{boom();scr(head('اعترافات')+'<div class="stage"><div class="qcard dark sm" style="padding:14px 18px"><h2>'+esc(q)+'</h2></div><div class="count">'+ar(yes)+'</div><p style="text-align:center;font-size:20px;margin:0">من '+ar(G.P.length)+' قالوا <b style="color:var(--hot)">آه</b></p><div class="verdict"><p>'+(yes===0?'ولا واحد؟ يا إما الشلة دي ملايكة... يا إما فيه حد كدب دلوقتي.':yes===G.P.length?'كلكم؟! طب محدش يزعل من حد.':'بصّوا لبعض كويس. '+(yes===1?'واحد بس.':ar(yes)+' منكم.')+' مين؟')+'</p></div><button class="btn wide" id="nx">الجولة الجاية</button></div>');bindQuit();$('nx').onclick=done};
+const roundC=q=>{let yes=0;G.cR++;scr(head('اعترافات')+'<div class="stage"><div class="qcard dark"><div class="k">اعتراف في السر</div><h2>'+esc(q)+'</h2></div><p class="sub">آه أو لأ في السر. العدد بس اللي هيبان.</p><button class="btn wide" id="b">ابدأوا</button></div>');bindQuit();
+const turn=i=>{if(i>=G.P.length){suspense(show,'كام واحد قال آه؟');return}pass(i,'اعترافات',()=>{scr(head('اعتراف '+G.P[i].n)+'<div class="stage"><div class="qcard dark"><h2 style="font-size:clamp(24px,7vw,34px)">'+esc(q)+'</h2></div><div class="yn"><button class="yes" id="y">آه</button><button class="no" id="n">لأ</button></div><p class="sub" style="text-align:center">إجابتك مش بتتحفظ في أي حتة... إلا عند الراوي.</p></div>');bindQuit();
+$('y').onclick=()=>{yes++;G.P[i].yes++;tap();turn(i+1)};$('n').onclick=()=>{G.P[i].no++;tap();turn(i+1)}})};
+const show=()=>{boom();finish('<div class="qcard dark sm" style="padding:14px 18px"><h2>'+esc(q)+'</h2></div><div class="count">'+ar(yes)+'</div><p style="text-align:center;font-size:20px;margin:0">من '+ar(G.P.length)+' قالوا <b style="color:var(--hot)">آه</b></p><div class="verdict"><p>'+(yes===0?'ولا واحد؟ يا إما الشلة دي ملايكة... يا إما فيه حد كدب دلوقتي.':yes===G.P.length?'كلكم؟! طب محدش يزعل من حد.':'بصّوا لبعض كويس. '+(yes===1?'واحد بس.':ar(yes)+' منكم.')+' مين؟')+'</p></div>','اعترافات')};
 $('b').onclick=()=>turn(0)};
 
-/* الخاين */
-const roundT=([cat,word,ws])=>{const tr=Math.floor(Math.random()*G.P.length);
-scr(head('الخاين')+'<div class="stage"><div class="qcard"><div class="k">الخاين</div><h2>كلكم هتاخدوا نفس الكلمة... إلا واحد.</h2></div><p class="sub">كل واحد يبص على كارته في السر. الخاين مش هيعرف الكلمة، بس هيعرف نوعها.</p><button class="btn wide" id="b">وزّعوا الكروت</button></div>');bindQuit();
-const turn=i=>{if(i>=G.P.length){talk();return}pass(i,'الخاين',()=>{const isT=i===tr;
-scr(head('كارت '+G.P[i].n)+'<div class="stage"><div class="role" id="rl" role="button" tabindex="0" aria-label="اقلب الكارت"><div class="in"><div class="f1">اقلب الكارت</div><div class="f2'+(isT?' tr':'')+'">'+(isT?'<span>إنت</span><b>الخاين</b><span>النوع: '+esc(cat)+'. اندمج.</span>':'<span>الكلمة</span><b>'+esc(word)+'</b><span>النوع: '+esc(cat)+'</span>')+'</div></div></div><button class="btn wide" id="ok">حفظت، اقفل</button></div>');bindQuit();
+/* الخاين: كلمة قريبة */
+const roundT=([cat,word,ws])=>{const tr=Math.floor(Math.random()*G.P.length),decoy=rnd(ws.filter(w=>w!==word));
+scr(head('الخاين')+'<div class="stage"><div class="qcard"><div class="k">الخاين</div><h2>كلكم معاكم نفس الكلمة... إلا واحد معاه كلمة قريبة.</h2></div><p class="sub">والخاين نفسه ممكن مايعرفش إنه هو. كل واحد يوصف كلمته من غير ما يفضحها، وخلّوا بالكم من أي وصف مش راكب.</p><button class="btn wide" id="b">وزّعوا الكروت</button></div>');bindQuit();
+const turn=i=>{if(i>=G.P.length){talk();return}pass(i,'الخاين',()=>{const w=i===tr?decoy:word;
+scr(head('كارت '+G.P[i].n)+'<div class="stage"><div class="role" id="rl" role="button" tabindex="0" aria-label="اقلب الكارت"><div class="in"><div class="f1">اقلب الكارت</div><div class="f2"><span>كلمتك</span><b>'+esc(w)+'</b><span>النوع: '+esc(cat)+'</span></div></div></div><button class="btn wide" id="ok">حفظت، اقفل</button></div>');bindQuit();
 $('rl').onclick=()=>{$('rl').classList.toggle('flip');tap()};$('ok').onclick=()=>turn(i+1)})};
-const talk=()=>{let s=120;const start=Math.floor(Math.random()*G.P.length);
-scr(head('الخاين')+'<div class="stage"><p class="sub" style="text-align:center">كل واحد يقول كلمة واحدة توصف الحاجة من غير ما يفضحها. لفّتين.</p><div class="row" style="justify-content:center">'+av(start)+'<b>يبدأ: '+esc(G.P[start].n)+'</b></div><div class="timer" id="tm"></div><button class="btn wide" id="vt">خلاص، مين الخاين؟</button></div>');bindQuit();
+const talk=()=>{let s=150;const start=Math.floor(Math.random()*G.P.length);
+scr(head('الخاين')+'<div class="stage"><p class="sub" style="text-align:center">كل واحد يقول كلمة واحدة توصف كلمته. لفّتين.</p><div class="row" style="justify-content:center">'+av(start)+'<b>يبدأ: '+esc(G.P[start].n)+'</b></div><div class="timer" id="tm"></div><button class="btn wide" id="vt">مين الخاين؟</button></div>');bindQuit();
 const f=()=>{const e=$('tm');if(!e){clearInterval(iv);return}e.textContent=ar(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));e.classList.toggle('low',s<=15);if(s<=15&&s>0)snd(880,.05,.03);if(s<=0){clearInterval(iv);boom()}s--};const iv=setInterval(f,1000);f();
 $('vt').onclick=()=>{clearInterval(iv);vote()}};
-const vote=()=>{scr(head('الخاين')+'<div class="stage"><div class="qcard dark sm"><h2>اتفقوا مع بعض: مين الخاين؟</h2></div>'+picks()+'</div>');bindQuit();
+const vote=()=>{scr(head('الخاين')+'<div class="stage"><div class="qcard dark sm"><h2>اتفقوا: مين اللي كلمته مختلفة؟</h2></div>'+picks()+'</div>');bindQuit();
 onPick(s=>suspense(()=>spotlight(tr,()=>{const ok=s===tr,T=G.P[tr];
+if(G.order&&G.order.k==='tr'&&!G.order.used){G.order.used=1;if(s!==tr&&s!==G.spy){G.order.ok=1;G.P[G.spy].pts+=2;G.line={order:1}}}
 if(ok){T.trC++;G.P.forEach((p,i)=>{if(i!==tr){add(i,1);p.catchR++}});
-const opts=shuf([word,...shuf(ws.filter(w=>w!==word)).slice(0,3)]);
-scr(head('الخاين')+'<div class="stage"><div class="stamp">اتكشف</div><p style="text-align:center;font-size:20px;margin:0"><b>'+esc(T.n)+'</b> كان الخاين. بس عنده فرصة أخيرة: لو خمّن الكلمة ياخد نقطتين.</p><div class="picks">'+opts.map(o=>'<button class="pick" style="justify-content:center" data-w="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div></div>');bindQuit();
+const opts=shuf([word,...shuf(ws.filter(w=>w!==word&&w!==decoy)).slice(0,3)]);
+scr(head('الخاين')+'<div class="stage"><div class="stamp">اتكشف</div><p style="text-align:center;font-size:19px;margin:0"><b>'+esc(T.n)+'</b>، كلمتك كانت «'+esc(decoy)+'»... والباقي معاهم كلمة تانية. خمّنها وخد نقطتين.</p><div class="picks">'+opts.map(o=>'<button class="pick" style="justify-content:center" data-w="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div></div>');bindQuit();
 app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const g=b.dataset.w===word;if(g){add(tr,2);T.trW++}boom();
-scr(head('الخاين')+'<div class="stage"><div class="stamp">'+(g?'هرب!':'اتمسك')+'</div><div class="verdict"><p>الكلمة كانت: <b style="color:var(--gold)">'+esc(word)+'</b></p><p>'+(g?esc(T.n)+' اتكشف، بس خمّن الكلمة صح وهرب بنقطتين.':'كل اللي مسكوه خدوا نقطة.')+'</p></div><button class="btn wide" id="nx">الجولة الجاية</button></div>');bindQuit();$('nx').onclick=done})}
-else{add(tr,2);T.trW++;scr(head('الخاين')+'<div class="stage"><div class="stamp">غلط</div><div class="verdict"><p>'+esc(G.P[s].n)+' كان بريء. الخاين الحقيقي كان <b style="color:var(--hot)">'+esc(T.n)+'</b>، وخد نقطتين.</p><p>الكلمة: <b style="color:var(--gold)">'+esc(word)+'</b></p></div><button class="btn wide" id="nx">الجولة الجاية</button></div>');bindQuit();$('nx').onclick=done}},'الخاين الحقيقي...'),'هنشوف...'))};
+finish('<div class="stamp">'+(g?'هرب!':'اتمسك')+'</div><div class="verdict"><p>كلمة الشلة: <b style="color:var(--gold)">'+esc(word)+'</b> — كلمة الخاين: <b style="color:var(--hot)">'+esc(decoy)+'</b></p><p>'+(g?esc(T.n)+' خمّن الكلمة وهرب بنقطتين.':'كل اللي مسكوه خدوا نقطة.')+'</p></div>','الخاين')})}
+else{add(tr,2);T.trW++;finish('<div class="stamp">غلط</div><div class="verdict"><p>'+esc(G.P[s].n)+' كان بريء. الخاين كان <b style="color:var(--hot)">'+esc(T.n)+'</b> وكلمته «'+esc(decoy)+'». خد نقطتين.</p><p>كلمة الشلة: <b style="color:var(--gold)">'+esc(word)+'</b></p></div>','الخاين')}},'الخاين الحقيقي...'),'هنشوف...'))};
 $('b').onclick=()=>turn(0)};
 
 /* السؤال التاني */
 const roundO=([qa,qb])=>{const odd=Math.floor(Math.random()*G.P.length),votes=[];
-scr(head('السؤال التاني')+'<div class="stage"><div class="qcard"><div class="k">السؤال التاني</div><h2>كلكم هتجاوبوا على سؤال واحد... إلا واحد.</h2></div><p class="sub">كل واحد هيشوف سؤاله في السر ويختار حد. واللي جاله السؤال التاني مش هيعرف إنه هو! وبعدين التصويت هيتكشف، ولازم تعرفوه.</p><button class="btn wide" id="b">ابدأوا</button></div>');bindQuit();
+scr(head('السؤال التاني')+'<div class="stage"><div class="qcard"><div class="k">السؤال التاني</div><h2>كلكم هتجاوبوا على سؤال واحد... إلا واحد.</h2></div><p class="sub">واللي جاله السؤال التاني مش هيعرف إنه هو. التصويت هيتكشف، ولازم تعرفوه.</p><button class="btn wide" id="b">ابدأوا</button></div>');bindQuit();
 const turn=i=>{if(i>=G.P.length){show();return}pass(i,'السؤال التاني',()=>{const q=i===odd?qb:qa;
-scr(head('سؤال '+G.P[i].n)+'<div class="stage"><div class="qcard"><h2 style="font-size:clamp(24px,7vw,34px)">'+esc(q)+'</h2></div>'+picks()+'</div>');bindQuit();onPick(v=>{votes[i]=v;turn(i+1)})})};
-const show=()=>{scr(head('السؤال التاني')+'<div class="stage"><div class="qcard sm" style="padding:14px 18px"><div class="k">السؤال اللي جه لمعظمكم</div><h2>'+esc(qa)+'</h2></div><div class="vlist">'+votes.map((v,i)=>'<div><span class="row" style="gap:8px">'+av(i)+esc(G.P[i].n)+'</span><span>اختار <b>'+esc(G.P[v].n)+'</b></span></div>').join('')+'</div><p class="sub">مين فيكم اختياره غريب؟ اتناقشوا، وبعدين اختاروا.</p><button class="btn wide" id="vt">نختار</button></div>');bindQuit();
+scr(head('سؤال '+G.P[i].n)+'<div class="stage"><div class="qcard"><h2 style="font-size:clamp(24px,7vw,34px)">'+esc(q)+'</h2></div>'+picks()+'</div>');bindQuit();onPick(v=>{votes[i]=v;if(v!==i){const k=i+'>'+v;G.pairs[k]=(G.pairs[k]||0)+1}turn(i+1)})})};
+const show=()=>{scr(head('السؤال التاني')+'<div class="stage"><div class="qcard sm" style="padding:14px 18px"><div class="k">السؤال اللي جه لمعظمكم</div><h2>'+esc(qa)+'</h2></div><div class="vlist">'+votes.map((v,i)=>'<div><span class="row" style="gap:8px">'+av(i)+esc(G.P[i].n)+'</span><span>اختار <b>'+esc(G.P[v].n)+'</b></span></div>').join('')+'</div><p class="sub">مين اختياره غريب؟ اتناقشوا.</p><button class="btn wide" id="vt">نختار</button></div>');bindQuit();
 $('vt').onclick=()=>{scr(head('السؤال التاني')+'<div class="stage"><div class="qcard dark sm"><h2>مين اللي جاله السؤال التاني؟</h2></div>'+picks()+'</div>');bindQuit();
 onPick(s=>suspense(()=>spotlight(odd,()=>{const ok=s===odd,O=G.P[odd];if(ok){O.oddC++;G.P.forEach((p,i)=>{if(i!==odd){add(i,1);p.catchR++}})}else{add(odd,2);O.oddW++}
-scr(head('السؤال التاني')+'<div class="stage"><div class="stamp">'+(ok?'اتكشف':'غلط')+'</div><div class="verdict"><p><b style="color:var(--hot)">'+esc(O.n)+'</b> كان بيجاوب على:</p><p style="font-size:20px">«'+esc(qb)+'»</p><p>واختار: <b style="color:var(--gold)">'+esc(G.P[votes[odd]].n)+'</b></p><p class="sub">'+(ok?'كلكم خدتوا نقطة.':esc(O.n)+' خد نقطتين علشان محدش كشفه.')+'</p></div><button class="btn wide" id="nx">الجولة الجاية</button></div>');bindQuit();$('nx').onclick=done},'السؤال التاني كان مع...'),'هنشوف...'))}};
+if(G.order&&G.order.k==='odd'&&!G.order.used){G.order.used=1;if(!ok){G.order.ok=1;G.P[G.spy].pts+=2;G.line={order:1}}}
+finish('<div class="stamp">'+(ok?'اتكشف':'غلط')+'</div><div class="verdict"><p><b style="color:var(--hot)">'+esc(O.n)+'</b> كان بيجاوب على: «'+esc(qb)+'»</p><p>واختار: <b style="color:var(--gold)">'+esc(G.P[votes[odd]].n)+'</b></p><p class="sub">'+(ok?'كلكم خدتوا نقطة.':esc(O.n)+' خد نقطتين.')+'</p></div>','السؤال التاني')},'السؤال التاني كان مع...'),'هنشوف...'))}};
 $('b').onclick=()=>turn(0)};
 
 /* مين كتب ده؟ */
 const roundW=q=>{const ans=[];
-scr(head('مين كتب ده؟')+'<div class="stage"><div class="qcard"><div class="k">مين كتب ده؟</div><h2>'+esc(q)+'</h2></div><p class="sub">كل واحد هيكتب إجابته في السر. بعدين الإجابات هتظهر واحدة واحدة من غير أسامي، وانتوا تخمّنوا صاحبها. لو محدش عرفك، بتاخد نقطة.</p><button class="btn wide" id="b">ابدأوا</button></div>');bindQuit();
-const turn=i=>{if(i>=G.P.length){guess(shuf(ans.map((a,j)=>[j,a]).filter(x=>x[1])),0);return}pass(i,'مين كتب ده؟',()=>{
-scr(head('إجابة '+G.P[i].n)+'<div class="stage"><div class="qcard sm"><h2>'+esc(q)+'</h2></div><textarea class="ta" id="ta" maxlength="70" placeholder="اكتب هنا... غيّر أسلوبك لو عايز تتوه الشلة" aria-label="إجابتك"></textarea><button class="btn wide" id="ok">خلاص، اقفل</button></div>');bindQuit();
+scr(head('مين كتب ده؟')+'<div class="stage"><div class="qcard"><div class="k">مين كتب ده؟</div><h2>'+esc(q)+'</h2></div><p class="sub">كل واحد يكتب في السر. الإجابات هتظهر من غير أسامي. لو محدش عرفك، بتاخد نقطة.</p><button class="btn wide" id="b">ابدأوا</button></div>');bindQuit();
+const turn=i=>{if(i>=G.P.length){guess(shuf(ans.map((a,j)=>[j,a])),0);return}pass(i,'مين كتب ده؟',()=>{
+scr(head('إجابة '+G.P[i].n)+'<div class="stage"><div class="qcard sm"><h2>'+esc(q)+'</h2></div><textarea class="ta" id="ta" maxlength="70" placeholder="اكتب هنا... غيّر أسلوبك لو عايز تتوّه الشلة" aria-label="إجابتك"></textarea><button class="btn wide" id="ok">خلاص، اقفل</button></div>');bindQuit();
 const ta=$('ta');ta.focus();$('ok').onclick=()=>{const v=ta.value.trim();if(!v){toast('اكتب حاجة الأول');return}ans[i]=v;turn(i+1)}})};
-const guess=(L,k)=>{if(k>=L.length){done();return}const[au,a]=L[k];
-scr(head('مين كتب ده؟')+'<div class="stage"><p class="sub" style="text-align:center">إجابة '+ar(k+1)+' من '+ar(L.length)+'</p><div class="ans">«'+esc(a)+'»</div><p class="sub">مين كتب ده؟ اتفقوا مع بعض.</p>'+picks()+'</div>');bindQuit();
+const guess=(L,k)=>{if(k>=L.length){scr(head('مين كتب ده؟')+'<div class="stage">'+nar(comment())+nextBtn()+'</div>');bindQuit();typeNar();$('nx').onclick=done;return}const[au,a]=L[k];
+scr(head('مين كتب ده؟')+'<div class="stage"><p class="sub" style="text-align:center">إجابة '+ar(k+1)+' من '+ar(L.length)+'</p><div class="ans">«'+esc(a)+'»</div><p class="sub">مين كتب ده؟ اتفقوا.</p>'+picks()+'</div>');bindQuit();
 onPick(s=>spotlight(au,()=>{const ok=s===au;if(ok){G.P.forEach((p,i)=>{if(i!==au)add(i,1)});G.P[au].guessed++}else{add(au,1);G.P[au].fool++}
-scr(head('مين كتب ده؟')+'<div class="stage"><div class="ans">«'+esc(a)+'»</div><div class="stamp">'+esc(G.P[au].n)+'</div><p style="text-align:center;margin:0">'+(ok?'كشفتوه. كله خد نقطة.':'توّه الشلة وخد نقطة.')+'</p><button class="btn wide" id="nx">'+(k+1<L.length?'الإجابة الجاية':'الجولة الجاية')+'</button></div>');bindQuit();$('nx').onclick=()=>guess(L,k+1)},'اللي كتبها...'))};
+scr(head('مين كتب ده؟')+'<div class="stage"><div class="ans">«'+esc(a)+'»</div><div class="stamp">'+esc(G.P[au].n)+'</div><p style="text-align:center;margin:0">'+(ok?'كشفتوه. كله خد نقطة.':'توّه الشلة وخد نقطة.')+'</p><button class="btn wide" id="nx">'+(k+1<L.length?'الإجابة الجاية':'كمّل')+'</button></div>');bindQuit();$('nx').onclick=()=>guess(L,k+1)},'اللي كتبها...'))};
 $('b').onclick=()=>turn(0)};
 
-/* ---------- النهاية: المهمات وملف الشلة ---------- */
+/* الكدبة الوحيدة */
+const roundL=()=>{const w=G.lp%G.P.length;G.lp++;const W=G.P[w];
+scr(head('الكدبة الوحيدة')+'<div class="stage"><div class="qcard"><div class="k">الكدبة الوحيدة</div><h2>دور '+esc(W.n)+'</h2></div><p class="sub">'+esc(W.n)+' هيكتب ٣ حاجات عن نفسه في السر: اتنين حقيقة وواحدة كدب. والشلة لازم تكشف الكدبة.</p><button class="btn wide" id="b">ابدأ يا '+esc(W.n)+'</button></div>');bindQuit();
+$('b').onclick=()=>pass(w,'الكدبة الوحيدة',()=>{scr(head('الكدبة الوحيدة')+'<div class="stage"><p class="sub">اكتب ٣ حاجات عن نفسك، وعلّم على الكدبة.</p><div class="li3">'+[0,1,2].map(k=>'<label><input type="radio" name="lie" value="'+k+'"'+(k===2?' checked':'')+' aria-label="دي الكدبة"><input type="text" id="s'+k+'" maxlength="70" placeholder="'+['حاجة عني...','حاجة تانية...','وحاجة كمان...'][k]+'"></label>').join('')+'</div><p class="sub" style="font-size:14px">الدايرة اللي جنب الجملة = دي الكدبة.</p><button class="btn wide" id="ok">خلاص</button></div>');bindQuit();
+$('ok').onclick=()=>{const st=[0,1,2].map(k=>$('s'+k).value.trim());if(st.some(x=>!x)){toast('اكتب التلاتة');return}const lie=+app.querySelector('input[name=lie]:checked').value;const ord=shuf([0,1,2]);
+scr(head('الكدبة الوحيدة')+'<div class="stage"><div class="row">'+av(w,'lg')+'<h2 style="font-size:30px">'+esc(W.n)+' بيقول:</h2></div><div class="lies">'+ord.map(k=>'<button class="lie" data-k="'+k+'">'+esc(st[k])+'</button>').join('')+'</div><p class="sub">اسألوه، ضايقوه، وبعدين اختاروا الكدبة.</p></div>');bindQuit();
+let used=false;app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(used)return;used=true;b.classList.add('sel');tap();const g=+b.dataset.k;setTimeout(()=>suspense(()=>{const ok=g===lie;if(ok)G.P.forEach((p,i)=>{if(i!==w)add(i,1)});else{add(w,2);W.lieW++}
+finish('<div class="stamp">'+(ok?'اتكشفت':'صدّقتوه')+'</div><div class="lies">'+[0,1,2].map(k=>'<div class="lie'+(k===lie?' bad':'')+'">'+(k===lie?'كدبة: ':'حقيقة: ')+esc(st[k])+'</div>').join('')+'</div><p style="text-align:center;margin:0">'+(ok?'كله خد نقطة.':esc(W.n)+' ضحك عليكم وخد نقطتين.')+'</p>','الكدبة الوحيدة')},'الكدبة كانت...'),300)})}})};
+
+/* ---------- المحاكمة ---------- */
+const endGame=()=>{G.mult=1;G.mute=-1;if(G.spy>=0&&!G.done.trial){G.done.trial=1;trial()}else if(S.miss&&G.P.some(p=>p.ms))missions(0);else board()};
+const trial=()=>{const more=makeClue();if(more)G.clues.push(more);
+scr(head0()+'<div class="stage">'+nar('الليلة خلصت. بس فيه حساب. واحد منكم كان بيلعب ضدكم من الأول. دي كل الأدلة اللي سبتهالكم.')+'<div class="clues">'+(G.clues.length?G.clues.map(x=>'<div>'+esc(x)+'</div>').join(''):'<div>ولا دليل. المندس كان شبح.</div>')+'</div><p class="sub">دقيقة: كل واحد يدافع عن نفسه، ويتهم اللي شاكك فيه.</p><div class="timer" id="tm"></div><button class="btn wide" id="vt">نبدأ التصويت السري</button></div>');bindQuit();typeNar();boom();
+let s=90;const f=()=>{const e=$('tm');if(!e){clearInterval(iv);return}e.textContent=ar(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));e.classList.toggle('low',s<=15);if(s<=0){clearInterval(iv);boom()}s--};const iv=setInterval(f,1000);f();
+const votes=[];const turn=i=>{if(i>=G.P.length){verdict();return}pass(i,'المحاكمة',()=>{scr(head0()+'<div class="stage"><div class="qcard dark sm"><h2>مين المندس؟</h2></div>'+picks()+'</div>');bindQuit();onPick(v=>{votes[i]=v;turn(i+1)})})};
+const verdict=()=>suspense(()=>{const cnt=G.P.map(()=>0);votes.forEach(v=>cnt[v]++);const mx=Math.max(...cnt),acc=cnt.indexOf(mx),tie=cnt.filter(c=>c===mx).length>1,caught=!tie&&acc===G.spy,M=G.P[G.spy];
+G.caught=caught;votes.forEach((v,i)=>{if(v===G.spy&&i!==G.spy)G.P[i].gotSpy=1});
+spotlight(acc,()=>{scr(head0()+'<div class="stage ev"><p class="sub">'+(tie?'الأصوات اتقسمت... والشلة ماقدرتش تقرر.':'الشلة اتهمت '+esc(G.P[acc].n)+'.')+'</p><p class="sub">والمندس الحقيقي هو...</p><div id="rv"></div></div>');bindQuit();
+setTimeout(()=>spotlight(G.spy,()=>{if(caught){G.P.forEach((p,i)=>{if(i!==G.spy)p.pts+=3})}else M.pts+=6;
+scr(head0()+'<div class="stage ev">'+av(G.spy,'xl')+'<h2 style="font-size:44px">'+esc(M.n)+'</h2><div class="stamp">'+(caught?'اتكشف':'هرب')+'</div>'+nar(caught?'مسكتوه. كل واحد فيكم خد ٣ نقط... بس متأكدين إنه كان لوحده؟':M.n+' كان قاعد وسطكم طول الليلة، وضحك عليكم كلكم. خد ٦ نقط.')+(G.order?'<p class="sub">آخر أمر للمندس كان: «'+esc(G.order.x)+'» — '+(G.order.ok?'اتنفذ.':'مااتنفذش.')+'</p>':'')+'<button class="btn wide" id="nx">نكمّل</button></div>');bindQuit();typeNar();$('nx').onclick=()=>{if(S.miss&&G.P.some(p=>p.ms))missions(0);else board()}},'المندس...'),reduce?200:900)},'الشلة اختارت...')},'الأصوات بتتعد...');
+$('vt').onclick=()=>{clearInterval(iv);turn(0)}};
+
+/* ---------- المهمات وملف الشلة ---------- */
 const CK={top:p=>p.topV>=1,notop:p=>p.topV===0,pred:p=>p.pred>=2,self:p=>p.selfV>=1,yes:p=>p.yes>=2,fool:p=>p.fool>=1,catch:p=>p.catchR>=2};
-const endGame=()=>{G.mult=1;G.mute=-1;if(S.miss&&G.P.some(p=>p.ms))missions(0);else board()};
-const missions=i=>{if(i>=G.P.length){board();return}const p=G.P[i],m=p.ms;
+const missions=i=>{if(i>=G.P.length){board();return}const p=G.P[i],m=p.ms;if(!m){missions(i+1);return}
 scr(head0()+'<div class="stage ev"><p class="sub">المهمة السرية بتاعة</p>'+av(i,'xl')+'<h2 style="font-size:40px">'+esc(p.n)+'</h2><div class="qcard dark" style="text-align:center"><h2 style="font-size:clamp(20px,5.6vw,26px);font-family:Cairo;font-weight:800">'+esc(m.t)+'</h2></div><div id="mr" style="width:100%"></div></div>');bindQuit();beat();
 const fin=ok=>{if(ok)p.pts+=3;p.msOk=ok;$('mr').innerHTML='<div class="stamp" style="display:inline-block">'+(ok?'نفّذها! +٣':'فشل')+'</div><div style="margin-top:16px"><button class="btn wide" id="nx">'+(i+1<G.P.length?'اللي بعده':'ملف الشلة')+'</button></div>';ok?boom():snd(140,.4,.08,'sawtooth');$('nx').onclick=()=>missions(i+1)};
 setTimeout(()=>{if(!$('mr'))return;if(m.ck)fin(CK[m.ck](p));else{$('mr').innerHTML='<p>الشلة تحكم: عملها؟</p><div class="yn"><button class="yes" id="y" style="font-size:34px;min-height:80px">عملها</button><button class="no" id="n" style="font-size:34px;min-height:80px">لأ</button></div>';$('y').onclick=()=>fin(true);$('n').onclick=()=>fin(false)}},reduce?200:1400)};
-const title=(p,all)=>{
-if(p.trW+p.oddW>=2)return['الكداب المحترف','اتجرّب في الخيانة كذا مرة... وخرج منها. خلّوا بالكم منه.'];
-if(p.fool>=2)return['المخادع','كتب كذا إجابة ومحدش عرف إنها بتاعته. بيعرف يلبس وشوش كتير.'];
+const title=(p,all,i)=>{
+if(i===G.spy)return G.caught?['المندس المكشوف','كان بيلعب ضدكم... ومسكتوه.']:['الشبح','كان المندس طول الليلة، ومحدش شافه.'];
+if(p.trW+p.oddW+p.lieW>=2)return['الكداب المحترف','اتجرّب في الكدب كذا مرة... وخرج منها.'];
+if(p.fool>=2)return['المخادع','كتب كذا إجابة ومحدش عرف إنها بتاعته.'];
 if(p.pred>=2&&p.pred>=Math.max(...all.map(x=>x.pred)))return['قارئ العقول','عارف الشلة أكتر ما هي عارفة نفسها.'];
+if(p.gotSpy)return['المحقق','عرف المندس من أول نظرة.'];
 if(p.topV>=2)return['المكشوف','الشلة كلها شايفاه... حتى لو هو مش شايف نفسه.'];
 if(p.selfV>=2)return['الواثق','صوّت لنفسه '+ar(p.selfV)+' مرات. يا ثقة... يا اعتراف.'];
+if(p.bigBet>=1)return['المغامر','راهن بكل اللي معاه... وكسب.'];
 if(p.guessed>=2)return['الكتاب المفتوح','كل ما يكتب حاجة الشلة تعرف إنها بتاعته.'];
-if(p.trC+p.oddC>=1&&p.trW+p.oddW===0)return['اللي اتمسك','حاول يخبّي... والشلة مسكته.'];
-if(p.recv===0)return['الظل','ولا صوت واحد طول اللعبة. يا ترى مخبّي إيه؟'];
-if(p.catchR>=2)return['المحقق','مابيفوّتش كدبة.'];
+if(p.recv===0&&G.vR)return['الظل','ولا صوت واحد طول الليلة. يا ترى مخبّي إيه؟'];
 if(p.mute)return['اللي مابيسكتش','اتطلب منه يسكت... ومقدرش.'];
-return['اللغز','لسه محدش فاهمه... ولا حتى اللعبة.']};
-const board=()=>{const P=G.P.map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts),mx=P[0].pts;
-scr(top('<button class="chip" id="hm">الرئيسية</button>')+'<div class="sec" style="font-size:40px;margin-top:16px">ملف الشلة</div><p class="sub">اللي اللعبة لاحظته عليكم الليلة دي.</p><div class="board" style="margin-top:14px">'+P.map(p=>{const[t,d]=title(p,P);return'<div class="pc'+(p.pts===mx&&mx>0?' first':'')+'">'+av(p.i,'lg')+'<div class="grow"><div class="h"><b>'+esc(p.n)+'</b><span>'+ar(p.pts)+'</span></div>'+(p.pts===mx&&mx>0?'<div class="crown">بطل القعدة</div>':'')+'<span class="ti">'+t+'</span><p>'+d+'</p>'+(p.ms?'<p style="font-size:13px;opacity:.75">المهمة: '+esc(p.ms.t)+' '+(p.msOk?'(نفّذها)':'(فشل)')+'</p>':'')+'</div></div>'}).join('')+'</div>'+
-'<div class="row" style="margin-top:18px"><button class="btn grow" id="again">لعبة كمان</button><button class="btn ghost grow" id="cp">انسخ النتيجة</button></div>');
+if(p.pts<0)return['المديون','خلّص الليلة بالسالب. الرهانات مش ليه.'];
+return['اللغز','لسه محدش فاهمه... ولا حتى الراوي.']};
+const mapSvg=()=>{const n=G.P.length,R=110,cx=150,cy=150,pt=i=>[cx+R*Math.cos(-Math.PI/2+i*2*Math.PI/n),cy+R*Math.sin(-Math.PI/2+i*2*Math.PI/n)];const W={};Object.entries(G.pairs).forEach(([k,v])=>{const[a,b]=k.split('>').map(Number),key=Math.min(a,b)+'-'+Math.max(a,b);W[key]=(W[key]||0)+v});
+const mx=Math.max(1,...Object.values(W));let best=null;Object.entries(W).forEach(([k,v])=>{if(!best||v>best[1])best=[k,v]});
+const lines=Object.entries(W).map(([k,v])=>{const[a,b]=k.split('-').map(Number),[x1,y1]=pt(a),[x2,y2]=pt(b);return'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(best&&best[0]===k?'#ffc94d':'#ff4d2e')+'" stroke-opacity="'+(.25+.75*v/mx)+'" stroke-width="'+(1.5+6*v/mx)+'" stroke-linecap="round"/>'}).join('');
+const nodes=G.P.map((p,i)=>{const[x,y]=pt(i);return'<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+COLS[i%COLS.length]+'"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-family="Lalezar,Cairo" font-size="20" fill="#1a0f0c">'+esc(p.n.trim()[0])+'</text><text x="'+x+'" y="'+(y+(y<cy?-27:38))+'" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="12" fill="#f6ede0">'+esc(p.n)+'</text>'}).join('');
+let cap='';if(best){const[a,b]=best[0].split('-').map(Number);cap='أقرب اتنين الليلة دي: <b style="color:var(--gold)">'+esc(G.P[a].n)+'</b> و<b style="color:var(--gold)">'+esc(G.P[b].n)+'</b>.'}const lonely=G.P.map((p,i)=>i).filter(i=>!Object.keys(W).some(k=>k.split('-').map(Number).includes(i)));if(lonely.length)cap+=' ومحدش ربط نفسه بـ '+lonely.map(i=>esc(G.P[i].n)).join(' و')+'.';
+return Object.keys(W).length?'<div class="sec">خريطة الشلة</div><svg class="map" viewBox="0 0 300 300" role="img" aria-label="خريطة مين بيختار مين">'+lines+nodes+'</svg><p class="sub">'+cap+'</p>':''};
+const board=()=>{const P=G.P.map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts),mx=P[0].pts,g=grp();g.nights++;
+if(G.spy>=0)g.last={mandas:G.P[G.spy].n,caught:!!G.caught};
+const newB={};P.forEach(p=>{const r=g.pl[p.n]=g.pl[p.n]||{pts:0,wins:0,nights:0,badges:[]};r.pts+=p.pts;r.nights++;if(p.pts===mx&&mx>0)r.wins++;
+const got=[];if(p.gotSpy)got.push('catch');if(p.i===G.spy&&!G.caught)got.push('escape');if(p.pred>=3)got.push('reader');if(p.bigBet)got.push('better');if(p.fool>=2)got.push('fooler');if(p.lieW>=1)got.push('liar');if(p.trW>=1)got.push('traitor');if(p.pts===mx&&mx>0)got.push('champ');if(r.nights>=5)got.push('night5');
+newB[p.n]=got.filter(b=>!r.badges.includes(b));r.badges.push(...newB[p.n])});
+Object.entries(G.pairs).forEach(([k,v])=>{const[a,b]=k.split('>').map(Number),key=G.P[a].n+'>'+G.P[b].n;g.pairs[key]=(g.pairs[key]||0)+v});save();
+scr(top('<button class="chip" id="hm">الرئيسية</button>')+'<div class="sec" style="font-size:40px;margin-top:16px">ملف الشلة</div>'+nar(G.spy>=0?(G.caught?'الليلة دي الشلة كسبت. المرة الجاية المندس هيبقى أشطر.':'الليلة دي المندس كسب. وهو لسه قاعد معاكم.'):'الليلة خلصت. وأنا كتبت كل حاجة.')+'<div class="board" style="margin-top:14px">'+P.map(p=>{const[t,d]=title(p,P,p.i);return'<div class="pc'+(p.pts===mx&&mx>0?' first':'')+'">'+av(p.i,'lg')+'<div class="grow"><div class="h"><b>'+esc(p.n)+'</b><span>'+ar(p.pts)+'</span></div>'+(p.pts===mx&&mx>0?'<div class="crown">بطل الليلة</div>':'')+'<span class="ti">'+t+'</span><p>'+d+'</p>'+(newB[p.n].length?'<p>إنجاز جديد: '+newB[p.n].map(b=>'<span class="badge">'+BADGES[b]+'</span>').join('')+'</p>':'')+(p.ms?'<p style="font-size:13px;opacity:.75">المهمة: '+esc(p.ms.t)+' '+(p.msOk?'(نفّذها)':'(فشل)')+'</p>':'')+'</div></div>'}).join('')+'</div>'+mapSvg()+
+'<div class="row" style="margin-top:18px"><button class="btn grow" id="again">ليلة كمان</button><button class="btn ghost grow" id="cp">انسخ النتيجة</button></div>');typeNar();
 $('hm').onclick=home;$('again').onclick=startGame;boom();
-$('cp').onclick=async()=>{const t='ملف الشلة — مين فينا؟\n'+P.map(p=>p.n+': '+p.pts+' نقطة — '+title(p,P)[0]).join('\n');try{await navigator.clipboard.writeText(t);toast('اتنسخت. ابعتوها على الجروب.')}catch(e){toast('النسخ مش متاح هنا')}};G=null};
+const titles=P.map(p=>title(p,P,p.i)[0]);const G0spy=G.spy>=0?G.P[G.spy].n+(G.caught?' (اتكشف)':' (هرب)'):'';P.forEach((p,k)=>p._t=titles[k]);
+$('cp').onclick=async()=>{const t='ملف الشلة — مين فينا؟\n'+(G0spy?'المندس: '+G0spy+'\n':'')+P.map(p=>p.n+': '+p.pts+' نقطة — '+p._t).join('\n');try{await navigator.clipboard.writeText(t);toast('اتنسخت. ابعتوها على الجروب.')}catch(e){toast('النسخ مش متاح هنا')}};G=null};
 
 load();home();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
