@@ -45,7 +45,8 @@ window.SITE_DATA = {
         "desc": "لأجهزة ويندوز 7 (32 أو 64 بت) والأجهزة القديمة أو الضعيفة."
       }
     ],
-    "whichNote": "تعرف نوع جهازك من: الإعدادات ← النظام ← حول (System type). ولو مش متأكد ابعتلنا على واتساب."
+    "whichNote": "تعرف نوع جهازك من: الإعدادات ← النظام ← حول (System type). ولو مش متأكد ابعتلنا على واتساب.",
+    "umamiId": "<script defer src=\"https://cloud.umami.is/script.js\" data-website-id=\"3443f3dc-d9a7-4da1-a567-4fd9bacfd003\"></script>"
   },
   "categories": [
     {
