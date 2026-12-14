@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "updated": "2026-12-14",
  "config": {
   "whatsapp": "99440450632",
@@ -2223,7 +2223,7 @@
       }
      ],
      "labor": "A*150",
-     "name": "منزلق (جرار)",
+     "name": "جرار",
      "icon": "🪟",
      "smart": {
       "type": "slide",
