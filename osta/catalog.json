@@ -1,12 +1,617 @@
 {
- "version": 1,
- "updated": "2026-12-12",
+ "version": 2,
+ "updated": "2026-12-14",
  "config": {
-  "whatsapp": "",
+  "whatsapp": "9944",
   "trialDays": 14,
   "welcomeTitle": "أهلاً بيك في الأسطى",
   "welcomeText": "برنامج الورشة اللي في جيبك: ارفع المقاسات، اعرف هتقطع إزاي بأقل هالك، اطلع عرض السعر، وتابع شغلك وفلوسك.",
-  "allowSpecChange": true
+  "allowSpecChange": false,
+  "colors": [
+   {
+    "id": "fb_white",
+    "g": "fiber",
+    "name": "أبيض لامع",
+    "hex": "#f6f6f3",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_off",
+    "g": "fiber",
+    "name": "أوف وايت",
+    "hex": "#eee7d8",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_cream",
+    "g": "fiber",
+    "name": "كريمي",
+    "hex": "#ead9b8",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_beige",
+    "g": "fiber",
+    "name": "بيج",
+    "hex": "#d6c2a0",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_lgrey",
+    "g": "fiber",
+    "name": "رمادي فاتح",
+    "hex": "#c9ccd0",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_dgrey",
+    "g": "fiber",
+    "name": "رصاصي غامق",
+    "hex": "#4b5057",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_black",
+    "g": "fiber",
+    "name": "أسود مط",
+    "hex": "#202124",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_navy",
+    "g": "fiber",
+    "name": "كحلي",
+    "hex": "#1f2f4f",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_petrol",
+    "g": "fiber",
+    "name": "بترولي",
+    "hex": "#0f5560",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_olive",
+    "g": "fiber",
+    "name": "زيتي",
+    "hex": "#5d6a3b",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_wine",
+    "g": "fiber",
+    "name": "نبيتي",
+    "hex": "#6b1f2a",
+    "t": "gloss",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_mauve",
+    "g": "fiber",
+    "name": "موف",
+    "hex": "#76607f",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_rose",
+    "g": "fiber",
+    "name": "روز بودر",
+    "hex": "#d8b2aa",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "fb_mint",
+    "g": "fiber",
+    "name": "منت",
+    "hex": "#b7d3c4",
+    "t": "matte",
+    "brand": "فايبر",
+    "code": ""
+   },
+   {
+    "id": "cl_9003",
+    "g": "clad",
+    "name": "أبيض",
+    "hex": "#f4f4f1",
+    "t": "gloss",
+    "brand": "تكنوبوند",
+    "code": "TB 9003"
+   },
+   {
+    "id": "cl_442",
+    "g": "clad",
+    "name": "أبيض لبني",
+    "hex": "#efeadf",
+    "t": "gloss",
+    "brand": "تكنوبوند",
+    "code": "TB 442"
+   },
+   {
+    "id": "cl_113",
+    "g": "clad",
+    "name": "أوف وايت",
+    "hex": "#ebe4d2",
+    "t": "gloss",
+    "brand": "تكنوبوند",
+    "code": "TB 113"
+   },
+   {
+    "id": "cl_114",
+    "g": "clad",
+    "name": "فضي شامبين",
+    "hex": "#cfc6b3",
+    "t": "metal",
+    "brand": "تكنوبوند",
+    "code": "TB 114"
+   },
+   {
+    "id": "cl_385",
+    "g": "clad",
+    "name": "رمادي فضي",
+    "hex": "#a8adb3",
+    "t": "metal",
+    "brand": "تكنوبوند",
+    "code": "TB 385"
+   },
+   {
+    "id": "cl_115",
+    "g": "clad",
+    "name": "رمادي فيراني",
+    "hex": "#8a8d8f",
+    "t": "metal",
+    "brand": "تكنوبوند",
+    "code": "TB 115"
+   },
+   {
+    "id": "cl_375",
+    "g": "clad",
+    "name": "رمادي غامق",
+    "hex": "#4a4e53",
+    "t": "solid",
+    "brand": "تكنوبوند",
+    "code": "TB 375"
+   },
+   {
+    "id": "cl_9005",
+    "g": "clad",
+    "name": "أسود لامع",
+    "hex": "#141416",
+    "t": "gloss",
+    "brand": "تكنوبوند",
+    "code": "TB 9005"
+   },
+   {
+    "id": "cl_116",
+    "g": "clad",
+    "name": "كحلي",
+    "hex": "#1c2c52",
+    "t": "solid",
+    "brand": "تكنوبوند",
+    "code": "TB 116"
+   },
+   {
+    "id": "cl_055",
+    "g": "clad",
+    "name": "بني شوكولاتة",
+    "hex": "#4a3024",
+    "t": "solid",
+    "brand": "تكنوبوند",
+    "code": "TB 055"
+   },
+   {
+    "id": "cl_765",
+    "g": "clad",
+    "name": "تركواز",
+    "hex": "#2a8c8c",
+    "t": "solid",
+    "brand": "تكنوبوند",
+    "code": "TB 765"
+   },
+   {
+    "id": "cl_1010",
+    "g": "clad",
+    "name": "خشب أوك",
+    "hex": "#b58a5a",
+    "t": "wood",
+    "brand": "تكنوبوند",
+    "code": "TB 1010"
+   },
+   {
+    "id": "cl_1008",
+    "g": "clad",
+    "name": "جوز أمريكي",
+    "hex": "#6a4630",
+    "t": "wood",
+    "brand": "تكنوبوند",
+    "code": "TB 1008"
+   },
+   {
+    "id": "cl_216",
+    "g": "clad",
+    "name": "رخام كولونيال",
+    "hex": "#e7e1d6",
+    "t": "marble",
+    "brand": "تكنوبوند",
+    "code": "TB 216"
+   },
+   {
+    "id": "uv_white",
+    "g": "uv",
+    "name": "أبيض UV هاي جلوس",
+    "hex": "#fbfbfa",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "uv_cash",
+    "g": "uv",
+    "name": "كاشمير UV",
+    "hex": "#d9cbb5",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "uv_grey",
+    "g": "uv",
+    "name": "رمادي UV",
+    "hex": "#9aa0a6",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "uv_black",
+    "g": "uv",
+    "name": "أسود UV",
+    "hex": "#111113",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "uv_green",
+    "g": "uv",
+    "name": "أخضر زيتي UV",
+    "hex": "#4f5d3a",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "uv_blue",
+    "g": "uv",
+    "name": "أزرق UV",
+    "hex": "#24406b",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "uv_red",
+    "g": "uv",
+    "name": "أحمر UV",
+    "hex": "#8d1c22",
+    "t": "gloss",
+    "brand": "UV",
+    "code": ""
+   },
+   {
+    "id": "wd_beech",
+    "g": "wood",
+    "name": "زان فاتح",
+    "hex": "#d7b487",
+    "t": "wood",
+    "brand": "خشابي",
+    "code": ""
+   },
+   {
+    "id": "wd_oak",
+    "g": "wood",
+    "name": "أوك طبيعي",
+    "hex": "#c39a6b",
+    "t": "wood",
+    "brand": "خشابي",
+    "code": ""
+   },
+   {
+    "id": "wd_greyoak",
+    "g": "wood",
+    "name": "أوك رمادي",
+    "hex": "#9a9085",
+    "t": "wood",
+    "brand": "خشابي",
+    "code": ""
+   },
+   {
+    "id": "wd_walnut",
+    "g": "wood",
+    "name": "جوز",
+    "hex": "#6c4a30",
+    "t": "wood",
+    "brand": "خشابي",
+    "code": ""
+   },
+   {
+    "id": "wd_mahog",
+    "g": "wood",
+    "name": "ماهوجني",
+    "hex": "#6b3024",
+    "t": "wood",
+    "brand": "خشابي",
+    "code": ""
+   },
+   {
+    "id": "wd_wenge",
+    "g": "wood",
+    "name": "ونجي",
+    "hex": "#3d2c24",
+    "t": "wood",
+    "brand": "خشابي",
+    "code": ""
+   },
+   {
+    "id": "al_silver",
+    "g": "frame",
+    "name": "فضي",
+    "hex": "#c3c8ce",
+    "t": "metal",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "al_white",
+    "g": "frame",
+    "name": "أبيض",
+    "hex": "#f2f2f0",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "al_black",
+    "g": "frame",
+    "name": "أسود",
+    "hex": "#26272a",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "al_champ",
+    "g": "frame",
+    "name": "شامبين",
+    "hex": "#c9b58f",
+    "t": "metal",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "al_gold",
+    "g": "frame",
+    "name": "ذهبي",
+    "hex": "#c7a04e",
+    "t": "metal",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "al_wood",
+    "g": "frame",
+    "name": "خشابي",
+    "hex": "#8a5c38",
+    "t": "wood",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_black",
+    "g": "top",
+    "name": "جرانيت أسود",
+    "hex": "#1d1d20",
+    "t": "marble",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_grey",
+    "g": "top",
+    "name": "جرانيت رمادي",
+    "hex": "#8f9196",
+    "t": "marble",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_carrara",
+    "g": "top",
+    "name": "رخام أبيض كرارة",
+    "hex": "#ecebe8",
+    "t": "marble",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_galala",
+    "g": "top",
+    "name": "جلالة بيج",
+    "hex": "#d9c6a2",
+    "t": "marble",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_quartz",
+    "g": "top",
+    "name": "كوارتز أبيض",
+    "hex": "#f3f2ef",
+    "t": "gloss",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_concrete",
+    "g": "top",
+    "name": "كونكريت",
+    "hex": "#9c9a94",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "tp_wood",
+    "g": "top",
+    "name": "خشب",
+    "hex": "#b98d5e",
+    "t": "wood",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "hd_steel",
+    "g": "handle",
+    "name": "ستانلس",
+    "hex": "#aeb5bd",
+    "t": "metal",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "hd_black",
+    "g": "handle",
+    "name": "أسود",
+    "hex": "#16171a",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "hd_gold",
+    "g": "handle",
+    "name": "ذهبي",
+    "hex": "#c8a24f",
+    "t": "metal",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "hd_bronze",
+    "g": "handle",
+    "name": "برونز",
+    "hex": "#7a5636",
+    "t": "metal",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "wl_white",
+    "g": "wall",
+    "name": "أبيض",
+    "hex": "#f5f4f0",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "wl_cream",
+    "g": "wall",
+    "name": "كريمي",
+    "hex": "#f1e9da",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "wl_grey",
+    "g": "wall",
+    "name": "رمادي فاتح",
+    "hex": "#dfe2e5",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "wl_sage",
+    "g": "wall",
+    "name": "أخضر هادي",
+    "hex": "#dde5d8",
+    "t": "solid",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "wl_tile",
+    "g": "wall",
+    "name": "سيراميك أبيض",
+    "hex": "#f2f2ef",
+    "t": "tile",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "fl_beige",
+    "g": "floor",
+    "name": "سيراميك بيج",
+    "hex": "#ddd0bb",
+    "t": "tile",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "fl_grey",
+    "g": "floor",
+    "name": "سيراميك رمادي",
+    "hex": "#b9bcc0",
+    "t": "tile",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "fl_white",
+    "g": "floor",
+    "name": "بورسلين أبيض",
+    "hex": "#ecebe7",
+    "t": "tile",
+    "brand": "",
+    "code": ""
+   },
+   {
+    "id": "fl_wood",
+    "g": "floor",
+    "name": "باركيه",
+    "hex": "#b78c5f",
+    "t": "wood",
+    "brand": "",
+    "code": ""
+   }
+  ]
  },
  "specialties": [
   {
@@ -560,7 +1165,9 @@
       }
      ]
     }
-   ]
+   ],
+   "catalogs": [],
+   "brands": []
   },
   {
    "id": "wood",
@@ -1094,14 +1701,16 @@
       }
      ]
     }
-   ]
+   ],
+   "catalogs": [],
+   "brands": []
   },
   {
    "id": "iron",
    "name": "حدادة",
    "icon": "⚒️",
    "color": "#5b6470",
-   "active": true,
+   "active": false,
    "desc": "",
    "materials": [
     {
@@ -1417,7 +2026,9 @@
       }
      ]
     }
-   ]
+   ],
+   "catalogs": [],
+   "brands": []
   },
   {
    "id": "glass",
@@ -1677,7 +2288,9 @@
       }
      ]
     }
-   ]
+   ],
+   "catalogs": [],
+   "brands": []
   }
  ]
 }
