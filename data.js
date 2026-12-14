@@ -66,7 +66,7 @@ window.SITE_DATA = {
       "name": "خمس",
       "nameEn": "Khoms",
       "visible": true,
-      "version": "2.1.0",
+      "version": "2.3.0",
       "platform": "ويندوز",
       "price": "",
       "color": "#4dd5bf",
