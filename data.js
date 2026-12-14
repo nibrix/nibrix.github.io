@@ -128,7 +128,7 @@ window.SITE_DATA = {
         {
           "label": "نسخة 32 بت",
           "note": "ويندوز 7 أو الأجهزة الضعيفة",
-          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/makhzoni-3.6.0/Makhzoni_Setup_32bit.exe"
+          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/makhzoni-3.6.1/Makhzoni_Setup_32bit.exe"
         }
       ],
       "showCta": true,
