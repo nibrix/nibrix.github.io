@@ -212,7 +212,7 @@ window.SITE_DATA = {
       "name": "مين فينا؟",
       "nameEn": "Meen Fina",
       "visible": true,
-      "version": "1.0.0",
+      "version": "2.0.0",
       "color": "#ff4d2e",
       "icon": "images/1797117515992-icon-512.png",
       "short": "ليلة واحدة، موبايل واحد، وواحد منكم مندس. راوي بيحكي، أدلة بتتكشف، ومحاكمة في الآخر.",
