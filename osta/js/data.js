@@ -58,6 +58,93 @@
     M('gl_edge', { ind: 'glass', kind: 'acc', name: 'شطف وتجليخ حرف', unit: 'متر', price: 0 })
   ];
 
+
+  // ---- Smart workshop (generic aluminium systems; values are approximate and meant to be edited per catalog) ----
+  const SM = (id, o) => M(id, Object.assign({ ind: 'alu', kind: 'bar', length: 600, price: 0, priceMode: 'bar' }, o));
+  MATERIALS.push(
+    SM('sx_frame', { name: 'حلق منزلق', code: 'S-100', weight: 1.05 }),
+    SM('sx_frame_bar', { name: 'حلق منزلق ببار', code: 'S-101', weight: 1.30 }),
+    SM('sx_sash', { name: 'ضلفة منزلق', code: 'S-200', weight: 0.85 }),
+    SM('sx_net', { name: 'ضلفة سلك', code: 'S-300', weight: 0.45 }),
+    SM('sx_transom', { name: 'قطاع وسط (عرضي ثابت)', code: 'S-400', weight: 0.95 }),
+    SM('hx_frame', { name: 'حلق مفصلي', code: 'H-100', weight: 1.10 }),
+    SM('hx_frame_bar', { name: 'حلق مفصلي ببار', code: 'H-101', weight: 1.35 }),
+    SM('hx_sash', { name: 'ضلفة مفصلي', code: 'H-200', weight: 1.00 }),
+    SM('hx_mull', { name: 'قائم وسط (T)', code: 'H-300', weight: 1.05 }),
+    SM('hx_bead', { name: 'كلبس زجاج', code: 'H-400', weight: 0.25 }),
+    SM('dx_frame', { name: 'حلق باب', code: 'D-100', weight: 1.40 }),
+    SM('dx_sash', { name: 'ضلفة باب', code: 'D-200', weight: 1.60 }),
+    SM('dx_rail', { name: 'عارضة باب', code: 'D-300', weight: 1.20 }),
+    SM('fx_frame', { name: 'حلق ثابت', code: 'F-100', weight: 0.95 }),
+    M('sx_wheel', { ind: 'alu', kind: 'acc', name: 'طقم عجل', unit: 'طقم', price: 0 }),
+    M('sx_lock', { ind: 'alu', kind: 'acc', name: 'سكاكة', unit: 'قطعة', price: 0 }),
+    M('sx_guide', { ind: 'alu', kind: 'acc', name: 'دليل ومانع ارتجاج', unit: 'طقم', price: 0 }),
+    M('sx_netkit', { ind: 'alu', kind: 'acc', name: 'طقم تجميع سلك', unit: 'طقم', price: 0 }),
+    M('sx_mesh', { ind: 'alu', kind: 'acc', name: 'سلك ناموسية', unit: 'م²', price: 0 }),
+    M('sx_rub_net', { ind: 'alu', kind: 'acc', name: 'كاوتش سلك', unit: 'متر', price: 0 }),
+    M('sx_rub_glass', { ind: 'alu', kind: 'acc', name: 'كاوتش زجاج', unit: 'متر', price: 0 }),
+    M('sx_rub_bar', { ind: 'alu', kind: 'acc', name: 'كاوتش بار', unit: 'متر', price: 0 }),
+    M('sx_spacer', { ind: 'alu', kind: 'acc', name: 'سبيسر زجاج دبل', unit: 'متر', price: 0 }),
+    M('hx_handle', { ind: 'alu', kind: 'acc', name: 'أوكرة مفصلي / قلاب', unit: 'قطعة', price: 0 }),
+    M('hx_hinge', { ind: 'alu', kind: 'acc', name: 'مفصلة', unit: 'قطعة', price: 0 }),
+    M('hx_espag', { ind: 'alu', kind: 'acc', name: 'كريمون / سكاكة مفصلي', unit: 'قطعة', price: 0 }),
+    M('dx_lock', { ind: 'alu', kind: 'acc', name: 'كالون باب', unit: 'قطعة', price: 0 }),
+    M('dx_handle', { ind: 'alu', kind: 'acc', name: 'أوكرة باب', unit: 'طقم', price: 0 }),
+    M('dx_panel', { ind: 'alu', kind: 'sheet', name: 'حشو ساندوتش بانل', w: 300, h: 120, price: 0, priceMode: 'm2', grain: false }),
+    M('gl_6f', { ind: 'alu', kind: 'sheet', name: 'زجاج 6 مم (شبابيك)', w: 321, h: 225, price: 0, priceMode: 'm2', grain: false })
+  );
+
+  // ---- Brand: Sherif Ali Hassan / Machines & Aluminium Center (MAC) — codes & weights from the 2022 general catalogue ----
+  const MB = (id, code, name, weight) => M(id, { ind: 'alu', kind: 'bar', name, code, weight, length: 600, price: 0, priceMode: 'bar', brand: 'mac' });
+  const MA = (id, code, name, unit) => M(id, { ind: 'alu', kind: 'acc', name, code, unit: unit || 'قطعة', price: 0, brand: 'mac' });
+  MATERIALS.push(
+    MB('mac_n55_fr2', '2 055 1300', 'نانو 55 — حلق 2 سكة', 0.782),
+    MB('mac_n55_fr2b3', '2 055 1336', 'نانو 55 — حلق 2 سكة ببار 3 سم', 0.926),
+    MB('mac_n55_fr2b5', '2 055 1356', 'نانو 55 — حلق 2 سكة ببار 5 سم', 1.035),
+    MB('mac_n55_fr3', '2 055 1910', 'نانو 55 — حلق 3 سكة', 1.758),
+    MB('mac_n55_sash', '2 055 4210', 'نانو 55 — ضلفة', 0.606),
+    MB('mac_n55_intl', '2 055 4416', 'نانو 55 — ضلفة تقابل (شبك)', 0.742),
+    MB('mac_n55_net', '2 055 5210', 'نانو 55 — ضلفة سلك', 0.625),
+    MA('mac_w2550', '20 2550 0', 'عجل 20 2550'), MA('mac_w2640', '20 2640 0', 'عجل 20 2640'), MA('mac_w2650', '20 2650 0', 'عجل 20 2650'),
+    MA('mac_w2840', '20 2840 0', 'عجل 20 2840'), MA('mac_w2920', '20 2920 0', 'عجل 20 2920'), MA('mac_w2990', '20 2990 0', 'عجل 20 2990'),
+    MA('mac_lk_cobra1', '42 3480 0', 'سكاكة كوبرا 1'), MA('mac_lk_cobra2', '42 3482 0', 'سكاكة كوبرا 2'), MA('mac_lk_cobra3', '42 3484 0', 'سكاكة كوبرا 3'), MA('mac_lk_cobra4', '42 3486 0', 'سكاكة كوبرا 4'),
+    MA('mac_lk_rashid', '42 3470 0', 'سكاكة رشيد'), MA('mac_lk_atlas', '42 1170 0', 'سكاكة أطلس'), MA('mac_lk_atlass', '42 1190 0', 'سكاكة أطلس صغير'), MA('mac_lk_lotus', '42 1150 0', 'سكاكة لوتس'),
+    MA('mac_lk_nubia', '42 3440 0', 'سكاكة نوبيا'), MA('mac_lk_siwa', '42 3400 0', 'سكاكة سيوة'), MA('mac_lk_taba', '42 2230 0', 'سكاكة طابا'), MA('mac_lk_tiba', '42 2250 0', 'سكاكة طيبة'), MA('mac_lk_mina', '42 2420 0', 'سكاكة مينا'),
+    MA('mac_lt_canaria', '34 2400 0', 'مقبض عصفورة كناريا'), MA('mac_lt_dove', '34 2450 1', 'مقبض عصفورة دووف'), MA('mac_lt_luna', '34 2460 1', 'مقبض عصفورة لونا'), MA('mac_lt_swift', '34 2470 1', 'مقبض عصفورة سويفت'), MA('mac_lt_corona', '34 2480 1', 'مقبض عصفورة كورونا'),
+    MA('mac_cap_n55', '64 1055 0', 'طبة تقابل 4 ضلفة (نظام نانو)'),
+    MA('mac_dust', '22 1550 0', 'مانع أتربة'),
+    MA('mac_net_kit', 'KIT 20201', 'طقم تجميع ضلفة سلك', 'طقم'), MA('mac_net_wheel', '72 1202 0', 'عجلة سلك مفرد'), MA('mac_net_pull', '72 1451 0', 'مقبض سلك جنب غاطس')
+  );
+
+  // ---- Aluminium kitchens (approximate weights; edit per supplier) ----
+  MATERIALS.push(
+    M('k_tube25', { ind: 'alu', kind: 'bar', name: 'علبة ألومنيوم 2.5×2.5', length: 600, weight: 0.42, price: 0, priceMode: 'bar' }),
+    M('k_tube30', { ind: 'alu', kind: 'bar', name: 'علبة ألومنيوم 3×3', length: 600, weight: 0.55, price: 0, priceMode: 'bar' }),
+    M('k_tube40', { ind: 'alu', kind: 'bar', name: 'علبة ألومنيوم 4×4', length: 600, weight: 0.80, price: 0, priceMode: 'bar' }),
+    M('k_door_flat', { ind: 'alu', kind: 'bar', name: 'قطاع درفة ضبل عدل', length: 600, weight: 0.75, price: 0, priceMode: 'bar' }),
+    M('k_door_round', { ind: 'alu', kind: 'bar', name: 'قطاع درفة ضبل دوران', length: 600, weight: 0.80, price: 0, priceMode: 'bar' }),
+    M('k_door_3d', { ind: 'alu', kind: 'bar', name: 'قطاع درفة 3D', length: 600, weight: 0.90, price: 0, priceMode: 'bar' }),
+    M('k_hpl', { ind: 'alu', kind: 'sheet', name: 'لوح HPL / كونتر 280×130', w: 280, h: 130, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_acr', { ind: 'alu', kind: 'sheet', name: 'لوح أكريليك 280×130', w: 280, h: 130, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_flat18', { ind: 'alu', kind: 'sheet', name: 'لوح مسطح 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_back', { ind: 'alu', kind: 'sheet', name: 'لوح ضهر HDF 3 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_fib2', { ind: 'alu', kind: 'sheet', name: 'لوح فايبر 2 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_fib4', { ind: 'alu', kind: 'sheet', name: 'لوح فايبر 4 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_clad2', { ind: 'alu', kind: 'sheet', name: 'لوح كلادينج 2 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_clad4', { ind: 'alu', kind: 'sheet', name: 'لوح كلادينج 4 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_uv', { ind: 'alu', kind: 'sheet', name: 'لوح UV هاي جلوس 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('k_hinge', { ind: 'alu', kind: 'acc', name: 'مفصلة مطابخ', unit: 'قطعة', price: 0 }),
+    M('k_flap', { ind: 'alu', kind: 'acc', name: 'مكبس / ذراع قلاب', unit: 'قطعة', price: 0 }),
+    M('k_handle', { ind: 'alu', kind: 'acc', name: 'مقبض مطبخ', unit: 'قطعة', price: 0 }),
+    M('k_rail', { ind: 'alu', kind: 'acc', name: 'مجرى درج (جوز)', unit: 'جوز', price: 0 }),
+    M('k_leg', { ind: 'alu', kind: 'acc', name: 'رجل وحدة سفلي', unit: 'قطعة', price: 0 }),
+    M('k_hanger', { ind: 'alu', kind: 'acc', name: 'علاقة وحدة علوي', unit: 'قطعة', price: 0 }),
+    M('k_conn', { ind: 'alu', kind: 'acc', name: 'ركنة تجميع علبة', unit: 'قطعة', price: 0 }),
+    M('k_screw', { ind: 'alu', kind: 'acc', name: 'كونفرمات ومسامير', unit: 'قطعة', price: 0 }),
+    M('k_pin', { ind: 'alu', kind: 'acc', name: 'كرسي رف', unit: 'قطعة', price: 0 }),
+    M('k_drub', { ind: 'alu', kind: 'acc', name: 'كاوتش درفة', unit: 'متر', price: 0 })
+  );
+
   const T = (id, o) => Object.assign({ id, derived: [], parts: [], accs: [], labor: '0' }, o);
   const WH = (w, h) => [{ k: 'W', label: 'العرض', def: w }, { k: 'H', label: 'الارتفاع', def: h }];
   const TEMPLATES = [
@@ -255,6 +342,249 @@
     })
   ];
 
+
+  // smart systems: inputs with t:'choice' / t:'bool' are options; smart.type drives the drawing
+  const SMIN = (extra) => [{ k: 'W', label: 'العرض', def: 120 }, { k: 'H', label: 'الارتفاع', def: 120 }].concat(extra || []);
+  const OPT_BAR = { k: 'BAR', label: 'الحلق', t: 'choice', def: 0, ch: [[0, 'حلق بدون بار'], [1, 'حلق ببار']] };
+  const OPT_GL = { k: 'GL', label: 'الزجاج', t: 'choice', def: 1, ch: [[1, 'مفرد'], [2, 'دبل (مزدوج)']] };
+  const OPT_TF = { k: 'TF', label: 'ارتفاع ثابت علوي (0 = بدون)', def: 0 };
+  TEMPLATES.push(
+    T('smx_slide', {
+      ind: 'alu', name: 'منزلق (جرار)', icon: '🪟', smart: { type: 'slide', brand: 'سيستم قياسي', desc: 'قيم تخصيم تقريبية — عدّلها حسب كتالوج القطاع' },
+      inputs: SMIN([{ k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[2, '2 ضلفة'], [3, '3 ضلف'], [4, '4 ضلف']] }, OPT_BAR, { k: 'NET', label: 'ضلفة سلك', t: 'bool', def: 0 }, OPT_GL, OPT_TF]),
+      derived: [{ k: 'FR', f: '4' }, { k: 'HS', f: 'if(TF>0,H-TF,H)' }, { k: 'SW', f: 'round((W-2*FR+(N-1)*4)/N,1)' }, { k: 'SH', f: 'HS-if(TF>0,4.5,2*FR)+1' }],
+      parts: [
+        { name: 'حلق عرضي', mat: 'sx_frame', qty: 'if(BAR,0,2)', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: 'sx_frame', qty: 'if(BAR,0,2)', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'حلق عرضي ببار', mat: 'sx_frame_bar', qty: 'if(BAR,2,0)', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي ببار', mat: 'sx_frame_bar', qty: 'if(BAR,2,0)', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'وسط ثابت', mat: 'sx_transom', qty: 'if(TF>0,1,0)', len: 'W-2*FR', angle: '90°', group: 'frame' },
+        { name: 'ضلفة رأسي', mat: 'sx_sash', qty: '2*N', len: 'SH', angle: '45°', group: 'sash' },
+        { name: 'ضلفة عرضي', mat: 'sx_sash', qty: '2*N', len: 'SW', angle: '45°', group: 'sash' },
+        { name: 'سلك رأسي', mat: 'sx_net', qty: 'if(NET,2,0)', len: 'SH', angle: '45°', group: 'net' },
+        { name: 'سلك عرضي', mat: 'sx_net', qty: 'if(NET,2,0)', len: 'SW', angle: '45°', group: 'net' },
+        { name: 'زجاج الضلفة', mat: 'gl_6f', qty: 'N*GL', w: 'SW-7.5', h: 'SH-7.5', group: 'glass' },
+        { name: 'زجاج الثابت', mat: 'gl_6f', qty: 'if(TF>0,GL,0)', w: 'W-2*FR-1', h: 'TF-FR-3', group: 'glass' }
+      ],
+      accs: [
+        { mat: 'alu_corner', qty: '4+4*N+if(NET,4,0)' }, { mat: 'sx_wheel', qty: 'N' }, { mat: 'sx_lock', qty: 'N' }, { mat: 'sx_guide', qty: '1' },
+        { mat: 'sx_netkit', qty: 'if(NET,1,0)' }, { mat: 'sx_mesh', qty: 'if(NET,round(SW*SH/10000,2),0)' }, { mat: 'sx_rub_net', qty: 'if(NET,round(2*(SW+SH)/100,1),0)' },
+        { mat: 'alu_brush', qty: 'round((4*N*SH+2*N*SW)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round((N*2*(SW+SH)+if(TF>0,2*(W+TF),0))/100*GL,1)' },
+        { mat: 'sx_rub_bar', qty: 'if(BAR,round(2*(W+H)/100,1),0)' }, { mat: 'sx_spacer', qty: 'if(GL>1,round((N*2*(SW+SH)+if(TF>0,2*(W+TF),0))/100,1),0)' }
+      ],
+      labor: 'A*150'
+    }),
+    T('smx_hinged', {
+      ind: 'alu', name: 'مفصلي / قلاب', icon: '🪟', smart: { type: 'hinged', brand: 'سيستم قياسي', desc: 'قيم تخصيم تقريبية — عدّلها حسب كتالوج القطاع' },
+      inputs: SMIN([{ k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[1, 'ضلفة واحدة'], [2, 'ضلفتين']] }, OPT_BAR, OPT_GL, OPT_TF]),
+      derived: [{ k: 'FR', f: '4.5' }, { k: 'HS', f: 'if(TF>0,H-TF,H)' }, { k: 'SW', f: 'round((W-2*FR-if(N>1,5,0))/N+1.6,1)' }, { k: 'SH', f: 'HS-if(TF>0,FR+2.5,2*FR)+1.6' }],
+      parts: [
+        { name: 'حلق عرضي', mat: 'hx_frame', qty: 'if(BAR,0,2)', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: 'hx_frame', qty: 'if(BAR,0,2)', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'حلق عرضي ببار', mat: 'hx_frame_bar', qty: 'if(BAR,2,0)', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي ببار', mat: 'hx_frame_bar', qty: 'if(BAR,2,0)', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'قائم وسط', mat: 'hx_mull', qty: 'if(N>1,1,0)', len: 'HS-2*FR+1', angle: '90°', group: 'frame' },
+        { name: 'وسط ثابت', mat: 'hx_mull', qty: 'if(TF>0,1,0)', len: 'W-2*FR+1', angle: '90°', group: 'frame' },
+        { name: 'ضلفة رأسي', mat: 'hx_sash', qty: '2*N', len: 'SH', angle: '45°', group: 'sash' },
+        { name: 'ضلفة عرضي', mat: 'hx_sash', qty: '2*N', len: 'SW', angle: '45°', group: 'sash' },
+        { name: 'كلبس رأسي', mat: 'hx_bead', qty: '2*N', len: 'SH-10', angle: '90°', group: 'bead' },
+        { name: 'كلبس عرضي', mat: 'hx_bead', qty: '2*N', len: 'SW-10', angle: '90°', group: 'bead' },
+        { name: 'زجاج الضلفة', mat: 'gl_6f', qty: 'N*GL', w: 'SW-11', h: 'SH-11', group: 'glass' },
+        { name: 'زجاج الثابت', mat: 'gl_6f', qty: 'if(TF>0,GL,0)', w: 'W-2*FR-1', h: 'TF-FR-3', group: 'glass' }
+      ],
+      accs: [
+        { mat: 'alu_corner', qty: '4+4*N' }, { mat: 'hx_hinge', qty: '2*N' }, { mat: 'hx_handle', qty: 'N' }, { mat: 'hx_espag', qty: 'N' },
+        { mat: 'sx_rub_glass', qty: 'round((N*2*(SW+SH)+if(TF>0,2*(W+TF),0))/100*GL,1)' }, { mat: 'alu_rubber', qty: 'round(N*2*(SW+SH)/100,1)' },
+        { mat: 'sx_rub_bar', qty: 'if(BAR,round(2*(W+H)/100,1),0)' }, { mat: 'sx_spacer', qty: 'if(GL>1,round(N*2*(SW+SH)/100,1),0)' }
+      ],
+      labor: 'A*170'
+    }),
+    T('smx_door', {
+      ind: 'alu', name: 'باب', icon: '🚪', smart: { type: 'door', brand: 'سيستم قياسي', desc: 'قيم تخصيم تقريبية — عدّلها حسب كتالوج القطاع' },
+      inputs: [{ k: 'W', label: 'العرض', def: 90 }, { k: 'H', label: 'الارتفاع', def: 210 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: 1, ch: [[1, 'ضلفة واحدة'], [2, 'ضلفتين']] }, { k: 'PN', label: 'ارتفاع الحشو السفلي (0 = زجاج كامل)', def: 90 }, OPT_GL, OPT_TF],
+      derived: [{ k: 'FR', f: '5' }, { k: 'HS', f: 'if(TF>0,H-TF,H)' }, { k: 'SW', f: 'round((W-2*FR+if(N>1,-0.5,0))/N+1,1)' }, { k: 'SH', f: 'HS-FR-1' }, { k: 'RL', f: 'SW-2*10+2' }],
+      parts: [
+        { name: 'حلق جانبي', mat: 'dx_frame', qty: '2', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'حلق علوي', mat: 'dx_frame', qty: '1', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'وسط ثابت', mat: 'hx_mull', qty: 'if(TF>0,1,0)', len: 'W-2*FR', angle: '90°', group: 'frame' },
+        { name: 'ضلفة رأسي', mat: 'dx_sash', qty: '2*N', len: 'SH', angle: '45°', group: 'sash' },
+        { name: 'ضلفة عرضي علوي', mat: 'dx_sash', qty: 'N', len: 'SW', angle: '45°', group: 'sash' },
+        { name: 'عارضة سفلية', mat: 'dx_rail', qty: 'N', len: 'RL', angle: '90°', group: 'sash' },
+        { name: 'عارضة وسط', mat: 'dx_rail', qty: 'if(PN>0,N,0)', len: 'RL', angle: '90°', group: 'sash' },
+        { name: 'كلبس', mat: 'hx_bead', qty: '4*N', len: 'RL-1', angle: '90°', group: 'bead' },
+        { name: 'زجاج الضلفة', mat: 'gl_6f', qty: 'N*GL', w: 'RL-1', h: 'if(PN>0,SH-PN-12,SH-24)', group: 'glass' },
+        { name: 'حشو سفلي', mat: 'dx_panel', qty: 'if(PN>0,N,0)', w: 'RL-1', h: 'PN-12', group: 'panel' },
+        { name: 'زجاج الثابت', mat: 'gl_6f', qty: 'if(TF>0,GL,0)', w: 'W-2*FR-1', h: 'TF-FR-3', group: 'glass' }
+      ],
+      accs: [{ mat: 'alu_corner', qty: '4+4*N' }, { mat: 'hx_hinge', qty: '3*N' }, { mat: 'dx_lock', qty: '1' }, { mat: 'dx_handle', qty: '1' }, { mat: 'sx_rub_glass', qty: 'round(N*2*(RL+SH)/100*GL,1)' }, { mat: 'alu_rubber', qty: 'round(N*2*(SW+SH)/100,1)' }],
+      labor: 'A*220'
+    }),
+    T('smx_fixed', {
+      ind: 'alu', name: 'ثابت', icon: '⬜', smart: { type: 'fixed', brand: 'سيستم قياسي', desc: 'قيم تخصيم تقريبية — عدّلها حسب كتالوج القطاع' },
+      inputs: SMIN([{ k: 'DV', label: 'التقسيم الرأسي', t: 'choice', def: 1, ch: [[1, 'لوح واحد'], [2, 'جزئين'], [3, '3 أجزاء'], [4, '4 أجزاء']] }, OPT_GL]),
+      derived: [{ k: 'FR', f: '4' }, { k: 'PW', f: 'round((W-2*FR-(DV-1)*4)/DV,1)' }],
+      parts: [
+        { name: 'حلق عرضي', mat: 'fx_frame', qty: '2', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: 'fx_frame', qty: '2', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'قائم وسط', mat: 'hx_mull', qty: 'DV-1', len: 'H-2*FR+1', angle: '90°', group: 'frame' },
+        { name: 'كلبس رأسي', mat: 'hx_bead', qty: '2*DV', len: 'H-2*FR', angle: '90°', group: 'bead' },
+        { name: 'كلبس عرضي', mat: 'hx_bead', qty: '2*DV', len: 'PW', angle: '90°', group: 'bead' },
+        { name: 'زجاج', mat: 'gl_6f', qty: 'DV*GL', w: 'PW-0.6', h: 'H-2*FR-0.6', group: 'glass' }
+      ],
+      accs: [{ mat: 'alu_corner', qty: '4' }, { mat: 'sx_rub_glass', qty: 'round(DV*2*(PW+H)/100*GL,1)' }, { mat: 'sx_spacer', qty: 'if(GL>1,round(DV*2*(PW+H)/100,1),0)' }],
+      labor: 'A*110'
+    })
+  );
+
+  // Sherif Ali Hassan — Nano 55 (profile codes/weights real; deductions are a starting point until verified)
+  TEMPLATES.push(T('mac_nano55', {
+    ind: 'alu', name: 'نانو 55 — منزلق', icon: '🪟',
+    smart: { type: 'slide', brandId: 'mac', brand: 'شريف علي حسن', series: 'Nano 55', verified: false, desc: 'منزلق اقتصادي للشبابيك الصغيرة والمتوسطة — زجاج لحد 8 مم' },
+    inputs: SMIN([{ k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[2, '2 ضلفة (سكتين)'], [3, '3 ضلف (3 سكك)'], [4, '4 ضلف (سكتين)']] },
+      { k: 'BAR', label: 'الحلق', t: 'choice', def: 0, ch: [[0, 'بدون بار'], [3, 'بار 3 سم'], [5, 'بار 5 سم']] },
+      { k: 'NET', label: 'ضلفة سلك', t: 'bool', def: 0 }, OPT_GL]),
+    derived: [{ k: 'FR', f: '3.7' }, { k: 'HS', f: 'H' }, { k: 'OV', f: '2.2' },
+      { k: 'SW', f: 'round(if(N==4,(W-2*FR+2*OV)/4+0.4,(W-2*FR+(N-1)*OV)/N),1)' }, { k: 'SH', f: 'HS-4.6' },
+      { k: 'NI', f: 'if(N==4,4,2*(N-1))' }],
+    parts: [
+      { name: 'حلق عرضي', mat: 'mac_n55_fr2', qty: 'if(N!=3,if(BAR==0,2,0),0)', len: 'W', angle: '45°', group: 'frame' },
+      { name: 'حلق جانبي', mat: 'mac_n55_fr2', qty: 'if(N!=3,if(BAR==0,2,0),0)', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'حلق عرضي ببار 3', mat: 'mac_n55_fr2b3', qty: 'if(N!=3,if(BAR==3,2,0),0)', len: 'W', angle: '45°', group: 'frame' },
+      { name: 'حلق جانبي ببار 3', mat: 'mac_n55_fr2b3', qty: 'if(N!=3,if(BAR==3,2,0),0)', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'حلق عرضي ببار 5', mat: 'mac_n55_fr2b5', qty: 'if(N!=3,if(BAR==5,2,0),0)', len: 'W', angle: '45°', group: 'frame' },
+      { name: 'حلق جانبي ببار 5', mat: 'mac_n55_fr2b5', qty: 'if(N!=3,if(BAR==5,2,0),0)', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'حلق عرضي 3 سكة', mat: 'mac_n55_fr3', qty: 'if(N==3,2,0)', len: 'W', angle: '45°', group: 'frame' },
+      { name: 'حلق جانبي 3 سكة', mat: 'mac_n55_fr3', qty: 'if(N==3,2,0)', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'ضلفة عرضي', mat: 'mac_n55_sash', qty: '2*N', len: 'SW', angle: '45°', group: 'sash' },
+      { name: 'ضلفة رأسي (جنب)', mat: 'mac_n55_sash', qty: '2*N-NI', len: 'SH', angle: '45°', group: 'sash' },
+      { name: 'ضلفة رأسي تقابل', mat: 'mac_n55_intl', qty: 'NI', len: 'SH', angle: '45°', group: 'sash' },
+      { name: 'سلك رأسي', mat: 'mac_n55_net', qty: 'if(NET,2,0)', len: 'SH', angle: '45°', group: 'net' },
+      { name: 'سلك عرضي', mat: 'mac_n55_net', qty: 'if(NET,2,0)', len: 'SW', angle: '45°', group: 'net' },
+      { name: 'زجاج الضلفة', mat: 'gl_6f', qty: 'N*GL', w: 'SW-9.4', h: 'SH-9.4', group: 'glass' }
+    ],
+    slots: [
+      { k: 'wheel', label: 'العجل', qty: '2*N', def: 'mac_w2550', opts: ['mac_w2550', 'mac_w2640', 'mac_w2650', 'mac_w2840', 'mac_w2920', 'mac_w2990'] },
+      { k: 'lock', label: 'السكاكة', qty: 'N', def: 'mac_lk_cobra1', opts: ['mac_lk_cobra1', 'mac_lk_cobra2', 'mac_lk_cobra3', 'mac_lk_cobra4', 'mac_lk_rashid', 'mac_lk_atlas', 'mac_lk_atlass', 'mac_lk_lotus', 'mac_lk_nubia', 'mac_lk_siwa', 'mac_lk_taba', 'mac_lk_tiba', 'mac_lk_mina'] },
+      { k: 'latch', label: 'مقبض عصفورة', qty: '1', def: '', opts: ['', 'mac_lt_canaria', 'mac_lt_dove', 'mac_lt_luna', 'mac_lt_swift', 'mac_lt_corona'] }
+    ],
+    accs: [
+      { mat: 'alu_corner', qty: '4+4*N+if(NET,4,0)' }, { mat: 'mac_cap_n55', qty: 'if(N==4,1,0)' }, { mat: 'mac_dust', qty: '2*N' },
+      { mat: 'mac_net_kit', qty: 'if(NET,1,0)' }, { mat: 'mac_net_wheel', qty: 'if(NET,2,0)' }, { mat: 'mac_net_pull', qty: 'if(NET,1,0)' },
+      { mat: 'sx_mesh', qty: 'if(NET,round(SW*SH/10000,2),0)' }, { mat: 'sx_rub_net', qty: 'if(NET,round(2*(SW+SH)/100,1),0)' },
+      { mat: 'alu_brush', qty: 'round((4*N*SH+2*N*SW)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(N*2*(SW+SH)/100*GL,1)' }
+    ],
+    labor: 'A*150'
+  }));
+  TEMPLATES.forEach(t => { if (t.smart && !t.smart.brandId) t.smart.brandId = 'std'; });
+  const BRANDS = {
+    alu: [
+      { id: 'mac', name: 'شريف علي حسن', sub: 'مركز ماكينات ومستلزمات الألومنيوم (MAC)', color: '#1aa3e0', logo: '', catalogs: [{ name: 'كتالوجات شريف علي حسن (درايف)', url: 'https://drive.google.com/drive/folders/1Jw5FCrT0a2uedIueEOz934eLageI8YbT' }] },
+      { id: 'std', name: 'سيستم قياسي', sub: 'قيم تقريبية لأي قطاع — عدّلها بنفسك', color: '#64748b', logo: '', catalogs: [] }
+    ]
+  };
+
+  // ---- Kitchen unit generator: k = {cat, nd (door columns), rw (door rows), flap, drn (drawers), drFull, open, niche} ----
+  const KH = [{ k: 'STR', label: 'نوع الهيكل', def: 1, hide: true }, { k: 'TS', label: 'مقاس العلبة', def: 3, hide: true }, { k: 'T', label: 'تخانة اللوح', def: 1.8, hide: true },
+    { k: 'DG', label: 'خلوص الدرف', def: 0.3, hide: true }, { k: 'DPF', label: 'وش قطاع الدرفة', def: 2, hide: true }, { k: 'DPI', label: 'دخول الحشو', def: 0.8, hide: true }, { k: 'DRH', label: 'ارتفاع الدرج', def: 18, hide: true }];
+  const KDIM = { base: [60, 72, 56], wall: [60, 70, 33], tall: [60, 210, 56] };
+
+  // Kitchen finish colours. g: fiber | clad | uv | wood | frame | top | handle | wall | floor ; t: solid | gloss | matte | wood | marble | metal | tile
+  const KC = (id, g, name, hex, t, brand, code) => ({ id, g, name, hex, t: t || 'solid', brand: brand || '', code: code || '' });
+  const KCOLORS = [
+    KC('fb_white', 'fiber', 'أبيض لامع', '#f6f6f3', 'gloss', 'فايبر'), KC('fb_off', 'fiber', 'أوف وايت', '#eee7d8', 'gloss', 'فايبر'), KC('fb_cream', 'fiber', 'كريمي', '#ead9b8', 'gloss', 'فايبر'),
+    KC('fb_beige', 'fiber', 'بيج', '#d6c2a0', 'matte', 'فايبر'), KC('fb_lgrey', 'fiber', 'رمادي فاتح', '#c9ccd0', 'gloss', 'فايبر'), KC('fb_dgrey', 'fiber', 'رصاصي غامق', '#4b5057', 'matte', 'فايبر'),
+    KC('fb_black', 'fiber', 'أسود مط', '#202124', 'matte', 'فايبر'), KC('fb_navy', 'fiber', 'كحلي', '#1f2f4f', 'gloss', 'فايبر'), KC('fb_petrol', 'fiber', 'بترولي', '#0f5560', 'gloss', 'فايبر'),
+    KC('fb_olive', 'fiber', 'زيتي', '#5d6a3b', 'matte', 'فايبر'), KC('fb_wine', 'fiber', 'نبيتي', '#6b1f2a', 'gloss', 'فايبر'), KC('fb_mauve', 'fiber', 'موف', '#76607f', 'matte', 'فايبر'),
+    KC('fb_rose', 'fiber', 'روز بودر', '#d8b2aa', 'matte', 'فايبر'), KC('fb_mint', 'fiber', 'منت', '#b7d3c4', 'matte', 'فايبر'),
+    KC('cl_9003', 'clad', 'أبيض', '#f4f4f1', 'gloss', 'تكنوبوند', 'TB 9003'), KC('cl_442', 'clad', 'أبيض لبني', '#efeadf', 'gloss', 'تكنوبوند', 'TB 442'), KC('cl_113', 'clad', 'أوف وايت', '#ebe4d2', 'gloss', 'تكنوبوند', 'TB 113'),
+    KC('cl_114', 'clad', 'فضي شامبين', '#cfc6b3', 'metal', 'تكنوبوند', 'TB 114'), KC('cl_385', 'clad', 'رمادي فضي', '#a8adb3', 'metal', 'تكنوبوند', 'TB 385'), KC('cl_115', 'clad', 'رمادي فيراني', '#8a8d8f', 'metal', 'تكنوبوند', 'TB 115'),
+    KC('cl_375', 'clad', 'رمادي غامق', '#4a4e53', 'solid', 'تكنوبوند', 'TB 375'), KC('cl_9005', 'clad', 'أسود لامع', '#141416', 'gloss', 'تكنوبوند', 'TB 9005'), KC('cl_116', 'clad', 'كحلي', '#1c2c52', 'solid', 'تكنوبوند', 'TB 116'),
+    KC('cl_055', 'clad', 'بني شوكولاتة', '#4a3024', 'solid', 'تكنوبوند', 'TB 055'), KC('cl_765', 'clad', 'تركواز', '#2a8c8c', 'solid', 'تكنوبوند', 'TB 765'), KC('cl_1010', 'clad', 'خشب أوك', '#b58a5a', 'wood', 'تكنوبوند', 'TB 1010'),
+    KC('cl_1008', 'clad', 'جوز أمريكي', '#6a4630', 'wood', 'تكنوبوند', 'TB 1008'), KC('cl_216', 'clad', 'رخام كولونيال', '#e7e1d6', 'marble', 'تكنوبوند', 'TB 216'),
+    KC('uv_white', 'uv', 'أبيض UV هاي جلوس', '#fbfbfa', 'gloss', 'UV'), KC('uv_cash', 'uv', 'كاشمير UV', '#d9cbb5', 'gloss', 'UV'), KC('uv_grey', 'uv', 'رمادي UV', '#9aa0a6', 'gloss', 'UV'),
+    KC('uv_black', 'uv', 'أسود UV', '#111113', 'gloss', 'UV'), KC('uv_green', 'uv', 'أخضر زيتي UV', '#4f5d3a', 'gloss', 'UV'), KC('uv_blue', 'uv', 'أزرق UV', '#24406b', 'gloss', 'UV'), KC('uv_red', 'uv', 'أحمر UV', '#8d1c22', 'gloss', 'UV'),
+    KC('wd_beech', 'wood', 'زان فاتح', '#d7b487', 'wood', 'خشابي'), KC('wd_oak', 'wood', 'أوك طبيعي', '#c39a6b', 'wood', 'خشابي'), KC('wd_greyoak', 'wood', 'أوك رمادي', '#9a9085', 'wood', 'خشابي'),
+    KC('wd_walnut', 'wood', 'جوز', '#6c4a30', 'wood', 'خشابي'), KC('wd_mahog', 'wood', 'ماهوجني', '#6b3024', 'wood', 'خشابي'), KC('wd_wenge', 'wood', 'ونجي', '#3d2c24', 'wood', 'خشابي'),
+    KC('al_silver', 'frame', 'فضي', '#c3c8ce', 'metal'), KC('al_white', 'frame', 'أبيض', '#f2f2f0', 'solid'), KC('al_black', 'frame', 'أسود', '#26272a', 'solid'), KC('al_champ', 'frame', 'شامبين', '#c9b58f', 'metal'), KC('al_gold', 'frame', 'ذهبي', '#c7a04e', 'metal'), KC('al_wood', 'frame', 'خشابي', '#8a5c38', 'wood'),
+    KC('tp_black', 'top', 'جرانيت أسود', '#1d1d20', 'marble'), KC('tp_grey', 'top', 'جرانيت رمادي', '#8f9196', 'marble'), KC('tp_carrara', 'top', 'رخام أبيض كرارة', '#ecebe8', 'marble'), KC('tp_galala', 'top', 'جلالة بيج', '#d9c6a2', 'marble'),
+    KC('tp_quartz', 'top', 'كوارتز أبيض', '#f3f2ef', 'gloss'), KC('tp_concrete', 'top', 'كونكريت', '#9c9a94', 'solid'), KC('tp_wood', 'top', 'خشب', '#b98d5e', 'wood'),
+    KC('hd_steel', 'handle', 'ستانلس', '#aeb5bd', 'metal'), KC('hd_black', 'handle', 'أسود', '#16171a', 'solid'), KC('hd_gold', 'handle', 'ذهبي', '#c8a24f', 'metal'), KC('hd_bronze', 'handle', 'برونز', '#7a5636', 'metal'),
+    KC('wl_white', 'wall', 'أبيض', '#f5f4f0', 'solid'), KC('wl_cream', 'wall', 'كريمي', '#f1e9da', 'solid'), KC('wl_grey', 'wall', 'رمادي فاتح', '#dfe2e5', 'solid'), KC('wl_sage', 'wall', 'أخضر هادي', '#dde5d8', 'solid'), KC('wl_tile', 'wall', 'سيراميك أبيض', '#f2f2ef', 'tile'),
+    KC('fl_beige', 'floor', 'سيراميك بيج', '#ddd0bb', 'tile'), KC('fl_grey', 'floor', 'سيراميك رمادي', '#b9bcc0', 'tile'), KC('fl_white', 'floor', 'بورسلين أبيض', '#ecebe7', 'tile'), KC('fl_wood', 'floor', 'باركيه', '#b78c5f', 'wood')
+  ];
+  function kUnit(id, name, k) {
+    const d = KDIM[k.cat].slice(); if (k.h) d[1] = k.h; if (k.d) d[2] = k.d; const W0 = k.w || d[0];
+    const nd = k.nd || 0, rw = k.rw || (nd ? 1 : 0), drn = k.drn || 0, niche = k.niche || 0, ndt = nd * rw;
+    const inputs = [{ k: 'W', label: 'العرض', def: W0 }, { k: 'H', label: 'الارتفاع', def: d[1] }, { k: 'D', label: 'العمق', def: d[2] }, { k: 'S', label: 'عدد الرفوف', def: k.open ? 2 : (k.cat === 'tall' ? 4 : 1) }].concat(KH);
+    const derived = [
+      { k: 'IW', f: 'if(STR==1,W-2*TS,W-2*T)' }, { k: 'ID', f: 'if(STR==1,D-2*TS,D-0.3)' }, { k: 'IH', f: 'if(STR==1,H-2*TS,H-2*T)' },
+      { k: 'DFH', f: drn ? (k.drFull ? '(H-DG*' + (drn + 1) + ')/' + drn : 'DRH-DG') : '0' },
+      { k: 'DAH', f: k.drFull ? '0' : 'H-' + drn + '*DRH-' + niche },
+      { k: 'DW', f: nd ? 'round((W-DG*' + (nd + 1) + ')/' + nd + ',1)' : '0' },
+      { k: 'DH', f: nd ? 'round((DAH-DG*' + (rw + 1) + ')/' + rw + ',1)' : '0' }
+    ];
+    const parts = [
+      { name: 'علبة رأسي', mat: '@tube', qty: 'if(STR==1,4,0)', len: 'H', angle: '90°', group: 'frame' },
+      { name: 'علبة عرضي', mat: '@tube', qty: 'if(STR==1,4,0)', len: 'IW', angle: '90°', group: 'frame' },
+      { name: 'علبة عمق', mat: '@tube', qty: 'if(STR==1,4,0)', len: 'ID', angle: '90°', group: 'frame' },
+      { name: 'جنب', mat: '@panel', qty: '2', w: 'if(STR==1,ID+0.4,D)', h: 'if(STR==1,IH+0.4,H)', group: 'panel' },
+      { name: 'أرضية', mat: '@panel', qty: '1', w: 'IW+if(STR==1,0.4,0)', h: 'ID', group: 'panel' },
+      { name: k.cat === 'base' ? 'مرابط علوية' : 'سقف', mat: '@panel', qty: k.cat === 'base' ? 'if(STR==1,0,2)' : '1', w: 'IW+if(STR==1,0.4,0)', h: k.cat === 'base' ? '10' : 'ID', group: 'panel' },
+      { name: 'ضهر', mat: '@back', qty: '1', w: 'if(STR==1,IW+0.4,W-0.4)', h: 'if(STR==1,IH+0.4,H-0.4)', group: 'panel' },
+      { name: 'رف', mat: '@panel', qty: 'S' + (niche ? '+1' : ''), w: 'IW-0.2', h: 'ID-2', group: 'panel' }
+    ];
+    if (ndt) parts.push(
+      { name: 'درفة رأسي', mat: '@door', qty: String(2 * ndt), len: 'DH', angle: '45°', group: 'sash' },
+      { name: 'درفة عرضي', mat: '@door', qty: String(2 * ndt), len: 'DW', angle: '45°', group: 'sash' },
+      { name: 'حشو درفة', mat: '@infill', qty: String(ndt), w: 'DW-2*DPF+2*DPI', h: 'DH-2*DPF+2*DPI', group: 'glass' });
+    if (drn) parts.push(
+      { name: 'وش درج رأسي', mat: '@door', qty: String(2 * drn), len: 'round(DFH,1)', angle: '45°', group: 'sash' },
+      { name: 'وش درج عرضي', mat: '@door', qty: String(2 * drn), len: 'W-2*DG', angle: '45°', group: 'sash' },
+      { name: 'حشو وش الدرج', mat: '@infill', qty: String(drn), w: 'W-2*DG-2*DPF+2*DPI', h: 'DFH-2*DPF+2*DPI', group: 'glass' },
+      { name: 'جنب درج', mat: '@panel', qty: String(2 * drn), w: 'D-6', h: 'max(8,DFH-6)', group: 'panel' },
+      { name: 'قدام وورا درج', mat: '@panel', qty: String(2 * drn), w: 'IW-6', h: 'max(8,DFH-6)', group: 'panel' },
+      { name: 'قاع درج', mat: '@back', qty: String(drn), w: 'IW-4', h: 'D-6', group: 'panel' });
+    const hingeF = k.flap ? '2' : 'if(DH>160,4,if(DH>90,3,2))';
+    const accs = [
+      { mat: 'k_conn', qty: 'if(STR==1,8,0)' }, { mat: 'k_screw', qty: 'if(STR==1,16,24)' }, { mat: 'k_pin', qty: '4*S' },
+      { mat: 'k_handle', qty: String(ndt + drn) }
+    ];
+    if (ndt) accs.push({ mat: 'k_hinge', qty: ndt + '*' + hingeF }, { mat: 'k_drub', qty: 'round(' + ndt + '*2*(DW+DH)/100,1)' });
+    if (k.flap) accs.push({ mat: 'k_flap', qty: String(ndt) });
+    if (drn) accs.push({ mat: 'k_rail', qty: String(drn) });
+    if (k.cat !== 'wall') accs.push({ mat: 'k_leg', qty: 'if(W>100,6,4)' }); else accs.push({ mat: 'k_hanger', qty: '2' });
+    return T(id, { ind: 'alu', name, icon: k.cat === 'base' ? '⬛' : k.cat === 'wall' ? '🔲' : '🚪', inputs, derived, parts,
+      slots: [{ k: 'tube', label: 'العلبة', role: 'mat', def: 'k_tube30', opts: ['k_tube25', 'k_tube30', 'k_tube40'] },
+        { k: 'panel', label: 'ألواح الهيكل', role: 'mat', def: 'k_hpl', opts: ['k_hpl', 'k_fib4', 'k_fib2', 'k_clad4', 'k_clad2', 'k_uv', 'k_acr', 'k_flat18'] },
+        { k: 'back', label: 'الضهر', role: 'mat', def: 'k_back', opts: ['k_back', 'k_fib2', 'k_clad2', 'k_hpl'] },
+        { k: 'door', label: 'قطاع الدرفة', role: 'mat', def: 'k_door_flat', opts: ['k_door_flat', 'k_door_round', 'k_door_3d'] },
+        { k: 'infill', label: 'حشو الدرف', role: 'mat', def: 'k_hpl', opts: ['k_hpl', 'k_fib4', 'k_fib2', 'k_clad4', 'k_clad2', 'k_uv', 'k_acr', 'k_flat18'] }],
+      accs, labor: 'W/100*' + (k.cat === 'tall' ? 900 : k.cat === 'base' ? 600 : 500),
+      smart: { type: 'kitchen', brandId: 'std', brand: 'مطابخ ألوميتال', k: Object.assign({}, k, { nd, rw, drn }) } });
+  }
+  TEMPLATES.push(
+    kUnit('kb_1d', 'درفة واحدة', { cat: 'base', nd: 1, w: 45 }),
+    kUnit('kb_2d', 'درفتين', { cat: 'base', nd: 2, w: 80 }),
+    kUnit('kb_dr1d', 'درج ودرفة', { cat: 'base', nd: 1, drn: 1, w: 45 }),
+    kUnit('kb_dr2d', 'درج ودرفتين', { cat: 'base', nd: 2, drn: 1, w: 80 }),
+    kUnit('kb_2dr1d', 'درجين ودرفة', { cat: 'base', nd: 1, drn: 2, w: 60 }),
+    kUnit('kb_3dr', '3 أدراج', { cat: 'base', drn: 3, drFull: true, w: 60 }),
+    kUnit('kb_4dr', '4 أدراج', { cat: 'base', drn: 4, drFull: true, w: 60 }),
+    kUnit('kb_sink', 'وحدة حوض', { cat: 'base', nd: 2, w: 90 }),
+    kUnit('kb_troll', 'تروللي', { cat: 'base', drn: 1, drFull: true, w: 20 }),
+    kUnit('kb_open', 'أرفف مفتوحة', { cat: 'base', open: true, w: 30 }),
+    kUnit('kw_1d', 'درفة واحدة', { cat: 'wall', nd: 1, w: 45 }),
+    kUnit('kw_2d', 'درفتين', { cat: 'wall', nd: 2, w: 80 }),
+    kUnit('kw_flap', 'درفة قلاب', { cat: 'wall', nd: 1, flap: true, w: 80 }),
+    kUnit('kw_2flap', 'درفتين قلاب', { cat: 'wall', nd: 1, rw: 2, flap: true, w: 80 }),
+    kUnit('kw_1dn', 'درفة وفراغ', { cat: 'wall', nd: 1, niche: 25, w: 45 }),
+    kUnit('kw_mw', 'ميكرويف', { cat: 'wall', nd: 1, flap: true, niche: 40, w: 60 }),
+    kUnit('kw_open', 'أرفف مفتوحة', { cat: 'wall', open: true, w: 30 }),
+    kUnit('kt_1d', 'دولاب درفة', { cat: 'tall', nd: 1, rw: 2, w: 45 }),
+    kUnit('kt_2d', 'دولاب درفتين', { cat: 'tall', nd: 2, rw: 2, w: 80 }),
+    kUnit('kt_oven', 'دولاب فرن / ميكرويف', { cat: 'tall', nd: 1, rw: 2, niche: 60, w: 60 })
+  );
+
   const SETTINGS = {
     shopName: 'ورشتي', shopPhone: '', shopAddress: '', currency: 'ج.م', kerfMm: 3, minRemnant: 50, wasteAllowPct: 10,
     quoteNote: 'الأسعار سارية لمدة 7 أيام. يتم دفع عربون عند الاتفاق والباقي عند التسليم.', defaultProfit: 0
@@ -277,11 +607,11 @@
       const tpls = TEMPLATES.filter(t => t.ind === i.id).map(t => { const c = JSON.parse(JSON.stringify(t)); delete c.ind; return c; });
       const used = new Set(); tpls.forEach(t => (t.parts || []).concat(t.accs || []).forEach(p => used.add(p.mat)));
       const mats = MATERIALS.filter(m => m.ind === i.id || used.has(m.id)).map(m => { const c = JSON.parse(JSON.stringify(m)); delete c.ind; return c; });
-      return { id: i.id, name: i.name, icon: i.icon, color: i.color, active: true, desc: '', materials: mats, templates: tpls };
+      return { id: i.id, name: i.name, icon: i.icon, color: i.color, active: true, desc: '', materials: mats, templates: tpls, brands: JSON.parse(JSON.stringify(BRANDS[i.id] || [])), catalogs: [] };
     });
     return {
       version: 1, updated: '2026-12-12',
-      config: { whatsapp: '', trialDays: 14, welcomeTitle: 'أهلاً بيك في الأسطى', welcomeText: 'برنامج الورشة اللي في جيبك: ارفع المقاسات، اعرف هتقطع إزاي بأقل هالك، اطلع عرض السعر، وتابع شغلك وفلوسك.', allowSpecChange: true },
+      config: { whatsapp: '', trialDays: 14, welcomeTitle: 'أهلاً بيك في الأسطى', welcomeText: 'برنامج الورشة اللي في جيبك: ارفع المقاسات، اعرف هتقطع إزاي بأقل هالك، اطلع عرض السعر، وتابع شغلك وفلوسك.', allowSpecChange: true, colors: KCOLORS.map(c => Object.assign({}, c)) },
       specialties: specs
     };
   }
@@ -299,6 +629,6 @@
     };
   }
 
-  const api = { INDUSTRIES, MATERIALS, TEMPLATES, SETTINGS, STAGES, freshDB, defaultCatalog };
+  const api = { INDUSTRIES, MATERIALS, TEMPLATES, SETTINGS, STAGES, freshDB, defaultCatalog, kUnit, KCOLORS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OstaData = api;
 })(typeof self !== 'undefined' ? self : this);

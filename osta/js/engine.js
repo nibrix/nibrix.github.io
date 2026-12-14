@@ -83,19 +83,21 @@
     const vars = buildVars(tpl, item.vals || {});
     const q = Math.max(1, Number(item.qty) || 1);
     const pieces = []; const accs = []; const errors = [];
-    (tpl.parts || []).forEach(pt => {
+    const slotMat = k => { const sl = (tpl.slots || []).find(x => x.k === k); const v = item.acc && item.acc[k] !== undefined ? item.acc[k] : (sl ? sl.def : ''); return v || ''; };
+    (tpl.parts || []).forEach(pt0 => {
+      let n;
+      try { n = Math.round(evalFormula(pt0.qty, vars)) * q; } catch (e) { errors.push(pt0.name + ': ' + e.message); return; }
+      if (n <= 0) return;
+      const pt = String(pt0.mat || '').charAt(0) === '@' ? Object.assign({}, pt0, { mat: slotMat(pt0.mat.slice(1)) }) : pt0;
       const m = materials[pt.mat];
       if (!m) { errors.push('خامة مش موجودة للجزء: ' + pt.name); return; }
-      let n;
-      try { n = Math.round(evalFormula(pt.qty, vars)) * q; } catch (e) { errors.push(pt.name + ': ' + e.message); return; }
-      if (n <= 0) return;
       try {
         if (m.kind === 'bar') {
           const len = round1(evalFormula(pt.len, vars));
-          if (len > 0) pieces.push({ mat: pt.mat, name: pt.name, len, qty: n, angle: pt.angle || '' });
+          if (len > 0) pieces.push({ mat: pt.mat, name: pt.name, len, qty: n, angle: pt.angle || '', code: pt.code || m.code || '', group: pt.group || '' });
         } else if (m.kind === 'sheet') {
           const w = round1(evalFormula(pt.w, vars)), h = round1(evalFormula(pt.h, vars));
-          if (w > 0 && h > 0) pieces.push({ mat: pt.mat, name: pt.name, w, h, qty: n });
+          if (w > 0 && h > 0) pieces.push({ mat: pt.mat, name: pt.name, w, h, qty: n, group: pt.group || '' });
         } else if (m.kind === 'acc') {
           accs.push({ mat: pt.mat, qty: round2(evalFormula(pt.qty, vars)) * q });
         }
@@ -104,6 +106,12 @@
     (tpl.accs || []).forEach(a => {
       if (!materials[a.mat]) { errors.push('إكسسوار مش موجود'); return; }
       try { const n = round2(evalFormula(a.qty, vars)) * q; if (n > 0) accs.push({ mat: a.mat, qty: n }); } catch (e) { errors.push(e.message); }
+    });
+    (tpl.slots || []).forEach(sl => {
+      if (sl.role === 'mat' || sl.qty === undefined || sl.qty === '') return;
+      const mid = item.acc && item.acc[sl.k] !== undefined ? item.acc[sl.k] : sl.def;
+      if (!mid) return; if (!materials[mid]) { errors.push('إكسسوار مش موجود: ' + sl.label); return; }
+      try { const n = round2(evalFormula(sl.qty, vars)) * q; if (n > 0) accs.push({ mat: mid, qty: n }); } catch (e) { errors.push(sl.label + ': ' + e.message); }
     });
     let labor = 0;
     try { labor = round2(evalFormula(tpl.labor || 0, vars)) * q; } catch (e) { errors.push('المصنعية: ' + e.message); }
