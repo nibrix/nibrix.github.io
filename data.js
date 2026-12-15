@@ -58,6 +58,11 @@ window.SITE_DATA = {
       "id": "games",
       "name": "ألعاب",
       "desc": "ألعاب من تطوير نيبركس"
+    },
+    {
+      "id": "cmxp328hy",
+      "name": "ادوات",
+      "desc": "ادوات تقدر تستفاد منها"
     }
   ],
   "programs": [
