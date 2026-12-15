@@ -140,6 +140,31 @@ window.SITE_DATA = {
       "ctaText": "اطلب مفتاح التفعيل"
     },
     {
+      "id": "osta",
+      "category": "business",
+      "platform": "كل الاجهزة",
+      "price": "تواصل معنا",
+      "showCta": true,
+      "ctaText": "استفسار على واتساب",
+      "name": "الاسطي",
+      "nameEn": "Osta",
+      "visible": true,
+      "version": "2.0.0",
+      "color": "#3b82f6",
+      "icon": "images/1797112294006-icon-512.png",
+      "short": "",
+      "description": "",
+      "features": [],
+      "screenshots": [],
+      "downloads": [
+        {
+          "label": "نسخة تجريبية",
+          "note": "كل الاجزة",
+          "url": "https://nibrix.github.io/osta/"
+        }
+      ]
+    },
+    {
       "id": "file-zero",
       "category": "games",
       "platform": "كل الاجهزة",
@@ -180,31 +205,6 @@ window.SITE_DATA = {
           "label": "نسخة تجريبية",
           "note": "كل الاجهزة",
           "url": "https://nibrix.github.io/file-zero/"
-        }
-      ]
-    },
-    {
-      "id": "osta",
-      "category": "business",
-      "platform": "كل الاجهزة",
-      "price": "تواصل معنا",
-      "showCta": true,
-      "ctaText": "استفسار على واتساب",
-      "name": "الاسطي",
-      "nameEn": "Osta",
-      "visible": true,
-      "version": "2.0.0",
-      "color": "#3b82f6",
-      "icon": "images/1797112294006-icon-512.png",
-      "short": "",
-      "description": "",
-      "features": [],
-      "screenshots": [],
-      "downloads": [
-        {
-          "label": "نسخة تجريبية",
-          "note": "كل الاجزة",
-          "url": "https://nibrix.github.io/osta/"
         }
       ]
     },
