@@ -109,7 +109,7 @@ window.SITE_DATA = {
       "name": "مخزوني",
       "nameEn": "Makhzoni",
       "visible": true,
-      "version": "3.7.0",
+      "version": "3.7.1",
       "platform": "ويندوز",
       "price": "",
       "color": "#d39236",
