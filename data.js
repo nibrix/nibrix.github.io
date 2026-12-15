@@ -263,7 +263,7 @@ window.SITE_DATA = {
     {
       "id": "mirra",
       "category": "cmxp328hy",
-      "platform": "ويندوز",
+      "platform": "كل الاجهزة",
       "price": "مجاني",
       "showCta": true,
       "ctaText": "اضف تطوير او فكرة",
