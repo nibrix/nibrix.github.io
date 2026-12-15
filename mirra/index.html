@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07060f">
+<title>مِرآة — اعرف شخصيتك | Nibrix</title>
+<meta name="description" content="انظر في المرآة… اختبار شخصية غامض يقرأك من اختياراتك وتردّدك، ويكشف لك وجهك الآخر.">
+<meta property="og:title" content="مِرآة — اعرف شخصيتك… ووجهك الآخر">
+<meta property="og:description" content="اختبار شخصية غامض يقرأك من اختياراتك وتردّدك. هل أنت مستعد لرؤية ظلّك؟">
+<meta property="og:image" content="https://nibrix.github.io/mirra/og.jpg">
+<meta property="og:url" content="https://nibrix.github.io/mirra/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مِرآة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060f;--ink:#ece6ff;--dim:#9b93b8;--gold:#e8c77a;--acc:#b69cff;--card:rgba(255,255,255,.045);--line:rgba(232,199,122,.22)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.fog{position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(120,80,200,.18),transparent 55%),radial-gradient(ellipse at 70% 85%,rgba(232,199,122,.08),transparent 50%);animation:fog 22s ease-in-out infinite alternate}
+@keyframes fog{to{transform:translate(4%,-3%) scale(1.08)}}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100%;padding:28px 20px 40px}
+.screen{display:none;min-height:calc(100vh - 68px);flex-direction:column;justify-content:center;animation:in .9s ease both}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+h1,.kufi{font-family:"Reem Kufi",Tajawal,serif}
+.title{font-size:64px;text-align:center;letter-spacing:2px;background:linear-gradient(180deg,#fff,#c9b7ff 60%,#7a64c9);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(182,156,255,.25)}
+.sub{text-align:center;color:var(--gold);letter-spacing:4px;font-size:15px;margin-top:4px}
+.typed{white-space:pre-line;min-height:84px;text-align:center;font-size:19px;line-height:1.9;color:var(--ink);margin:26px 0 8px}
+.typed .cur{display:inline-block;width:2px;height:1.1em;background:var(--gold);vertical-align:middle;margin-inline-start:3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{display:block;width:100%;padding:16px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(232,199,122,.16),rgba(232,199,122,.05));color:var(--gold);font:600 18px "Reem Kufi",Tajawal;cursor:pointer;margin-top:14px;transition:.25s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--dim);border-color:rgba(255,255,255,.1);font-size:15px}
+.btn[disabled]{opacity:.3}
+.hide{opacity:0;pointer-events:none}
+.fadein{animation:in .8s ease both}
+/* eye */
+.eye{width:170px;height:170px;margin:0 auto 18px;position:relative}
+.eye svg{width:100%;height:100%;overflow:visible}
+.r1{transform-origin:50% 50%;animation:spin 30s linear infinite}
+.r2{transform-origin:50% 50%;animation:spin 18s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pupil{animation:look 7s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,2px)}45%{transform:translate(5px,-3px)}70%{transform:translate(2px,4px)}}
+/* question */
+.prog{height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-bottom:34px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .8s}
+.q{font-size:22px;line-height:1.75;margin-bottom:26px;font-weight:500}
+.opts{display:grid;gap:12px}
+.opt{padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-size:17px;line-height:1.6;color:var(--ink);text-align:right;cursor:pointer;font-family:inherit;transition:.25s;opacity:0;animation:in .7s ease forwards}
+.opt:active,.opt.pick{border-color:var(--gold);background:rgba(232,199,122,.12);box-shadow:0 0 30px rgba(232,199,122,.15)}
+.grid3{grid-template-columns:repeat(3,1fr)}
+.sw{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.1);cursor:pointer;box-shadow:inset 0 -10px 30px rgba(0,0,0,.4);opacity:0;animation:in .7s ease forwards;transition:.3s}
+.sw.pick{transform:scale(1.12);border-color:#fff;box-shadow:0 0 40px currentColor}
+.swl{text-align:center;font-size:13px;color:var(--dim);margin-top:6px}
+.sym{font-size:44px;padding:16px 0;text-align:center}
+.sym small{display:block;font-size:13px;color:var(--dim);margin-top:4px}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.door{cursor:pointer;opacity:0;animation:in .8s ease forwards}
+.door .d{height:170px;border-radius:60px 60px 6px 6px;border:1px solid rgba(255,255,255,.14);position:relative;overflow:hidden;transition:.4s}
+.door p{font-size:13px;line-height:1.6;color:var(--dim);margin-top:10px;text-align:center}
+.door.pick .d{transform:scale(1.05);box-shadow:0 0 40px rgba(232,199,122,.35);border-color:var(--gold)}
+.d0{background:linear-gradient(180deg,#3a2414,#20140b)}
+.d0:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(0deg,rgba(255,190,90,.9),transparent);filter:blur(3px);animation:flick 2.4s infinite}
+@keyframes flick{50%{opacity:.6}}
+.d1{background:linear-gradient(180deg,#2a2f3a,#14171e);font:13px monospace;color:rgba(160,190,255,.45);padding:22px 8px;text-align:center;line-height:2;letter-spacing:3px}
+.d2{background:linear-gradient(180deg,#121018,#08070c)}
+.d2:after{content:"";position:absolute;inset:40% 30%;border:1px dashed rgba(255,255,255,.12);border-radius:50%}
+/* hold */
+.holdwrap{display:flex;justify-content:center;margin:30px 0}
+.hold{width:180px;height:180px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:radial-gradient(circle,rgba(182,156,255,.12),transparent 70%)}
+.hold span{color:var(--dim);font-size:15px;pointer-events:none}
+.hold:before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--acc);opacity:0;transform:scale(1)}
+.hold.on:before{animation:ripple 1.6s ease-out infinite}
+.hold.on{box-shadow:0 0 60px rgba(182,156,255,.35)}
+@keyframes ripple{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.num{aspect-ratio:1;border-radius:16px;background:var(--card);border:1px solid rgba(255,255,255,.08);font:600 30px "Reem Kufi";color:var(--ink);cursor:pointer;opacity:0;animation:in .6s ease forwards}
+.num.pick{border-color:var(--gold);color:var(--gold);box-shadow:0 0 30px rgba(232,199,122,.25)}
+input.name{width:100%;padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:500 20px Tajawal;text-align:center;outline:none;margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.gbtn{padding:26px 10px;border-radius:18px;background:var(--card);border:1px solid rgba(255,255,255,.1);color:var(--ink);font:600 18px "Reem Kufi";cursor:pointer}
+.gbtn b{display:block;font-size:40px;margin-bottom:8px;color:var(--gold);font-weight:400}
+.center{text-align:center}
+.small{font-size:13px;color:var(--dim);line-height:1.7}
+/* reading */
+.reading p{font-size:18px;line-height:1.9;text-align:center;opacity:0;animation:in 1s ease forwards;margin:6px 0;color:#d9d0f7}
+.orb{width:120px;height:120px;border-radius:50%;margin:0 auto 30px;background:radial-gradient(circle at 35% 30%,#fff,var(--acc) 30%,#2a1b55 70%);box-shadow:0 0 80px var(--acc);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.08);box-shadow:0 0 120px var(--acc)}}
+/* result */
+.hero{text-align:center;padding:10px 0 6px}
+.glyph{font-size:90px;line-height:1;margin:6px 0 10px;filter:drop-shadow(0 0 30px currentColor);animation:in 1.4s ease both}
+.you{color:var(--dim);font-size:16px}
+.arch{font-size:40px;margin:6px 0;line-height:1.3}
+.tag{font-size:17px;line-height:1.8;color:#d9d0f7;max-width:400px;margin:0 auto}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 18px 16px;margin-top:16px;opacity:0;animation:in .9s ease forwards}
+.card h3{font:600 15px "Reem Kufi";color:var(--gold);letter-spacing:1px;margin-bottom:8px}
+.card p,.card li{font-size:16.5px;line-height:1.9}
+.card ul{list-style:none}
+.card li{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.card li:last-child{border:0}
+.card li:before{content:"✦ ";color:var(--gold)}
+.code{font:700 34px "Reem Kufi";letter-spacing:8px;text-align:center;direction:ltr}
+.codename{text-align:center;color:var(--gold);margin-bottom:14px}
+.bar{margin:12px 0}
+.bar .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:5px}
+.bar .tr{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden;display:flex}
+.bar .fl{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:8px;width:0;transition:width 1.6s ease}
+.secret{position:relative;cursor:pointer}
+.secret .body{filter:blur(10px);transition:filter 1.4s;user-select:none;min-height:60px}
+.secret.open .body{filter:none}
+/* الوجه المظلم */
+body{transition:background 2s}
+body.dark{--acc:#ff3b5c;--gold:#ff7a7a;--line:rgba(255,80,100,.3);background:#0a0204}
+body.dark .fog{background:radial-gradient(ellipse at 50% 30%,rgba(160,0,30,.28),transparent 60%),radial-gradient(ellipse at 20% 90%,rgba(80,0,20,.3),transparent 50%)}
+body.dark .opt{border-color:rgba(255,60,90,.12)}
+.shake{animation:shake .6s}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+#crack{position:fixed;inset:0;z-index:4;pointer-events:none;width:100%;height:100%}
+#crack path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.2;filter:drop-shadow(0 0 3px #fff);stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.1s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#crack.fade{transition:opacity 3s;opacity:.18}
+.whisper{position:fixed;z-index:6;pointer-events:none;font:500 16px "Reem Kufi";color:var(--gold);opacity:0;text-shadow:0 0 12px currentColor;transition:opacity 1.2s;letter-spacing:1px;max-width:86%;text-align:center;padding:8px 16px;border-radius:30px;background:rgba(5,3,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 24px rgba(0,0,0,.6);transform:translateX(-50%)}
+.whisper.on{opacity:.95;animation:glitch 2.5s infinite}
+@keyframes glitch{0%,90%,100%{transform:translateX(-50%)}92%{transform:translateX(calc(-50% + 2px)) skewX(8deg)}95%{transform:translateX(calc(-50% - 2px))}}
+
+.bignum{font:700 130px "Reem Kufi";text-align:center;color:var(--gold);text-shadow:0 0 60px currentColor;animation:in 1.2s ease both}
+.card.darkc{background:linear-gradient(180deg,rgba(120,0,25,.22),rgba(20,0,5,.4));border-color:rgba(255,60,90,.3)}
+.card.darkc h3{color:#ff6b81}
+.darkc .dg{font-size:64px;text-align:center;color:#ff3b5c;filter:drop-shadow(0 0 24px #ff3b5c)}
+.darkc .dn{font:700 30px "Reem Kufi";text-align:center;color:#ff8597;margin:4px 0 10px}
+.darkc .fl{background:linear-gradient(90deg,#5a0012,#ff3b5c)}
+.darkc p{margin-bottom:8px}
+.secret .tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:15px;transition:.6s}
+.secret.open .tap{opacity:0;pointer-events:none}
+.lock{text-align:center;border-style:dashed}
+.lock .small{margin-top:4px}
+#snd{position:fixed;top:14px;left:14px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--dim);font-size:17px;cursor:pointer}
+.foot{text-align:center;font-size:12px;color:#5f587a;margin-top:26px;line-height:1.8}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="fog"></div>
+<button id="snd" aria-label="الصوت">🔇</button>
+<main>
+
+<section class="screen on" id="s-splash">
+  <div class="eye"><svg viewBox="0 0 100 100">
+    <defs><radialGradient id="ir" cx="50%" cy="50%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#b69cff"/><stop offset="1" stop-color="#1a1238"/></radialGradient></defs>
+    <circle class="r1" cx="50" cy="50" r="48" fill="none" stroke="#e8c77a" stroke-opacity=".35" stroke-dasharray="2 6"/>
+    <circle class="r2" cx="50" cy="50" r="40" fill="none" stroke="#b69cff" stroke-opacity=".35" stroke-dasharray="14 4 2 4"/>
+    <path d="M14 50 Q50 18 86 50 Q50 82 14 50Z" fill="#0d0a1c" stroke="#e8c77a" stroke-opacity=".7"/>
+    <g class="pupil"><circle cx="50" cy="50" r="14" fill="url(#ir)"/><circle cx="50" cy="50" r="5" fill="#07060f"/><circle cx="46" cy="46" r="2" fill="#fff" opacity=".8"/></g>
+  </svg></div>
+  <h1 class="title">مِرآة</h1>
+  <div class="sub">اعرف شخصيتك… ووجهك الآخر</div>
+  <div class="typed" id="splashT"></div>
+  <button class="btn hide" id="enter">انظر في المرآة</button>
+</section>
+
+<section class="screen" id="s-gender">
+  <div class="typed" id="genT"></div>
+  <div class="two hide" id="genB">
+    <button class="gbtn" data-g="m"><b>☉</b>أنا شاب</button>
+    <button class="gbtn" data-g="f"><b>☾</b>أنا فتاة</button>
+  </div>
+</section>
+
+<section class="screen" id="s-name">
+  <div class="typed" id="nameT"></div>
+  <div class="hide" id="nameB">
+    <input class="name" id="nameI" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
+    <button class="btn" id="nameGo">تابع</button>
+    <button class="btn ghost" id="nameSkip">أفضّل ألّا أقول</button>
+    <p class="small center" style="margin-top:12px">اسمك وإجاباتك تبقى على جهازك فقط، ولا تُرسَل لأي مكان.</p>
+  </div>
+</section>
+
+<section class="screen" id="s-num">
+  <div class="typed" id="numT"></div>
+  <div class="nums hide" id="numB"></div>
+</section>
+
+<section class="screen" id="s-q">
+  <div class="prog"><i id="pg" style="width:0"></i></div>
+  <div class="q" id="qT"></div>
+  <div id="qO"></div>
+</section>
+
+<section class="screen" id="s-hold">
+  <div class="prog"><i id="pg2"></i></div>
+  <div class="q" id="holdT"></div>
+  <div class="holdwrap"><div class="hold" id="holdC"><span>المس هنا</span></div></div>
+</section>
+
+<section class="screen" id="s-mind">
+  <div class="orb" id="mindOrb" style="width:90px;height:90px;margin-bottom:20px"></div>
+  <div class="typed" id="mindT"></div>
+  <div id="mindN"></div>
+  <div id="mindB"></div>
+</section>
+
+<section class="screen" id="s-inter">
+  <div class="typed kufi" id="interT" style="font-size:22px"></div>
+</section>
+
+<section class="screen" id="s-read">
+  <div class="orb"></div>
+  <div class="reading" id="readT"></div>
+</section>
+
+<section class="screen" id="s-res" style="justify-content:flex-start">
+  <div id="res"></div>
+</section>
+
+</main>
+<script>
+"use strict";
+/* ========== الحالة ========== */
+const S={g:'m',name:'',num:null,score:{E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0,M:0,Nc:0,Ps:0,L:0},door:null,color:null,symbol:null,fear:null,hold:0,times:[],crowd:null,energy:null,mind:null,leaves:0,inQuiz:false,dark:false};
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// {مذكر|مؤنث} و $N للاسم
+function G(s,g){g=g||S.g;return s.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,a,b)=>g==='f'?b:a).replace(/\$N/g,S.name||'')}
+const store={get(){try{return JSON.parse(localStorage.getItem('mirra.v1'))||null}catch(e){return null}},set(v){try{localStorage.setItem('mirra.v1',JSON.stringify(v))}catch(e){}}};
+
+/* ========== مكان الإعلانات لاحقًا (AdMob عند تحويلها APK) ========== */
+window.nibrixAdBreak=window.nibrixAdBreak||function(place){return Promise.resolve()};
+
+/* ========== محرك الصوت ==========
+   كل الأصوات مولّدة بالكود (من غير ملفات): pad هادي + ريح + ريفيرب + أجراس على سلّم موسيقي واحد،
+   علشان مفيش أي نغمة تطلع نشاز. وفيه compressor في الآخر علشان الصوت ما يعلاش فجأة. */
+let AC=null,master=null,fx=null,revIn=null,pad=null,sndOn=false;
+const SCALE=[2,5,7,9,0]; // د صغير خماسي: D F G A C
+function quant(f){const m=Math.round(69+12*Math.log2(f/440));let best=m,bd=99;for(let k=m-3;k<=m+3;k++){if(SCALE.includes(((k%12)+12)%12)&&Math.abs(k-m)<bd){bd=Math.abs(k-m);best=k}}return 440*Math.pow(2,(best-69)/12)}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function noiseBuf(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function initAudio(){
+  if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.3;comp.connect(AC.destination);
+  master=AC.createGain();master.gain.value=0;master.connect(comp);
+  // ريفيرب صناعي (قاعة واسعة)
+  const len=AC.sampleRate*3.6,ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  const rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(master);
+  revIn=AC.createGain();revIn.connect(rev);
+  fx=AC.createGain();fx.gain.value=.9;fx.connect(master);const fs=AC.createGain();fs.gain.value=.6;fx.connect(fs);fs.connect(revIn);
+  // الـ pad: كورد Dm9 بموجات saw متفاوتة شوية، داخلة على فلتر بيتنفّس ببطء
+  const pf=AC.createBiquadFilter();pf.type='lowpass';pf.frequency.value=520;pf.Q.value=.8;
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.06;lg.gain.value=260;lfo.connect(lg);lg.connect(pf.frequency);lfo.start();
+  const pg=AC.createGain();pg.gain.value=.045;pf.connect(pg);pg.connect(master);const ps=AC.createGain();ps.gain.value=.7;pg.connect(ps);ps.connect(revIn);
+  const voices=[];[38,45,50,53,57,64].forEach(m=>{const pair=[-7,7].map(dt=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mf(m);o.detune.value=dt;
+      const g=AC.createGain();g.gain.value=.5;o.connect(g);g.connect(pf);o.start();return o});voices.push(pair)});
+  // ريح خفيفة
+  const wn=AC.createBufferSource();wn.buffer=noiseBuf(4);wn.loop=true;const wf=AC.createBiquadFilter();wf.type='bandpass';wf.frequency.value=700;wf.Q.value=1.2;
+  const wl=AC.createOscillator(),wlg=AC.createGain();wl.frequency.value=.09;wlg.gain.value=450;wl.connect(wlg);wlg.connect(wf.frequency);wl.start();
+  const wg=AC.createGain();wg.gain.value=.022;wn.connect(wf);wf.connect(wg);wg.connect(master);wn.start();
+  // باص عميق للوضع المظلم
+  const sub=AC.createOscillator();sub.type='sine';sub.frequency.value=mf(26);const sg=AC.createGain();sg.gain.value=0;sub.connect(sg);sg.connect(master);sub.start();
+  pad={pf,pg,voices,sg,wg};
+  document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(sndOn)AC.resume()});
+}
+function setSnd(on){sndOn=on;$('snd').textContent=on?'🔊':'🔇';try{localStorage.setItem('mirra.snd',on?'1':'0')}catch(e){}
+  if(!AC)initAudio();if(!AC)return;if(on)AC.resume();master.gain.setTargetAtTime(on?.8:0,AC.currentTime,on?1.2:.3)}
+// تحوّل الموسيقى للوضع المظلم (كورد فيه تريتون + باص تحت + فلتر أغمق)
+function padMood(dark){if(!pad)return;const t=AC.currentTime,notes=dark?[38,44,50,53,56,63]:[38,45,50,53,57,64];
+  pad.voices.forEach((pr,i)=>pr.forEach(o=>o.frequency.setTargetAtTime(mf(notes[i]),t,2.5)));
+  pad.pf.frequency.setTargetAtTime(dark?300:520,t,2);pad.sg.gain.setTargetAtTime(dark?.09:0,t,2);pad.wg.gain.setTargetAtTime(dark?.035:.022,t,2)}
+// جرس: نغمات متداخلة غير متناسقة زي الجرس الحقيقي، على السلّم بس
+function bell(f,d=2.4,v=.12,delay=0){if(!AC||!sndOn)return;const t=AC.currentTime+delay;
+  [[1,1,1],[2.76,.45,.6],[5.4,.22,.4],[8.93,.1,.25]].forEach(([r,a,dd])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*r;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d*dd);o.connect(g);g.connect(fx);o.start(t);o.stop(t+d*dd+.05)})}
+function chime(f=880,d=2.2,v=.12){bell(quant(f),d,v*.85)}
+function arp(base=62,steps=[0,3,7,12,15],gap=.12,v=.09){steps.forEach((s,i)=>bell(mf(base+s),3,v,i*gap))}
+// نقرة اختيار ناعمة
+function tick(){if(!AC||!sndOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type='triangle';o.frequency.setValueAtTime(quant(700+Math.random()*500),t);f.type='lowpass';f.frequency.value=2500;
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(f);f.connect(g);g.connect(fx);o.start(t);o.stop(t+.4)}
+// سحبة صوت بتعلى قبل لحظة كشف
+function swell(dur=1.6,v=.18){if(!AC||!sndOn)return;const t=AC.currentTime,n=AC.createBufferSource();n.buffer=noiseBuf(dur+.2);
+  const f=AC.createBiquadFilter();f.type='lowpass';f.Q.value=4;f.frequency.setValueAtTime(150,t);f.frequency.exponentialRampToValueAtTime(5000,t+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+dur*.95);g.gain.linearRampToValueAtTime(0,t+dur+.05);
+  n.connect(f);f.connect(g);g.connect(fx);n.start(t);n.stop(t+dur+.2)}
+// ضربة عميقة
+function impact(v=.5){if(!AC||!sndOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(32,t+1.2);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g);g.connect(fx);o.start(t);o.stop(t+2);
+  const n=AC.createBufferSource();n.buffer=noiseBuf(.6);const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const ng=AC.createGain();
+  ng.gain.setValueAtTime(v*.5,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.5);n.connect(f);f.connect(ng);ng.connect(fx);n.start(t)}
+// زجاج بيتكسر (للشرخ)
+function shatter(){if(!AC||!sndOn)return;for(let i=0;i<14;i++){const t=AC.currentTime+Math.random()*.7,n=AC.createBufferSource();n.buffer=noiseBuf(.15);
+  const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=3000+Math.random()*4000;const g=AC.createGain();const v=.25*(1-i/16);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08+Math.random()*.1);n.connect(f);f.connect(g);g.connect(fx);n.start(t);
+  bell(2000+Math.random()*3000,.6,.03,t-AC.currentTime)}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+$('snd').onclick=()=>setSnd(!sndOn);
+// نبض القلب في القسم المظلم
+let beat=null;
+function thump(){if(!AC||!sndOn)return;[0,.22].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter(),t=AC.currentTime+d;f.type='lowpass';f.frequency.value=180;
+  o.frequency.setValueAtTime(64,t);o.frequency.exponentialRampToValueAtTime(36,t+.18);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(i?.32:.5,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.35)})}
+function heart(on,ms=1100){clearInterval(beat);beat=null;if(on)beat=setInterval(thump,ms)}
+
+/* ========== همسات المرآة ========== */
+function whisper(t,ms=3200){const w=document.createElement('div');w.className='whisper';w.textContent=G(t);
+  // الهمسة تظهر في أكبر مساحة فاضية فوق أو تحت المحتوى، عمرها ما تغطي كلام
+  document.querySelectorAll('.whisper').forEach(o=>o.remove());
+  const H=innerHeight,scr=document.querySelector('.screen.on');let top=56,bot=H-20;
+  if(scr){let a=H,b=0;scr.querySelectorAll('*').forEach(el=>{if(!el.children.length||el.matches('button,.sw,.door,.hold,.opt')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>0&&r.top<H){a=Math.min(a,r.top);b=Math.max(b,r.bottom)}}});
+    const up=a-60,down=H-b-20;
+    if(Math.max(up,down)>=50){if(up>=down){top=60+Math.random()*Math.max(0,up-50)}else{top=b+10+Math.random()*Math.max(0,down-50)}}
+    else top=14;}
+  w.style.top=top+'px';w.style.left=(38+Math.random()*24)+'%';document.body.append(w);
+  requestAnimationFrame(()=>w.classList.add('on'));setTimeout(()=>{w.classList.remove('on');setTimeout(()=>w.remove(),1300)},ms)}
+const DARKW=['أراك','المرآة تعرف حين {تكذب|تكذبين}','ليس هذا ما {تقوله|تقولينه} لنفسك','أعمق…','{تذكّر|تذكّري} تلك الليلة','لا أحد يسمعك الآن'];
+
+/* ========== المرآة تلاحظ حين تغادر ========== */
+document.addEventListener('visibilitychange',()=>{if(!S.inQuiz)return;
+  if(document.hidden)S.leaves++;else setTimeout(()=>whisper(S.leaves>1?'مرة أخرى؟… المرآة تنتظرك دائمًا.':'{رأيتك|رأيتكِ} {تغادر|تغادرين}… ماذا كنت {تخفي|تخفين}؟',4200),600)});
+
+/* ========== العين تتبع إصبعك ========== */
+document.addEventListener('pointermove',e=>{const p=document.querySelector('.pupil');if(!p||!$('s-splash').classList.contains('on'))return;
+  const r=p.closest('svg').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(7,d/20);
+  p.style.animation='none';p.style.transform=`translate(${dx/d*k}px,${dy/d*k*.6}px)`;p.style.transition='transform .25s'});
+
+/* ========== السماء ========== */
+(function sky(){const c=$('sky'),x=c.getContext('2d');let W,H,st=[];
+  function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;st=Array.from({length:130},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6,v:Math.random()*.15+.03}))}
+  rs();addEventListener('resize',rs);
+  (function f(t){x.clearRect(0,0,W,H);for(const s of st){s.y-=s.v;if(s.y<0)s.y=H;const a=.35+.35*Math.sin(t/900+s.p);x.globalAlpha=a;x.fillStyle='#e9e2ff';x.beginPath();x.arc(s.x,s.y,s.r*devicePixelRatio,0,7);x.fill()}requestAnimationFrame(f)})(0);
+})();
+
+/* ========== أدوات العرض ========== */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const e=$(id);e.classList.add('on');scrollTo(0,0)}
+async function type(el,text,speed=42){el.innerHTML='';const sp=document.createElement('span'),cur=document.createElement('i');cur.className='cur';el.append(sp,cur);
+  for(const ch of text){sp.textContent+=ch;if(ch==='.'||ch==='…'||ch==='،')await sleep(speed*5);else await sleep(speed)}
+  await sleep(300);cur.remove()}
+function reveal(el){el.classList.remove('hide');el.classList.add('fadein')}
+
+/* ========== الأسئلة ========== */
+const Q=[
+{type:'doors',tag:'سؤال الأبواب',t:'أمامك ممرٌّ مظلم، وفي نهايته ثلاثة أبواب. أيّها {تفتح|تفتحين}؟',o:[
+ {t:'بابٌ خشبيّ قديم، يتسرّب من تحته ضوء دافئ',s:{S:1,F:1},k:'door',v:0},
+ {t:'بابٌ حديديّ تغطّيه أرقام ورموز غريبة',s:{N:1,T:1},k:'door',v:1},
+ {t:'بابٌ بلا مقبض، لا يُفتح إلا بكل قوّتك',s:{E:1,P:1},k:'door',v:2}]},
+{type:'choice',tag:'سؤال المكان المزدحم',t:'{دخلت|دخلتِ} مكانًا مزدحمًا لا {تعرف|تعرفين} فيه أحدًا. بعد دقائق {تجد|تجدين} نفسك…',o:[
+ {t:'{تتحدث|تتحدثين} مع أول شخص {قابلته|قابلتِه}',s:{E:2},k:'crowd',v:'E'},
+ {t:'{تبحث|تبحثين} عن شخص واحد هادئ لحديث عميق',s:{I:1,F:1},k:'crowd',v:'I'},
+ {t:'{تراقب|تراقبين} الناس من بعيد و{تقرأ|تقرئين} وجوههم',s:{I:2,N:1},k:'crowd',v:'I'}]},
+{type:'colors',tag:'سؤال الألوان',t:'لا {تفكر|تفكري}… أيّ لون يشدّك الآن؟',o:[
+ {t:'أحمر قانٍ',c:'#b3123a',s:{E:1,P:1},k:'color'},{t:'أزرق ليليّ',c:'#1d3a8a',s:{I:1,N:1},k:'color'},{t:'أخضر زيتونيّ',c:'#5f7a32',s:{S:1,J:1},k:'color'},
+ {t:'بنفسجيّ',c:'#6b2fa3',s:{N:1,F:1},k:'color'},{t:'ذهبيّ',c:'#c99a2e',s:{E:1,J:1},k:'color'},{t:'رماديّ فضّي',c:'#8a93a3',s:{I:1,T:1},k:'color'}]},
+{type:'choice',tag:'سؤال الصديق',t:'صديقٌ يحكي لك عن مشكلة تؤلمه. أوّل ما {تفعله|تفعلينه}:',o:[
+ {t:'{تفكر|تفكرين} فورًا في حلّ عمليّ',s:{T:2}},
+ {t:'{تشعر|تشعرين} بما يشعر به قبل أي شيء',s:{F:2}},
+ {t:'{تسأله|تسألينه} أسئلة لترى الصورة كاملة',s:{T:1,N:1}}]},
+{type:'choice',tag:'سؤال الحقيبة',t:'سفرٌ في الصباح الباكر. حقيبتك الآن…',o:[
+ {t:'جاهزة منذ أيام، ومعها قائمة',s:{J:2}},
+ {t:'سأجهّزها الليلة بهدوء',s:{J:1}},
+ {t:'سألقي فيها ما تيسّر في الصباح',s:{P:2}}]},
+{type:'inter',t:'المرآة بدأت ترى ملامحك…'},
+{type:'symbols',tag:'سؤال الرموز',t:'أيّ هذه الرموز يشبهك أكثر؟',o:[
+ {e:'🗝️',t:'مفتاح',s:{N:1,J:1},k:'symbol'},{e:'🌙',t:'قمر',s:{I:1,F:1},k:'symbol'},{e:'🔥',t:'نار',s:{E:1,P:1},k:'symbol'},
+ {e:'🌳',t:'شجرة',s:{S:1,J:1},k:'symbol'},{e:'🦉',t:'بومة',s:{I:1,T:1},k:'symbol'},{e:'🌊',t:'موج',s:{F:1,P:1},k:'symbol'}]},
+{type:'choice',tag:'سؤال ما يستنزفك',t:'ما الذي يستنزفك أكثر من أي شيء؟',o:[
+ {t:'الفوضى وغياب الخطة',s:{J:2}},
+ {t:'الروتين والتكرار',s:{P:2,N:1}},
+ {t:'من لا يقولون ما يقصدونه',s:{T:1,S:1}},
+ {t:'القسوة وتجاهل المشاعر',s:{F:2}}]},
+{type:'choice',tag:'سؤال القصة',t:'حين {تنتهي|تنتهين} من قصة أو فيلم، ما الذي يبقى معك؟',o:[
+ {t:'الأحداث والتفاصيل كما وقعت',s:{S:2}},
+ {t:'المعنى الخفيّ وراءها',s:{N:2}},
+ {t:'الشخصيات وما شعرت به',s:{F:1}}]},
+{type:'choice',tag:'سؤال الصوت الداخلي',t:'صوتٌ في داخلك يهمس: "{أنت مختلف|أنتِ مختلفة} عنهم". هل {تصدّقه|تصدّقينه}؟',o:[
+ {t:'نعم… دائمًا',s:{N:2}},
+ {t:'أحيانًا',s:{N:1}},
+ {t:'لا، {أنا واقعيّ|أنا واقعيّة} مثل غيري',s:{S:2}}]},
+{type:'choice',tag:'سؤال الطاقة',t:'بعد يوم طويل مرهق، ما الذي يعيد إليك روحك؟',o:[
+ {t:'سهرة مع الأصحاب',s:{E:2},k:'energy',v:'E'},
+ {t:'وحدة وهدوء تامّ',s:{I:2},k:'energy',v:'I'},
+ {t:'شخص واحد قريب',s:{I:1,F:1},k:'energy',v:'I'}]},
+{type:'mind',tag:'اختبار العقل'},
+{type:'inter',t:'شيءٌ فيك يحاول ألّا يُقرأ… لكن المرآة صبورة.'},
+{type:'choice',tag:'سؤال الحقّ واللطف',t:'لو {اضطررت|اضطررتِ} للاختيار… أن {تكون محقًّا|تكوني محقّة}، أم أن {تكون لطيفًا|تكوني لطيفة}؟',o:[
+ {t:'{أن أكون محقًّا|أن أكون محقّة}',s:{T:2}},
+ {t:'{أن أكون لطيفًا|أن أكون لطيفة}',s:{F:2}}]},
+{type:'hold',tag:'اختبار الإصبع',t:'{ضع|ضعي} إصبعك على الدائرة… و{ارفعه|ارفعيه} حين {تشعر|تشعرين} أن الوقت كافٍ.'},
+{type:'choice',tag:'سؤال القرار الكبير',t:'أمامك قرار كبير. على ماذا {تعتمد|تعتمدين}؟',o:[
+ {t:'الحقائق والأرقام',s:{S:1,T:1}},
+ {t:'إحساسي الداخلي',s:{N:1,F:1}},
+ {t:'خطة واضحة بخطوات',s:{J:2}},
+ {t:'أؤجّله حتى يتّضح كل شيء وحده',s:{P:2}}]},
+{type:'choice',tag:'سؤال الخوف',t:'{أكمل|أكملي} الجملة بصدق: "أكثر ما أخافه… أن ____"',o:[
+ {t:'أُنسى',s:{F:1,E:1},k:'fear',v:0},
+ {t:'أفقد السيطرة',s:{J:1,T:1},k:'fear',v:1},
+ {t:'أعيش حياة عاديّة',s:{N:1,P:1},k:'fear',v:2},
+ {t:'أخذل من يثقون بي',s:{F:1,J:1},k:'fear',v:3}]},
+{type:'choice',tag:'سؤال المستقبل',t:'{أغمض|أغمضي} عينيك… بعد عشر سنوات، أين {ترى نفسك|ترين نفسك}؟',o:[
+ {t:'في بيت هادئ بنيته خطوة خطوة',s:{S:1,J:1}},
+ {t:'أتنقّل بين المدن وأجرّب كل شيء',s:{E:1,P:1}},
+ {t:'أصنع شيئًا يغيّر طريقة تفكير الناس',s:{N:1,T:1}},
+ {t:'{محاطًا|محاطة} بمن أحبّهم ويحبّونني',s:{F:1,E:1}}]},
+{type:'crack'},
+{type:'choice',dark:1,tag:'سؤال النوايا',t:'لكي {تصل|تصلي} إلى ما {تريده|تريدينه}… هل {تخفي|تخفين} نواياك الحقيقية؟',o:[
+ {t:'أبدًا، أنا واضح{|ة} دائمًا',s:{}},
+ {t:'أحيانًا، حسب الموقف',s:{M:1}},
+ {t:'دائمًا… من يكشف أوراقه يخسر',s:{M:2}}]},
+{type:'choice',dark:1,tag:'سؤال المديح',t:'حين يُمدَح شخصٌ آخر أمامك، ماذا يحدث في داخلك بصدق؟',o:[
+ {t:'أفرح له من قلبي',s:{}},
+ {t:'وخزة صغيرة لا أعترف بها لأحد',s:{Nc:1}},
+ {t:'أعرف أنني أستحقّ هذا المديح أكثر منه',s:{Nc:2}}]},
+{type:'choice',dark:1,tag:'سؤال من آذاك',t:'شخصٌ آذاك بشدّة. بعد شهور طويلة…',o:[
+ {t:'سامحته ونسيت',s:{}},
+ {t:'لم أنسَ، لكني لا أفكّر فيه',s:{Ps:1}},
+ {t:'ما زلت أنتظر اللحظة المناسبة',s:{M:1,Ps:1}},
+ {t:'لم يعد موجودًا بالنسبة لي… كأنه لم يكن',s:{Ps:2}}]},
+{type:'choice',dark:1,tag:'سؤال السرّ',t:'{تعرف|تعرفين} سرًّا عن شخص، ويمكن أن يفيدك كثيرًا. هل {تستخدمه|تستخدمينه}؟',o:[
+ {t:'لا، مهما حدث',s:{}},
+ {t:'فقط إن بدأ هو بأذيتي',s:{M:1}},
+ {t:'الأسرار أوراق… ولكل ورقة وقتها',s:{M:2}}]},
+{type:'choice',dark:1,tag:'سؤال الدموع',t:'شخصٌ لا {تعرفه|تعرفينه} جيدًا يبكي فجأة أمامك…',o:[
+ {t:'أتأثّر وأحاول أن أساعده',s:{}},
+ {t:'أرتبك ولا أعرف ماذا أفعل',s:{}},
+ {t:'أراقب بهدوء وأسأل نفسي: لماذا يبكي حقًّا؟',s:{M:1,Ps:1}},
+ {t:'لا يحرّك فيّ شيئًا',s:{Ps:2}}]},
+{type:'choice',dark:1,tag:'سؤال الكذبة',t:'هل حدث أن {أظهرت|أظهرتِ} الودّ لشخص لا {تطيقه|تطيقينه}؟',o:[
+ {t:'نعم، كثيرًا',s:{M:1}},
+ {t:'مرة أو مرتين',s:{}},
+ {t:'أبدًا، لم يحدث',s:{L:1}}]},
+{type:'choice',dark:1,tag:'سؤال العنوان',t:'لو {كُتبت قصّة حياتك|كُتبت قصّة حياتكِ}، أيّ عنوان {تتمنّاه|تتمنّينه} لها؟',o:[
+ {t:'"{الطيّب الذي|الطيّبة التي} لم يعرفها أحد"',s:{}},
+ {t:'"{الذي غيّر|التي غيّرت} كل شيء"',s:{Nc:2}},
+ {t:'"الظلّ الذي حرّك الخيوط"',s:{M:2}},
+ {t:'"لم {يندم|تندم} على شيء"',s:{Ps:2}}]}
+];
+const REAL=Q.filter(q=>!['inter','crack'].includes(q.type)).length;
+
+/* ========== الأنماط الغامضة (8) ========== */
+const ARCH={
+ 'NT-I':{n:'{حارس المتاهة|حارسة المتاهة}',gl:'◈',c:'#8fb0ff',tag:'{ترى|ترين} الخريطة كاملة قبل أن يخطو غيرك خطوته الأولى.',
+  ess:'عقلك لا يهدأ أبدًا. {تلتقط|تلتقطين} الأنماط التي يمرّ عليها الناس دون أن يروها، و{تبني|تبنين} في رأسك عوالم كاملة لا يعرف عنها أحد.',
+  hid:'يظنّك البعض {باردًا|باردة}، والحقيقة أنك {تشعر|تشعرين} بعمق… فقط لا {تثق|تثقين} بأن أحدًا سيفهم ما {تشعر|تشعرين} به لو {قلته|قلتِه}.',
+  gift:'حين يضيع الجميع، {تكون أنتَ|تكونين أنتِ} من يعرف الطريق.',shadow:'قد {تحبس|تحبسين} نفسك داخل رأسك طويلًا حتى {تنسى|تنسين} أن الحياة تحدث في الخارج.',
+  love:'لا {تمنح|تمنحين} ثقتك بسهولة، لكن من يصل إليها يجد وفاءً لم يكن يتوقّعه.',sec:'في داخلك خطّة لم {تخبر|تخبري} بها أحدًا بعد… والمرآة تعرف أنها أكبر مما {تعترف|تعترفين}.'},
+ 'NT-E':{n:'{صانع العواصف|صانعة العواصف}',gl:'✦',c:'#ffc15e',tag:'حيث {تدخل|تدخلين}، يتغيّر شيء ما.',
+  ess:'لا {تقبل|تقبلين} الأشياء كما هي. {ترى|ترين} في كل نظام ثغرة، وفي كل مشكلة فرصة، وفي كل نقاش مباراة ممتعة.',
+  hid:'خلف ثقتك العالية سؤالٌ يطاردك في الليالي الهادئة: "هل ما أفعله كافٍ؟"',
+  gift:'{تجعل|تجعلين} المستحيل يبدو مجرّد خطوة تالية.',shadow:'سرعتك قد تجرح من لا يلحق بك.',
+  love:'{تنجذب|تنجذبين} لمن يتحدّاك، و{تملّ|تملّين} ممن يوافقك على كل شيء.',sec:'{تخاف|تخافين} أن تكون حياتك عادية أكثر مما {تخاف|تخافين} الفشل نفسه.'},
+ 'NF-I':{n:'القمر الصامت',gl:'☾',c:'#c3a9ff',tag:'{تضيء|تضيئين} في العتمة، دون أن {تطلب|تطلبي} من أحد أن يراك.',
+  ess:'{تشعر|تشعرين} بما لا يُقال. تكفيك نظرة واحدة لتعرف أن شخصًا ما ليس بخير، حتى لو كان يضحك.',
+  hid:'{تعطي|تعطين} الآخرين اهتمامًا {تتمنّى|تتمنّين} لو يعطيك أحدٌ مثله.',
+  gift:'الناس يرتاحون بقربك دون أن يعرفوا السبب.',shadow:'{تحمل|تحملين} جراحًا قديمة أطول مما ينبغي.',
+  love:'حين {تحبّ|تحبّين}، {تحبّ|تحبّين} بكُلّك… ولهذا {تتأنّى|تتأنّين} طويلًا قبل أن {تفتح|تفتحي} الباب.',sec:'هناك حلمٌ قديم لم {تتخلَّ|تتخلّي} عنه، حتى لو {أقنعت|أقنعتِ} الجميع أنك نسيته.'},
+ 'NF-E':{n:'{حامل الشعلة|حاملة الشعلة}',gl:'✺',c:'#ff8597',tag:'{توقظ|توقظين} في الناس شيئًا كانوا قد نسوه.',
+  ess:'طاقتك مُعدية. {تدخل|تدخلين} المكان فيتغيّر جوّه، و{ترى|ترين} في كل شخص نسخة أفضل منه لم يرها هو بعد.',
+  hid:'خلف ضحكتك أيامٌ {تشعر|تشعرين} فيها بوحدة لا يصدّقها أحد لو {أخبرته|أخبرتِه}.',
+  gift:'{تجمع|تجمعين} الناس حول فكرة، وتجعلهم يؤمنون بها.',shadow:'{تنسى|تنسين} نفسك {وأنتَ تعتني|وأنتِ تعتنين} بالجميع.',
+  love:'{تريد|تريدين} علاقة فيها روح، لا مجرّد عادة.',sec:'{تتمنّى|تتمنّين} أن يراك أحدٌ كما {ترى أنتَ|ترين أنتِ} الآخرين.'},
+ 'SJ-I':{n:'الجذر العميق',gl:'❖',c:'#94d8a5',tag:'لا {تتكلّم|تتكلّمين} كثيرًا… لكن كل شيء يقف عليك.',
+  ess:'{أنتَ|أنتِ} من يتذكّر التفاصيل، ويفي بالوعد، ويبقى حين يرحل الآخرون.',
+  hid:'{تتعب|تتعبين} أكثر مما {تُظهر|تُظهرين}، و{تكره|تكرهين} أن {تطلب|تطلبي} المساعدة حتى ممن يحبّك.',
+  gift:'الأمان. يشعر من حولك أن الأمور ستكون بخير لأنك {موجود|موجودة}.',shadow:'قد {تتمسّك|تتمسّكين} بالمألوف حتى حين يؤلمك.',
+  love:'{تحبّ|تحبّين} بالأفعال لا بالكلمات. اهتمامك يظهر في أشياء صغيرة لا ينتبه لها إلا من يعرفك جيدًا.',sec:'جزءٌ منك يتمنّى لو {تترك|تتركين} كل شيء يومًا واحدًا و{تختفي|تختفين}… دون أن يسألك أحد لماذا.'},
+ 'SJ-E':{n:'الحصن الدافئ',gl:'⬢',c:'#f2c46d',tag:'{تبني|تبنين} للناس بيتًا، حتى وإن لم يكن من حجارة.',
+  ess:'{تعرف|تعرفين} كيف تجعل الأمور تسير. {تنظّم|تنظّمين} و{تهتمّ|تهتمّين} بألّا يُترك أحدٌ في الخلف.',
+  hid:'{تخشى|تخشين} سرًّا أن يأتي يوم لا يحتاجك فيه أحد.',
+  gift:'{تحوّل|تحوّلين} الفوضى إلى نظام، والغرباء إلى عائلة.',shadow:'قد {تحمل|تحملين} مسؤولية أشياء ليست مسؤوليتك.',
+  love:'وفاؤك نادر، و{تنتظر|تنتظرين} الوفاء نفسه… وهذا ما يجرحك أحيانًا.',sec:'{تحفظ|تحفظين} في ذاكرتك كل كلمة طيّبة قيلت لك… وكل خذلان أيضًا.'},
+ 'SP-I':{n:'الظلّ الحرّ',gl:'✧',c:'#9fdcec',tag:'{تعيش|تعيشين} اللحظة كما لا يعيشها أحد.',
+  ess:'{ترى|ترين} الجمال في أشياء يمرّ عليها الناس، و{تعبّر|تعبّرين} عن نفسك بالفعل لا بالكلام. لا {تحبّ|تحبّين} القيود، ولا {تحبّ|تحبّين} أن تُفسَّر.',
+  hid:'صمتك ليس فراغًا… بل عالمٌ كامل لا {تدعو|تدعين} إليه إلا القليل.',
+  gift:'{تملك|تملكين} يدًا وذوقًا يصنعان من البسيط شيئًا مدهشًا.',shadow:'{تهرب|تهربين} أحيانًا حين يقترب أحدٌ أكثر من اللازم.',
+  love:'{تحتاج|تحتاجين} مساحة، ومن يفهم ذلك يربح قلبك.',sec:'{تعرف|تعرفين} نفسك أكثر مما يظنّ الجميع، لكنك لا {تشرح|تشرحين} أبدًا.'},
+ 'SP-E':{n:'الريح الجامحة',gl:'✶',c:'#ffa06a',tag:'لا أحد يستطيع أن يمسك بك… ولا أحد ينساك.',
+  ess:'{تعيش|تعيشين} بسرعة، و{تقرأ|تقرئين} المواقف في لحظة، و{تتصرّف|تتصرّفين} بينما الآخرون ما زالوا يفكّرون.',
+  hid:'خلف جرأتك قلبٌ يتأثّر أكثر مما {تعترف|تعترفين}.',
+  gift:'{تجعل|تجعلين} أي لحظة عادية ذكرى لا تُنسى.',shadow:'الملل عدوّك، وقد {تدفع|تدفعين} ثمن الهروب منه.',
+  love:'{تحبّ|تحبّين} بشغف، و{تحتاج|تحتاجين} شخصًا يغامر معك لا شخصًا يوقفك.',sec:'أحيانًا {تتمنّى|تتمنّين} لو يسألك أحد: "هل {أنتَ|أنتِ} بخير فعلًا؟"'}
+};
+
+/* ========== شفرة الحروف الأربعة (على طريقة MBTI) ========== */
+const CODE={
+ INTJ:['{المخطّط الاستراتيجي|المخطّطة الاستراتيجية}','{يرى|ترى} المستقبل كرقعة شطرنج.'],INTP:['{المفكّر|المفكّرة}','عقلٌ يفكّك العالم ليفهمه.'],
+ ENTJ:['{القائد|القائدة}','{يحوّل|تحوّل} الرؤية إلى واقع.'],ENTP:['{المبتكر|المبتكرة}','لا يوجد سؤالٌ لا يستحق الجدل.'],
+ INFJ:['{الناصح الحكيم|الناصحة الحكيمة}','{يفهم|تفهم} الناس أكثر مما يفهمون أنفسهم.'],INFP:['{الحالم|الحالمة}','قلبٌ يرى العالم كما يجب أن يكون.'],
+ ENFJ:['{الملهم|الملهمة}','{يقود|تقود} بالقلب قبل العقل.'],ENFP:['الشرارة','فضولٌ لا ينطفئ وحماسٌ مُعدٍ.'],
+ ISTJ:['{الأمين|الأمينة}','كلمته وعدٌ لا يُكسر.'],ISFJ:['{الحامي|الحامية}','{يحرس|تحرس} من {يحبّ|تحبّ} في صمت.'],
+ ESTJ:['{المنظّم|المنظّمة}','النظام عنده شكلٌ من أشكال الاهتمام.'],ESFJ:['{المضيف|المضيفة}','{يجعل|تجعل} الجميع يشعرون أنهم في بيتهم.'],
+ ISTP:['{الحِرَفيّ|الحِرَفيّة}','{يفهم|تفهم} الأشياء بيديه.'],ISFP:['{الفنان|الفنانة}','{يعيش|تعيش} الجمال ولا {يشرحه|تشرحه}.'],
+ ESTP:['{المغامر|المغامرة}','اللحظة الحالية هي كل ما يهمّ.'],ESFP:['روح المكان','حين {يحضر|تحضر}، تبدأ الحياة.']
+};
+
+/* ========== قراءات من البيانات ========== */
+const NUMS=['','الواحد رقم البدايات… لا {تنتظر|تنتظرين} أن يسبقك أحد.','الاثنان رقم التوازن… {تبحث|تبحثين} دائمًا عن نصفٍ يكمل الصورة.','الثلاثة رقم التعبير… في داخلك كلامٌ لم يُقَل بعد.','الأربعة رقم الأساس… {تبني|تبنين} ببطء، لكن ما {تبنيه|تبنينه} لا يسقط.','الخمسة رقم التغيير… روحك لا تحتمل البقاء في مكان واحد.','الستة رقم الرعاية… قلبك بيتٌ لكثيرين.','السبعة رقم الأسرار… جزءٌ منك يبحث دائمًا عمّا وراء الظاهر.','الثمانية رقم القوّة… {تعرف|تعرفين} ما {تريد|تريدين}، حتى حين {تتظاهر|تتظاهرين} بغير ذلك.','التسعة رقم الحكمة… {عشت|عشتِ} أشياء جعلتك أكبر من عمرك.'];
+const DOORS=['{اخترت|اخترتِ} الباب الذي يتسرّب منه الضوء… {تبحث|تبحثين} عن الدفء قبل أي شيء آخر.','{اخترت|اخترتِ} الباب المغطّى بالرموز… الغموض لا يخيفك، بل يناديك.','{اخترت|اخترتِ} الباب الذي لا يُفتح إلا بالقوّة… لا {تنتظر|تنتظرين} أن تُفتح لك الأبواب.'];
+const DOORD=['يتسرّب منه ضوء دافئ','تغطّيه رموز غريبة','بلا مقبض'];
+const FEARS=['{تخاف|تخافين} أن {تُنسى|تُنسَي}… لهذا {تترك|تتركين} أثرًا في كل من {تقابله|تقابلينه}، حتى دون أن {تقصد|تقصدي}.','خوفك من فقدان السيطرة يفسّر لماذا {تعيش|تعيشين} كل موقف في رأسك قبل أن يحدث.','{تخشى|تخشين} الحياة العادية أكثر من أي فشل… وهذا وحده يعني أنها لن تكون عادية.','أكثر ما يؤلمك ليس أن {تُجرح|تُجرحي}… بل أن {تخذل|تخذلي} من يثق بك.'];
+
+function insights(){
+  const L=[];const t=S.times;
+  if(S.crowd==='E'&&S.energy==='I')L.push('{قلت|قلتِ} إنك {تتحدث|تتحدثين} مع أول شخص {تقابله|تقابلينه}، ثم {اعترفت|اعترفتِ} أن الوحدة هي ما يعيد روحك… {تلعب|تلعبين} دور الاجتماعيّ ببراعة، لكن روحك تحتاج العزلة.');
+  if(S.crowd==='I'&&S.energy==='E')L.push('{تبدو هادئًا|تبدين هادئة} بين الغرباء، لكن بين من {تحبّهم|تحبّينهم} {تتحوّل|تتحوّلين} إلى شخص آخر تمامًا… قليلون رأوا هذا الوجه.');
+  if(S.score.L)L.push('{قلت|قلتِ} إنك لم {تُظهر|تُظهري} الودّ لشخص لا {تطيقه|تطيقينه} أبدًا… لا أحد في هذا العالم لم يفعلها ولو مرة. المرآة سجّلت كذبتك الصغيرة، و{سامحتك|سامحتكِ}.');
+  if(S.mind==='yes')L.push('{تركت|تركتِ} المرآة تقرأ الرقم في رأسك… قليلون يتركون عقولهم مفتوحة بهذا الشكل.');
+  else if(S.mind==='no')L.push('الرقم في رأسك لم يكن 4… إمّا أن عقلك أخطأ الحساب، أو أنه {يحميك|يحميكِ} عمدًا من أن تُقرأ.');
+  if(S.leaves)L.push(`{غادرت|غادرتِ} المرآة ${S.leaves>1?S.leaves+' مرات':'مرة'} أثناء القراءة… ثم {عدت|عدتِ}. شيءٌ ما يشدّك إليها أكثر مما {تعترف|تعترفين}.`);
+  if(t.length){const avg=t.reduce((a,b)=>a+b.ms,0)/t.length/1000;const slow=t.reduce((a,b)=>b.ms>a.ms?b:a);
+    if(slow.ms>4000&&slow.ms>avg*1500)L.push(`عند ${slow.tag} {ترددت|ترددتِ} ${(slow.ms/1000).toFixed(1)} ثانية، أطول من أي سؤال آخر. هذا السؤال لمس شيئًا لم {تحسمه|تحسميه} بعد.`);
+    if(avg<3.5)L.push('{أجبت|أجبتِ} بسرعة لافتة… حدسك يسبق عقلك، وغالبًا ما يكون محقًّا.');
+    else if(avg>7)L.push('{تزن|تزنين} كل اختيار بعناية… لا {تحب|تحبين} أن {تقول|تقولي} شيئًا لا {تعنيه|تعنيه}.');
+    else L.push('إيقاعك متوازن… لا {تتسرّع|تتسرّعين} ولا {تتردّد|تتردّدين} أكثر من اللازم.');}
+  const h=S.hold/1000;
+  if(h)L.push(h<1.6?`{رفعت|رفعتِ} إصبعك بعد ${h.toFixed(1)} ثانية فقط… الانتظار يرهقك، و{تريد|تريدين} النتيجة الآن.`:h<6?`{أبقيت|أبقيتِ} إصبعك ${h.toFixed(1)} ثانية… {تعرف|تعرفين} بالضبط متى يكفي الشيء.`:`{انتظرت|انتظرتِ} ${h.toFixed(1)} ثانية كاملة… صبرك نادر، وهو سلاحٌ لا يراه الآخرون.`);
+  if(S.fear!=null)L.push(FEARS[S.fear]);
+  if(S.door!=null)L.push(DOORS[S.door]);
+  if(S.num)L.push(`{اخترت|اخترتِ} الرقم ${S.num}. `+NUMS[S.num]);
+  const hr=new Date().getHours();
+  if(hr<5)L.push('{أنتَ|أنتِ} هنا في ساعة متأخرة من الليل… العقول المزدحمة بالأفكار لا تنام مبكرًا.');
+  return L.slice(0,8).map(x=>G(x));
+}
+
+/* ========== المقدمة ========== */
+(async function start(){
+  const prev=store.get();
+  let line='المرآة لا تكذب…\nأجب بأول ما تشعر به، لا بما تظنه صحيحًا.';
+  if(prev&&prev.last){S.g=prev.g||'m';S.name=prev.name||'';
+    line=G(`{عُدتَ|عُدتِ}${S.name?' يا '+S.name:''}… المرآة لم تنسَك.\nفي المرة الماضية رأتك «`)+G(ARCH[prev.last].n)+G(`». لنرَ إن كنت قد {تغيّرت|تغيّرتِ}.`);}
+  await sleep(700);await type($('splashT'),line,38);reveal($('enter'));
+})();
+$('enter').onclick=async()=>{let pref='1';try{pref=localStorage.getItem('mirra.snd')||'1'}catch(e){}setSnd(pref==='1');swell(1.2,.1);arp(62,[0,7,12],.15,.08);vib(20);show('s-gender');await type($('genT'),'قبل أن تنظر إليك المرآة…\nمن يقف أمامها؟');reveal($('genB'))};
+document.querySelectorAll('.gbtn').forEach(b=>b.onclick=async()=>{S.g=b.dataset.g;tick();chime(740);vib(15);show('s-name');
+  await type($('nameT'),G('بأيّ اسم {أناديك|أناديكِ}؟'));reveal($('nameB'));const p=store.get();if(p&&p.name)$('nameI').value=p.name;});
+async function afterName(){tick();chime(820);show('s-num');
+  await type($('numT'),G('{أغمض|أغمضي} عينيك لحظة…\nثم {اختر|اختاري} أوّل رقم يناديك.'));
+  const B=$('numB');B.innerHTML='';for(let i=1;i<=9;i++){const b=document.createElement('button');b.className='num';b.textContent=i;b.style.animationDelay=(i*60)+'ms';
+    b.onclick=()=>{if(S.num)return;S.num=i;b.classList.add('pick');tick();chime(520+i*40);vib(15);setTimeout(()=>{qi=0;S.inQuiz=true;next()},700)};B.append(b)}
+  reveal(B)}
+$('nameGo').onclick=()=>{S.name=$('nameI').value.trim().slice(0,20);afterName()};
+$('nameI').onkeydown=e=>{if(e.key==='Enter')$('nameGo').click()};
+$('nameSkip').onclick=()=>{S.name='';afterName()};
+
+/* ========== محرك الأسئلة ========== */
+let qi=0,done=0,t0=0,locked=false,hesT=null;
+
+/* ===== اختبار العقل: المرآة تقرأ الرقم في رأسك ===== */
+async function mindQ(){show('s-mind');const T=$('mindT'),B=$('mindB'),N=$('mindN');N.innerHTML='';B.innerHTML='';
+  const steps=['جرّب شيئًا معي…\n{فكّر|فكّري} في رقم من 1 إلى 10.\nلا {تكتبه|تكتبيه}… {احتفظ|احتفظي} به في رأسك فقط.','{اضربه|اضربيه} في 2.','{أضف|أضيفي} إليه 8.','{اقسم|اقسمي} الناتج على 2.','الآن {اطرح|اطرحي} منه الرقم الذي {فكّرت|فكّرتِ} فيه في البداية.'];
+  const wait=()=>new Promise(r=>{B.innerHTML='';const b=document.createElement('button');b.className='btn fadein';b.textContent='تمّ';b.onclick=()=>{chime(700,1,.07);r()};B.append(b)});
+  for(const s of steps){await type(T,G(s),34);await wait()}
+  B.innerHTML='';$('mindOrb').style.animationDuration='.6s';heart(true,700);setTimeout(()=>swell(3,.14),1200);
+  await type(T,G('{ركّز|ركّزي} على الرقم الذي معك الآن…\nالمرآة تقرؤه.'),48);await sleep(1800);
+  heart(false);$('mindOrb').style.animationDuration='';T.innerHTML='';N.innerHTML='<div class="bignum">4</div>';impact(.55);vib([40,30,80]);arp(62,[0,7,12,19],.09,.1);setTimeout(()=>chime(1046,4),250);document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),700);
+  await sleep(1600);await type(T,'هل هذا هو الرقم الذي في رأسك؟',36);
+  const ans=await new Promise(r=>{const y=document.createElement('button');y.className='btn fadein';y.textContent='نعم… كيف؟!';y.onclick=()=>r('yes');
+    const n=document.createElement('button');n.className='btn ghost fadein';n.textContent='لا';n.onclick=()=>r('no');B.append(y,n)});
+  S.mind=ans;B.innerHTML='';N.innerHTML='';done++;
+  await type(T,G(ans==='yes'?'عقلك مفتوح أكثر مما {تظن|تظنين}… وهذا يجعل قراءتك أسهل.':'عقلك {يحميك|يحميكِ} من أن تُقرأ…\nلكن المرآة لا تستسلم بسهولة.'),40);
+  await sleep(1400);qi++;next()}
+
+/* ===== الشرخ: الانتقال إلى الوجه المظلم ===== */
+async function crackQ(){show('s-inter');$('interT').innerHTML='';
+  const W=innerWidth,H=innerHeight,cx=W*(.35+Math.random()*.3),cy=H*(.3+Math.random()*.3);let d='';
+  for(let i=0;i<11;i++){let x=cx,y=cy,a=i/11*Math.PI*2+Math.random()*.4;d+=`M${x} ${y}`;for(let j=0;j<6;j++){a+=(Math.random()-.5)*.9;const l=30+Math.random()*70;x+=Math.cos(a)*l;y+=Math.sin(a)*l;d+=` L${x|0} ${y|0}`}}
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='crack';sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=`<path d="${d}"/>`;
+  heart(false);impact(.7);shatter();vib([60,40,120]);padMood(true);document.body.classList.add('shake');document.body.append(sv);
+  await sleep(500);document.body.classList.remove('shake');document.body.classList.add('dark');S.dark=true;await sleep(900);sv.classList.add('fade');
+  await type($('interT'),G('انتهينا من الوجه الذي {تُريه|تُرينه} للناس…'),55);await sleep(900);
+  await type($('interT'),G('الآن ستنظر المرآة إلى ما {تخفيه|تخفينه}.\n{أجب|أجيبي} بصدق… فهي تعرف حين {تكذب|تكذبين}.'),52);
+  heart(true);await sleep(1600);qi++;next()}
+function add(s){for(const k in s)S.score[k]+=s[k]}
+async function next(){
+  if(qi>=Q.length)return reading();
+  const q=Q[qi];
+  if(q.type==='inter'){show('s-inter');swell(2.2,.08);arp(50,[0,7,15],.4,.07);await type($('interT'),G(q.t),55);await sleep(1300);qi++;return next()}
+  if(q.type==='crack')return crackQ();
+  const pct=(done/REAL*100)+'%';
+  if(q.type==='hold')return holdQ(q,pct);
+  if(q.type==='mind')return mindQ();
+  clearTimeout(hesT);const myqi=qi;
+  hesT=setTimeout(()=>{if(qi===myqi&&!locked)whisper(q.dark?'{تتردّد|تتردّدين}… الحقيقة أقرب مما {تظن|تظنين}.':'{تتردّد|تتردّدين}… هذا السؤال يلمس شيئًا.',4000)},7000);
+  if(q.dark&&Math.random()<.6)setTimeout(()=>{if(qi===myqi)whisper(DARKW[Math.floor(Math.random()*DARKW.length)],2600)},1800+Math.random()*2000);
+  show('s-q');$('pg').style.width=pct;$('qT').textContent=G(q.t);const O=$('qO');O.innerHTML='';locked=false;
+  const wrap=document.createElement('div');
+  const pick=(o,el)=>{if(locked)return;locked=true;el.classList.add('pick');add(o.s);if(o.k)S[o.k]=o.v!=null?o.v:o.t;
+    S.times.push({tag:q.tag,ms:performance.now()-t0});done++;tick();chime(600+Math.random()*300,1.6,.06);vib(12);setTimeout(()=>{qi++;next()},650)};
+  if(q.type==='choice'){wrap.className='opts';q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=G(o.t);b.style.animationDelay=(250+i*140)+'ms';b.onclick=()=>pick(o,b);wrap.append(b)})}
+  else if(q.type==='colors'){wrap.className='opts grid3';q.o.forEach((o,i)=>{const d=document.createElement('div');const b=document.createElement('div');b.className='sw';b.style.background=`radial-gradient(circle at 35% 30%,${o.c}dd,${o.c} 45%,#000 120%)`;b.style.color=o.c;b.style.animationDelay=(200+i*110)+'ms';
+    const l=document.createElement('div');l.className='swl';l.textContent=o.t;d.append(b,l);d.onclick=()=>pick(o,b);wrap.append(d)})}
+  else if(q.type==='symbols'){wrap.className='opts grid3';q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt sym';b.innerHTML=`${o.e}<small>${o.t}</small>`;b.style.animationDelay=(200+i*110)+'ms';b.onclick=()=>pick(o,b);wrap.append(b)})}
+  else if(q.type==='doors'){wrap.className='doors';q.o.forEach((o,i)=>{const d=document.createElement('div');d.className='door';d.style.animationDelay=(300+i*250)+'ms';
+    d.innerHTML=`<div class="d d${i}">${i===1?'∴ 7 ⌬<br>᚛ 3 ᚜<br>◬ 0 ∵':''}</div><p>${G(o.t)}</p>`;d.onclick=()=>pick(o,d);wrap.append(d)})}
+  O.append(wrap);t0=performance.now();
+}
+function holdQ(q,pct){show('s-hold');$('pg2').style.width=pct;$('holdT').textContent=G(q.t);const c=$('holdC');let st=0,osc=null,g=null,fin=false;
+  c.onpointerdown=e=>{if(fin)return;e.preventDefault();st=performance.now();c.classList.add('on');c.querySelector('span').textContent='…';
+    if(AC&&sndOn){osc=AC.createOscillator();g=AC.createGain();osc.type='triangle';osc.frequency.value=mf(50);osc.frequency.linearRampToValueAtTime(mf(62),AC.currentTime+8);g.gain.value=0;g.gain.setTargetAtTime(.06,AC.currentTime,.6);osc.connect(g);g.connect(fx);osc.start()}vib(10);};
+  const up=()=>{if(!st||fin)return;fin=true;S.hold=performance.now()-st;c.classList.remove('on');if(osc){g.gain.setTargetAtTime(0,AC.currentTime,.2);osc.stop(AC.currentTime+1)}
+    const h=S.hold/1000;add(h<1.6?{P:2}:h>6?{J:2}:{J:1});c.querySelector('span').textContent='سُجِّل';done++;bell(mf(74),3,.1);vib(25);setTimeout(()=>{c.querySelector('span').textContent='المس هنا';qi++;next()},900)};
+  c.onpointerup=up;c.onpointerleave=up;c.onpointercancel=up;
+}
+
+/* ========== الحساب ========== */
+function compute(){const s=S.score,p=(a,b)=>Math.round((s[a]+1)/(s[a]+s[b]+2)*100);
+  const ax={E:p('E','I'),N:p('N','S'),T:p('T','F'),J:p('J','P')};
+  const code=(ax.E>=50?'E':'I')+(ax.N>=50?'N':'S')+(ax.T>=50?'T':'F')+(ax.J>=50?'J':'P');
+  const temp=code[1]==='N'?'N'+code[2]:'S'+code[3];
+  const dk={M:Math.min(100,Math.round(s.M/6*100)),Nc:Math.min(100,Math.round(s.Nc/4*100)),Ps:Math.min(100,Math.round(s.Ps/6*100))};
+  const top=Object.keys(dk).reduce((a,b)=>dk[b]>dk[a]?b:a);
+  return{ax,code,arch:temp+'-'+code[0],dk,dark:dk[top]>=34?top:'Lt'}}
+
+/* ========== الوجوه المظلمة (مبنية على "الثالوث المظلم" في علم النفس) ========== */
+const DARK={
+ M:{n:'{المحرّك الخفيّ|المحرّكة الخفيّة}',gl:'♜',d:'{تفهم|تفهمين} اللعبة قبل أن يعرف الآخرون أنها بدأت. {تقرأ|تقرئين} دوافع الناس، و{تعرف|تعرفين} أيّ خيط {تشدّ|تشدّين} ليتحرّك الموقف كما {تريد|تريدين}.',
+  w:'يستيقظ ظلّك حين {تشعر|تشعرين} أن أحدًا يحاول السيطرة عليك… عندها {تصبح أهدأ|تصبحين أهدأ}، وأخطر.',g:'{استخدمه|استخدميه} للحماية لا للأذى، وسيجعلك أذكى من في الغرفة.'},
+ Nc:{n:'{صاحب التاج|صاحبة التاج}',gl:'♛',d:'في داخلك يقينٌ صامت بأنك {خُلقت|خُلقتِ} لشيء أكبر. {تحتاج|تحتاجين} أن تُرى، وحين يتجاهلك أحد يترك ذلك أثرًا أعمق مما {تُظهر|تُظهرين}.',
+  w:'يستيقظ ظلّك حين يُستهان بك… فتقرّر في صمت أن {تُثبت|تُثبتي} للجميع من {أنتَ|أنتِ}.',g:'هذه الثقة وقودٌ هائل، بشرط ألّا تحرق من يقف بجانبك.'},
+ Ps:{n:'{الذئب الهادئ|الذئبة الهادئة}',gl:'☾',d:'{تستطيع|تستطيعين} أن {تُطفئ|تُطفئي} مشاعرك حين يلزم. في اللحظات التي ينهار فيها الآخرون {تبقى باردًا|تبقين باردة} و{تفكّر|تفكّرين} بوضوح مخيف.',
+  w:'يستيقظ ظلّك حين يُخان من {تحبّه|تحبّينه}… عندها لا {تغفر|تغفرين}، و{تمحو|تمحين} الشخص كأنه لم يوجد.',g:'برودك في الأزمات نعمة نادرة، فقط لا {تدعه|تدعيه} يتسلّل إلى من يحتاجون دفأك.'},
+ Lt:{n:'القلب المكشوف',gl:'♡',d:'ظلّك خافتٌ إلى حدٍّ أدهش المرآة. لا {تجيد|تجيدين} اللعب بالآخرين، ولا {تريد|تريدين} ذلك أصلًا.',
+  w:'لكن {انتبه|انتبهي}: من لا ظلّ له، يسهل على الآخرين أن يرسموا له ظلًّا.',g:'صدقك قوّة، بشرط أن {تتعلّم|تتعلّمي} متى {تقول|تقولين} لا.'}
+};
+
+/* ========== لحظة القراءة ========== */
+async function reading(){S.inQuiz=false;clearTimeout(hesT);heart(true,1500);document.body.classList.remove('dark');padMood(false);const ck=$('crack');if(ck)ck.remove();show('s-read');const R=$('readT');R.innerHTML='';chime(330,4,.12);
+  const cq=Q[2].o.find(o=>o.t===S.color),sq=Q[6].o.find(o=>o.t===S.symbol);
+  const lines=[`أرى بابًا ${DOORD[S.door]||''}…`,cq?`ولونًا ${cq.t} يحيط بك…`:'',sq?`ورمزًا يشبهك: ${sq.e} ${sq.t}…`:'',`والرقم ${S.num} يتردّد في عمق المرآة…`,`وإصبعًا انتظر ${(S.hold/1000).toFixed(1)} ثانية قبل أن يرحل…`,'وخلفك… ظلٌّ لم {تره|تريه} من قبل.','الصورة تكتمل.'].filter(Boolean);
+  for(const l of lines){const p=document.createElement('p');p.textContent=G(l);R.append(p);chime(440+Math.random()*300,2.6,.07);await sleep(1500)}
+  heart(false);swell(1.8,.16);await sleep(1700);await window.nibrixAdBreak('before_result');result()}
+
+/* ========== النتيجة ========== */
+function result(){const r=compute(),A=ARCH[r.arch],C=CODE[r.code],D=DARK[r.dark];S.res=r;
+  const prev=store.get()||{};store.set({name:S.name,g:S.g,last:r.arch,code:r.code,visits:(prev.visits||0)+1});
+  const ins=insights(),b=(l,rl,v)=>`<div class="bar"><div class="lb"><span>${l} ${v}%</span><span>${rl} ${100-v}%</span></div><div class="tr"><div class="fl" data-w="${v}"></div></div></div>`;
+  let d=0;const dl=()=>`style="animation-delay:${(d+=350)}ms"`;
+  $('res').innerHTML=`
+  <div class="hero"><div class="glyph" style="color:${A.c}">${A.gl}</div>
+   <div class="you">${S.name?S.name+'، ':''}${G('{أنتَ|أنتِ}')}…</div>
+   <h1 class="arch kufi" style="color:${A.c}">${G(A.n)}</h1><p class="tag">${G(A.tag)}</p></div>
+  <div class="card" ${dl()}><h3>جوهرك</h3><p>${G(A.ess)}</p></div>
+  <div class="card" ${dl()}><h3>ما لا يراه الآخرون</h3><p>${G(A.hid)}</p></div>
+  <div class="card" ${dl()}><h3>ما قرأته المرآة فيك</h3><ul>${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card" ${dl()}><h3>هِبَتك</h3><p>${G(A.gift)}</p><h3 style="margin-top:14px">نقطة ضعفك</h3><p>${G(A.shadow)}</p></div>
+  <div class="card" ${dl()}><h3>في القرب والعلاقات</h3><p>${G(A.love)}</p></div>
+  <div class="card" ${dl()}><h3>شفرتك ذات الحروف الأربعة</h3><div class="code">${r.code}</div><div class="codename">${G(C[0])} — ${G(C[1])}</div>
+   ${b('اجتماعي','متأمّل',r.ax.E)}${b('حدسيّ','واقعيّ',r.ax.N)}${b('عقلانيّ','عاطفيّ',r.ax.T)}${b('منظّم','مرن',r.ax.J)}</div>
+  <div class="card darkc secret" id="shd" ${dl()}><h3>وجهك المظلم</h3><div class="body"><div class="dg">${D.gl}</div><div class="dn">${G(D.n)}</div>
+   <p>${G(D.d)}</p><p>${G(D.w)}</p><p style="color:#ffb3bf">${G(D.g)}</p>
+   ${b('القناع','',r.dk.M).replace(/<span>[^<]*%<\/span><\/div>/,'</div>')}${b('التاج','',r.dk.Nc).replace(/<span>[^<]*%<\/span><\/div>/,'</div>')}${b('البرود','',r.dk.Ps).replace(/<span>[^<]*%<\/span><\/div>/,'</div>')}</div>
+   <div class="tap">${G('هل {أنتَ مستعدّ|أنتِ مستعدّة} لرؤية ظلّك؟ {المس|المسي}')} 🔒</div></div>
+  <div class="card secret" id="sec" ${dl()}><h3>سرٌّ أخير</h3><div class="body"><p>${G(A.sec)}</p></div><div class="tap">${G('{المس|المسي}')} لتكشف السرّ 🔒</div></div>
+  <div class="card lock" ${dl()}><h3>التحليل العميق</h3><p>${G('قراءة أعمق لنقاط قوّتك، ومن {يناسبك|يناسبكِ}، وطريقك في العمل.')}</p><p class="small">قريبًا ✦</p></div>
+  <button class="btn" id="share">شارك صورتك في المرآة</button>
+  <button class="btn ghost" id="again">انظر مرة أخرى</button>
+  <p class="foot">مِرآة من Nibrix · للتسلية والتأمّل في الذات، وليست تشخيصًا نفسيًّا.<br>إجاباتك تبقى على جهازك.</p>`;
+  show('s-res');impact(.45);vib([30,40,30]);arp(50,[0,7,12,15,19,24],.14,.09);
+  setTimeout(()=>document.querySelectorAll('.fl').forEach(f=>f.style.width=f.dataset.w+'%'),2400);
+  $('sec').onclick=()=>{if(!$('sec').classList.contains('open')){$('sec').classList.add('open');arp(74,[0,3,7],.1,.07);vib(15)}};
+  $('shd').onclick=()=>{const e=$('shd');if(e.classList.contains('open'))return;e.classList.add('open');document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600);impact(.5);thump();vib([50,30,90]);setTimeout(()=>arp(50,[0,6,12],.25,.06),300)};
+  $('again').onclick=()=>location.reload();
+  $('share').onclick=shareCard;
+}
+
+/* ========== صورة المشاركة ========== */
+async function shareCard(){const r=S.res,A=ARCH[r.arch],C=CODE[r.code];
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const gr=x.createRadialGradient(W/2,420,50,W/2,600,900);gr.addColorStop(0,'#2a1b55');gr.addColorStop(1,'#07060f');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  for(let i=0;i<180;i++){x.globalAlpha=Math.random()*.7;x.fillStyle='#fff';x.beginPath();x.arc(Math.random()*W,Math.random()*H,Math.random()*2,0,7);x.fill()}
+  x.globalAlpha=1;x.strokeStyle='rgba(232,199,122,.35)';x.lineWidth=2;x.strokeRect(40,40,W-80,H-80);
+  x.textAlign='center';x.direction='rtl';
+  x.fillStyle='#e8c77a';x.font='500 40px "Reem Kufi",Tajawal';x.fillText('مِرآة',W/2,130);
+  x.shadowColor=A.c;x.shadowBlur=60;x.fillStyle=A.c;x.font='220px serif';x.fillText(A.gl,W/2,430);x.shadowBlur=0;
+  x.fillStyle='#bdb3dd';x.font='40px Tajawal';x.fillText((S.name?S.name+'، ':'')+G('{أنتَ|أنتِ}'),W/2,560);
+  x.fillStyle=A.c;x.font='700 96px "Reem Kufi",Tajawal';x.fillText(G(A.n),W/2,680);
+  x.fillStyle='#ece6ff';x.font='42px Tajawal';wrap(x,G(A.tag),W/2,790,860,64);
+  x.fillStyle='#ff5a74';x.font='600 44px "Reem Kufi",Tajawal';x.fillText(G('وظلّي: ')+G(DARK[r.dark].n)+' '+DARK[r.dark].gl,W/2,950);
+  x.fillStyle='#fff';x.font='700 70px "Reem Kufi"';x.direction='ltr';x.fillText(r.code.split('').join('  '),W/2,1070);x.direction='rtl';
+  x.fillStyle='#e8c77a';x.font='38px Tajawal';x.fillText(G(C[0]),W/2,1130);
+  x.fillStyle='#7d7599';x.font='32px Tajawal';x.fillText('nibrix.github.io/mirra ← اعرف شخصيتك',W/2,1240);
+  c.toBlob(async bl=>{const f=new File([bl],'mirra.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'مِرآة',text:G('هذا ما رأته المرآة فيّ… {جرّب|جرّبي} أنت: https://nibrix.github.io/mirra/')});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='mirra.png';a.click()},'image/png');
+}
+function wrap(x,t,cx,y,mw,lh){const w=t.split(' ');let line='';for(const s of w){const tt=line?line+' '+s:s;if(x.measureText(tt).width>mw&&line){x.fillText(line,cx,y);line=s;y+=lh}else line=tt}x.fillText(line,cx,y)}
+
+/* ========== يشتغل من غير نت بعد أول مرة ========== */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
