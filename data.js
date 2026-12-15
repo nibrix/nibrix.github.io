@@ -8,7 +8,7 @@ window.SITE_DATA = {
     "whatsapp": "994404540632",
     "whatsappMessage": "السلام عليكم، عايز أستفسر عن منتجات نيبركس",
     "phone": "01016153832",
-    "email": "",
+    "email": "mohamedkhamisrmdan@gmail.com",
     "footer": "كل الحقوق محفوظة",
     "highlights": [
       "برامج بتشتغل من غير إنترنت",
