@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ماترمشش — اختبار الرمش</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #07070a; color: #e8e6e3;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+    transition: background .08s;
+  }
+  body.flash { background: #3a0000; }
+  body.caught { background: #8a0000; }
+
+  #start { margin: auto; text-align: center; padding: 24px; max-width: 420px; }
+  #start h1 { font-size: 44px; letter-spacing: 2px; color: #fff; text-shadow: 0 0 24px #a00; margin-bottom: 8px; }
+  #start p { color: #9a958f; line-height: 1.8; margin-bottom: 24px; font-size: 15px; }
+  .btn {
+    background: #a50f0f; color: #fff; border: 0; border-radius: 12px;
+    padding: 14px 28px; font-size: 18px; font-family: inherit; cursor: pointer;
+  }
+  .btn.small { padding: 9px 14px; font-size: 14px; background: #24232a; }
+  .btn:disabled { opacity: .5; }
+  #privacy { font-size: 12px; color: #6d6862; margin-top: 18px; }
+
+  #app { width: 100%; max-width: 480px; padding: 14px; display: none; flex-direction: column; gap: 12px; }
+  #app.show { display: flex; }
+
+  #top { display: flex; gap: 12px; align-items: center; }
+  #cam {
+    width: 96px; height: 72px; object-fit: cover; border-radius: 10px;
+    transform: scaleX(-1); background: #111; border: 1px solid #222; flex-shrink: 0;
+  }
+  #status { font-size: 14px; color: #c9c4bd; line-height: 1.6; }
+
+  #stage { display: flex; justify-content: center; padding: 18px 0 6px; position: relative; }
+  .eye {
+    width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #000 0 17%, #7a1010 18% 30%, #f3efe8 31% 100%);
+    box-shadow: 0 0 40px rgba(255,255,255,.08);
+    transition: transform .06s, background .06s;
+  }
+  .eye.closed { transform: scaleY(.06); background: #333; }
+  #closedLabel {
+    position: absolute; bottom: -4px; font-size: 13px; color: #ff6b6b; opacity: 0; transition: opacity .1s;
+  }
+  #closedLabel.on { opacity: 1; }
+
+  #faceWarn {
+    background: #4a3200; color: #ffd27a; border-radius: 10px; padding: 8px 12px;
+    text-align: center; font-size: 14px; display: none;
+  }
+  #faceWarn.on { display: block; }
+
+  .monster { background: #121116; border-radius: 12px; padding: 10px 12px; }
+  .monster .lbl { font-size: 13px; color: #9a958f; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .track { height: 12px; background: #1f1e24; border-radius: 6px; overflow: hidden; direction: ltr; }
+  .track > div { height: 100%; width: 0; background: linear-gradient(90deg,#4a0000,#d01818); transition: width .15s; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #121116; border-radius: 12px; padding: 10px 6px; text-align: center; }
+  .stat b { display: block; font-size: 24px; color: #fff; }
+  .stat span { font-size: 12px; color: #8b867f; }
+
+  .bars { background: #121116; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8b867f; }
+  .bar .name { width: 58px; flex-shrink: 0; }
+  .bar .meter { flex: 1; height: 14px; background: #1f1e24; border-radius: 7px; position: relative; overflow: hidden; direction: ltr; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #5d8cff; }
+  .bar .thr { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff4d4d; }
+  .bar .val { width: 36px; text-align: left; direction: ltr; font-variant-numeric: tabular-nums; }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; }
+
+  .slider { background: #121116; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #9a958f; }
+  .slider input { width: 100%; margin-top: 6px; direction: ltr; accent-color: #c01818; }
+
+  details { background: #121116; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #bdb8b1; }
+  details summary { cursor: pointer; color: #fff; }
+  details ol { padding-right: 20px; margin-top: 8px; line-height: 1.9; }
+  #tech { font-size: 11px; color: #5f5a55; text-align: center; direction: ltr; }
+</style>
+</head>
+<body>
+
+<div id="start">
+  <h1>ماترمشش</h1>
+  <p>ده اختبار للتعرف على الرمش بس، مش اللعبة.<br>
+     هنفتح الكاميرا الأمامية ونشوف الموبايل بيلقط رمشتك بدقة ولا لأ.</p>
+  <button class="btn" id="startBtn">ابدأ الاختبار</button>
+  <div id="privacy">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان.</div>
+</div>
+
+<div id="app">
+  <div id="top">
+    <video id="cam" playsinline muted></video>
+    <div id="status">جاري التحميل...</div>
+  </div>
+
+  <div id="stage">
+    <div class="eye" id="eye"></div>
+    <div id="closedLabel">مغمّض بالقصد...</div>
+  </div>
+
+  <div id="faceWarn">⚠️ وشك مش ظاهر — في اللعبة ده هيتحسب رمشة</div>
+
+  <div class="monster">
+    <div class="lbl"><span>الكائن قرّب</span><span id="stepsTxt">0 / 20</span></div>
+    <div class="track"><div id="stepsBar"></div></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="blinks">0</b><span>رمشات</span></div>
+    <div class="stat"><b id="longs">0</b><span>إغماضات بالقصد</span></div>
+    <div class="stat"><b id="lost">0</b><span>اختفاء الوش</span></div>
+    <div class="stat"><b id="rate">0</b><span>رمشة / دقيقة</span></div>
+    <div class="stat"><b id="fps">0</b><span>إطار / ثانية</span></div>
+    <div class="stat"><b id="lastDur">—</b><span>مدة آخر رمشة (ms)</span></div>
+  </div>
+
+  <div class="bars">
+    <div class="bar"><span class="name">العين اليمين</span><div class="meter"><div class="fill" id="fR"></div><div class="thr" id="tR"></div></div><span class="val" id="vR">0.00</span></div>
+    <div class="bar"><span class="name">العين الشمال</span><div class="meter"><div class="fill" id="fL"></div><div class="thr" id="tL"></div></div><span class="val" id="vL">0.00</span></div>
+  </div>
+
+  <div class="row">
+    <button class="btn small" id="calibBtn">معايرة</button>
+    <button class="btn small" id="resetBtn">تصفير العدادات</button>
+    <button class="btn small" id="copyBtn">انسخ النتيجة</button>
+  </div>
+
+  <div class="slider">
+    حساسية الرمش (الخط الأحمر): <b id="thrTxt">0.50</b>
+    <input type="range" id="thr" min="0.15" max="0.9" step="0.01" value="0.5">
+  </div>
+
+  <details open>
+    <summary>خطوات الاختبار</summary>
+    <ol>
+      <li>اضغط <b>معايرة</b> واتبع الكلام اللي هيظهر فوق.</li>
+      <li>صفّر العدادات، وارمش <b>10 مرات</b> عادي، وشوف العداد جاب 10 ولا لأ.</li>
+      <li>غمّض عينك ثانيتين بالقصد، وشوف "إغماضات بالقصد" زادت.</li>
+      <li>اقعد 30 ثانية طبيعي وبص على "رمشة / دقيقة".</li>
+      <li>جرّب في نور ضعيف، وبنضارة لو بتلبس.</li>
+      <li>لف وشك أو غطّي الكاميرا، وشوف "اختفاء الوش".</li>
+      <li>اضغط <b>انسخ النتيجة</b> وابعتهالي هنا في الشات.</li>
+    </ol>
+  </details>
+
+  <div id="tech"></div>
+</div>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const WASM  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+const $ = id => document.getElementById(id);
+const video = $("cam");
+
+// ---- الإعدادات ----
+const LONG_CLOSE_MS = 400;   // أطول من كده = إغماضة بالقصد
+const FACE_LOST_MS  = 300;   // اختفاء الوش أكتر من كده = بيتحسب
+const MONSTER_STEPS = 20;
+
+let thrClose = 0.5;   // فوق الرقم ده = العين مقفولة
+let gap = 0.15;       // لازم تنزل تحت (thrClose - gap) علشان تتحسب مفتوحة
+
+// ---- الحالة ----
+let landmarker = null, delegate = "-", lastVideoTime = -1;
+let eyeClosed = false, closedAt = 0;
+let blinks = 0, longCloses = 0, faceLost = 0, steps = 0;
+let blinkTimes = [];
+let faceMissingSince = null, faceLostCounted = false;
+let fpsFrames = 0, fpsLast = performance.now(), fpsSamples = [];
+let calib = null, audioCtx = null, calibInfo = "لم تتم";
+let durations = [];
+
+const status = t => { $("status").textContent = t; };
+
+// ---- صوت بسيط (علشان المعايرة وأنت مغمّض) ----
+function beep(freq = 880, ms = 180) {
+  try {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
+    o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(120);
+}
+
+// ---- البداية ----
+$("startBtn").addEventListener("click", async () => {
+  $("startBtn").disabled = true;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  $("start").style.display = "none";
+  $("app").classList.add("show");
+  try {
+    await init();
+  } catch (err) {
+    console.error(err);
+    showError(err);
+  }
+});
+
+function showError(err) {
+  const name = err && err.name;
+  if (!window.isSecureContext) status("❌ لازم تفتح الصفحة من رابط https (زي nibrix.github.io) علشان الكاميرا تشتغل.");
+  else if (name === "NotAllowedError") status("❌ إذن الكاميرا اترفض. افتح إعدادات المتصفح واسمح بالكاميرا للموقع ده، وبعدين حدّث الصفحة.");
+  else if (name === "NotFoundError") status("❌ مفيش كاميرا أمامية متاحة.");
+  else status("❌ حصلت مشكلة: " + (err && err.message ? err.message : err));
+}
+
+async function init() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error("المتصفح ده مش بيدعم الكاميرا. جرّب Chrome.");
+  }
+
+  status("بنفتح الكاميرا...");
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+    audio: false
+  });
+  video.srcObject = stream;
+  await video.play();
+
+  status("بنحمّل نموذج التعرف على الوش (أول مرة بياخد شوية)...");
+  const fileset = await FilesetResolver.forVisionTasks(WASM);
+  const make = d => FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: MODEL, delegate: d },
+    runningMode: "VIDEO",
+    numFaces: 1,
+    outputFaceBlendshapes: true
+  });
+  try { landmarker = await make("GPU"); delegate = "GPU"; }
+  catch (e) { landmarker = await make("CPU"); delegate = "CPU"; }
+
+  $("tech").textContent = `delegate: ${delegate} · ${video.videoWidth}x${video.videoHeight}`;
+  status("جاهز ✓ — اضغط «معايرة» الأول.");
+  updateThrUI();
+  requestAnimationFrame(loop);
+}
+
+// ---- اللوب الأساسي ----
+function loop() {
+  const now = performance.now();
+  if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    let res = null;
+    try { res = landmarker.detectForVideo(video, now); } catch (e) { console.warn(e); }
+    if (res) processResult(res, now);
+    fpsFrames++;
+  }
+  if (now - fpsLast >= 1000) {
+    $("fps").textContent = fpsFrames;
+    fpsSamples.push(fpsFrames); if (fpsSamples.length > 60) fpsSamples.shift();
+    fpsFrames = 0; fpsLast = now;
+    updateRate(now);
+  }
+  requestAnimationFrame(loop);
+}
+
+function processResult(res, now) {
+  const bs = res.faceBlendshapes && res.faceBlendshapes[0];
+  if (!bs) { handleNoFace(now); return; }
+
+  faceMissingSince = null; faceLostCounted = false;
+  $("faceWarn").classList.remove("on");
+
+  const get = n => { const c = bs.categories.find(c => c.categoryName === n); return c ? c.score : 0; };
+  // الكاميرا معكوسة: eyeBlinkLeft = عين الشخص الشمال
+  const L = get("eyeBlinkLeft"), R = get("eyeBlinkRight");
+  const v = (L + R) / 2;
+  updateBars(L, R);
+
+  if (calib) { calib.samples.push(v); return; }
+
+  if (!eyeClosed && v > thrClose) {
+    eyeClosed = true; closedAt = now; setEye(true);
+  } else if (eyeClosed) {
+    const d = now - closedAt;
+    $("closedLabel").classList.toggle("on", d > LONG_CLOSE_MS);
+    if (v < thrClose - gap) {
+      eyeClosed = false; setEye(false);
+      $("closedLabel").classList.remove("on");
+      $("lastDur").textContent = Math.round(d);
+      if (d < LONG_CLOSE_MS) { blinks++; blinkTimes.push(now); durations.push(d); }
+      else { longCloses++; }
+      monsterStep();
+      updateStats();
+    }
+  }
+}
+
+function handleNoFace(now) {
+  if (calib) return;
+  if (faceMissingSince === null) faceMissingSince = now;
+  if (now - faceMissingSince > FACE_LOST_MS) {
+    $("faceWarn").classList.add("on");
+    if (!faceLostCounted) {
+      faceLostCounted = true; faceLost++;
+      monsterStep(); updateStats();
+    }
+  }
+}
+
+// ---- الكائن ----
+function monsterStep() {
+  steps++;
+  document.body.classList.add("flash");
+  setTimeout(() => document.body.classList.remove("flash"), 90);
+  if (steps >= MONSTER_STEPS) {
+    document.body.classList.add("caught");
+    beep(140, 500);
+    status("💀 الكائن وصلك! (ده مجرد عرض — العدّاد هيبدأ من الأول)");
+    setTimeout(() => { document.body.classList.remove("caught"); steps = 0; updateStats(); }, 900);
+  }
+  updateStats();
+}
+
+// ---- الواجهة ----
+function setEye(closed) { $("eye").classList.toggle("closed", closed); }
+
+function updateBars(L, R) {
+  // عرض: "العين اليمين" = عين الشخص اليمين
+  $("fR").style.width = (R * 100) + "%";
+  $("fL").style.width = (L * 100) + "%";
+  $("vR").textContent = R.toFixed(2);
+  $("vL").textContent = L.toFixed(2);
+}
+
+function updateThrUI() {
+  $("tR").style.left = $("tL").style.left = (thrClose * 100) + "%";
+  $("thrTxt").textContent = thrClose.toFixed(2);
+  $("thr").value = thrClose;
+}
+
+function updateStats() {
+  $("blinks").textContent = blinks;
+  $("longs").textContent = longCloses;
+  $("lost").textContent = faceLost;
+  $("stepsTxt").textContent = `${Math.min(steps, MONSTER_STEPS)} / ${MONSTER_STEPS}`;
+  $("stepsBar").style.width = (Math.min(steps, MONSTER_STEPS) / MONSTER_STEPS * 100) + "%";
+}
+
+function updateRate(now) {
+  blinkTimes = blinkTimes.filter(t => now - t < 60000);
+  $("rate").textContent = blinkTimes.length;
+}
+
+$("thr").addEventListener("input", e => {
+  thrClose = parseFloat(e.target.value);
+  updateThrUI();
+});
+
+$("resetBtn").addEventListener("click", () => {
+  blinks = longCloses = faceLost = steps = 0; blinkTimes = []; durations = [];
+  $("lastDur").textContent = "—";
+  updateStats();
+  status("العدادات اتصفرت.");
+});
+
+// ---- المعايرة ----
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+
+$("calibBtn").addEventListener("click", async () => {
+  if (!landmarker || calib) return;
+  $("calibBtn").disabled = true;
+
+  calib = { samples: [] };
+  status("① بص للشاشة وعينك مفتوحة عادي (حاول ماترمشش)...");
+  await sleep(500); calib.samples = [];
+  await sleep(2200);
+  const openVal = pct(calib.samples, 0.5);   // الوسيط علشان أي رمشة ماتبوّظش الرقم
+  const openN = calib.samples.length;
+
+  beep(660, 150);
+  status("② غمّض عينك دلوقتي لحد ما تسمع صوت تاني...");
+  await sleep(900); calib.samples = [];
+  await sleep(1800);
+  const closedVal = pct(calib.samples, 0.5);
+  const closedN = calib.samples.length;
+  calib = null;
+  beep(990, 220);
+
+  $("calibBtn").disabled = false;
+
+  if (openN < 5 || closedN < 5) {
+    status("⚠️ المعايرة مانجحتش — الوش ماكانش ظاهر كويس. قرّب الموبايل وجرّب تاني.");
+    calibInfo = "فشلت (الوش مش ظاهر)";
+    return;
+  }
+  const diff = closedVal - openVal;
+  if (diff < 0.2) {
+    status(`⚠️ الفرق بين المفتوح (${openVal.toFixed(2)}) والمقفول (${closedVal.toFixed(2)}) صغير. جرّب في نور أحسن.`);
+    calibInfo = `فرق صغير open=${openVal.toFixed(2)} closed=${closedVal.toFixed(2)}`;
+    return;
+  }
+  thrClose = openVal + diff * 0.5;
+  gap = Math.min(0.15, diff * 0.25);
+  updateThrUI();
+  blinks = longCloses = faceLost = steps = 0; blinkTimes = []; durations = [];
+  updateStats();
+  calibInfo = `open=${openVal.toFixed(2)} closed=${closedVal.toFixed(2)} thr=${thrClose.toFixed(2)}`;
+  status(`✓ المعايرة تمت (مفتوح ${openVal.toFixed(2)} / مقفول ${closedVal.toFixed(2)}). ابدأ ارمش 10 مرات.`);
+});
+
+// ---- نسخ النتيجة ----
+$("copyBtn").addEventListener("click", async () => {
+  const avgFps = fpsSamples.length ? Math.round(avg(fpsSamples)) : 0;
+  const txt = [
+    "نتيجة اختبار ماترمشش",
+    `الجهاز: ${navigator.userAgent}`,
+    `المعالجة: ${delegate} | الكاميرا: ${video.videoWidth}x${video.videoHeight}`,
+    `متوسط الإطارات: ${avgFps} في الثانية`,
+    `المعايرة: ${calibInfo}`,
+    `الحساسية: ${thrClose.toFixed(2)}`,
+    `رمشات: ${blinks} | إغماضات بالقصد: ${longCloses} | اختفاء الوش: ${faceLost}`,
+    `متوسط مدة الرمشة: ${durations.length ? Math.round(avg(durations)) : "-"} ms`,
+    `رمشة/دقيقة (آخر دقيقة): ${blinkTimes.length}`
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(txt);
+    status("✓ النتيجة اتنسخت — ابعتهالي في الشات.");
+  } catch (e) {
+    prompt("انسخ النص ده:", txt);
+  }
+});
+</script>
+</body>
+</html>
