@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.1.0';
+  const APP_VERSION = '2.1.1';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   const $ = (s, r) => (r || document).querySelector(s);
   const app = () => $('#app');
@@ -1249,25 +1249,50 @@
     });
     if (changed) save();
   }
-  function kObstacles(j, w, row, self) {
-    const k = kcfg(j); const ob = []; const wl = kWallLen(j, w);
-    j.items.forEach(it => { if (it === self) return; const t = db.templates[it.tplId]; if (!isK(t) || it.x === undefined) return; if ((toNum(k.wallLen2) > 0 ? (it.wall || 1) : 1) !== w) return; if (!inRow(t.smart.k.cat, row)) return; ob.push({ x: toNum(it.x), w: toNum(E.buildVars(t, it.vals).W) }); });
-    (k.openings || []).filter(o => (o.wall || 1) === w).forEach(o => { if (o.type === 'door' || o.type === 'column' || o.type === 'fridge' || (o.type === 'window' && row === 'up')) ob.push({ x: toNum(o.x), w: toNum(o.w), open: true }); });
-    if (toNum(k.wallLen2) > 0) {
+  // collision model: every unit, opening and corner zone is a rectangle on the wall (x along the wall, y from the floor)
+  const KMAXH = 300;
+  function kBands(j) { const k = kcfg(j); const legs = toNum(k.legs), baseTop = legs + toNum(k.baseH) + toNum(k.top); return { legs, baseTop, wallBottom: baseTop + toNum(k.gapWall) }; }
+  function kVExt(j, cat, H, y) { const B = kBands(j), k = kcfg(j); if (cat === 'wall') { const y0 = y !== undefined ? toNum(y) : B.wallBottom; return [y0, y0 + H]; } if (cat === 'base') return [0, Math.max(B.legs + H, B.baseTop)]; return [0, B.legs + H]; }
+  function kRects(j, w, self) {
+    const k = kcfg(j); const out = []; const wl = kWallLen(j, w); const isL = toNum(k.wallLen2) > 0; const B = kBands(j);
+    j.items.forEach(it => { if (it === self) return; const t = db.templates[it.tplId]; if (!isK(t) || it.x === undefined) return; if ((isL ? (it.wall || 1) : 1) !== w) return; const v = E.buildVars(t, it.vals); const e = kVExt(j, t.smart.k.cat, toNum(v.H), it.y); out.push({ x: toNum(it.x), w: toNum(v.W), y0: e[0], y1: e[1], cat: t.smart.k.cat }); });
+    (k.openings || []).filter(o => (o.wall || 1) === w).forEach(o => { const y0 = o.type === 'window' ? toNum(o.y) : 0; out.push({ x: toNum(o.x), w: toNum(o.w), y0, y1: y0 + toNum(o.h), open: true }); });
+    if (isL) {
       const KS = it => (db.templates[it.tplId].smart.k || {}); const isC = it => ['diag', 'l90'].includes(KS(it).shape);
       const reach = it => isC(it) ? toNum(E.buildVars(db.templates[it.tplId], it.vals).W2) : (KS(it).cat === 'wall' ? toNum(k.wallD) : toNum(k.baseD));
-      const kit = j.items.filter(it => it !== self && isK(db.templates[it.tplId]) && it.x !== undefined && inRow(KS(it).cat, row));
-      if (w === 2) { let cd = 0; kit.filter(it => (it.wall || 1) === 1 && toNum(it.x) < 5).forEach(it => { cd = Math.max(cd, reach(it)); }); if (cd) ob.push({ x: wl - cd, w: cd, corner: true }); }
-      else { const wl2 = kWallLen(j, 2); let cd = 0; kit.filter(it => it.wall === 2 && isC(it) && toNum(it.x) + toNum(E.buildVars(db.templates[it.tplId], it.vals).W) > wl2 - 5).forEach(it => { cd = Math.max(cd, reach(it)); }); if (cd) ob.push({ x: 0, w: cd, corner: true }); }
+      ['low', 'up'].forEach(row => {
+        const kit = j.items.filter(it => it !== self && isK(db.templates[it.tplId]) && it.x !== undefined && inRow(KS(it).cat, row));
+        let cd = 0, x = 0;
+        if (w === 2) { kit.filter(it => (it.wall || 1) === 1 && toNum(it.x) < 5).forEach(it => { cd = Math.max(cd, reach(it)); }); x = wl - cd; }
+        else { const wl2 = kWallLen(j, 2); kit.filter(it => it.wall === 2 && isC(it) && toNum(it.x) + toNum(E.buildVars(db.templates[it.tplId], it.vals).W) > wl2 - 5).forEach(it => { cd = Math.max(cd, reach(it)); }); }
+        if (cd) out.push(row === 'low' ? { x, w: cd, y0: 0, y1: B.baseTop, corner: true, row } : { x, w: cd, y0: B.wallBottom, y1: 9999, corner: true, row });
+      });
     }
-    return ob;
+    return out;
   }
+  function kObstacles(j, w, row, self) { return kRects(j, w, self).filter(r => !r.corner || r.row === row); }
   const overl = (a, aw, b) => a < b.x + b.w - 0.01 && a + aw > b.x + 0.01;
-  function kFits(j, w, cat, x, uw, self) { const rows = kRowOf(cat) === 'both' ? ['low', 'up'] : [kRowOf(cat)]; return rows.every(r => !kObstacles(j, w, r, self).some(o => overl(x, uw, o))); }
-  function kFreeX(j, w, cat, uw, self) {
-    const wl = kWallLen(j, w); for (let x = 0; x <= wl - uw + 0.01; x += 1) if (kFits(j, w, cat, x, uw, self)) return x;
-    const rows = kRowOf(cat) === 'both' ? ['low', 'up'] : [kRowOf(cat)]; let end = 0; rows.forEach(r => kObstacles(j, w, r, self).forEach(o => { end = Math.max(end, o.x + o.w); })); return end;
+  const vOver = (e, r) => e[0] < r.y1 - 0.01 && e[1] > r.y0 + 0.01;
+  function kSelfH(self, cat) { if (self && self.tplId && db.templates[self.tplId]) return toNum(E.buildVars(db.templates[self.tplId], self.vals).H); return (D.KDIM || { base: [0, 72], wall: [0, 70], tall: [0, 210] })[cat][1]; }
+  function kFits(j, w, cat, x, uw, self, o) {
+    o = o || {}; const H = o.H !== undefined ? o.H : kSelfH(self, cat); const e = kVExt(j, cat, H, o.y !== undefined ? o.y : (self ? self.y : undefined));
+    if (x < -0.01 || x + uw > kWallLen(j, w) + 0.5) return false; if (cat === 'wall' && e[1] > KMAXH + 0.5) return false;
+    return !kRects(j, w, self).some(r => overl(x, uw, r) && vOver(e, r));
   }
+  // lowest height (≥ the usual one) where a wall unit fits at x, e.g. above a fridge
+  function kLiftY(j, w, x, uw, self, H, y0) {
+    const B = kBands(j); let y = y0 !== undefined ? y0 : B.wallBottom; const rs = kRects(j, w, self).filter(r => overl(x, uw, r));
+    for (let i = 0; i < 12; i++) { const hit = rs.filter(r => vOver([y, y + H], r)); if (!hit.length) return y + H <= KMAXH + 0.5 ? y : null; if (hit.some(r => r.cat === 'wall')) return null; y = Math.ceil(Math.max(...hit.map(r => r.y1)) / 5) * 5; }
+    return null;
+  }
+  function kFreeSpot(j, w, cat, uw, self, o) {
+    o = o || {}; const H = o.H !== undefined ? o.H : kSelfH(self, cat); const wl = kWallLen(j, w);
+    for (let x = 0; x <= wl - uw + 0.01; x += 1) if (kFits(j, w, cat, x, uw, self, { H, y: o.y })) return { x };
+    if (cat === 'wall') for (let x = 0; x <= wl - uw + 0.01; x += 1) { const y = kLiftY(j, w, x, uw, self, H, o.y); if (y !== null && kFits(j, w, cat, x, uw, self, { H, y })) return { x, y }; }
+    let end = 0; kRects(j, w, self).forEach(r => { if (!r.corner) end = Math.max(end, r.x + r.w); }); return { x: end };
+  }
+  function kFreeX(j, w, cat, uw, self) { return kFreeSpot(j, w, cat, uw, self).x; }
+  function kPlace(j, it, cat, uw) { const sp = kFreeSpot(j, it.wall || 1, cat, uw, it); it.x = sp.x; if (sp.y !== undefined) it.y = sp.y; return it; }
   function kLayout(j, wall) {
     wall = wall || 1; const k = kcfg(j); const isL = toNum(k.wallLen2) > 0; kEnsureX(j);
     const all = j.items.map((it, i) => ({ it, i, t: db.templates[it.tplId] })).filter(u => isK(u.t));
@@ -1586,7 +1611,7 @@
     bindShare('kitchen-' + j.no);
     on('[data-ked]', 'click', (e, el) => { const i = +el.dataset.ked; smartUnitForm(j, db.templates[j.items[i].tplId], i, re); });
     // palette: add unit / opening at first free spot
-    on('[data-kaddu]', 'click', (e, el) => { const t = db.templates[el.dataset.kaddu]; const it = kNewItem(j, t, wall); j.items.push(it); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); toast('✔ اتضافت ' + t.name); });
+    on('[data-kaddu]', 'click', (e, el) => { const t = db.templates[el.dataset.kaddu]; const it = kNewItem(j, t, wall); if (!kFits(j, wall, t.smart.k.cat, toNum(it.x), toNum(it.vals.W), it)) { toast('⛔ مفيش مكان فاضي يساع «' + t.name + '» على الحيطة دي'); return; } j.items.push(it); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); toast('✔ اتضافت ' + t.name); });
     on('[data-kaddo]', 'click', (e, el) => { const T = OPEN_T[el.dataset.kaddo]; k.openings.push({ id: uid(), type: el.dataset.kaddo, wall, x: Math.max(0, kWallLen(j, wall) / 2 - T.w / 2), w: T.w, h: T.h, y: T.y }); kSel[jobId] = 'o' + (k.openings.length - 1); kEdit[jobId] = true; save(); re(); });
     on('[data-kcustom]', 'click', (e, el) => kCustomUnit(j, el.dataset.kcustom, wall, re));
     // selected unit tools
@@ -1598,8 +1623,8 @@
       const wi = $('#kwv'); if (wi) wi.onchange = () => setW(toNum(wi.value));
       on('[data-kv]', 'change', (e, el) => { const n = toNum(el.value); if (n > 0) { sit.vals[el.dataset.kv] = n; save(); re(); } });
       on('[data-kmv]', 'click', (e, el) => { sit.x = Math.max(0, E.round1(toNum(sit.x) + toNum(el.dataset.kmv))); save(); re(); });
-      on('[data-kflag]', 'click', (e, el) => { const f = el.dataset.kflag; if (f === 'wall') { sit.wall = (sit.wall || 1) === 1 ? 2 : 1; sit.x = kFreeX(j, sit.wall, st.smart.k.cat, toNum(E.buildVars(st, sit.vals).W), sit); kWall[jobId] = sit.wall; } else sit[f] = !sit[f]; save(); re(); });
-      on('[data-kdupx]', 'click', () => { const c = JSON.parse(JSON.stringify(sit)); c.x = kFreeX(j, sit.wall || 1, st.smart.k.cat, toNum(E.buildVars(st, sit.vals).W), c); j.items.push(c); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); });
+      on('[data-kflag]', 'click', (e, el) => { const f = el.dataset.kflag; if (f === 'wall') { sit.wall = (sit.wall || 1) === 1 ? 2 : 1; delete sit.y; kPlace(j, sit, st.smart.k.cat, toNum(E.buildVars(st, sit.vals).W)); kWall[jobId] = sit.wall; } else sit[f] = !sit[f]; save(); re(); });
+      on('[data-kdupx]', 'click', () => { const c = JSON.parse(JSON.stringify(sit)); delete c.y; kPlace(j, c, st.smart.k.cat, toNum(E.buildVars(st, sit.vals).W)); j.items.push(c); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); });
       on('[data-kdelx]', 'click', () => confirmBox('حذف الوحدة؟', () => { j.items.splice(si, 1); kSel[jobId] = ''; kEdit[jobId] = false; save(); re(); }));
       on('[data-kconv]', 'click', () => kConvert(j, si) && re());
       on('[data-kucol]', 'click', () => kColorSheet(j, si, re));
@@ -1617,31 +1642,36 @@
   function kNewItem(j, t, wall) {
     const k = kcfg(j); const cat = t.smart.k.cat; const d = { base: [k.baseH, k.baseD], wall: [k.wallH, k.wallD], tall: [k.tallH, k.baseD] }[cat];
     const tv = E.buildVars(t, {}), tk = t.smart.k || {}; const it = { tplId: t.id, vals: { W: tv.W, H: t.src === 'user' || tk.h ? tv.H : d[0], D: t.src === 'user' || tk.d ? tv.D : (tk.shape === 'filler' ? d[1] - 2 : d[1]) }, qty: 1, label: '', wall: wall || 1 }; if (tv.W2 !== undefined) it.vals.W2 = tv.W2; kApplyTo(j, it);
-    it.x = kFreeX(j, it.wall, cat, toNum(it.vals.W), it); return it;
+    kPlace(j, it, cat, toNum(it.vals.W)); return it;
   }
   function kConvert(j, i) {
     const it = j.items[i], t = db.templates[it.tplId], cat = t.smart.k.cat, to = cat === 'base' ? 'wall' : 'base';
     const nt = KSWAP(t, to); if (!nt) { toast('مفيش وحدة ' + KCAT[to] + ' شبهها'); return false; }
     const k = kcfg(j); const W0 = E.buildVars(t, it.vals).W;
     it.tplId = nt.id; it.vals.W = W0; it.vals.H = to === 'wall' ? k.wallH : k.baseH; it.vals.D = to === 'wall' ? k.wallD : k.baseD; delete it.y; delete it.hob; delete it.sink;
-    if (!kFits(j, it.wall || 1, to, toNum(it.x), toNum(W0), it)) it.x = kFreeX(j, it.wall || 1, to, toNum(W0), it);
+    if (!kFits(j, it.wall || 1, to, toNum(it.x), toNum(W0), it)) { const ly = to === 'wall' ? kLiftY(j, it.wall || 1, toNum(it.x), toNum(W0), it, toNum(it.vals.H)) : null; if (ly !== null && kFits(j, it.wall || 1, to, toNum(it.x), toNum(W0), it, { y: ly })) it.y = ly; else kPlace(j, it, to, toNum(W0)); }
     save(); toast('بقت ' + KCAT[to]); return true;
   }
   // where a dragged unit would land: {cat, x, y, ok}
   function kPlan(j, it, S, dxc, dyc) {
     const k = kcfg(j); const t = db.templates[it.tplId]; let cat = t.smart.k.cat; const uw = toNum(E.buildVars(t, it.vals).W); const w = it.wall || 1;
-    const baseTop = toNum(k.legs) + toNum(k.baseH) + toNum(k.top), wallBottom = baseTop + toNum(k.gapWall);
+    const B = kBands(j); const baseTop = B.baseTop, wallBottom = B.wallBottom;
     let y;
     if (cat === 'base' && dyc > 55 && KSWAP(t, 'wall')) { cat = 'wall'; y = wallBottom; }
     else if (cat === 'wall' && S.oy + dyc < baseTop - 10 && KSWAP(t, 'base')) cat = 'base';
     else if (cat === 'wall') y = Math.abs(dyc) > 6 ? Math.round(Math.max(baseTop + 20, S.oy + dyc) / 5) * 5 : S.oy;
-    let nx = S.ox + dxc; const wl = kWallLen(j, w); const rows = kRowOf(cat) === 'both' ? ['low', 'up'] : [kRowOf(cat)];
-    const edges = [0, wl]; rows.forEach(r => kObstacles(j, w, r, it).forEach(o => edges.push(o.x, o.x + o.w)));
+    const conv = cat !== t.smart.k.cat; const H = conv ? (cat === 'wall' ? toNum(k.wallH) : toNum(k.baseH)) : toNum(E.buildVars(t, it.vals).H);
+    const ext = () => kVExt(j, cat, H, y);
+    let nx = S.ox + dxc; const wl = kWallLen(j, w);
+    const edges = [0, wl]; kRects(j, w, it).filter(r => vOver(ext(), r)).forEach(r => edges.push(r.x, r.x + r.w));
     let best = null; edges.forEach(ed => { [ed, ed - uw].forEach(c => { if (Math.abs(c - nx) < 6 && (best === null || Math.abs(c - nx) < Math.abs(best - nx))) best = c; }); });
-    if (best !== null) nx = best; nx = Math.max(0, Math.round(nx * 2) / 2);
-    let ok = kFits(j, w, cat, nx, uw, it) && nx + uw <= wl + 0.5;
-    if (!ok) { const ok2 = []; edges.forEach(ed => ok2.push(ed, ed - uw)); const c = ok2.filter(c => c >= 0 && c + uw <= wl + 0.5 && kFits(j, w, cat, c, uw, it)).sort((a, b) => Math.abs(a - nx) - Math.abs(b - nx)); if (c.length && Math.abs(c[0] - nx) < Math.max(uw * 0.6, 30)) { nx = c[0]; ok = true; } }
-    return { cat, x: nx, y, ok, uw, conv: cat !== t.smart.k.cat };
+    if (best !== null) nx = best; nx = Math.max(0, Math.min(Math.round(nx * 2) / 2, wl - uw));
+    const fits = x => kFits(j, w, cat, x, uw, it, { H, y });
+    let ok = fits(nx);
+    // a wall unit dropped where something is below it (a fridge, a column, a tall unit…) climbs above it if there is room
+    if (!ok && cat === 'wall') { const ly = kLiftY(j, w, nx, uw, it, H, y); if (ly !== null && kFits(j, w, cat, nx, uw, it, { H, y: ly })) { y = ly; ok = true; } }
+    if (!ok) { const c = []; edges.forEach(ed => c.push(ed, ed - uw)); const good = c.filter(x => x >= 0 && x + uw <= wl + 0.5 && fits(x)).sort((a, b) => Math.abs(a - nx) - Math.abs(b - nx)); if (good.length && Math.abs(good[0] - nx) < Math.max(uw * 0.6, 30)) { nx = good[0]; ok = true; } }
+    return { cat, x: nx, y, ok, uw, conv, H };
   }
   const KHOLD = 450;
   function kDrag(j, wall, svg, re) {
@@ -1658,7 +1688,7 @@
     };
     const feedback = (dxc, dyc) => {
       if (!st.isU || !st.tg) return; const pn = kPlan(j, st.obj, st, dxc, dyc); const t = db.templates[st.obj.tplId];
-      const hcm = pn.conv ? (pn.cat === 'wall' ? toNum(k.wallH) : toNum(k.baseH)) : toNum(E.buildVars(t, st.obj.vals).H);
+      const hcm = pn.H;
       const yb = pn.cat === 'wall' ? toNum(pn.y !== undefined ? pn.y : wallBottom) + hcm : toNum(k.legs) + hcm;
       st.tg.setAttribute('x', pl + pn.x * s); st.tg.setAttribute('y', fy - yb * s); st.tg.setAttribute('width', pn.uw * s); st.tg.setAttribute('height', hcm * s);
       st.tg.setAttribute('class', 'kdt ' + (pn.ok ? 'ok' : 'bad')); st.g.classList.toggle('kbad', !pn.ok);
@@ -1689,7 +1719,7 @@
       const it = S.obj; const pn = kPlan(j, it, S, dxc, dyc);
       if (!pn.ok) { toast('مفيش مكان فاضي هنا — رجعت مكانها'); kSel[j.id] = key; re(); return; }
       if (pn.conv) kConvert(j, S.idx);
-      it.x = pn.x; if (pn.cat === 'wall' && pn.y !== undefined && !pn.conv) it.y = pn.y; kSel[j.id] = key; save(); re();
+      it.x = pn.x; if (pn.cat === 'wall' && pn.y !== undefined) it.y = pn.y; kSel[j.id] = key; save(); re();
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', () => { clearTimeout(timer); const a = st && st.armed; st = null; if (hint) hint.className = 'kdh'; if (a) re(); });
