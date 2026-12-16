@@ -116,6 +116,21 @@
     MA('mac_net_kit', 'KIT 20201', 'طقم تجميع ضلفة سلك', 'طقم'), MA('mac_net_wheel', '72 1202 0', 'عجلة سلك مفرد'), MA('mac_net_pull', '72 1451 0', 'مقبض سلك جنب غاطس')
   );
 
+  // door profiles: [id, name, face width cm, kg/m, cross-section path in a 120×50 box]
+  const KDOORS = [
+    ['k_door_flat', 'ضبل عدل', 2, 0.75, 'M14 18 H26 V22 H22 V26 H102 V22 H98 V18 H108 V40 H96 V36 H100 V30 H26 V40 H14 Z'],
+    ['k_door_round', 'ضبل دوران', 2, 0.80, 'M30 14 H44 V20 H34 Q24 20 24 30 Q24 40 34 40 H104 V24 H96 V20 H108 V44 H34 Q18 44 18 30 Q18 14 30 14 Z'],
+    ['k_door_3d', 'درفة 3D', 3, 0.90, 'M12 26 L40 16 L44 8 H58 V16 H48 L46 22 H110 V42 H98 V38 H104 V28 H18 V42 H12 Z'],
+    ['k_door_h1', 'درفة H1', 2.5, 0.80, 'M10 18 H30 V22 H64 L96 30 H112 V36 H100 V38 H10 Z'],
+    ['k_door_classic', 'كلاسيك', 3, 0.85, 'M10 14 H40 V20 H86 V14 H112 V40 H86 V34 H96 V26 H80 V40 H16 V36 H10 Z'],
+    ['k_door_neo', 'نيوكلاسيك', 3, 0.85, 'M12 28 Q14 20 36 18 H70 L86 26 H106 V34 H100 V40 H12 Z'],
+    ['k_door_star', 'استار', 3.5, 0.95, 'M14 40 V22 Q22 10 40 14 Q52 18 62 16 Q74 12 82 22 L96 24 V40 H86 V32 H24 V40 Z'],
+    ['k_door_8', '8 سم', 8, 1.30, 'M8 14 H22 L30 24 Q38 30 46 22 L54 16 H100 Q108 16 108 24 V34 H96 V40 H8 V30 L16 24 Z'],
+    ['k_door_dawran', 'دوران', 3, 0.90, 'M10 26 Q12 18 30 16 Q60 12 92 18 L104 18 V30 H112 V40 H10 Z'],
+    ['k_door_shabah', 'شبح', 3, 0.85, 'M12 40 V28 Q14 18 30 18 H80 L96 26 H108 V34 H100 V40 Z'],
+    ['k_door_suri', 'سوري', 3.5, 1.00, 'M12 40 V26 H34 Q44 14 60 12 Q72 14 76 24 H90 V40 H82 V32 H20 V40 Z'],
+    ['k_door_4', '4 سم', 4, 1.10, 'M14 40 V22 H40 L60 12 Q74 8 80 18 V30 H66 V40 Z']
+  ];
   // ---- Aluminium kitchens (approximate weights; edit per supplier) ----
   MATERIALS.push(
     M('k_tube25', { ind: 'alu', kind: 'bar', name: 'علبة ألومنيوم 2.5×2.5', length: 600, weight: 0.42, price: 0, priceMode: 'bar' }),
@@ -124,6 +139,13 @@
     M('k_door_flat', { ind: 'alu', kind: 'bar', name: 'قطاع درفة ضبل عدل', length: 600, weight: 0.75, price: 0, priceMode: 'bar' }),
     M('k_door_round', { ind: 'alu', kind: 'bar', name: 'قطاع درفة ضبل دوران', length: 600, weight: 0.80, price: 0, priceMode: 'bar' }),
     M('k_door_3d', { ind: 'alu', kind: 'bar', name: 'قطاع درفة 3D', length: 600, weight: 0.90, price: 0, priceMode: 'bar' }),
+    ...KDOORS.slice(3).map(x => M(x[0], { ind: 'alu', kind: 'bar', name: 'قطاع درفة ' + x[1], length: 600, weight: x[3], price: 0, priceMode: 'bar' })),
+    M('k_hbar', { ind: 'alu', kind: 'bar', name: 'قطاع مقبض بيلت إن', length: 600, weight: 0.6, price: 0, priceMode: 'bar' }),
+    M('k_glass4', { ind: 'alu', kind: 'sheet', name: 'زجاج 4 مم شفاف 321×225', w: 321, h: 225, price: 0, priceMode: 'm2', grain: false }),
+    M('k_cargo', { ind: 'alu', kind: 'acc', name: 'كارجو سحب (سلة)', unit: 'قطعة', price: 0 }),
+    M('k_rack', { ind: 'alu', kind: 'acc', name: 'مصفاية أطباق', unit: 'قطعة', price: 0 }),
+    M('k_bracket', { ind: 'alu', kind: 'acc', name: 'كابولي رف', unit: 'قطعة', price: 0 }),
+    M('k_cmech', { ind: 'alu', kind: 'acc', name: 'ميكانيزم ركنة (اختياري)', unit: 'قطعة', price: 0 }),
     M('k_hpl', { ind: 'alu', kind: 'sheet', name: 'لوح HPL / كونتر 280×130', w: 280, h: 130, price: 0, priceMode: 'sheet', grain: false }),
     M('k_acr', { ind: 'alu', kind: 'sheet', name: 'لوح أكريليك 280×130', w: 280, h: 130, price: 0, priceMode: 'sheet', grain: false }),
     M('k_flat18', { ind: 'alu', kind: 'sheet', name: 'لوح مسطح 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
@@ -483,9 +505,12 @@
     ]
   };
 
-  // ---- Kitchen unit generator: k = {cat, nd (door columns), rw (door rows), flap, drn (drawers), drFull, open, niche} ----
+  // ---- Kitchen unit generator ----
+  // k = {cat, nd (door columns), rw (door rows), flap, drn (drawers), drFull, open, niche, glass, fixed, appl, shape, grp, w2, pair}
+  // shape: box | diag (45° corner) | l90 (L corner) | end (angled open end) | panel (side panel) | filler | shelf (wall shelf)
   const KH = [{ k: 'STR', label: 'نوع الهيكل', def: 1, hide: true }, { k: 'TS', label: 'مقاس العلبة', def: 3, hide: true }, { k: 'T', label: 'تخانة اللوح', def: 1.8, hide: true },
-    { k: 'DG', label: 'خلوص الدرف', def: 0.3, hide: true }, { k: 'DPF', label: 'وش قطاع الدرفة', def: 2, hide: true }, { k: 'DPI', label: 'دخول الحشو', def: 0.8, hide: true }, { k: 'DRH', label: 'ارتفاع الدرج', def: 18, hide: true }];
+    { k: 'DG', label: 'خلوص الدرف', def: 0.3, hide: true }, { k: 'DPF', label: 'وش قطاع الدرفة', def: 2, hide: true }, { k: 'DPI', label: 'دخول الحشو', def: 0.8, hide: true }, { k: 'DRH', label: 'ارتفاع الدرج', def: 18, hide: true },
+    { k: 'JA', label: 'تجميع الهيكل', def: 90, hide: true }, { k: 'DJ', label: 'تجميع الدرفة', def: 45, hide: true }, { k: 'BM', label: 'تركيب الضهر', def: 1, hide: true }, { k: 'HB', label: 'مقبض بيلت إن', def: 0, hide: true }, { k: 'HBV', label: 'خصم البيلت إن', def: 3, hide: true }];
   const KDIM = { base: [60, 72, 56], wall: [60, 70, 33], tall: [60, 210, 56] };
 
   // Kitchen finish colours. g: fiber | clad | uv | wood | frame | top | handle | wall | floor ; t: solid | gloss | matte | wood | marble | metal | tile
@@ -513,76 +538,138 @@
     KC('fl_beige', 'floor', 'سيراميك بيج', '#ddd0bb', 'tile'), KC('fl_grey', 'floor', 'سيراميك رمادي', '#b9bcc0', 'tile'), KC('fl_white', 'floor', 'بورسلين أبيض', '#ecebe7', 'tile'), KC('fl_wood', 'floor', 'باركيه', '#b78c5f', 'wood')
   ];
   function kUnit(id, name, k) {
+    const shape = k.shape || 'box';
     const d = KDIM[k.cat].slice(); if (k.h) d[1] = k.h; if (k.d) d[2] = k.d; const W0 = k.w || d[0];
-    const nd = k.nd || 0, rw = k.rw || (nd ? 1 : 0), drn = k.drn || 0, niche = k.niche || 0, ndt = nd * rw;
-    const inputs = [{ k: 'W', label: 'العرض', def: W0 }, { k: 'H', label: 'الارتفاع', def: d[1] }, { k: 'D', label: 'العمق', def: d[2] }, { k: 'S', label: 'عدد الرفوف', def: k.open ? 2 : (k.cat === 'tall' ? 4 : 1) }].concat(KH);
+    const nd = k.nd || 0, rw = k.rw || (nd ? 1 : 0), drn = k.drn || 0, niche = k.niche || 0;
+    const corner = shape === 'diag' || shape === 'l90';
+    const ndt = shape === 'l90' ? 2 : nd * rw;
+    const inputs = [{ k: 'W', label: corner ? 'العرض على الحيطة 1' : 'العرض', def: W0 }].concat(corner ? [{ k: 'W2', label: 'العرض على الحيطة 2', def: k.w2 || W0 }] : [])
+      .concat([{ k: 'H', label: 'الارتفاع', def: d[1] }, { k: 'D', label: 'العمق', def: d[2] }, { k: 'S', label: 'عدد الرفوف', def: k.open ? 2 : (k.cat === 'tall' ? 4 : shape === 'panel' || shape === 'filler' || shape === 'shelf' ? 0 : 1) }]).concat(KH);
+    const run = corner ? '(W+W2-D)' : 'W';
     const derived = [
-      { k: 'IW', f: 'if(STR==1,W-2*TS,W-2*T)' }, { k: 'ID', f: 'if(STR==1,D-2*TS,D-0.3)' }, { k: 'IH', f: 'if(STR==1,H-2*TS,H-2*T)' },
+      { k: 'IW', f: 'if(STR==1,' + run + '-2*TS,' + run + '-2*T)' }, { k: 'ID', f: 'if(STR==1,D-2*TS,D-0.3)' }, { k: 'IH', f: 'if(STR==1,H-2*TS,H-2*T)' },
+      { k: 'FW', f: shape === 'diag' ? 'round(sqrt((W-D)*(W-D)+(W2-D)*(W2-D)),1)' : 'W' },
       { k: 'DFH', f: drn ? (k.drFull ? '(H-DG*' + (drn + 1) + ')/' + drn : 'DRH-DG') : '0' },
       { k: 'DAH', f: k.drFull ? '0' : 'H-' + drn + '*DRH-' + niche },
-      { k: 'DW', f: nd ? 'round((W-DG*' + (nd + 1) + ')/' + nd + ',1)' : '0' },
-      { k: 'DH', f: nd ? 'round((DAH-DG*' + (rw + 1) + ')/' + rw + ',1)' : '0' }
+      { k: 'DW', f: shape === 'l90' ? 'round(W-D-2*DG,1)' : nd ? 'round((FW-DG*' + (nd + 1) + ')/' + nd + ',1)' : '0' },
+      { k: 'DW2', f: shape === 'l90' ? 'round(W2-D-2*DG,1)' : '0' },
+      { k: 'DH', f: ndt ? 'round((DAH-DG*' + (rw + 1) + ')/' + rw + '-HB*HBV,1)' : '0' }
     ];
-    const parts = [
+    let parts = [];
+    const frame = (n90, n45) => [
       { name: 'علبة رأسي', mat: '@tube', qty: 'if(STR==1,4,0)', len: 'H', angle: '90°', group: 'frame' },
-      { name: 'علبة عرضي', mat: '@tube', qty: 'if(STR==1,4,0)', len: 'IW', angle: '90°', group: 'frame' },
-      { name: 'علبة عمق', mat: '@tube', qty: 'if(STR==1,4,0)', len: 'ID', angle: '90°', group: 'frame' },
-      { name: 'جنب', mat: '@panel', qty: '2', w: 'if(STR==1,ID+0.4,D)', h: 'if(STR==1,IH+0.4,H)', group: 'panel' },
-      { name: 'أرضية', mat: '@panel', qty: '1', w: 'IW+if(STR==1,0.4,0)', h: 'ID', group: 'panel' },
-      { name: k.cat === 'base' ? 'مرابط علوية' : 'سقف', mat: '@panel', qty: k.cat === 'base' ? 'if(STR==1,0,2)' : '1', w: 'IW+if(STR==1,0.4,0)', h: k.cat === 'base' ? '10' : 'ID', group: 'panel' },
-      { name: 'ضهر', mat: '@back', qty: '1', w: 'if(STR==1,IW+0.4,W-0.4)', h: 'if(STR==1,IH+0.4,H-0.4)', group: 'panel' },
-      { name: 'رف', mat: '@panel', qty: 'S' + (niche ? '+1' : ''), w: 'IW-0.2', h: 'ID-2', group: 'panel' }
-    ];
-    if (ndt) parts.push(
-      { name: 'درفة رأسي', mat: '@door', qty: String(2 * ndt), len: 'DH', angle: '45°', group: 'sash' },
-      { name: 'درفة عرضي', mat: '@door', qty: String(2 * ndt), len: 'DW', angle: '45°', group: 'sash' },
-      { name: 'حشو درفة', mat: '@infill', qty: String(ndt), w: 'DW-2*DPF+2*DPI', h: 'DH-2*DPF+2*DPI', group: 'glass' });
+      { name: 'علبة عرضي', mat: '@tube', qty: 'if(STR==1,if(JA==45,0,4),0)', len: 'IW', angle: '90°', group: 'frame' },
+      { name: 'علبة عرضي', mat: '@tube', qty: 'if(STR==1,if(JA==45,4,0),0)', len: run, angle: '45°', group: 'frame' },
+      { name: 'علبة عمق', mat: '@tube', qty: 'if(STR==1,if(JA==45,0,4),0)', len: 'ID', angle: '90°', group: 'frame' },
+      { name: 'علبة عمق', mat: '@tube', qty: 'if(STR==1,if(JA==45,4,0),0)', len: 'D', angle: '45°', group: 'frame' }];
+    const back = '@back', bw = 'if(BM==2,' + run + ',if(BM==3,' + run + '-0.4,if(STR==1,IW+0.4,' + run + '-0.4)))', bh = 'if(BM==2,H,if(BM==3,H-0.4,if(STR==1,IH+0.4,H-0.4)))';
+    if (shape === 'panel') parts = [{ name: 'جنب ثابت', mat: '@panel', qty: '1', w: 'D', h: 'H', group: 'panel' }, { name: 'علبة تقوية', mat: '@tube', qty: 'if(STR==1,2,0)', len: 'H', angle: '90°', group: 'frame' }];
+    else if (shape === 'filler') parts = [{ name: 'فلر (حشوة)', mat: '@infill', qty: '1', w: 'W', h: 'H', group: 'glass' }, { name: 'علبة فلر', mat: '@tube', qty: 'if(STR==1,2,0)', len: 'H', angle: '90°', group: 'frame' }];
+    else if (shape === 'shelf') parts = [{ name: 'رف حائط', mat: '@panel', qty: '2', w: 'W', h: 'D', group: 'panel' }, { name: 'علبة رف', mat: '@tube', qty: 'if(STR==1,2,0)', len: 'W', angle: '45°', group: 'frame' }];
+    else {
+      parts = frame().concat([
+        { name: 'جنب', mat: '@panel', qty: shape === 'end' ? '1' : '2', w: 'if(STR==1,ID+0.4,D)', h: 'if(STR==1,IH+0.4,H)', group: 'panel' },
+        { name: corner ? 'أرضية (بتتقص على الركنة)' : shape === 'end' ? 'أرضية (مشطوفة)' : 'أرضية', mat: '@panel', qty: '1', w: corner ? 'W' : 'IW+if(STR==1,0.4,0)', h: corner ? 'W2' : 'ID', group: 'panel' },
+        { name: k.cat === 'base' ? 'مرابط علوية' : 'سقف', mat: '@panel', qty: k.cat === 'base' ? 'if(STR==1,0,2)' : '1', w: corner ? 'W' : 'IW+if(STR==1,0.4,0)', h: k.cat === 'base' ? '10' : corner ? 'W2' : 'ID', group: 'panel' },
+        corner ? { name: 'ضهر 1', mat: back, qty: '1', w: 'W-0.4', h: bh, group: 'panel' } : { name: 'ضهر', mat: back, qty: '1', w: bw, h: bh, group: 'panel' },
+        { name: corner ? 'رف (بيتقص على الركنة)' : 'رف', mat: '@panel', qty: 'S' + (niche ? '+1' : ''), w: corner ? 'W-2' : 'IW-0.2', h: corner ? 'W2-2' : 'ID-2', group: 'panel' }]);
+      if (corner) parts.push({ name: 'ضهر 2', mat: back, qty: '1', w: 'W2-0.4', h: bh, group: 'panel' });
+    }
+    const leaf = k.fixed ? 'ثابت' : 'درفة'; const inf = k.glass ? 'k_glass4' : '@infill';
+    const doorSet = (q, wv, hv, tag) => [
+      { name: leaf + ' رأسي' + tag, mat: '@door', qty: 'if(DJ==45,' + 2 * q + ',0)', len: hv, angle: '45°', group: 'sash' },
+      { name: leaf + ' عرضي' + tag, mat: '@door', qty: 'if(DJ==45,' + 2 * q + ',0)', len: wv, angle: '45°', group: 'sash' },
+      { name: leaf + ' رأسي' + tag, mat: '@door', qty: 'if(DJ==45,0,' + 2 * q + ')', len: hv, angle: '90°', group: 'sash' },
+      { name: leaf + ' عرضي' + tag, mat: '@door', qty: 'if(DJ==45,0,' + 2 * q + ')', len: wv + '-2*DPF', angle: '90°', group: 'sash' },
+      { name: (k.glass ? 'زجاج ' : 'حشو ') + leaf + tag, mat: inf, qty: String(q), w: wv + '-2*DPF+2*DPI', h: hv + '-2*DPF+2*DPI', group: 'glass' }];
+    if (shape === 'l90') parts = parts.concat(doorSet(1, 'DW', 'DH', ' (1)'), doorSet(1, 'DW2', 'DH', ' (2)'));
+    else if (ndt) parts = parts.concat(doorSet(ndt, 'DW', 'DH', ''));
     if (drn) parts.push(
-      { name: 'وش درج رأسي', mat: '@door', qty: String(2 * drn), len: 'round(DFH,1)', angle: '45°', group: 'sash' },
-      { name: 'وش درج عرضي', mat: '@door', qty: String(2 * drn), len: 'W-2*DG', angle: '45°', group: 'sash' },
+      { name: 'وش درج رأسي', mat: '@door', qty: 'if(DJ==45,' + 2 * drn + ',0)', len: 'round(DFH,1)', angle: '45°', group: 'sash' },
+      { name: 'وش درج عرضي', mat: '@door', qty: 'if(DJ==45,' + 2 * drn + ',0)', len: 'W-2*DG', angle: '45°', group: 'sash' },
+      { name: 'وش درج رأسي', mat: '@door', qty: 'if(DJ==45,0,' + 2 * drn + ')', len: 'round(DFH,1)', angle: '90°', group: 'sash' },
+      { name: 'وش درج عرضي', mat: '@door', qty: 'if(DJ==45,0,' + 2 * drn + ')', len: 'W-2*DG-2*DPF', angle: '90°', group: 'sash' },
       { name: 'حشو وش الدرج', mat: '@infill', qty: String(drn), w: 'W-2*DG-2*DPF+2*DPI', h: 'DFH-2*DPF+2*DPI', group: 'glass' },
       { name: 'جنب درج', mat: '@panel', qty: String(2 * drn), w: 'D-6', h: 'max(8,DFH-6)', group: 'panel' },
       { name: 'قدام وورا درج', mat: '@panel', qty: String(2 * drn), w: 'IW-6', h: 'max(8,DFH-6)', group: 'panel' },
       { name: 'قاع درج', mat: '@back', qty: String(drn), w: 'IW-4', h: 'D-6', group: 'panel' });
-    const hingeF = k.flap ? '2' : 'if(DH>160,4,if(DH>90,3,2))';
-    const accs = [
+    if (ndt + drn) parts.push({ name: 'قطاع مقبض بيلت إن', mat: 'k_hbar', qty: 'HB', len: run, angle: '90°', group: 'sash' });
+    const hingeF = k.flap ? '2' : 'if(DH>160,4,if(DH>90,3,2))'; const opn = k.fixed ? 0 : ndt;
+    const accs = shape === 'panel' || shape === 'filler' ? [{ mat: 'k_screw', qty: '6' }] : shape === 'shelf' ? [{ mat: 'k_bracket', qty: 'if(W>90,3,2)' }, { mat: 'k_screw', qty: '8' }] : [
       { mat: 'k_conn', qty: 'if(STR==1,8,0)' }, { mat: 'k_screw', qty: 'if(STR==1,16,24)' }, { mat: 'k_pin', qty: '4*S' },
-      { mat: 'k_handle', qty: String(ndt + drn) }
-    ];
-    if (ndt) accs.push({ mat: 'k_hinge', qty: ndt + '*' + hingeF }, { mat: 'k_drub', qty: 'round(' + ndt + '*2*(DW+DH)/100,1)' });
+      { mat: 'k_handle', qty: 'if(HB==1,0,' + (opn + drn) + ')' }];
+    if (opn) accs.push({ mat: 'k_hinge', qty: opn + '*' + hingeF }, { mat: 'k_drub', qty: 'round(' + opn + '*2*(DW+DH)/100,1)' });
     if (k.flap) accs.push({ mat: 'k_flap', qty: String(ndt) });
     if (drn) accs.push({ mat: 'k_rail', qty: String(drn) });
-    if (k.cat !== 'wall') accs.push({ mat: 'k_leg', qty: 'if(W>100,6,4)' }); else accs.push({ mat: 'k_hanger', qty: '2' });
-    return T(id, { ind: 'alu', name, icon: k.cat === 'base' ? '⬛' : k.cat === 'wall' ? '🔲' : '🚪', inputs, derived, parts,
+    if (k.cargo) accs.push({ mat: 'k_cargo', qty: '1' });
+    if (k.rack) accs.push({ mat: 'k_rack', qty: '1' });
+    if (corner && k.cat === 'base') accs.push({ mat: 'k_cmech', qty: '0' });
+    if (!['panel', 'filler', 'shelf'].includes(shape)) { if (k.cat !== 'wall') accs.push({ mat: 'k_leg', qty: corner ? '5' : 'if(W>100,6,4)' }); else accs.push({ mat: 'k_hanger', qty: corner ? '3' : '2' }); }
+    const icon = k.grp === 'corner' ? '◣' : k.grp === 'fixed' ? '▯' : k.cat === 'base' ? '⬛' : k.cat === 'wall' ? '🔲' : '🚪';
+    const rate = k.cat === 'tall' ? 900 : k.cat === 'base' ? 600 : 500;
+    return T(id, { ind: 'alu', name, icon, inputs, derived, parts,
       slots: [{ k: 'tube', label: 'العلبة', role: 'mat', def: 'k_tube30', opts: ['k_tube25', 'k_tube30', 'k_tube40'] },
         { k: 'panel', label: 'ألواح الهيكل', role: 'mat', def: 'k_hpl', opts: ['k_hpl', 'k_fib4', 'k_fib2', 'k_clad4', 'k_clad2', 'k_uv', 'k_acr', 'k_flat18'] },
         { k: 'back', label: 'الضهر', role: 'mat', def: 'k_back', opts: ['k_back', 'k_fib2', 'k_clad2', 'k_hpl'] },
-        { k: 'door', label: 'قطاع الدرفة', role: 'mat', def: 'k_door_flat', opts: ['k_door_flat', 'k_door_round', 'k_door_3d'] },
+        { k: 'door', label: 'قطاع الدرفة', role: 'mat', def: 'k_door_flat', opts: KDOORS.map(x => x[0]) },
         { k: 'infill', label: 'حشو الدرف', role: 'mat', def: 'k_hpl', opts: ['k_hpl', 'k_fib4', 'k_fib2', 'k_clad4', 'k_clad2', 'k_uv', 'k_acr', 'k_flat18'] }],
-      accs, labor: 'W/100*' + (k.cat === 'tall' ? 900 : k.cat === 'base' ? 600 : 500),
-      smart: { type: 'kitchen', brandId: 'std', brand: 'مطابخ ألوميتال', k: Object.assign({}, k, { nd, rw, drn }) } });
+      accs, labor: shape === 'panel' || shape === 'filler' || shape === 'shelf' ? 'H/100*150' : run + '/100*' + rate,
+      smart: { type: 'kitchen', brandId: 'std', brand: 'مطابخ ألوميتال', k: Object.assign({}, k, { nd, rw, drn, shape }) } });
   }
   TEMPLATES.push(
+    // base
     kUnit('kb_1d', 'درفة واحدة', { cat: 'base', nd: 1, w: 45 }),
     kUnit('kb_2d', 'درفتين', { cat: 'base', nd: 2, w: 80 }),
+    kUnit('kb_3d', '3 درف', { cat: 'base', nd: 3, w: 120 }),
     kUnit('kb_dr1d', 'درج ودرفة', { cat: 'base', nd: 1, drn: 1, w: 45 }),
     kUnit('kb_dr2d', 'درج ودرفتين', { cat: 'base', nd: 2, drn: 1, w: 80 }),
     kUnit('kb_2dr1d', 'درجين ودرفة', { cat: 'base', nd: 1, drn: 2, w: 60 }),
     kUnit('kb_3dr', '3 أدراج', { cat: 'base', drn: 3, drFull: true, w: 60 }),
     kUnit('kb_4dr', '4 أدراج', { cat: 'base', drn: 4, drFull: true, w: 60 }),
     kUnit('kb_sink', 'وحدة حوض', { cat: 'base', nd: 2, w: 90 }),
+    kUnit('kb_sink1', 'حوض درفة', { cat: 'base', nd: 1, w: 60, appl: 'sink' }),
+    kUnit('kb_oven', 'فرن بلت إن ودرج', { cat: 'base', drn: 1, niche: 60, w: 60, appl: 'oven' }),
+    kUnit('kb_dw', 'مكان غسالة أطباق', { cat: 'base', nd: 1, fixed: true, w: 60, appl: 'dw' }),
+    kUnit('kb_cargo', 'كارجو سحب', { cat: 'base', drn: 1, drFull: true, cargo: true, w: 30 }),
     kUnit('kb_troll', 'تروللي', { cat: 'base', drn: 1, drFull: true, w: 20 }),
     kUnit('kb_open', 'أرفف مفتوحة', { cat: 'base', open: true, w: 30 }),
+    // wall
     kUnit('kw_1d', 'درفة واحدة', { cat: 'wall', nd: 1, w: 45 }),
     kUnit('kw_2d', 'درفتين', { cat: 'wall', nd: 2, w: 80 }),
+    kUnit('kw_3d', '3 درف', { cat: 'wall', nd: 3, w: 120 }),
+    kUnit('kw_glass', 'درفتين زجاج', { cat: 'wall', nd: 2, glass: true, w: 80 }),
     kUnit('kw_flap', 'درفة قلاب', { cat: 'wall', nd: 1, flap: true, w: 80 }),
     kUnit('kw_2flap', 'درفتين قلاب', { cat: 'wall', nd: 1, rw: 2, flap: true, w: 80 }),
+    kUnit('kw_rack', 'مصفاية أطباق', { cat: 'wall', nd: 2, rack: true, w: 80 }),
+    kUnit('kw_hood', 'وحدة شفاط', { cat: 'wall', nd: 1, flap: true, h: 40, w: 60, appl: 'hood' }),
     kUnit('kw_1dn', 'درفة وفراغ', { cat: 'wall', nd: 1, niche: 25, w: 45 }),
     kUnit('kw_mw', 'ميكرويف', { cat: 'wall', nd: 1, flap: true, niche: 40, w: 60 }),
     kUnit('kw_open', 'أرفف مفتوحة', { cat: 'wall', open: true, w: 30 }),
+    // tall
     kUnit('kt_1d', 'دولاب درفة', { cat: 'tall', nd: 1, rw: 2, w: 45 }),
     kUnit('kt_2d', 'دولاب درفتين', { cat: 'tall', nd: 2, rw: 2, w: 80 }),
-    kUnit('kt_oven', 'دولاب فرن / ميكرويف', { cat: 'tall', nd: 1, rw: 2, niche: 60, w: 60 })
+    kUnit('kt_oven', 'دولاب فرن / ميكرويف', { cat: 'tall', nd: 1, rw: 2, niche: 60, w: 60 }),
+    kUnit('kt_fridge', 'دولاب تلاجة', { cat: 'tall', nd: 1, flap: true, niche: 175, w: 80, appl: 'fridge' }),
+    kUnit('kt_pantry', 'دولاب كرار بأدراج', { cat: 'tall', nd: 2, rw: 2, drn: 2, w: 60 }),
+    // corners
+    kUnit('kb_cd', 'ركنة سفلي', { cat: 'base', grp: 'corner', shape: 'diag', nd: 1, w: 90, w2: 90, pair: 'kw_cd' }),
+    kUnit('kb_c90', 'ركنة 90 سفلي', { cat: 'base', grp: 'corner', shape: 'l90', nd: 1, w: 90, w2: 90, pair: 'kw_c90' }),
+    kUnit('kb_cd2', 'ركنة درفتين سفلي', { cat: 'base', grp: 'corner', shape: 'diag', nd: 2, w: 100, w2: 100, pair: 'kw_cd2' }),
+    kUnit('kw_cd', 'ركنة علوي', { cat: 'wall', grp: 'corner', shape: 'diag', nd: 1, w: 60, w2: 60, pair: 'kb_cd' }),
+    kUnit('kw_c90', 'ركنة 90 علوي', { cat: 'wall', grp: 'corner', shape: 'l90', nd: 1, w: 60, w2: 60, pair: 'kb_c90' }),
+    kUnit('kw_cd2', 'ركنة درفتين علوي', { cat: 'wall', grp: 'corner', shape: 'diag', nd: 2, w: 70, w2: 70, pair: 'kb_cd2' }),
+    kUnit('kb_end', 'نهاية سفلي', { cat: 'base', grp: 'corner', shape: 'end', open: true, w: 30, pair: 'kw_end' }),
+    kUnit('kw_end', 'نهاية علوي', { cat: 'wall', grp: 'corner', shape: 'end', open: true, w: 30, pair: 'kb_end' }),
+    // fixed
+    kUnit('kb_fix', 'ثابت سفلي', { cat: 'base', grp: 'fixed', nd: 1, fixed: true, w: 30, pair: 'kw_fix' }),
+    kUnit('kw_fix', 'ثابت علوي', { cat: 'wall', grp: 'fixed', nd: 1, fixed: true, w: 30, pair: 'kb_fix' }),
+    kUnit('kt_fix', 'ثابت دولاب', { cat: 'tall', grp: 'fixed', nd: 1, rw: 2, fixed: true, w: 30 }),
+    kUnit('kb_side', 'جنب ثابت سفلي', { cat: 'base', grp: 'fixed', shape: 'panel', w: 2, pair: 'kw_side' }),
+    kUnit('kw_side', 'جنب ثابت علوي', { cat: 'wall', grp: 'fixed', shape: 'panel', w: 2, pair: 'kb_side' }),
+    kUnit('kt_side', 'جنب ثابت دولاب', { cat: 'tall', grp: 'fixed', shape: 'panel', w: 2 }),
+    kUnit('kb_fill', 'فلر سفلي', { cat: 'base', grp: 'fixed', shape: 'filler', w: 8, pair: 'kw_fill' }),
+    kUnit('kw_fill', 'فلر علوي', { cat: 'wall', grp: 'fixed', shape: 'filler', w: 8, pair: 'kb_fill' }),
+    kUnit('kw_shelf', 'رف حائط', { cat: 'wall', grp: 'fixed', shape: 'shelf', w: 80, h: 4, d: 25 })
   );
 
   const SETTINGS = {
@@ -629,6 +716,6 @@
     };
   }
 
-  const api = { INDUSTRIES, MATERIALS, TEMPLATES, SETTINGS, STAGES, freshDB, defaultCatalog, kUnit, KCOLORS };
+  const api = { INDUSTRIES, MATERIALS, TEMPLATES, SETTINGS, STAGES, freshDB, defaultCatalog, kUnit, KCOLORS, KDOORS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OstaData = api;
 })(typeof self !== 'undefined' ? self : this);
