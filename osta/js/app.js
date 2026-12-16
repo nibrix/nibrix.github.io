@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '1.9.0';
+  const APP_VERSION = '2.0.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   const $ = (s, r) => (r || document).querySelector(s);
   const app = () => $('#app');
@@ -1155,42 +1155,51 @@
     return '<div class="kcsum">' + rows.map(r => '<span><b>' + r[0] + ':</b> ' + r[1] + '</span>').join('') + '</div>';
   }
   function kFront(t, v, x, y, s, opt) {
-    const k = (t.smart || {}).k || {}; const W = toNum(v.W) * s, H = toNum(v.H) * s, dg = Math.max(1, toNum(v.DG || 0.3) * s);
-    const P = opt && opt.pal; const col = P ? P.front : ((opt && opt.color) || '#f4f6f9'), st = P ? shade(P.frontHex, -0.45) : '#475569';
-    const hc = P ? P.handle : '#1f2937', hw = Math.max(1.6, s * 0.9); const noH = k.fixed || toNum(v.HB) === 1; const glass = k.glass;
+    const k = (t.smart || {}).k || {}; const W = toNum(v.W) * s, H = toNum(v.H) * s, DGc = toNum(v.DG || 0.3), dg = Math.max(1, DGc * s);
+    const P = opt && opt.pal; const col = P ? P.front : '#f4f6f9', st = P ? shade(P.frontHex, -0.45) : '#475569';
+    const hc = P ? P.handle : '#1f2937', hw = Math.max(1.6, s * 0.9); const HB = toNum(v.HB) === 1; const glass = k.glass;
+    const bodyIn = P ? shade(P.bodyHex, -0.2) : '#e2e8f0', shelf = P ? shade(P.bodyHex, -0.45) : '#64748b';
     let g = '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="' + (P ? P.body : '#cbd5e1') + '" stroke="' + st + '" stroke-width="1"/>' + (P ? '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="#000" opacity=".12"/>' : '');
-    const door = (dx, dy, dw, dh, hand) => {
-      dw = Math.max(0, dw); dh = Math.max(0, dh);
-      if (noH) hand = toNum(v.HB) === 1 && !k.fixed ? '<rect x="' + dx + '" y="' + (dy - Math.max(1, 1.2 * s)) + '" width="' + dw + '" height="' + Math.max(1, 1.2 * s) + '" fill="#111827" opacity=".55"/>' : '';
-      const inC = glass ? '#cfe6f5' : col;
-      if (P) { const f = Math.min(Math.max(1.2, toNum(v.DPF || 2) * s), dw / 4, dh / 4); return '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="' + P.frame + '" stroke="' + st + '" stroke-width=".7" rx=".8"/><rect x="' + (dx + f) + '" y="' + (dy + f) + '" width="' + Math.max(0, dw - 2 * f) + '" height="' + Math.max(0, dh - 2 * f) + '" fill="' + inC + '"/>' + (glass ? '<path d="M' + (dx + f + 2) + ' ' + (dy + dh * 0.6) + ' L' + (dx + dw * 0.55) + ' ' + (dy + f + 2) + '" stroke="#fff" stroke-width="' + Math.max(1, dw * 0.04) + '" opacity=".7"/>' : '') + '<rect x="' + (dx + f) + '" y="' + (dy + f) + '" width="' + Math.max(0, dw - 2 * f) + '" height="' + Math.max(0, dh - 2 * f) + '" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>' + (hand || ''); }
-      let r = '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="' + inC + '" stroke="' + st + '" stroke-width=".9" rx="1"/>'; const f = Math.max(1.5, 2 * s * 0.6); r += '<rect x="' + (dx + f) + '" y="' + (dy + f) + '" width="' + Math.max(0, dw - 2 * f) + '" height="' + Math.max(0, dh - 2 * f) + '" fill="none" stroke="#94a3b8" stroke-width=".6"/>'; if (hand) r += hand; return r; };
-    const hv = (hx, hy, len) => '<line x1="' + hx + '" y1="' + hy + '" x2="' + hx + '" y2="' + (hy + len) + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
-    const hh = (hx, hy, len) => '<line x1="' + hx + '" y1="' + hy + '" x2="' + (hx + len) + '" y2="' + hy + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
-    let cy = y + dg;
-    const drn = k.drn || 0;
-    if (drn) {
-      const fh = k.drFull ? (H - dg * (drn + 1)) / drn : toNum(v.DRH || 18) * s - dg;
-      for (let i = 0; i < drn; i++) { g += door(x + dg, cy, W - 2 * dg, fh, hh(x + W / 2 - Math.min(12, W * 0.18), cy + Math.min(8, fh * 0.3), Math.min(24, W * 0.36))); cy += fh + dg; }
-    }
-    if (k.open) { const S = Math.max(1, toNum(v.S) || 2); g += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (W - 4) + '" height="' + (H - 4) + '" fill="' + (P ? shade(P.bodyHex, -0.2) : '#e2e8f0') + '" stroke="none"/>'; for (let i = 1; i <= S; i++) { const sy = y + H * i / (S + 1); g += '<line x1="' + (x + 2) + '" y1="' + sy + '" x2="' + (x + W - 2) + '" y2="' + sy + '" stroke="' + (P ? shade(P.bodyHex, -0.45) : '#64748b') + '" stroke-width="1.6"/>'; } }
-    const nd = k.nd || 0, rw = k.rw || (nd ? 1 : 0);
-    if (nd) {
-      const niche = toNum(k.niche || 0) * s; const dah = (y + H) - cy - niche;
-      const dw = (W - dg * (nd + 1)) / nd, dh = (dah - dg * rw) / rw;
-      for (let r = 0; r < rw; r++) for (let c = 0; c < nd; c++) {
-        const dx = x + dg + c * (dw + dg), dy = cy + r * (dh + dg);
-        let hand;
-        if (k.flap) hand = hh(dx + dw / 2 - Math.min(12, dw * 0.2), dy + dh - Math.min(6, dh * 0.15), Math.min(24, dw * 0.4));
-        else { const left = nd === 1 ? true : c % 2 === 1; const hx = left ? dx + Math.min(5, dw * 0.12) : dx + dw - Math.min(5, dw * 0.12); const hy = k.cat === 'wall' ? dy + dh - Math.min(22, dh * 0.4) : dy + Math.min(6, dh * 0.1); hand = hv(hx, hy, Math.min(16, dh * 0.3)); }
-        g += door(dx, dy, dw, dh, hand);
-      }
-      if (niche) drawNiche(niche);
-    }
-    if (!nd && toNum(k.niche || 0)) drawNiche(toNum(k.niche) * s);
-    function drawNiche(niche) { { const ny = y + H - niche; g += '<rect x="' + (x + 2) + '" y="' + (ny + 1) + '" width="' + (W - 4) + '" height="' + (niche - 3) + '" fill="' + (P ? shade(P.bodyHex, -0.2) : '#e2e8f0') + '"/>'; if (k.appl === 'fridge') g += '<rect x="' + (x + W * 0.06) + '" y="' + (ny + 2) + '" width="' + (W * 0.88) + '" height="' + (niche - 4) + '" fill="#d7dbe0" stroke="#9aa1a9" rx="3"/><line x1="' + (x + W * 0.06) + '" y1="' + (ny + niche * 0.35) + '" x2="' + (x + W * 0.94) + '" y2="' + (ny + niche * 0.35) + '" stroke="#9aa1a9"/><rect x="' + (x + W * 0.12) + '" y="' + (ny + niche * 0.12) + '" width="' + Math.max(1.5, s) + '" height="' + (niche * 0.16) + '" fill="#6b7280"/><rect x="' + (x + W * 0.12) + '" y="' + (ny + niche * 0.42) + '" width="' + Math.max(1.5, s) + '" height="' + (niche * 0.2) + '" fill="#6b7280"/>';
-        else if (k.cat !== 'base' || k.appl === 'oven') g += '<rect x="' + (x + W * 0.1) + '" y="' + (ny + niche * 0.12) + '" width="' + (W * 0.8) + '" height="' + (niche * 0.72) + '" fill="#2b2f36" rx="2"/><rect x="' + (x + W * 0.16) + '" y="' + (ny + niche * 0.24) + '" width="' + (W * 0.5) + '" height="' + (niche * 0.48) + '" fill="#0b0d10"/><rect x="' + (x + W * 0.16) + '" y="' + (ny + niche * 0.24) + '" width="' + (W * 0.5) + '" height="' + (niche * 0.12) + '" fill="#fff" opacity=".08"/>' + [0, 1, 2].map(i => '<circle cx="' + (x + W * 0.78) + '" cy="' + (ny + niche * (0.3 + i * 0.18)) + '" r="' + Math.max(1.2, niche * 0.05) + '" fill="#9aa1a9"/>').join(''); }
-    }
+    const panel = (dx, dy, dw, dh, inner, hand) => {
+      dw = Math.max(0, dw); dh = Math.max(0, dh); const inC = inner || col;
+      if (P) { const f = Math.min(Math.max(1.2, toNum(v.DPF || 2) * s), dw / 4, dh / 4); return '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="' + P.frame + '" stroke="' + st + '" stroke-width=".7" rx=".8"/><rect x="' + (dx + f) + '" y="' + (dy + f) + '" width="' + Math.max(0, dw - 2 * f) + '" height="' + Math.max(0, dh - 2 * f) + '" fill="' + inC + '"/><rect x="' + (dx + f) + '" y="' + (dy + f) + '" width="' + Math.max(0, dw - 2 * f) + '" height="' + Math.max(0, dh - 2 * f) + '" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>' + (hand || ''); }
+      const f = Math.max(1.5, 1.2 * s); return '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="' + inC + '" stroke="' + st + '" stroke-width=".9" rx="1"/><rect x="' + (dx + f) + '" y="' + (dy + f) + '" width="' + Math.max(0, dw - 2 * f) + '" height="' + Math.max(0, dh - 2 * f) + '" fill="none" stroke="#94a3b8" stroke-width=".6"/>' + (hand || '');
+    };
+    const hv = (hx, hy, len) => HB ? '' : '<line x1="' + hx + '" y1="' + hy + '" x2="' + hx + '" y2="' + (hy + len) + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
+    const hh = (hx, hy, len) => HB ? '' : '<line x1="' + hx + '" y1="' + hy + '" x2="' + (hx + len) + '" y2="' + hy + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
+    const groove = (dx, dy, dw) => HB ? '<rect x="' + dx + '" y="' + (dy - Math.max(1, 1.2 * s)) + '" width="' + dw + '" height="' + Math.max(1, 1.2 * s) + '" fill="#111827" opacity=".55"/>' : '';
+    const wicker = (dx, dy, dw, dh) => { let r = '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="#b89a6e" stroke="#7c6545" stroke-width=".6"/>'; const st2 = Math.max(3, 3 * s); for (let yy = dy + st2; yy < dy + dh; yy += st2) r += '<line x1="' + dx + '" y1="' + yy + '" x2="' + (dx + dw) + '" y2="' + yy + '" stroke="#8a7150" stroke-width=".6"/>'; for (let xx = dx + st2 * 1.5; xx < dx + dw; xx += st2 * 1.5) r += '<line x1="' + xx + '" y1="' + dy + '" x2="' + xx + '" y2="' + (dy + dh) + '" stroke="#d2b98f" stroke-width=".5"/>'; return r; };
+    const D_ = window.OstaData; const secs = (D_ && D_.kLay) ? D_.kLay(k) : [{ f: 1, cells: [{ t: 'door', n: k.nd || 1, w: 1 }] }];
+    const Hc = toNum(v.H), DRH = toNum(v.DRH || 18);
+    let sx = x;
+    secs.forEach((sc, si) => {
+      const sw = W * sc.f; const swc = toNum(v.W) * sc.f;
+      const fixedSum = sc.cells.filter(c => c.h !== undefined).reduce((a, c) => a + (c.h === 'DRH' ? DRH : toNum(c.h)), 0);
+      const auto = sc.cells.filter(c => c.h === undefined); const sumW = auto.reduce((a, c) => a + (c.w || 1), 0) || 1;
+      const A = (Hc - DGc - fixedSum - auto.length * DGc) / sumW;
+      let cy = y + dg;
+      const rightHalf = secs.length > 1 ? si === secs.length - 1 : false;
+      sc.cells.forEach(c => {
+        const n = c.n || 1; const chc = c.h !== undefined ? (c.h === 'DRH' ? DRH : toNum(c.h)) - DGc : A * (c.w || 1); const ch = Math.max(0, chc * s);
+        const cw = (sw - dg * (n + 1)) / n;
+        for (let i = 0; i < n; i++) {
+          const dx = sx + dg + i * (cw + dg), dy = cy;
+          if (c.t === 'door') { const left = n === 1 ? (secs.length > 1 ? !rightHalf : true) : i % 2 === 1; const hx = left ? dx + Math.min(5, cw * 0.12) : dx + cw - Math.min(5, cw * 0.12); const hy = k.cat === 'wall' ? dy + ch - Math.min(22, ch * 0.4) : k.cat === 'tall' ? dy + ch * 0.45 : dy + Math.min(6, ch * 0.1); g += panel(dx, dy, cw, ch, glass ? '#cfe6f5' : null, hv(hx, hy, Math.min(16, ch * 0.3)) + (glass ? '<path d="M' + (dx + 4) + ' ' + (dy + ch * 0.6) + ' L' + (dx + cw * 0.55) + ' ' + (dy + 4) + '" stroke="#fff" stroke-width="' + Math.max(1, cw * 0.04) + '" opacity=".7"/>' : '')) + groove(dx, dy, cw); }
+          else if (c.t === 'hdoor' || c.t === 'drawer') g += panel(dx, dy, cw, ch, null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), dy + Math.min(6, ch * 0.18), Math.min(24, cw * 0.4))) + groove(dx, dy, cw);
+          else if (c.t === 'flap') g += panel(dx, dy, cw, ch, null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), k.cat === 'wall' ? dy + ch - Math.min(6, ch * 0.15) : dy + Math.min(6, ch * 0.15), Math.min(24, cw * 0.4))) + groove(dx, dy, cw);
+          else if (c.t === 'fixed') g += panel(dx, dy, cw, ch);
+          else if (c.t === 'bdrawer') { const fh = Math.max(10 * s, ch * 0.35); g += wicker(dx + 1, dy, cw - 2, ch) + panel(dx, dy, cw, fh, null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), dy + fh / 2, Math.min(24, cw * 0.4))); }
+          else if (c.t === 'basket') g += '<rect x="' + dx + '" y="' + dy + '" width="' + cw + '" height="' + ch + '" fill="' + bodyIn + '"/>' + wicker(dx + 2, dy + ch * 0.12, cw - 4, ch * 0.86);
+          else if (c.t === 'slide') { const w1 = cw * 0.52; g += panel(dx, dy, w1, ch, null, hv(dx + Math.min(5, w1 * 0.1), dy + Math.min(8, ch * 0.15), Math.min(16, ch * 0.3))) + '<g opacity=".95">' + panel(dx + cw - w1, dy, w1, ch, null, hv(dx + cw - Math.min(5, w1 * 0.1), dy + Math.min(8, ch * 0.15), Math.min(16, ch * 0.3))) + '</g><line x1="' + dx + '" y1="' + (dy - 1) + '" x2="' + (dx + cw) + '" y2="' + (dy - 1) + '" stroke="#6b7280" stroke-width="1.5"/>'; }
+          else if (c.t === 'open' || c.t === 'niche') { g += '<rect x="' + dx + '" y="' + dy + '" width="' + cw + '" height="' + ch + '" fill="' + bodyIn + '"/>'; if (c.t === 'open') { const S = Math.max(1, toNum(v.S) || 2); for (let j = 1; j <= S; j++) { const yy = dy + ch * j / (S + 1); g += '<line x1="' + dx + '" y1="' + yy + '" x2="' + (dx + cw) + '" y2="' + yy + '" stroke="' + shelf + '" stroke-width="1.6"/>'; } } }
+          else if (c.t === 'oven' || c.t === 'mw') { g += '<rect x="' + dx + '" y="' + dy + '" width="' + cw + '" height="' + ch + '" fill="' + bodyIn + '"/>'; const ox = dx + cw * 0.04, ow = cw * 0.92, oy = dy + ch * 0.04, oh = ch * 0.92; g += '<rect x="' + ox + '" y="' + oy + '" width="' + ow + '" height="' + oh + '" fill="' + (c.t === 'oven' ? '#f3f4f6' : '#c9ced4') + '" stroke="#6b7280" rx="2"/><rect x="' + (ox + ow * 0.08) + '" y="' + (oy + oh * (c.t === 'oven' ? 0.28 : 0.18)) + '" width="' + (ow * (c.t === 'oven' ? 0.84 : 0.62)) + '" height="' + (oh * (c.t === 'oven' ? 0.62 : 0.64)) + '" fill="#0d0f12" rx="1.5"/>' + (c.t === 'oven' ? [0.15, 0.8, 0.86].map(f => '<circle cx="' + (ox + ow * f) + '" cy="' + (oy + oh * 0.13) + '" r="' + Math.max(0.9, oh * 0.035) + '" fill="#6b7280"/>').join('') : [0.3, 0.5, 0.7].map(f => '<circle cx="' + (ox + ow * 0.85) + '" cy="' + (oy + oh * f) + '" r="' + Math.max(0.9, oh * 0.05) + '" fill="#6b7280"/>').join('')); }
+          else if (c.t === 'fridge') g += '<rect x="' + (dx + cw * 0.03) + '" y="' + (dy + 1) + '" width="' + (cw * 0.94) + '" height="' + (ch - 2) + '" fill="#d7dbe0" stroke="#9aa1a9" rx="3"/><line x1="' + (dx + cw * 0.03) + '" y1="' + (dy + ch * 0.35) + '" x2="' + (dx + cw * 0.97) + '" y2="' + (dy + ch * 0.35) + '" stroke="#9aa1a9"/><rect x="' + (dx + cw * 0.1) + '" y="' + (dy + ch * 0.12) + '" width="' + Math.max(1.5, s) + '" height="' + (ch * 0.16) + '" fill="#6b7280"/><rect x="' + (dx + cw * 0.1) + '" y="' + (dy + ch * 0.42) + '" width="' + Math.max(1.5, s) + '" height="' + (ch * 0.2) + '" fill="#6b7280"/>';
+        }
+        cy += ch + dg;
+      });
+      if (si < secs.length - 1) g += '<line x1="' + (sx + sw) + '" y1="' + y + '" x2="' + (sx + sw) + '" y2="' + (y + H) + '" stroke="' + st + '" stroke-width="1.2"/>';
+      sx += sw;
+    });
     if (k.appl === 'dw') g += '<rect x="' + (x + dg) + '" y="' + (y + dg) + '" width="' + (W - 2 * dg) + '" height="' + Math.max(2, 6 * s) + '" fill="#374151"/>' + [0.7, 0.78, 0.86].map(f => '<circle cx="' + (x + W * f) + '" cy="' + (y + dg + 3 * s) + '" r="' + Math.max(0.8, 0.9 * s) + '" fill="#9ae6b4"/>').join('');
     if (k.rack) g += '<g opacity=".35">' + [0.25, 0.4, 0.55, 0.7].map(f => '<line x1="' + (x + W * f) + '" y1="' + (y + H * 0.2) + '" x2="' + (x + W * f) + '" y2="' + (y + H * 0.8) + '" stroke="#64748b"/>').join('') + '</g>';
     return g;
@@ -1509,7 +1518,7 @@
   }
   function bindShare(name) { on('[data-shimg]', 'click', (e, el) => { const svg = el.closest('.card,.shwrap').querySelector('svg'); if (svg) shareSvg(svg, name); }); }
 
-  const kTab = {}, kWall = {}, kSel = {}, kZoom = {}, kPal = {};
+  const kTab = {}, kWall = {}, kSel = {}, kZoom = {}, kPal = {}; let kStripX = 0;
   const KSWAP = (t, toCat) => { const pr = (t.smart.k || {}).pair; if (pr && db.templates[pr] && db.templates[pr].smart.k.cat === toCat) return db.templates[pr]; if ((t.smart.k || {}).grp) return null; const c = kTpls(toCat).find(x => x.name === t.name) || (toCat === 'wall' ? kTpls('wall').find(x => (x.smart.k.nd || 0) === (t.smart.k.nd || 0)) : kTpls('base').find(x => (x.smart.k.nd || 0) === (t.smart.k.nd || 0) && !x.smart.k.drn)); return c; };
   routes.kitchen = function (jobId) {
     if (!jobId || !db.jobs[jobId]) return kChooseProject();
@@ -1532,11 +1541,11 @@
       } else if (sel[0] === 'o' && k.openings[+sel.slice(1)]) {
         const o = k.openings[+sel.slice(1)];
         tool = '<div class="ktool"><div class="kth"><b>' + (OPEN_T[o.type] || {}).t + '</b><small>من الشمال ' + fmt(o.x) + ' سم</small></div><div class="fgrid">' + [['w', 'العرض'], ['h', 'الارتفاع'], ['y', 'من الأرض'], ['x', 'من الشمال']].map(f => '<label class="field half"><span>' + f[1] + '</span><input data-ko="' + f[0] + '" inputmode="decimal" value="' + fmt(o[f[0]]) + '"></label>').join('') + '</div><button class="btn sm danger ghost" data-kodel>🗑️ حذف</button></div>';
-      } else tool = '<p class="hint kh2">✋ <b>اضغط ضغطة طويلة</b> على أي وحدة لحد ما تتنوّر، وحرّكها بصباعك لمكانها. المكان الأخضر يعني فاضي، والأحمر يعني مش فاضي. لو سحبت وحدة سفلي لفوق بتتحول علوي. ولو دوست ضغطة عادية بتظهر أدوات الوحدة.</p>';
-      const palT = pal === 'open' ? Object.keys(OPEN_T).map(x => '<button class="kcard" data-kaddo="' + x + '"><span class="kth3 kpo" style="background:' + OPEN_T[x].c + '"></span><b>' + OPEN_T[x].t + '</b></button>').join('') : kPalTpls(pal).map(t => '<button class="kcard" data-kaddu="' + t.id + '"><span class="kth3">' + kThumb(t, 110, j) + '</span><b>' + esc(t.name) + '</b><small dir="ltr">' + fmt(E.buildVars(t, {}).W) + (E.buildVars(t, {}).W2 ? '×' + fmt(E.buildVars(t, {}).W2) : '') + '</small></button>').join('') + (['base', 'wall', 'tall'].includes(pal) ? '<button class="kcard" data-kcustom="' + pal + '"><span class="kth3 kpo plus">＋</span><b>بمقاس خاص</b></button>' : '');
+      } else tool = '';
+      const palT = pal === 'open' ? Object.keys(OPEN_T).map(x => '<button class="kcard" data-kaddo="' + x + '"><span class="kth3 kpo" style="background:' + OPEN_T[x].c + '"></span><b>' + OPEN_T[x].t + '</b></button>').join('') : kPalTpls(pal).map(t => '<button class="kcard" data-kaddu="' + t.id + '"><span class="kth3">' + kThumb(t, 90, j) + '</span><b>' + esc(t.name) + '</b><small dir="ltr">' + fmt(E.buildVars(t, {}).W) + (E.buildVars(t, {}).W2 ? '×' + fmt(E.buildVars(t, {}).W2) : '') + '</small></button>').join('') + (['base', 'wall', 'tall'].includes(pal) ? '<button class="kcard" data-kcustom="' + pal + '"><span class="kth3 kpo plus">＋</span><b>بمقاس خاص</b></button>' : '');
       body = wallSeg + '<div class="kzoom noprint"><button class="btn sm ghost" data-kcol>🎨 الألوان</button><button class="btn sm ghost" data-kshowt>' + (k.showCol !== false ? '⬜ بدون ألوان' : '🎨 بالألوان') + '</button><span class="sp"></span><button class="ib sm" data-kz="-1">−</button><span>' + Math.round((kZoom[jobId] || 1) * 100) + '%</span><button class="ib sm" data-kz="1">+</button></div>' +
         '<div class="kdh" id="kdh"></div><div class="kcanvas" id="kcv">' + kWallSvg(j, wall, Math.min(760, window.innerWidth - 24), true, sel, kZoom[jobId] || 1) + '</div>' + tool +
-        '<div class="klib"><div class="krail">' + KPTAB.map(c => '<button class="' + (pal === c[0] ? 'on' : '') + '" data-kpt="' + c[0] + '"><i>' + c[2] + '</i>' + c[1] + '</button>').join('') + '</div><div class="kgrid">' + palT + '</div></div>';
+        '<div class="kdock"><div class="kdtabs">' + KPTAB.map(c => '<button class="' + (pal === c[0] ? 'on' : '') + '" data-kpt="' + c[0] + '"><i>' + c[2] + '</i>' + c[1] + '</button>').join('') + '</div><div class="kstrip" id="kstrip">' + palT + '</div></div>';
     } else if (tab === 'units') {
       const grp = c => L.units.filter(u => u.cat === c);
       body = wallSeg + ['base', 'wall', 'tall'].map(c => { const us = grp(c); return '<div class="ksec"><div class="ch"><b>' + KCAT[c] + ' (' + us.length + ')</b></div>' + (us.length ? '<div class="klist">' + us.map(u => '<div class="kunit"><div class="kic">' + kIcon(u.t, 64) + '</div><div class="sx"><b>' + esc(u.it.label || u.t.name) + (u.it.hob ? ' 🔥' : '') + (u.it.sink || u.t.id === 'kb_sink' ? ' 🚰' : '') + '</b><small dir="ltr">' + fmt(u.v.W) + ' × ' + fmt(u.v.H) + ' × ' + fmt(u.v.D) + ' • x=' + fmt(u.x) + '</small></div><div class="kb"><button class="ib sm" data-ked="' + u.i + '">✏️</button></div></div>').join('') + '</div>' : '<div class="empty sm">مفيش</div>') + '</div>'; }).join('');
@@ -1556,7 +1565,8 @@
     on('[data-kw]', 'click', (e, el) => { kWall[jobId] = +el.dataset.kw; kSel[jobId] = ''; re(); });
     on('[data-kset]', 'click', () => kSettings(j, re));
     on('[data-kz]', 'click', (e, el) => { kZoom[jobId] = Math.max(0.6, Math.min(3, (kZoom[jobId] || 1) + 0.25 * el.dataset.kz)); re(); });
-    on('[data-kpt]', 'click', (e, el) => { kPal[jobId] = el.dataset.kpt; re(); });
+    on('[data-kpt]', 'click', (e, el) => { kPal[jobId] = el.dataset.kpt; kStripX = 0; re(); });
+    const ks = $('#kstrip'); if (ks) { ks.scrollLeft = kStripX; ks.onscroll = () => { kStripX = ks.scrollLeft; }; }
     on('[data-kprint]', 'click', () => window.print());
     on('[data-kcol]', 'click', () => kColorSheet(j, -1, re));
     on('[data-kshowt]', 'click', () => { k.showCol = k.showCol === false; save(); re(); });
