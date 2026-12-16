@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   const $ = (s, r) => (r || document).querySelector(s);
   const app = () => $('#app');
@@ -62,6 +62,7 @@
     db.templates = keepT; db.materials = keepM;
     db.spec = { id: spec.id, name: spec.name, icon: spec.icon, color: spec.color };
     db.catVersion = Number(cat().version) || 0;
+    db.builtinVer = ''; syncBuiltins();
   }
   // when the owner publishes a new catalog version: add new items, refresh templates the user didn't edit
   function syncCatalog() {
@@ -76,6 +77,14 @@
     db.catVersion = v; save(); return true;
   }
 
+  // kitchen units are drawn & cut by this app version: keep them (and their materials) in step with the code, whatever catalog is published
+  function syncBuiltins() {
+    if (!db.spec || db.spec.id !== 'alu' || db.builtinVer === APP_VERSION) return false;
+    const ds = D.defaultCatalog().specialties.find(x => x.id === 'alu'); if (!ds) return false; let n = 0;
+    ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); n++; } });
+    ds.templates.filter(t => t.smart && t.smart.type === 'kitchen').forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src !== 'user') { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
+    db.builtinVer = APP_VERSION; save(); return n > 0;
+  }
   function save() {
     stamp++;
     try { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
@@ -1518,11 +1527,12 @@
   }
   function bindShare(name) { on('[data-shimg]', 'click', (e, el) => { const svg = el.closest('.card,.shwrap').querySelector('svg'); if (svg) shareSvg(svg, name); }); }
 
-  const kTab = {}, kWall = {}, kSel = {}, kZoom = {}, kPal = {}; let kStripX = 0;
+  const kTab = {}, kWall = {}, kSel = {}, kZoom = {}, kPal = {}; let kStripX = 0; const kHist = {}, kEdit = {};
   const KSWAP = (t, toCat) => { const pr = (t.smart.k || {}).pair; if (pr && db.templates[pr] && db.templates[pr].smart.k.cat === toCat) return db.templates[pr]; if ((t.smart.k || {}).grp) return null; const c = kTpls(toCat).find(x => x.name === t.name) || (toCat === 'wall' ? kTpls('wall').find(x => (x.smart.k.nd || 0) === (t.smart.k.nd || 0)) : kTpls('base').find(x => (x.smart.k.nd || 0) === (t.smart.k.nd || 0) && !x.smart.k.drn)); return c; };
   routes.kitchen = function (jobId) {
     if (!jobId || !db.jobs[jobId]) return kChooseProject();
     const j = db.jobs[jobId]; const k = kcfg(j); smartCtx.jobId = jobId; k.openings = k.openings || [];
+    const hs = kHist[jobId] || (kHist[jobId] = { last: '', stack: [] }); const curS = JSON.stringify({ items: j.items, kitchen: j.kitchen }); if (hs.last && hs.last !== curS) { hs.stack.push(hs.last); if (hs.stack.length > 30) hs.stack.shift(); } hs.last = curS;
     const tab = kTab[jobId] || 'design'; const L1 = kLayout(j, 1), isL = L1.isL; const wall = isL ? (kWall[jobId] || 1) : 1; const L = kLayout(j, wall); const L2 = isL ? kLayout(j, 2) : null;
     const topLen = L1.top + (L2 ? L2.top : 0), plinth = L1.plinth + (L2 ? L2.plinth : 0);
     const shBtn = '<button class="btn sm ghost noprint" data-shimg>📤 مشاركة كصورة</button>';
@@ -1533,19 +1543,19 @@
       let tool = '';
       if (sel[0] === 'u' && j.items[+sel.slice(1)]) {
         const it = j.items[+sel.slice(1)], t = db.templates[it.tplId], v = E.buildVars(t, it.vals), cat = t.smart.k.cat;
-        tool = '<div class="ktool"><div class="kth"><b>' + esc(it.label || t.name) + '</b><small>' + KCAT[cat] + ' • من الشمال ' + fmt(it.x) + ' سم</small></div>' +
+        tool = '<div class="ktool"><div class="kth"><div><b>' + esc(it.label || t.name) + '</b><small>' + KCAT[cat] + ' • من الشمال ' + fmt(it.x) + ' سم</small></div><button class="btn sm pri" data-kdone>✔ تمام</button></div>' +
           '<div class="kwr"><button class="ib sm" data-kwd="-5">−5</button><input id="kwv" inputmode="decimal" value="' + fmt(v.W) + '"><button class="ib sm" data-kwd="5">+5</button><span>عرض</span></div>' +
           '<div class="kdims">' + (v.W2 !== undefined ? '<label>الحيطة 2<input data-kv="W2" inputmode="decimal" value="' + fmt(v.W2) + '"></label>' : '') + '<label>الارتفاع<input data-kv="H" inputmode="decimal" value="' + fmt(v.H) + '"></label><label>العمق<input data-kv="D" inputmode="decimal" value="' + fmt(v.D) + '"></label></div>' +
           '<div class="kwr"><button class="ib sm" data-kmv="-5">◀ 5</button><button class="ib sm" data-kmv="-1">◀ 1</button><button class="ib sm" data-kmv="1">1 ▶</button><button class="ib sm" data-kmv="5">5 ▶</button><span>تحريك</span></div>' +
           '<div class="ibtns wrap"><button class="btn sm ghost" data-ked="' + sel.slice(1) + '">✏️ تعديل</button><button class="btn sm ghost" data-kswapt>🔁 تغيير النوع</button><button class="btn sm ghost" data-kucol>🎨 لونها</button>' + (cat !== 'tall' ? '<button class="btn sm ghost" data-kconv>' + (cat === 'base' ? '⬆️ خليها علوي' : '⬇️ خليها سفلي') + '</button>' : '') + (cat === 'base' ? '<button class="btn sm ghost" data-kflag="hob">' + (it.hob ? '✅' : '') + '🔥 بوتاجاز</button><button class="btn sm ghost" data-kflag="sink">' + (it.sink || t.id === 'kb_sink' ? '✅' : '') + '🚰 حوض</button>' : '') + (isL ? '<button class="btn sm ghost" data-kflag="wall">↔️ الحيطة التانية</button>' : '') + '<button class="btn sm ghost" data-kdupx>⧉ تكرار</button><button class="btn sm danger ghost" data-kdelx>🗑️</button></div></div>';
       } else if (sel[0] === 'o' && k.openings[+sel.slice(1)]) {
         const o = k.openings[+sel.slice(1)];
-        tool = '<div class="ktool"><div class="kth"><b>' + (OPEN_T[o.type] || {}).t + '</b><small>من الشمال ' + fmt(o.x) + ' سم</small></div><div class="fgrid">' + [['w', 'العرض'], ['h', 'الارتفاع'], ['y', 'من الأرض'], ['x', 'من الشمال']].map(f => '<label class="field half"><span>' + f[1] + '</span><input data-ko="' + f[0] + '" inputmode="decimal" value="' + fmt(o[f[0]]) + '"></label>').join('') + '</div><button class="btn sm danger ghost" data-kodel>🗑️ حذف</button></div>';
+        tool = '<div class="ktool"><div class="kth"><div><b>' + (OPEN_T[o.type] || {}).t + '</b><small>من الشمال ' + fmt(o.x) + ' سم</small></div><button class="btn sm pri" data-kdone>✔ تمام</button></div><div class="fgrid">' + [['w', 'العرض'], ['h', 'الارتفاع'], ['y', 'من الأرض'], ['x', 'من الشمال']].map(f => '<label class="field half"><span>' + f[1] + '</span><input data-ko="' + f[0] + '" inputmode="decimal" value="' + fmt(o[f[0]]) + '"></label>').join('') + '</div><button class="btn sm danger ghost" data-kodel>🗑️ حذف</button></div>';
       } else tool = '';
       const palT = pal === 'open' ? Object.keys(OPEN_T).map(x => '<button class="kcard" data-kaddo="' + x + '"><span class="kth3 kpo" style="background:' + OPEN_T[x].c + '"></span><b>' + OPEN_T[x].t + '</b></button>').join('') : kPalTpls(pal).map(t => '<button class="kcard" data-kaddu="' + t.id + '"><span class="kth3">' + kThumb(t, 90, j) + '</span><b>' + esc(t.name) + '</b><small dir="ltr">' + fmt(E.buildVars(t, {}).W) + (E.buildVars(t, {}).W2 ? '×' + fmt(E.buildVars(t, {}).W2) : '') + '</small></button>').join('') + (['base', 'wall', 'tall'].includes(pal) ? '<button class="kcard" data-kcustom="' + pal + '"><span class="kth3 kpo plus">＋</span><b>بمقاس خاص</b></button>' : '');
-      body = wallSeg + '<div class="kzoom noprint"><button class="btn sm ghost" data-kcol>🎨 الألوان</button><button class="btn sm ghost" data-kshowt>' + (k.showCol !== false ? '⬜ بدون ألوان' : '🎨 بالألوان') + '</button><span class="sp"></span><button class="ib sm" data-kz="-1">−</button><span>' + Math.round((kZoom[jobId] || 1) * 100) + '%</span><button class="ib sm" data-kz="1">+</button></div>' +
-        '<div class="kdh" id="kdh"></div><div class="kcanvas" id="kcv">' + kWallSvg(j, wall, Math.min(760, window.innerWidth - 24), true, sel, kZoom[jobId] || 1) + '</div>' + tool +
-        '<div class="kdock"><div class="kdtabs">' + KPTAB.map(c => '<button class="' + (pal === c[0] ? 'on' : '') + '" data-kpt="' + c[0] + '"><i>' + c[2] + '</i>' + c[1] + '</button>').join('') + '</div><div class="kstrip" id="kstrip">' + palT + '</div></div>';
+      body = wallSeg + '<div class="kbar noprint"><button class="ib" data-kundo' + (hs.stack.length ? '' : ' disabled') + ' title="تراجع">↶</button><button class="btn sm ghost" data-kcol>🎨 الألوان</button><button class="btn sm ghost" data-kshowt>' + (k.showCol !== false ? '⬜ بدون ألوان' : '🎨 بالألوان') + '</button><span class="sp"></span><button class="ib" data-kz="-1">−</button><span class="kzv">' + Math.round((kZoom[jobId] || 1) * 100) + '%</span><button class="ib" data-kz="1">+</button></div>' +
+        '<div class="kdh" id="kdh"></div><div class="kcanvas" id="kcv">' + kWallSvg(j, wall, Math.min(760, window.innerWidth - 24), true, sel, kZoom[jobId] || 1) + '</div>' +
+        '<div class="kdock' + (tool && kEdit[jobId] ? ' ked' : '') + '">' + (tool && kEdit[jobId] ? tool : ('<div class="kdtabs">' + KPTAB.map(c => '<button class="' + (pal === c[0] ? 'on' : '') + '" data-kpt="' + c[0] + '"><i>' + c[2] + '</i>' + c[1] + '<em>' + (c[0] === 'open' ? Object.keys(OPEN_T).length : kPalTpls(c[0]).length) + '</em></button>').join('') + '</div><div class="kstrip" id="kstrip">' + palT + '</div>')) + '</div>';
     } else if (tab === 'units') {
       const grp = c => L.units.filter(u => u.cat === c);
       body = wallSeg + ['base', 'wall', 'tall'].map(c => { const us = grp(c); return '<div class="ksec"><div class="ch"><b>' + KCAT[c] + ' (' + us.length + ')</b></div>' + (us.length ? '<div class="klist">' + us.map(u => '<div class="kunit"><div class="kic">' + kIcon(u.t, 64) + '</div><div class="sx"><b>' + esc(u.it.label || u.t.name) + (u.it.hob ? ' 🔥' : '') + (u.it.sink || u.t.id === 'kb_sink' ? ' 🚰' : '') + '</b><small dir="ltr">' + fmt(u.v.W) + ' × ' + fmt(u.v.H) + ' × ' + fmt(u.v.D) + ' • x=' + fmt(u.x) + '</small></div><div class="kb"><button class="ib sm" data-ked="' + u.i + '">✏️</button></div></div>').join('') + '</div>' : '<div class="empty sm">مفيش</div>') + '</div>'; }).join('');
@@ -1556,8 +1566,7 @@
       body = (tops.length ? '<div class="stats"><div class="stat"><b>' + tops.length + '</b><span>قطعة رخام</span></div><div class="stat"><b>' + fmt(area) + '</b><span>م² رخام</span></div><div class="stat"><b>' + tops.reduce((a, p) => a + p.cuts.length, 0) + '</b><span>فتحات</span></div></div>' +
         tops.map((p, i) => '<div class="card"><div class="ch"><b>قطعة ' + (i + 1) + (isL ? ' — حيطة ' + p.wall : '') + '</b><span dir="ltr">' + fmt(p.len) + ' × ' + fmt(p.depth) + '</span></div>' + kTopSvg(p, 600) + (p.cuts.length ? '<div class="ag">' + p.cuts.map(c => '<div>• فتحة ' + c.t + ' <b dir="ltr">' + fmt(c.w) + '×' + fmt(c.d) + '</b> — مركزها على بعد <b>' + fmt(c.x) + '</b> سم من شمال القطعة</div>').join('') + '</div>' : '') + shBtn + '</div>').join('') : '<div class="empty">ضيف وحدات سفلي الأول</div>') + '<p class="hint">علّم وحدة الحوض 🚰 والبوتاجاز 🔥 من التصميم (دوس على الوحدة).</p>';
     }
-    page('صمّم مطبخك', '<div class="card ptop"><b>#' + j.no + ' ' + esc(j.title) + '</b><button class="btn sm ghost" data-kset>⚙️ المقاسات والخامات</button></div>' +
-      '<div class="stats"><div class="stat"><b>' + fmt(L1.units.length + (L2 ? L2.units.length : 0)) + '</b><span>وحدة</span></div><div class="stat"><b>' + fmt(topLen / 100) + '</b><span>رخامة م</span></div><div class="stat"><b>' + fmt(plinth / 100) + '</b><span>وزرة م</span></div></div>' +
+    page('صمّم مطبخك', '<div class="khead"><div><b>#' + j.no + ' ' + esc(j.title) + '</b><small>' + fmt(L1.units.length + (L2 ? L2.units.length : 0)) + ' وحدة • رخامة ' + fmt(topLen / 100) + ' م • وزرة ' + fmt(plinth / 100) + ' م</small></div><button class="btn sm ghost" data-kset>⚙️ الإعدادات</button></div>' +
       '<div class="tabs">' + [['design', '✏️ التصميم'], ['3d', '🧊 3D'], ['top', '🪨 الرخامة'], ['units', '📋 القايمة']].map(t => '<button class="tab' + (tab === t[0] ? ' on' : '') + '" data-kt="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' + body +
       '<div class="row2"><a class="btn dark" href="#/smartrep/' + jobId + '">📊 النتائج والتقطيع</a><a class="btn ghost" href="#/job/' + jobId + '">📋 التسعير والفلوس</a></div>' + (tab === 'design' ? '<div class="row2 noprint"><button class="btn ghost" data-kshw>📤 الواجهة كصورة</button><button class="btn ghost" data-kprint>🖨️ طباعة</button></div>' : tab !== 'units' ? '<button class="btn ghost noprint" data-kprint>🖨️ طباعة</button>' : ''), { back: '/smart' });
     const re = () => routes.kitchen(jobId);
@@ -1567,15 +1576,18 @@
     on('[data-kz]', 'click', (e, el) => { kZoom[jobId] = Math.max(0.6, Math.min(3, (kZoom[jobId] || 1) + 0.25 * el.dataset.kz)); re(); });
     on('[data-kpt]', 'click', (e, el) => { kPal[jobId] = el.dataset.kpt; kStripX = 0; re(); });
     const ks = $('#kstrip'); if (ks) { ks.scrollLeft = kStripX; ks.onscroll = () => { kStripX = ks.scrollLeft; }; }
+    const kto = app().querySelector('.kdtabs button.on'); if (kto) { const tb = kto.parentNode; const r1 = kto.getBoundingClientRect(), r2 = tb.getBoundingClientRect(); if (r1.left < r2.left || r1.right > r2.right) tb.scrollLeft += (r1.left + r1.width / 2) - (r2.left + r2.width / 2); }
     on('[data-kprint]', 'click', () => window.print());
     on('[data-kcol]', 'click', () => kColorSheet(j, -1, re));
+    on('[data-kdone]', 'click', () => { kSel[jobId] = ''; kEdit[jobId] = false; re(); });
+    on('[data-kundo]', 'click', () => { const h = kHist[jobId]; if (!h || !h.stack.length) return; const prev = h.stack.pop(); const o = JSON.parse(prev); j.items = o.items; j.kitchen = o.kitchen; h.last = prev; kSel[jobId] = ''; save(); re(); toast('↶ رجعت خطوة'); });
     on('[data-kshowt]', 'click', () => { k.showCol = k.showCol === false; save(); re(); });
     on('[data-kshw]', 'click', () => { const svg = kWallSvgEl(j, wall); shareSvg(svg, 'kitchen-' + j.no); });
     bindShare('kitchen-' + j.no);
     on('[data-ked]', 'click', (e, el) => { const i = +el.dataset.ked; smartUnitForm(j, db.templates[j.items[i].tplId], i, re); });
     // palette: add unit / opening at first free spot
-    on('[data-kaddu]', 'click', (e, el) => { const t = db.templates[el.dataset.kaddu]; const it = kNewItem(j, t, wall); j.items.push(it); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); toast('اتضافت — اسحبها لمكانها'); });
-    on('[data-kaddo]', 'click', (e, el) => { const T = OPEN_T[el.dataset.kaddo]; k.openings.push({ id: uid(), type: el.dataset.kaddo, wall, x: Math.max(0, kWallLen(j, wall) / 2 - T.w / 2), w: T.w, h: T.h, y: T.y }); kSel[jobId] = 'o' + (k.openings.length - 1); save(); re(); });
+    on('[data-kaddu]', 'click', (e, el) => { const t = db.templates[el.dataset.kaddu]; const it = kNewItem(j, t, wall); j.items.push(it); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); toast('✔ اتضافت ' + t.name); });
+    on('[data-kaddo]', 'click', (e, el) => { const T = OPEN_T[el.dataset.kaddo]; k.openings.push({ id: uid(), type: el.dataset.kaddo, wall, x: Math.max(0, kWallLen(j, wall) / 2 - T.w / 2), w: T.w, h: T.h, y: T.y }); kSel[jobId] = 'o' + (k.openings.length - 1); kEdit[jobId] = true; save(); re(); });
     on('[data-kcustom]', 'click', (e, el) => kCustomUnit(j, el.dataset.kcustom, wall, re));
     // selected unit tools
     const si = (kSel[jobId] || '')[0] === 'u' ? +(kSel[jobId].slice(1)) : -1; const sit = si >= 0 ? j.items[si] : null;
@@ -1588,7 +1600,7 @@
       on('[data-kmv]', 'click', (e, el) => { sit.x = Math.max(0, E.round1(toNum(sit.x) + toNum(el.dataset.kmv))); save(); re(); });
       on('[data-kflag]', 'click', (e, el) => { const f = el.dataset.kflag; if (f === 'wall') { sit.wall = (sit.wall || 1) === 1 ? 2 : 1; sit.x = kFreeX(j, sit.wall, st.smart.k.cat, toNum(E.buildVars(st, sit.vals).W), sit); kWall[jobId] = sit.wall; } else sit[f] = !sit[f]; save(); re(); });
       on('[data-kdupx]', 'click', () => { const c = JSON.parse(JSON.stringify(sit)); c.x = kFreeX(j, sit.wall || 1, st.smart.k.cat, toNum(E.buildVars(st, sit.vals).W), c); j.items.push(c); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); });
-      on('[data-kdelx]', 'click', () => confirmBox('حذف الوحدة؟', () => { j.items.splice(si, 1); kSel[jobId] = ''; save(); re(); }));
+      on('[data-kdelx]', 'click', () => confirmBox('حذف الوحدة؟', () => { j.items.splice(si, 1); kSel[jobId] = ''; kEdit[jobId] = false; save(); re(); }));
       on('[data-kconv]', 'click', () => kConvert(j, si) && re());
       on('[data-kucol]', 'click', () => kColorSheet(j, si, re));
       on('[data-kswapt]', 'click', () => { const cat = st.smart.k.cat, gp = st.smart.k.grp; modal('<h3>تغيير نوع الوحدة</h3><div class="kgrid kgm">' + (gp ? kPalTpls(gp).filter(t => t.smart.k.cat === cat) : kPalTpls(cat)).map(t => '<button class="kcard" data-sw="' + t.id + '"><span class="kth3">' + kThumb(t, 100, j) + '</span><b>' + esc(t.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => { w.querySelector('[data-c]').onclick = closeModal; w.querySelectorAll('[data-sw]').forEach(b => { b.onclick = () => { const W0 = E.buildVars(st, sit.vals).W; sit.tplId = b.dataset.sw; sit.vals.W = W0; const nv = E.buildVars(db.templates[b.dataset.sw], {}); if (nv.W2 !== undefined && sit.vals.W2 === undefined) sit.vals.W2 = nv.W2; save(); closeModal(); re(); }; }); }); });
@@ -1669,9 +1681,9 @@
     });
     const end = e => {
       clearTimeout(timer); if (!st) return; const S = st; st = null; if (hint) hint.className = 'kdh';
-      if (S.none) { if (Math.abs(e.clientX - S.x0) + Math.abs(e.clientY - S.y0) < 8 && kSel[j.id]) { kSel[j.id] = ''; re(); } return; }
+      if (S.none) { if (Math.abs(e.clientX - S.x0) + Math.abs(e.clientY - S.y0) < 8 && kSel[j.id]) { kSel[j.id] = ''; kEdit[j.id] = false; re(); } return; }
       const key = (S.isU ? 'u' : 'o') + S.idx;
-      if (!S.armed || !S.moved) { kSel[j.id] = (!S.armed && kSel[j.id] === key) ? '' : key; re(); return; }
+      if (!S.armed || !S.moved) { kSel[j.id] = (!S.armed && kSel[j.id] === key && kEdit[j.id]) ? '' : key; kEdit[j.id] = !!kSel[j.id]; re(); return; }
       const dxc = (e.clientX - S.x0) / s, dyc = -(e.clientY - S.y0) / s;
       if (!S.isU) { S.obj.x = Math.max(0, Math.min(kWallLen(j, S.obj.wall || 1) - toNum(S.obj.w), Math.round(S.ox + dxc))); if (S.obj.type === 'window') S.obj.y = Math.max(0, Math.round(S.oy + dyc)); kSel[j.id] = key; save(); re(); return; }
       const it = S.obj; const pn = kPlan(j, it, S, dxc, dyc);
@@ -1899,7 +1911,8 @@
     document.body.insertAdjacentHTML('beforeend', '<nav class="nav"><a href="#/home" data-n="home"><i>🏠</i>الرئيسية</a><a href="#/jobs" data-n="jobs"><i>📋</i>الشغل</a><a href="#/calc" data-n="calc"><i>📐</i>الحاسبة</a><a href="#/stock" data-n="stock"><i>📦</i>المخزن</a><a href="#/more" data-n="more"><i>☰</i>المزيد</a></nav>');
     window.addEventListener('hashchange', render);
     render();
-    fetchCat().then(c => { if (!c) return; if (syncCatalog()) { toast('🔄 اتحدثت قوالب تخصصك'); render(); } else if (!onboarded() && onb.step !== 1) render(); });
+    if (syncBuiltins()) render();
+    fetchCat().then(c => { if (!c) return; if (syncCatalog()) { db.builtinVer = ''; syncBuiltins(); toast('🔄 اتحدثت قوالب تخصصك'); render(); } else if (!onboarded() && onb.step !== 1) render(); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').then(reg => {

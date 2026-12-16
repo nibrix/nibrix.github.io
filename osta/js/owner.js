@@ -93,7 +93,7 @@
     D0.specialties.forEach(ds => {
       let s = C.specialties.find(x => x.id === ds.id); if (!s) { C.specialties.push(clone(ds)); n += ds.templates.length; return; }
       ds.materials.forEach(m => { if (!s.materials.some(x => x.id === m.id)) { s.materials.push(clone(m)); n++; } });
-      ds.templates.forEach(t => { if (!s.templates.some(x => x.id === t.id)) { s.templates.push(clone(t)); n++; } });
+      ds.templates.forEach(t => { const i = s.templates.findIndex(x => x.id === t.id); if (i < 0) { s.templates.push(clone(t)); n++; } else if (t.smart && t.smart.type === 'kitchen') { s.templates[i] = clone(t); n++; } });
       s.brands = s.brands || []; (ds.brands || []).forEach(b => { if (!s.brands.some(x => x.id === b.id)) { s.brands.push(clone(b)); n++; } });
     });
     C.config.colors = C.config.colors || []; (D0.config.colors || []).forEach(c => { if (!C.config.colors.some(x => x.id === c.id)) { C.config.colors.push(clone(c)); n++; } });

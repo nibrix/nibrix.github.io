@@ -1,5 +1,5 @@
 /* Osta service worker. Bump VERSION on every release so phones get the update. */
-const VERSION = 'osta-2.0.0';
+const VERSION = 'osta-2.1.0';
 const FILES = ['./', './index.html', './css/app.css', './js/engine.js', './js/data.js', './js/app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
