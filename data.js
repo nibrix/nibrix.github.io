@@ -149,7 +149,7 @@ window.SITE_DATA = {
       "name": "الاسطي",
       "nameEn": "Osta",
       "visible": true,
-      "version": "2.1.0",
+      "version": "2.1.1",
       "color": "#3b82f6",
       "icon": "images/1797112294006-icon-512.png",
       "short": "",
@@ -300,6 +300,36 @@ window.SITE_DATA = {
           "label": "نسخة مجانية",
           "note": "كل الاجهزة",
           "url": "https://nibrix.github.io/mirra/"
+        }
+      ]
+    },
+    {
+      "id": "pmxqc1nhm",
+      "category": "business",
+      "platform": "ويندوز",
+      "price": "",
+      "showCta": true,
+      "ctaText": "استفسار على واتساب",
+      "name": "منتج جديد",
+      "nameEn": "",
+      "visible": true,
+      "version": "1.0.0",
+      "color": "#3b82f6",
+      "icon": "",
+      "short": "",
+      "description": "",
+      "features": [],
+      "screenshots": [],
+      "downloads": [
+        {
+          "label": "نسخة 64 بت",
+          "note": "ويندوز 10 / 11 (64 بت)",
+          "url": ""
+        },
+        {
+          "label": "نسخة 32 بت",
+          "note": "ويندوز 7 أو الأجهزة الضعيفة",
+          "url": ""
         }
       ]
     }
