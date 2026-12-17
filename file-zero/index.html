@@ -600,7 +600,7 @@ return'<div class="career"><div class="cr1"><div><small>الرتبة</small><b>'
 '<div class="xp"><i style="width:'+pc+'%"></i></div><p class="xpt">'+(nx?'فاضل '+ar(nx[0]-S.pts)+' نقطة على رتبة «'+esc(nx[1])+'» — والمكتب هيتطوّر: '+esc(OFFUP[L+1]):'وصلت لآخر رتبة. المكتب ده بقى بتاعك.')+(eh?' · السلسلة مديّاك '+ar(eh)+' همسة زيادة كل يوم.':'')+'</p></div>'};
 const achModal=()=>{modal('الأوسمة','<div class="achs">'+ACH.map(([id,n,d])=>{const on=(S.ach||{})[id];return'<div class="ach'+(on?' on':'')+'"><span class="md">'+(on?'★':'؟')+'</span><b>'+esc(n)+'</b><small>'+esc(d)+'</small></div>'}).join('')+'</div><p class="sub" style="margin-top:12px">تطويرات المكتب: '+OFFUP.map((u,k)=>(k<=lvl(S.pts)?'✓ ':'· ')+u).join('، ')+'.</p>')};
 
-const home=()=>{trimRand();mount('homeT');
+const home=()=>{if(window.__upd){location.reload();return}trimRand();mount('homeT');
 const h=new Date().getHours(),gap=S.last?(Date.now()-S.last)/36e5:0;
 let g='أهلاً يا محقق '+S.name+'.',sb='الملف مستنيك.';
 if(gap>20)sb='غبت '+ar(Math.round(gap))+' ساعة. الملف ماكانش مستنيك... بس فيه حد كان مستني.';else if(gap>2)sb='رجعت. كنا عارفين إنك هترجع.';
@@ -1015,7 +1015,9 @@ $('pTraits').innerHTML=T.map(t=>'<p>'+esc(t)+'</p>').join('');
 $('resetBtn').onclick=()=>modal('تمسح كل حاجة؟','<p>هتتمسح القضايا والورق والنقط وملفك، وتبدأ من أول قضية.</p>',[['امسح',()=>{try{localStorage.removeItem(KEY)}catch(e){}S={solved:{},hist:[],pts:0};intro()}],['لأ',null,1]])};
 
 load();S.pro=true;if(S.music===undefined)S.music=true;const MB=$('mus');MB.classList.toggle('on',S.music);MB.onclick=()=>{S.music=!S.music;save();MB.classList.toggle('on',S.music);if(S.music)startMusic();else stopMusic()};if(S.sfx===undefined)S.sfx=true;if(S.sfx){sndOn=true;$('snd').classList.add('on')}if(S.name)home();else intro();
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){const had=!!navigator.serviceWorker.controller;let done=false;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;if(document.getElementById('randBtn')||document.getElementById('startBtn'))location.reload();else{window.__upd=true;toast('فيه تحديث جديد للعبة، هيشتغل أول ما ترجع للمكتب')}});
+navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}}catch(e){}
 }
 </script>
 </body>
