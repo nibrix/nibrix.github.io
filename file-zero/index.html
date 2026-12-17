@@ -140,6 +140,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .s3z button{width:40px;height:40px;border-radius:50%;background:rgba(5,8,8,.7);border:1px solid var(--line);font-size:20px;color:var(--paper);min-height:0;padding:0}
 .s3tip{position:absolute;top:8px;inset-inline:10px;text-align:center;font-size:12px;color:rgba(255,255,255,.55);pointer-events:none;animation:tipf 1s 7s forwards}
 @keyframes tipf{to{opacity:0}}
+.s3room{position:absolute;top:8px;inset-inline-start:10px;font-family:"Reem Kufi";font-size:15px;color:#f2c94c;background:rgba(5,8,8,.65);padding:2px 10px;border-radius:10px;pointer-events:none}
+.s3tip{top:40px!important}
+.s3l .s3e{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:34px;padding:0 12px;border-radius:17px;background:rgba(10,30,40,.78);border:1px solid #7fb3d5;color:#dff1ff;font:700 13px "Noto Naskh Arabic",Tahoma,sans-serif;white-space:nowrap}
+.s3l .s3e::before{content:"⟵ ";}
+.s3l .s3e.lk{border-color:var(--red);color:#ffd5d5;background:rgba(40,8,10,.8)}
+.s3fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s}
+.s3fade.on{opacity:1}
 </style>
 
 </head>
@@ -469,6 +476,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 <script src="season.js"></script>
 <script src="plus.js"></script>
 <script src="gen.js"></script>
+<script src="levels3d.js"></script>
 <script src="scene3d.js"></script>
 <script>
 {
@@ -514,7 +522,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pro]'))proModal
 /* ---------- الصوت (ملفات صوت حقيقية، هادية) ---------- */
 const SND=window.SNDSRC||{};const sp=n=>SND[n]||('snd/'+n+'.mp3');
 let sndOn=false,AMB=null,ambOn=false,AC=null;const POOL={};
-const VOL={click:.25,paper:.35,find:.4,wrong:.3,stamp:.45,reveal:.55,heart:.35,drawer:.35,unlock:.45};
+const VOL={steps:.45,door:.4,click:.25,paper:.35,find:.4,wrong:.3,stamp:.45,reveal:.55,heart:.35,drawer:.35,unlock:.45};
 const sfx=n=>{if(!sndOn)return;try{let a=POOL[n];if(!a){a=POOL[n]=[]}let el=a.find(x=>x.paused||x.ended);if(!el){if(a.length>3)el=a[0];else{el=new Audio(sp(n));el.preload='auto';a.push(el)}}el.volume=(VOL[n]||.4)*(S.vol??.8);el.currentTime=0;el.play().catch(()=>{})}catch(e){}};
 const fadeTo=(el,v,ms)=>{if(!el)return;clearInterval(el._f);const s0=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);el.volume=Math.max(0,Math.min(1,s0+(v-s0)*k));if(k>=1){clearInterval(el._f);if(v===0)el.pause()}},50)};
 const startMusic=()=>{if(S.music===false)return;try{if(!AMB){AMB=new Audio(sp('amb'));AMB.loop=true;AMB.volume=0}if(AMB.paused)AMB.play().then(()=>{ambOn=true;fadeTo(AMB,.32*(S.vol??.8),3000)}).catch(()=>{});else fadeTo(AMB,.32*(S.vol??.8),800)}catch(e){}};
@@ -689,7 +697,7 @@ FL.on=true;FL.x=200;FL.y=150;mount('caseT');sfx('paper');
 $('backBtn').onclick=home;$('cNo').textContent=prac?'قضية عشوائية — تدريب':'قضية رقم '+ar(i+1);$('cTitle').textContent=c.t;type($('cBrief'),nm(c.b));
 render();
 $('noteBtn').onclick=board;
-$('hintBtn').onclick=()=>{if(S.hintDay===today()&&(S.hintN||0)>=(3+extraHints())&&!C.hint){modal('خلصت همسات النهارده','<p>عندك '+ar(3+extraHints())+' همسات كل يوم. السلسلة بتزوّدهم. ارجع بكرة... أو اعتمد على عينك.</p>');return}if(S.hintDay!==today()){S.hintDay=today();S.hintN=0}if(!C.hint)S.hintN=(S.hintN||0)+1;save();C.hint=true;render();if(use3d()&&S3.aim)S3.aim('L'+CASES[C.i].keys[0]);const g=document.querySelector('.hs.glow');if(g)moveFL(+g.dataset.x,+g.dataset.y);g&&g.closest('.scene-wrap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});toast('فيه مكان واحد يستاهل خطوة أكتر من غيره.')};
+$('hintBtn').onclick=()=>{if(S.hintDay===today()&&(S.hintN||0)>=(3+extraHints())&&!C.hint){modal('خلصت همسات النهارده','<p>عندك '+ar(3+extraHints())+' همسات كل يوم. السلسلة بتزوّدهم. ارجع بكرة... أو اعتمد على عينك.</p>');return}if(S.hintDay!==today()){S.hintDay=today();S.hintN=0}if(!C.hint)S.hintN=(S.hintN||0)+1;save();C.hint=true;render();if(use3d()&&S3.aim){const wn=S3.aim('L'+CASES[C.i].keys[0]);if(wn)setTimeout(()=>toast('دوّر كويس في: '+wn),600)}const g=document.querySelector('.hs.glow');if(g)moveFL(+g.dataset.x,+g.dataset.y);g&&g.closest('.scene-wrap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});toast('فيه مكان واحد يستاهل خطوة أكتر من غيره.')};
 $('accBtn').onclick=()=>toast('ادخل أوضة استجواب المشتبه، وادوس «اتّهمه».')};
 const render=()=>{const c=CASES[C.i];
 $('dots').innerHTML=Array.from({length:STEPS},(_,k)=>'<i class="'+(k<C.used?'u':'')+'"></i>').join('');
@@ -872,12 +880,12 @@ const placeItems=(items,seed)=>{const W=[0,1,2,3,4],F=[5,6,7,8];const sw=shuffle
 items.forEach((o,ix)=>{const want=WALLY.includes(o.t)?sw:sf,alt=want===sw?sf:sw;out[ix]=want.length?want.shift():alt.shift()});return out};
 const FL={on:true,x:200,y:150};
 const litAt=(x,y)=>!FL.on||Math.hypot(FL.x-x,FL.y-y)<62;
-const can3d=()=>C.i===0&&!C.prac&&window.S3&&S3.supported()&&!C.no3d;
+const can3d=()=>!C.prac&&window.LV3&&LV3[C.i]&&window.S3&&S3.supported()&&!C.no3d;
 const use3d=()=>can3d()&&S.v3d!==false;
 const ctx3d=()=>{const c=CASES[C.i],sc=SCN[C.i],pz=PZ[C.i];C.fo=C.fo||[];const items=[...sc.it.map((t,k)=>{const isPz=!!(pz&&pz.loc===k);return{id:'L'+k,k,t,n:c.loc[k].n,found:!!C.locs[k],pz:isPz,locked:isPz&&!C.pz,solved:isPz&&!!C.pz,open:isPz?!!C.pz:(t==='door'&&!!C.locs[k]),num:C.locs[k]?ar(C.fo.indexOf(k)+1):''}}),...sc.dc.map(([t,n],j)=>({id:'D'+j,j,dec:1,t,n,found:!!C.dec[j]}))];
-return{key:'c'+C.i+'_'+(C.day||''),seed:C.i,bg:sc.bg,items,onPick:it=>{setTimeout(()=>{SNAP=S3.snap();it.dec?doDec(it.j):doLoc(it.k);SNAP=null},420)},onAim:()=>sfx('click')}};
+return{key:'c'+C.i,level:LV3[C.i],area:C.area3d,onMove:(k)=>{C.area3d=k},onSfx:n=>sfx(n),seed:C.i,bg:sc.bg,items,onPick:it=>{setTimeout(()=>{SNAP=S3.snap();it.dec?doDec(it.j):doLoc(it.k);SNAP=null},420)},onAim:()=>sfx('click')}};
 const sceneSvg=()=>{const c=CASES[C.i],sc=SCN[C.i],pz=PZ[C.i];if(!sc)return'';
-if(use3d()){const real=sc.it.length,got=Object.keys(C.locs).length;return'<div class="scene-wrap s3w"><div id="s3slot"></div><div class="scbar"><button class="sct" id="v2d">عرض 2D</button><span>الكشاف ماشي مع نظرك. لف بصباعك ودوس على اللي متنوّر</span><b>'+ar(got)+'/'+ar(real)+'</b></div></div>'}
+if(use3d()){const real=sc.it.length,got=Object.keys(C.locs).length;return'<div class="scene-wrap s3w"><div id="s3slot"></div><div class="scbar"><button class="sct" id="v2d">عرض 2D</button><span>إنت جوه المكان. لف بصباعك، نوّر ودوس، والأبواب بتنقلك</span><b>'+ar(got)+'/'+ar(real)+'</b></div></div>'}
 const items=[...sc.it.map((t,k)=>({t,k,n:c.loc[k].n})),...sc.dc.map(([t,n],j)=>({t,j,n}))];
 const order=C.slotOrder||(C.slotOrder=placeItems(items,C.prac?Math.floor(Math.random()*99):C.i));C.fo=C.fo||[];
 let g='';items.map((o,ix)=>[o,SLOT2[order[ix]]]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([o,[x,y,s,ty]])=>{const isL=o.k!==undefined,found=isL?C.locs[o.k]:C.dec[o.j],locked=isL&&pz&&pz.loc===o.k&&!C.pz,glow=C.hint&&isL&&o.k===c.keys[0]&&!found,lit=litAt(x,y);
