@@ -2,8 +2,10 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.1.1';
+  const APP_VERSION = '2.2.1';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
+  // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
+  const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
   const $ = (s, r) => (r || document).querySelector(s);
   const app = () => $('#app');
 
@@ -32,7 +34,7 @@
   // ---------- catalog (specialties, managed by owner on the website) ----------
   let CAT = null;
   function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return CAT; }
-  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false }; }
+  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {} }; }
   async function fetchCat() {
     try {
       const r = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
@@ -105,6 +107,7 @@
   }
   function licStatus() {
     const l = lic(); const now = Date.now();
+    if (PLAY) return { ok: true, play: true, l };
     if (l.lastSeen && now < l.lastSeen - 2 * 86400000) return { ok: false, clock: true, l };
     if (now > (l.lastSeen || 0)) { l.lastSeen = now; localStorage.setItem(LIC_KEY, JSON.stringify(l)); }
     if (l.key) {
@@ -189,15 +192,28 @@
     const fn = routes[name] || routes.home;
     window.scrollTo(0, 0);
     fn.apply(null, parts.slice(1));
+    try { adsFill(); } catch (e) {}
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.n === navOf(name)));
   }
   function navOf(n) { if (['jobs', 'job', 'item', 'quote', 'cutsheet', 'smart', 'smartrep', 'kitchen'].includes(n)) return 'jobs'; if (n === 'calc') return 'calc'; if (['stock', 'mat'].includes(n)) return 'stock'; if (n === 'home') return 'home'; return 'more'; }
   function page(title, body, opt) {
     opt = opt || {};
     app().innerHTML = '<header class="top"><div class="topin">' + (opt.back ? '<button class="ib" data-back>➜</button>' : '<div class="logo">' + logoSvg(30) + '</div>') +
-      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + '</main>';
+      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (['home', 'jobs', 'smartrep', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'].includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
     const b = $('[data-back]'); if (b) b.onclick = () => { if (opt.back === true) history.length > 1 ? history.back() : go('/home'); else go(opt.back); };
     const a = $('[data-topact]'); if (a && opt.onAction) a.onclick = opt.onAction;
+  }
+  // ---------- ads (AdSense, set from the owner panel) ----------
+  function adsOn() { const c = cfg(); if (!c.adsOn || !/^ca-pub-\d{10,}$/.test(c.adsClient || '') || !navigator.onLine) return false; if (PLAY) return true; const st = licStatus(); return !st.licensed; }
+  function adBox(slotKey) {
+    if (!adsOn()) return ''; const c = cfg(); const slot = (c.adSlots || {})[slotKey] || (c.adSlots || {}).def || '';
+    if (!/^\d{6,}$/.test(slot)) return '';
+    return '<div class="adwrap noprint"><small>إعلان</small><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(c.adsClient) + '" data-ad-slot="' + esc(slot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
+  }
+  function adsFill() {
+    if (!adsOn()) return; const c = cfg();
+    if (!document.getElementById('adsjs')) { const sc = document.createElement('script'); sc.id = 'adsjs'; sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(c.adsClient); document.head.appendChild(sc); }
+    app().querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} });
   }
   function on(sel, ev, fn) { app().querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(e, el))); }
   function logoSvg(s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d3557"/><path d="M14 14h10v26h26v10H14z" fill="#f4a134"/><g stroke="#1d3557" stroke-width="2.5"><path d="M14 22h5M14 30h7M14 38h5M32 50v-5M40 50v-7M48 50v-5"/></g><circle cx="44" cy="22" r="7" fill="none" stroke="#e9eef5" stroke-width="3.5"/></svg>'; }
@@ -394,10 +410,10 @@
     });
     return s + '</svg>';
   }
-  function cutBlocks(c, compact) {
+  function cutBlocks(c, compact, only) {
     let h = '';
-    const ids = Object.keys(c.cuts);
-    if (!ids.length) return '<div class="empty">مفيش قطع لسه. ضيف مقاسات الأول.</div>';
+    const ids = Object.keys(c.cuts).filter(mid => !only || (only === 'bar' ? c.cuts[mid].kind === 'bar' : c.cuts[mid].kind !== 'bar'));
+    if (!ids.length) return '<div class="empty">' + (only === 'bar' ? 'مفيش أعواد في المشروع ده' : only === 'sheet' ? 'مفيش ألواح في المشروع ده' : 'مفيش قطع لسه. ضيف مقاسات الأول.') + '</div>';
     ids.forEach(mid => {
       const m = db.materials[mid] || { name: mid }; const r = c.cuts[mid];
       if (r.kind === 'bar') {
@@ -416,7 +432,7 @@
         h += '</div>';
       }
     });
-    const ac = Object.keys(c.accs);
+    const ac = only ? [] : Object.keys(c.accs);
     if (ac.length) h += '<div class="card cut"><div class="ch"><b>الإكسسوارات والخامات</b></div><table class="tbl">' + ac.map(mid => '<tr><td>' + esc((db.materials[mid] || {}).name || mid) + '</td><td><b>' + fmt(c.accs[mid]) + '</b> ' + esc((db.materials[mid] || {}).unit || '') + '</td></tr>').join('') + '</table></div>';
     return h;
   }
@@ -977,7 +993,7 @@
     tab = tab || smartRepTab[jobId] || 'cut'; smartRepTab[jobId] = tab;
     const c = jobCalc(j); const M = db.materials;
     j.done = j.done || { cut: {}, asm: {} }; j.done.cut = j.done.cut || {}; j.done.asm = j.done.asm || {};
-    const tabs = [['cut', '✂️ القطع'], ['asm', '🔧 التجميع'], ['draw', '📐 الرسومات'], ['glass', '🔷 الزجاج'], ['mat', '📦 الخامات'], ['acc', '🔩 الإكسسوارات'], ['opt', '📏 تقسيم الأعواد']];
+    const tabs = [['cut', '✂️ القطع'], ['asm', '🔧 التجميع'], ['draw', '📐 الرسومات'], ['glass', '🔷 الزجاج'], ['mat', '📦 الخامات'], ['acc', '🔩 الإكسسوارات'], ['opt', '📏 تقسيم الأعواد'], ['sheets', '🪵 تقسيم الألواح']];
     let h = '';
     const head = (t) => '<div class="rhead"><b>' + t + '</b><span>#' + j.no + ' ' + esc(j.title) + (custName(j.customerId) ? ' — ' + esc(custName(j.customerId)) : '') + ' • ' + fdate(today()) + '</span></div>';
     if (tab === 'cut') {
@@ -1017,13 +1033,14 @@
       const ids = Object.keys(c.accs);
       h = head('تقرير الإكسسوارات') + (ids.length ? '<div class="card rep"><table class="rtbl"><thead><tr><th>البيان</th><th>العدد</th></tr></thead><tbody>' + ids.map(mid => '<tr><td>' + esc((M[mid] || {}).name || mid) + ((M[mid] || {}).code ? '<small class="code">' + esc(M[mid].code) + '</small>' : '') + '</td><td><b>' + fmt(c.accs[mid]) + '</b> ' + esc((M[mid] || {}).unit || '') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">مفيش إكسسوارات</div>');
     } else {
-      h = head('تقسيم الأعواد') + '<label class="fchk inline noprint"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>' + cutBlocks(c, true);
+      const rem = '<label class="fchk inline noprint"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>';
+      h = tab === 'sheets' ? head('تقسيم الألواح') + cutBlocks(c, true, 'sheet') : head('تقسيم الأعواد') + rem + cutBlocks(c, true, 'bar');
     }
     page('النتائج', '<div class="rtabs noprint">' + tabs.map(t => '<button class="' + (tab === t[0] ? 'on' : '') + '" data-rt="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-      (c.errors.length ? '<div class="warn">' + c.errors.map(esc).join('<br>') + '</div>' : '') + (c.itemRows.some(r => r.tpl.smart && !r.tpl.smart.verified) && ['cut', 'asm', 'glass', 'opt'].includes(tab) ? '<div class="warn">⚠️ في سيستم تخصيمه مبدئي — راجع أول وحدة على الطبيعة قبل ما تقص الباقي</div>' : '') + (c.itemRows.length ? h : '<div class="empty">مفيش مقاسات في المشروع ده</div>') +
+      (c.errors.length ? '<div class="warn">' + c.errors.map(esc).join('<br>') + '</div>' : '') + (c.itemRows.some(r => r.tpl.smart && !r.tpl.smart.verified) && ['cut', 'asm', 'glass', 'opt', 'sheets'].includes(tab) ? '<div class="warn">⚠️ في سيستم تخصيمه مبدئي — راجع أول وحدة على الطبيعة قبل ما تقص الباقي</div>' : '') + (c.itemRows.length ? h : '<div class="empty">مفيش مقاسات في المشروع ده</div>') +
       '<div class="row3 noprint"><button class="btn pri" data-rp>🖨️ طباعة / PDF</button><button class="btn wa" data-rw>💬 واتساب</button><button class="btn ghost" data-rc>📋 نسخ</button></div>', { back: true });
     on('[data-rt]', 'click', (e, el) => { routes.smartrep(jobId, el.dataset.rt); });
-    on('[data-rem]', 'change', (e, el) => { j.useRemnants = el.checked; save(); routes.smartrep(jobId, 'opt'); });
+    on('[data-rem]', 'change', (e, el) => { j.useRemnants = el.checked; save(); routes.smartrep(jobId, tab); });
     on('[data-ck]', 'click', (e, el) => { const k = el.dataset.ck; if (j.done.cut[k]) delete j.done.cut[k]; else j.done.cut[k] = 1; save(); const y = window.scrollY; routes.smartrep(jobId, 'cut'); window.scrollTo(0, y); });
     on('[data-ckclr]', 'click', () => confirmBox('مسح كل علامات القص؟', () => { j.done.cut = {}; save(); routes.smartrep(jobId, 'cut'); }, 'امسح'));
     on('[data-ack]', 'click', (e, el) => { const k = el.dataset.ack; if (j.done.asm[k]) delete j.done.asm[k]; else j.done.asm[k] = 1; save(); const y = window.scrollY; routes.smartrep(jobId, 'asm'); window.scrollTo(0, y); });
@@ -1862,6 +1879,7 @@
   // ----- more / settings / license -----
   routes.more = function () {
     const items = [['/smart', '🧠', 'الورشة الذكية'], ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']];
+    if (PLAY) { const ix = items.findIndex(x => x[0] === '/license'); if (ix >= 0) items.splice(ix, 1); }
     page('المزيد', '<div class="list">' + items.map(i => '<a class="card crow2" href="#' + i[0] + '"><div><b>' + i[1] + ' ' + i[2] + '</b></div><span>‹</span></a>').join('') + '</div><p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix</p>');
   };
   routes.settings = function () {
@@ -1875,7 +1893,8 @@
       '<div class="card"><div class="ch"><b>النسخ الاحتياطي</b><small>البيانات محفوظة على الموبايل ده بس</small></div><p class="hint">اعمل نسخة كل أسبوع وابعتها لنفسك على واتساب أو درايف. لو الموبايل ضاع أو اتمسح، النسخة دي هي اللي هترجّع شغلك.</p><div class="row2"><button class="btn pri" data-exp>⬇️ حفظ نسخة</button><button class="btn ghost" data-imp>⬆️ استرجاع نسخة</button></div><input type="file" accept=".json,application/json" id="impf" hidden>' + (S.lastBackup ? '<small>آخر نسخة: ' + fdate(S.lastBackup) + '</small>' : '') + '</div>' +
       '<div class="card"><div class="ch"><b>التخصص</b></div><p class="spec1">' + esc(db.spec.icon || '') + ' <b>' + esc(db.spec.name) + '</b></p>' + (cfg().allowSpecChange ? '<button class="btn ghost" data-chspec>🔁 تغيير التخصص</button>' : '') + '</div>' +
       '<div class="card"><div class="ch"><b>أدوات</b></div><button class="btn ghost" data-restore>🧩 رجّع قوالب وخامات التخصص الأصلية</button><button class="btn danger ghost" data-reset>⚠️ مسح كل البيانات</button></div>' +
-      '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>' +
+      (PLAY ? '<div class="card"><div class="ch"><b>النسخة</b></div><p>📱 نسخة جوجل بلاي — كل المميزات مجانية، وفيها إعلانات بسيطة بتساعدنا نكمّل تطوير البرنامج.</p></div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
+      '<div class="card"><div class="ch"><b>الخصوصية</b></div><p class="hint">بياناتك كلها محفوظة على موبايلك بس، ومش بنرفعها لأي سيرفر.</p><a class="btn ghost" href="privacy.html" target="_blank">🔒 سياسة الخصوصية</a></div>' +
       '<p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix | nibrix.github.io</p>', { back: st.ok ? '/home' : '/license' });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
     on('[data-exp]', 'click', exportBackup);
@@ -1918,6 +1937,7 @@
     r.readAsText(f);
   }
   routes.license = function () {
+    if (PLAY) return go('/home');
     const st = licStatus(); const l = st.l;
     let msg = st.clock ? '⚠️ تاريخ الموبايل راجع لورا. ظبط التاريخ والوقت وافتح تاني.' : st.licensed ? (st.life ? '✅ البرنامج مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG') + ' (باقي ' + st.daysLeft + ' يوم)') : st.expiredKey ? '⛔ الترخيص انتهى. ابعت الكود للتجديد.' : st.trial && st.ok ? '⏳ فترة التجربة المجانية: باقي ' + st.daysLeft + ' يوم' : '⛔ فترة التجربة خلصت. فعّل البرنامج عشان تكمل — بياناتك محفوظة ومش هتضيع.';
     page('تفعيل الأسطى', '<div class="card lic"><div class="licm">' + msg + '</div><div class="dev"><span>كود الجهاز</span><b id="devc">' + esc(l.device) + '</b><button class="btn sm ghost" data-copy>📋 نسخ</button></div>' +

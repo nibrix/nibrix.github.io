@@ -200,7 +200,12 @@
       '<label class="fchk half"><input type="checkbox" data-cfc="allowSpecChange"' + (g.allowSpecChange !== false ? ' checked' : '') + '> مسموح للمستخدم يغيّر تخصصه</label>' +
       '</div></div><div class="card"><div class="ch"><b>👋 شاشة الترحيب</b><small>أول حاجة بيشوفها المستخدم</small></div><div class="fgrid">' + '<label class="field"><span>عنوان شاشة الترحيب</span><input data-cf="welcomeTitle" value="' + esc(g.welcomeTitle) + '"></label>' +
       '<label class="field"><span>رسالة الترحيب</span><textarea data-cf="welcomeText" rows="3">' + esc(g.welcomeText) + '</textarea></label></div>' +
-      '<p class="hint">تغيير أيام التجربة بيسري على الكل، حتى اللي بدأوا تجربة قبل كده.</p></div>';
+      '<p class="hint">تغيير أيام التجربة بيسري على الكل، حتى اللي بدأوا تجربة قبل كده.</p></div>' +
+      '<div class="card"><div class="ch"><b>💰 الإعلانات (Google AdSense)</b><small>بتظهر في نسخة جوجل بلاي، وللي لسه مش مفعّل</small></div><div class="fgrid">' +
+      '<label class="fchk"><input type="checkbox" data-cfc="adsOn"' + (g.adsOn ? ' checked' : '') + '> تشغيل الإعلانات</label>' +
+      '<label class="field"><span>Publisher ID (من AdSense)</span><input data-cf="adsClient" dir="ltr" value="' + esc(g.adsClient || '') + '" placeholder="ca-pub-1234567890123456"></label>' +
+      '<label class="field"><span>رقم الإعلان (Ad unit / slot ID)</span><input data-cfa="def" dir="ltr" inputmode="numeric" value="' + esc((g.adSlots || {}).def || '') + '" placeholder="1234567890"></label></div>' +
+      '<p class="hint">الإعلانات بتظهر في آخر الصفحات الهادية بس (الرئيسية، الشغل، النتايج، المخزن…)، ومش بتظهر أبدًا جوه صفحة الرسم ولا في عرض السعر المطبوع. المشترك اللي مفعّل بمفتاح مبيشوفش إعلانات.</p></div>';
   }
   const CG = [['fiber', 'فايبر'], ['clad', 'كلادينج'], ['uv', 'UV'], ['wood', 'خشابي'], ['frame', 'لون القطاع'], ['top', 'رخامة'], ['handle', 'مقابض'], ['wall', 'حيطة'], ['floor', 'أرضية']];
   const CT = [['solid', 'سادة'], ['matte', 'مط'], ['gloss', 'لامع'], ['wood', 'خشبي'], ['marble', 'رخامي'], ['metal', 'معدني'], ['tile', 'سيراميك']];
@@ -289,6 +294,7 @@
     const f = $('#impf'); if (f) f.onchange = e => { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!Array.isArray(o.specialties)) throw 0; const v = C ? C.version : (o.version || 0); C = o; C.version = Math.max(v, o.version || 0); fix(); mark(); view = 'specs'; render(); toast('اتفتح الملف'); } catch (x) { toast('ملف غير صالح'); } }; r.readAsText(e.target.files[0]); };
     // config
     on('[data-cf]', 'input', (e, el) => { C.config[el.dataset.cf] = el.dataset.n !== undefined ? num(el.value) : el.value; mark(); });
+    on('[data-cfa]', 'input', (e, el) => { C.config.adSlots = Object.assign({}, C.config.adSlots || {}); C.config.adSlots[el.dataset.cfa] = el.value.trim(); mark(); });
     on('[data-cfc]', 'change', (e, el) => { C.config[el.dataset.cfc] = el.checked; mark(); });
     on('[data-colg]', 'click', (e, el) => { colG = el.dataset.colg; render(); });
     on('[data-col]', 'change', (e, el) => { C.config.colors[+el.dataset.col][el.dataset.k] = el.value; mark(); });

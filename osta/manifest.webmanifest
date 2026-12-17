@@ -1,7 +1,8 @@
 {
+  "id": "./index.html",
   "name": "الأسطى - برنامج الصنايعي",
   "short_name": "الأسطى",
-  "description": "مقاسات وتقطيع وتسعير ومتابعة الشغل للورش",
+  "description": "مقاسات وتقطيع وتسعير وتصميم مطابخ 3D ومتابعة الشغل للورش — ألوميتال ونجارة وحدادة وزجاج",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html#/home",
@@ -10,9 +11,19 @@
   "orientation": "portrait",
   "background_color": "#edf1f6",
   "theme_color": "#1d3557",
+  "categories": ["business", "productivity", "utilities"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screens/s1.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "صمّم مطبخك" },
+    { "src": "screens/s2.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "المطبخ 3D بالألوان" },
+    { "src": "screens/s3.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "تقرير التقطيع" }
+  ],
+  "shortcuts": [
+    { "name": "صمّم مطبخك", "url": "./index.html#/kitchen", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "الورشة الذكية", "url": "./index.html#/smart", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
