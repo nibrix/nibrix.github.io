@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.2.2';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -1965,12 +1965,17 @@
     fetchCat().then(c => { if (!c) return; if (syncCatalog()) { db.builtinVer = ''; syncBuiltins(); toast('🔄 اتحدثت قوالب تخصصك'); render(); } else if (!onboarded() && onb.step !== 1) render(); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.register('sw.js').then(reg => {
-        reg.addEventListener('updatefound', () => { const nw = reg.installing; nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw); }); });
-        if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        // التحديث بقى تلقائي: أي نسخة جديدة تتركب وتشتغل من غير ما المستخدم يدوس حاجة
+        reg.addEventListener('updatefound', () => { const nw = reg.installing; nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage('skip'); }); });
+        if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage('skip');
+        const chk = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') chk(); });
+        setInterval(chk, 30 * 60000);
       }).catch(() => {});
       let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
     }
+    try { const pv = localStorage.getItem('osta_ver'); if (pv && pv !== APP_VERSION) setTimeout(() => toast('✅ البرنامج اتحدث لنسخة ' + APP_VERSION), 800); localStorage.setItem('osta_ver', APP_VERSION); } catch (e) {}
     const S = db.settings; const last = S.lastBackup ? (Date.now() - new Date(S.lastBackup).getTime()) / 86400000 : 999;
     if (Object.keys(db.jobs).length >= 3 && last > 7 && !sessionStorage.getItem('bk_nag')) { sessionStorage.setItem('bk_nag', 1); setTimeout(() => toast('💾 فاكر النسخة الاحتياطية؟ من الإعدادات'), 1500); }
   }
