@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.5.0';
+  const APP_VERSION = '2.7.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -34,7 +34,7 @@
   // ---------- catalog (specialties, managed by owner on the website) ----------
   let CAT = null;
   function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return CAT; }
-  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0 }; }
+  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0, hidden: Array.isArray(c.hidden) ? c.hidden : [], defaults: c.defaults || {}, proFree: Array.isArray(c.proFree) ? c.proFree : [], adRoutes: Array.isArray(c.adRoutes) && c.adRoutes.length ? c.adRoutes : ['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'], ann: c.ann || {}, pushPrices: !!c.pushPrices, crafts: c.crafts || {} }; }
   async function fetchCat() {
     try {
       const r = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
@@ -45,6 +45,7 @@
   }
   const specOf = id => cat().specialties.find(x => x.id === id);
   const onboarded = () => !!(db && db.profile && db.spec);
+  const crafts = () => (db && db.crafts && db.crafts.length ? db.crafts : (db && db.spec ? [db.spec.id] : []));
   function usedRefs() {
     const tpl = new Set(), mat = new Set();
     Object.values(db.jobs).forEach(j => { (j.items || []).forEach(i => tpl.add(i.tplId)); (j.manual || []).forEach(m => mat.add(m.mat)); });
@@ -52,9 +53,12 @@
     return { tpl, mat };
   }
   // put a specialty's materials/templates into the user's data; drop old catalog ones that nothing uses
-  function applySpec(spec) {
+  // replaceId: الصنعة اللي بتتشال (تغيير الصنعة). أي صنعة تانية مفتوحة بتفضل زي ما هي
+  function applySpec(spec, replaceId) {
+    const own = crafts().filter(x => x !== replaceId && x !== spec.id);
     const u = usedRefs(); const keepT = {}, keepM = {};
-    Object.values(db.templates).forEach(t => { if (t.src === 'user' || u.tpl.has(t.id)) keepT[t.id] = t; });
+    Object.values(db.templates).forEach(t => { if (t.src === 'user' || u.tpl.has(t.id) || own.includes(t.ind)) keepT[t.id] = t; });
+    own.forEach(id => ((specOf(id) || {}).materials || []).forEach(m => u.mat.add(m.id)));
     (spec.templates || []).forEach(t => { if (!keepT[t.id] || keepT[t.id].src !== 'user') keepT[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: spec.id }); });
     Object.values(keepT).forEach(t => (t.parts || []).concat(t.accs || []).forEach(p => u.mat.add(p.mat)));
     Object.values(db.materials).forEach(m => { if (m.src === 'user' || u.mat.has(m.id)) keepM[m.id] = m; });
@@ -62,6 +66,7 @@
     // keep user's prices/stock for materials that exist in both
     Object.keys(keepM).forEach(id => { if (db.materials[id] && keepM[id] !== db.materials[id]) { keepM[id].price = db.materials[id].price; keepM[id].stock = db.materials[id].stock; } });
     db.templates = keepT; db.materials = keepM;
+    db.crafts = own.concat(spec.id);
     db.spec = { id: spec.id, name: spec.name, icon: spec.icon, color: spec.color };
     db.catVersion = Number(cat().version) || 0;
     db.builtinVer = ''; syncBuiltins();
@@ -70,18 +75,21 @@
   function syncCatalog() {
     if (!onboarded()) return false; const c = cat(); const v = Number(c.version) || 0;
     if (v <= (db.catVersion || 0)) return false;
-    const spec = specOf(db.spec.id); if (!spec) { db.catVersion = v; save(); return false; }
-    const u = usedRefs(); const ids = new Set((spec.templates || []).map(t => t.id));
-    Object.values(db.templates).forEach(t => { if (t.src === 'cat' && !ids.has(t.id) && !u.tpl.has(t.id)) delete db.templates[t.id]; });
+    const u = usedRefs();
+    (db.crafts && db.crafts.length ? db.crafts : [db.spec.id]).forEach(cid => {
+    const spec = specOf(cid); if (!spec) return;
+    const ids = new Set((spec.templates || []).map(t => t.id));
+    Object.values(db.templates).forEach(t => { if (t.src === 'cat' && (t.ind === cid || !t.ind) && !ids.has(t.id) && !u.tpl.has(t.id) && !(t.smart && t.smart.type === 'kitchen')) delete db.templates[t.id]; });
     (spec.templates || []).forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src === 'cat') db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: spec.id }); });
-    (spec.materials || []).forEach(m => { const cur = db.materials[m.id]; if (!cur) db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); else if (cur.src === 'cat') { ['name', 'kind', 'length', 'w', 'h', 'unit', 'grain'].forEach(k => { if (m[k] !== undefined) cur[k] = m[k]; }); } });
-    db.spec = { id: spec.id, name: spec.name, icon: spec.icon, color: spec.color };
+    (spec.materials || []).forEach(m => { const cur = db.materials[m.id]; if (!cur) db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); else if (cur.src === 'cat') { ['name', 'kind', 'length', 'w', 'h', 'unit', 'grain', 'code', 'weight'].forEach(k => { if (m[k] !== undefined) cur[k] = m[k]; }); if ((c.config || {}).pushPrices && !cur.priceSet && toNum(m.price) > 0) { cur.price = toNum(m.price); if (m.priceMode) cur.priceMode = m.priceMode; } } });
+    if (cid === db.spec.id) db.spec = { id: spec.id, name: spec.name, icon: spec.icon, color: spec.color };
+    });
     db.catVersion = v; save(); return true;
   }
 
   // kitchen units are drawn & cut by this app version: keep them (and their materials) in step with the code, whatever catalog is published
   function syncBuiltins() {
-    if (!db.spec || db.spec.id !== 'alu' || db.builtinVer === APP_VERSION) return false;
+    if (!db.spec || !(db.spec.id === 'alu' || (db.crafts || []).includes('alu')) || db.builtinVer === APP_VERSION) return false;
     const ds = D.defaultCatalog().specialties.find(x => x.id === 'alu'); if (!ds) return false; let n = 0;
     ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); n++; } });
     ds.templates.filter(t => t.smart && t.smart.type === 'kitchen').forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src !== 'user') { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
@@ -191,8 +199,11 @@
     const st = licStatus();
     const open = ['license', 'settings', 'welcome'].includes(name);
     if (!st.ok && !open) return go('/license');
+    const SEC = { calc: 'calc', kitchen: 'kitchen', smart: 'smart', works: 'works', catalogs: 'catalogs', customers: 'customers', workers: 'workers', cash: 'cash', stock: 'stock', mat: 'stock', templates: 'templates' };
+    if (SEC[name] && hid(SEC[name])) { toast('القسم ده مش متاح حالياً'); return go('/home'); }
     const fn = routes[name] || routes.home;
     window.scrollTo(0, 0);
+    document.querySelectorAll('.nav a[data-n="calc"],.nav a[data-n="stock"]').forEach(a => { a.style.display = hid(a.dataset.n) ? 'none' : ''; });
     fn.apply(null, parts.slice(1));
     try { adsFill(); } catch (e) {}
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.n === navOf(name)));
@@ -201,7 +212,7 @@
   function page(title, body, opt) {
     opt = opt || {};
     app().innerHTML = '<header class="top"><div class="topin">' + (opt.back ? '<button class="ib" data-back>➜</button>' : '<div class="logo">' + logoSvg(30) + '</div>') +
-      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'].includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
+      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (cfg().adRoutes.includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
     const b = $('[data-back]'); if (b) b.onclick = () => { if (opt.back === true) history.length > 1 ? history.back() : go('/home'); else go(opt.back); };
     const a = $('[data-topact]'); if (a && opt.onAction) a.onclick = opt.onAction;
   }
@@ -225,6 +236,8 @@
   function isPro() { if (!PLAY) return licStatus().ok; if (!proGate()) return true; return !!ENT.pro; }
   function firstRun() { let t = 0; try { t = Number(localStorage.getItem('osta_first')) || 0; if (!t) { t = Date.now(); localStorage.setItem('osta_first', String(t)); } } catch (e) { t = Date.now(); } return t; }
   const lockTag = '<span class="plock">🔒 برو</span>';
+  const proOK = f => isPro() || cfg().proFree.includes(f);
+  const hid = f => cfg().hidden.includes(f);
   let _svc;
   async function billing() {
     if (_svc !== undefined) return _svc; _svc = null;
@@ -241,9 +254,10 @@
     try {
       const ps = await sv.listPurchases(); const s = SKU();
       const pro = ps.some(p => p.itemId === s.month || p.itemId === s.year), na = ps.some(p => p.itemId === s.noads);
-      const was = !!ENT.pro + '' + !!ENT.noads; setEnt({ pro, noads: na, plan: (ps.find(p => p.itemId === s.month || p.itemId === s.year) || {}).itemId || '' });
+      const cr = Math.min(99, ps.reduce((a, p) => a + CRAFT_N(p.itemId), 0));
+      const was = !!ENT.pro + '' + !!ENT.noads + (ENT.crafts || 0); setEnt({ pro, noads: na, crafts: cr, plan: (ps.find(p => p.itemId === s.month || p.itemId === s.year) || {}).itemId || '' });
       const acked = ENT.acked || {}; for (const p of ps) { if (!acked[p.purchaseToken] && await ackOnServer(p)) acked[p.purchaseToken] = 1; } setEnt({ acked });
-      if (was !== !!ENT.pro + '' + !!ENT.noads && !silent) render();
+      if (was !== !!ENT.pro + '' + !!ENT.noads + (ENT.crafts || 0) && !silent) { enforceCrafts(); render(); }
     } catch (e) {}
   }
   async function buy(sku) {
@@ -254,13 +268,22 @@
       const res = await req.show(); const token = res.details && res.details.purchaseToken;
       const ok = await ackOnServer({ itemId: sku, purchaseToken: token });
       await res.complete(ok ? 'success' : 'fail').catch(() => {});
-      const s = SKU(); if (sku === s.noads) setEnt({ noads: true }); else setEnt({ pro: true, plan: sku });
+      const s = SKU(); const cn = CRAFT_N(sku);
+      if (cn) { setEnt({ crafts: Math.min(99, (ENT.crafts || 0) + cn) }); if (ok) { const a = ENT.acked || {}; a[token] = 1; setEnt({ acked: a }); } toast(cn >= 99 ? '✅ اتفتحت كل الصنايع — شكراً لدعمك' : '✅ اتفتح لك ' + cn + ' صنعة زيادة'); setTimeout(() => refreshEnt(), 3000); return go('/crafts'); }
+      if (sku === s.noads) setEnt({ noads: true }); else setEnt({ pro: true, plan: sku });
       if (ok) { const a = ENT.acked || {}; a[token] = 1; setEnt({ acked: a }); }
       toast(sku === s.noads ? '✅ الإعلانات اتشالت — شكراً لدعمك' : '⭐ أهلاً بيك في الأسطى برو'); setTimeout(() => refreshEnt(), 3000); go('/home');
     } catch (e) { if (!e || e.name !== 'AbortError') toast('الشراء متمّش — جرّب تاني'); }
   }
   function logoImg(file) {
     return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 360 / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); });
+  }
+  function annBox() {
+    const a = cfg().ann; if (!a.on || !String(a.text || '').trim()) return ''; const d = today();
+    if (a.from && d < a.from) return ''; if (a.to && d > a.to) return '';
+    let seen = ''; try { seen = localStorage.getItem('osta_ann') || ''; } catch (e) {} if (a.closable !== false && seen === String(a.id || '')) return '';
+    const link = /^https?:\/\/|^#\//.test(a.link || '') ? a.link : '';
+    return '<div class="card ann ann-' + (['offer', 'warn'].includes(a.type) ? a.type : 'info') + '"><div class="annt">' + (a.type === 'offer' ? '🎁 ' : a.type === 'warn' ? '⚠️ ' : '📢 ') + esc(a.text) + (link ? ' <a href="' + esc(link) + '"' + (/^http/.test(link) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.linkText || 'اعرف أكتر') + '</a>' : '') + '</div>' + (a.closable !== false ? '<button class="x" data-annx="' + esc(String(a.id || '')) + '" aria-label="إخفاء">✕</button>' : '') + '</div>';
   }
   function proHint() {
     if (!proGate() || isPro() || Date.now() - firstRun() < 3 * 864e5) return '';
@@ -283,7 +306,7 @@
     page('الأسطى برو', '<div class="phero"><div class="pstar">⭐</div><h2>الأسطى برو</h2><p>للورشة اللي عايزة تشتغل باحتراف وتوفّر في الخامات</p></div>' +
       (f ? '<div class="card pwhy">' + f[1] + ' <b>' + esc(f[2]) + '</b> من مميزات الأسطى برو</div>' : '') +
       (isPro() && PLAY ? '<div class="card pok">✅ إنت مشترك في الأسطى برو' + (ENT.plan ? ' (' + (ENT.plan === s.year ? 'سنوي' : 'شهري') + ')' : '') + ' — شكراً لدعمك</div>' : '') +
-      '<div class="pfeat">' + PRO_FEATS.map(x => '<div class="pf' + (x[0] === feat ? ' on' : '') + '"><span>' + x[1] + '</span><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div></div>').join('') + '</div>' +
+      '<div class="pfeat">' + PRO_FEATS.filter(x => !cfg().proFree.includes(x[0])).map(x => '<div class="pf' + (x[0] === feat ? ' on' : '') + '"><span>' + x[1] + '</span><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div></div>').join('') + '</div>' +
       (!isPro() || !PLAY ? '<div class="pplans">' + plan(s.year, 'سنوي', 'السعر بيظهر من جوجل بلاي', 'الأوفر') + plan(s.month, 'شهري', 'السعر بيظهر من جوجل بلاي') + '</div>' : '') +
       (!ENT.noads && !isPro() ? '<button class="pplan one" data-buy="' + s.noads + '"><b>🚫 إزالة الإعلانات بس</b><span data-price="' + s.noads + '">دفعة واحدة مدى الحياة</span></button>' : '') +
       '<p class="hint pc">الاشتراك بيتجدد أوتوماتيك وتقدر تلغيه في أي وقت من جوجل بلاي. كل الشغل الأساسي في البرنامج هيفضل مجاني دايماً.</p>' +
@@ -304,15 +327,15 @@
     });
   };
   // ---------- pro helpers used across the app ----------
-  function shopLogo(sz) { return isPro() && db.settings.shopLogo ? '<img class="slogo" style="max-width:' + (sz * 1.8) + 'px;max-height:' + sz + 'px" src="' + esc(db.settings.shopLogo) + '" alt="">' : logoSvg(sz); }
-  function madeWith() { return isPro() ? '' : '<div class="dmade">اتعمل بتطبيق الأسطى • nibrix.github.io/osta</div>'; }
+  function shopLogo(sz) { return proOK('brand') && db.settings.shopLogo ? '<img class="slogo" style="max-width:' + (sz * 1.8) + 'px;max-height:' + sz + 'px" src="' + esc(db.settings.shopLogo) + '" alt="">' : logoSvg(sz); }
+  function madeWith() { return proOK('brand') ? '' : '<div class="dmade">اتعمل بتطبيق الأسطى • nibrix.github.io/osta</div>'; }
   function remBox(j, cls) {
-    if (!isPro()) return '<button class="fchk inline lockrow ' + (cls || '') + '" data-pro="rem">♻️ استخدم البواقي اللي في المخزن الأول ' + lockTag + '</button>';
+    if (!proOK('rem')) return '<button class="fchk inline lockrow ' + (cls || '') + '" data-pro="rem">♻️ استخدم البواقي اللي في المخزن الأول ' + lockTag + '</button>';
     return '<label class="fchk inline ' + (cls || '') + '"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>';
   }
   function wasteReport(c) {
     const ids = Object.keys(c.cuts).filter(mid => c.cuts[mid].kind === 'bar'); if (!ids.length) return '';
-    if (!isPro()) return '<button class="card ptease" data-pro="waste"><b>📉 تقرير الهالك</b><span>اعرف هالك كل قطاع بالمتر وتكلفته بالفلوس ' + lockTag + '</span></button>';
+    if (!proOK('waste')) return '<button class="card ptease" data-pro="waste"><b>📉 تقرير الهالك</b><span>اعرف هالك كل قطاع بالمتر وتكلفته بالفلوس ' + lockTag + '</span></button>';
     let tl = 0, tw = 0, tc = 0;
     const rows = ids.map(mid => {
       const m = db.materials[mid] || { name: mid, length: 600 }; const r = c.cuts[mid]; const stock = r.bins.reduce((a, b) => a + (b.stock || m.length || 0), 0);
@@ -340,9 +363,69 @@
   }
   // daily automatic snapshots (Pro) — kept in IndexedDB, last 7 days
   async function autoSnap() {
-    if (!isPro()) return; const k = 'snap:' + today();
+    if (!proOK('snap')) return; const k = 'snap:' + today();
     try { const all = await IDB.all(); if (!all[k]) await IDB.put(k, JSON.stringify(db)); Object.keys(all).filter(x => x.indexOf('snap:') === 0).sort().reverse().slice(7).forEach(x => IDB.del(x)); } catch (e) {}
   }
+  // ---------- الصنايع: صنعة واحدة مجانية/مع الاشتراك، وأي صنعة زيادة مدفوعة بعروض ----------
+  function craftCfg() {
+    const c = cfg().crafts || {}; const sk = c.skus || {};
+    return { paid: c.paid !== false, free: Math.max(1, Math.floor(toNum(c.free)) || 1), changeDays: c.changeDays === undefined || c.changeDays === '' ? 30 : Math.max(0, toNum(c.changeDays)), proBonus: Math.max(0, Math.floor(toNum(c.proBonus)) || 0),
+      skus: { x1: sk.x1 || 'osta_craft_x1', x2: sk.x2 || 'osta_craft_x2', all: sk.all || 'osta_craft_all' }, web: c.web || {}, offer: c.offer || '' };
+  }
+  const CRAFT_N = sku => { const k = craftCfg().skus; return sku === k.x1 ? 1 : sku === k.x2 ? 2 : sku === k.all ? 99 : 0; };
+  const craftGate = () => craftCfg().paid && (!PLAY || cfg().billingOn);   // في جوجل بلاي بيتقفل بس لما الدفع يكون شغال
+  function webCraftExtra() { try { const r = E.checkCraftKey(lic().device, localStorage.getItem('osta_ck') || ''); return r.ok ? r.n : 0; } catch (e) { return 0; } }
+  function craftLimit() { if (!craftGate()) return 999; const c = craftCfg(); return c.free + (PLAY ? (ENT.crafts || 0) + (isPro() ? c.proBonus : 0) : webCraftExtra()); }
+  const craftOpen = id => crafts().indexOf(id) > -1 && crafts().indexOf(id) < craftLimit();
+  const allSpecs = () => cat().specialties.filter(x => x.active !== false);
+  // اللي بيظهر في القوايم = بتاع الصنعة اللي شغال عليها دلوقتي بس (لو عنده أكتر من صنعة)
+  const multi = () => crafts().length > 1;
+  const myT = () => { const a = Object.values(db.templates); if (!multi()) return a; const id = db.spec.id; return a.filter(t => !t.ind || t.ind === id); };
+  let _mm = { k: '', s: null };
+  function myM() {
+    const a = Object.values(db.materials); if (!multi()) return a; const id = db.spec.id; const key = stamp + '|' + id;
+    if (_mm.k !== key) { const s = new Set(((specOf(id) || {}).materials || []).map(m => m.id)); myT().forEach(t => (t.parts || []).concat(t.accs || []).forEach(p => s.add(p.mat))); const other = new Set(); crafts().filter(x => x !== id).forEach(x => ((specOf(x) || {}).materials || []).forEach(m => other.add(m.id))); a.forEach(m => { if (m.src === 'user' && (m.ind ? m.ind === id : !other.has(m.id))) s.add(m.id); }); _mm = { k: key, s }; }
+    return a.filter(m => _mm.s.has(m.id));
+  }
+  function switchCraft(id) { const sp = specOf(id); if (!sp || !craftOpen(id)) return; db.spec = { id: sp.id, name: sp.name, icon: sp.icon, color: sp.color }; save(); closeModal(); toast(sp.icon + ' شغال دلوقتي على ' + sp.name); go('/home'); }
+  function addCraft(id) { const sp = specOf(id); if (!sp) return; if (crafts().length >= craftLimit()) return go('/crafts'); applySpec(sp, ''); save(); toast('✅ اتضافت صنعة ' + sp.name); go('/home'); }
+  function changeLeft() { const c = craftCfg(); if (!db.craftChangedAt) return 0; return Math.max(0, Math.ceil(c.changeDays - (Date.now() - db.craftChangedAt) / 864e5)); }
+  function enforceCrafts() { if (!onboarded()) return; let ch = false; if (!db.crafts || !db.crafts.length) { db.crafts = [db.spec.id]; ch = true; } if (!craftOpen(db.spec.id)) { const sp = specOf(crafts()[0]); if (sp) { db.spec = { id: sp.id, name: sp.name, icon: sp.icon, color: sp.color }; ch = true; } } if (ch) save(); }
+  function craftSheet() {
+    const lim = craftLimit();
+    modal('<h3>🧰 صنايعك</h3><div class="sgrid">' + crafts().map(id => { const sp = specOf(id) || { id, name: id }; const open = craftOpen(id); return '<button class="scard' + (id === db.spec.id ? ' on' : '') + '" data-sw="' + esc(id) + '" style="--c:' + esc(sp.color || '#1d3557') + '"><i>' + esc(sp.icon || '🧰') + '</i><b>' + esc(sp.name) + '</b><small>' + (id === db.spec.id ? '✅ شغال عليها' : open ? 'اضغط للتحويل' : '🔒 محتاجة تفعيل') + '</small></button>'; }).join('') + '</div>' +
+      '<div class="mbtns"><a class="btn pri" href="#/crafts" data-c>➕ ' + (crafts().length < lim ? 'أضف صنعة' : 'أضف صنعة تانية') + '</a><button class="btn ghost" data-c>قفل</button></div>', w => {
+      w.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', closeModal));
+      w.querySelectorAll('[data-sw]').forEach(b => { b.onclick = () => { const id = b.dataset.sw; if (id === db.spec.id) return closeModal(); if (!craftOpen(id)) { closeModal(); return go('/crafts'); } switchCraft(id); }; });
+    });
+  }
+  routes.crafts = function () {
+    const c = craftCfg(), lim = craftLimit(), own = crafts(), free = own.length < lim, unl = lim >= 99;
+    const avail = allSpecs().filter(x => !own.includes(x.id));
+    const card = (x, btn) => '<div class="card ccard" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><div><b>' + esc(x.name) + '</b><small>' + (x.templates || []).length + ' قالب جاهز</small></div>' + btn + '</div>';
+    const wp = c.web || {}; const wprice = k => toNum(wp[k]) > 0 ? fmt(toNum(wp[k])) + ' ' + esc(db.settings.currency || 'ج.م') : '';
+    const offer = (k, n, title, sub, badge) => '<button class="pplan' + (badge ? ' best' : '') + '" data-cbuy="' + esc(PLAY ? c.skus[k] : k) + '">' + (badge ? '<i>' + badge + '</i>' : '') + '<b>' + title + '</b><span data-price="' + esc(c.skus[k]) + '">' + (PLAY ? 'السعر بيظهر من جوجل بلاي' : (wprice(k) || sub)) + '</span><em>' + sub + '</em></button>';
+    const offers = !craftGate() || unl ? '' : '<h2 class="sec">🎁 عروض الصنايع</h2>' + (c.offer ? '<p class="hint">' + esc(c.offer) + '</p>' : '') + '<div class="pplans three">' + offer('x1', 1, 'صنعة زيادة', 'دفعة واحدة') + offer('x2', 2, 'صنعتين زيادة', 'عرض — أوفر', 'عرض') + offer('all', 99, 'كل الصنايع', 'كل اللي موجود واللي جاي', 'الأوفر') + '</div>' +
+      (PLAY ? '<button class="btn ghost" data-crest>🔄 استرجاع مشترياتي</button>' : '<div class="card"><div class="ch"><b>🔑 عندك مفتاح صنايع؟</b><small>كود جهازك: <b dir="ltr">' + esc(lic().device) + '</b></small></div><div class="row2"><input id="ckey" dir="ltr" placeholder="CXXX-XXXX-XXXX-XXXX-XXXX"><button class="btn pri" data-ckey>تفعيل</button></div></div>');
+    const swapOK = cfg().allowSpecChange && avail.length; const left = changeLeft();
+    page('🧰 صنايعي', '<div class="card"><div class="ch"><b>صنايعك المفتوحة</b><small>' + (unl ? 'تقدر تضيف أي عدد' : own.length + ' من ' + lim) + '</small></div><p class="hint">الشغل والعملاء والخزنة والعمال واحدين لكل الصنايع — اللي بيتغير بس القوالب والخامات بتاعة كل صنعة.</p></div>' +
+      own.map(id => { const x = specOf(id) || { id, name: id }; const open = craftOpen(id); return card(x, id === db.spec.id ? '<span class="tagok">✅ شغال</span>' : open ? '<button class="btn sm pri" data-csw="' + esc(id) + '">استخدم</button>' : '<span class="plock">🔒</span>'); }).join('') +
+      (avail.length ? '<h2 class="sec">➕ ضيف صنعة</h2>' + avail.map(x => card(x, '<button class="btn sm ' + (free ? 'pri' : 'ghost') + '" data-cadd="' + esc(x.id) + '">' + (free ? 'أضف' : '🔒 أضف') + '</button>')).join('') : '') +
+      offers +
+      (swapOK ? '<div class="card"><div class="ch"><b>🔁 تغيير الصنعة</b><small>تبدّل صنعة بصنعة من غير ما تدفع</small></div>' + (left ? '<p class="hint">تقدر تغيّر تاني بعد ' + left + ' يوم.</p>' : '<p class="hint">' + esc((specOf(db.spec.id) || db.spec).name) + ' هتتبدل بالصنعة اللي تختارها. شغلك وعملاءك هيفضلوا زي ما هما.' + (c.changeDays ? ' (التغيير مرة كل ' + c.changeDays + ' يوم)' : '') + '</p><button class="btn ghost" data-cswap>🔁 غيّر ' + esc(db.spec.name) + '</button>') + '</div>' : ''), { back: true });
+    on('[data-csw]', 'click', (e, el) => switchCraft(el.dataset.csw));
+    on('[data-cadd]', 'click', (e, el) => { const sp = specOf(el.dataset.cadd); if (crafts().length < craftLimit()) return confirmBox('تضيف صنعة ' + sp.name + '؟ قوالبها وخاماتها هتتضاف، وتقدر تتنقل بين صنايعك من الرئيسية.', () => addCraft(sp.id), 'أضف'); const o = app().querySelector('.pplans'); if (o) { o.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('اختار عرض علشان تفتح صنعة زيادة'); } });
+    on('[data-cbuy]', 'click', (e, el) => { if (PLAY) return buy(el.dataset.cbuy); const k = el.dataset.cbuy; const names = { x1: 'صنعة زيادة', x2: 'صنعتين زيادة', all: 'كل الصنايع' }; const P = db.profile || {}; window.open('https://wa.me/' + cfg().whatsapp + '?text=' + encodeURIComponent('عايز أفتح ' + names[k] + ' في الأسطى' + (wprice(k) ? ' (' + wprice(k) + ')' : '') + '\nكود الجهاز: ' + lic().device + '\nالاسم: ' + (P.name || '') + '\nصنايعي دلوقتي: ' + crafts().map(id => (specOf(id) || {}).name || id).join('، ')), '_blank'); });
+    on('[data-ckey]', 'click', () => { const k = ($('#ckey') || {}).value || ''; const r = E.checkCraftKey(lic().device, k); if (!r.ok) return toast(r.msg); try { localStorage.setItem('osta_ck', k.toUpperCase().replace(/[^0-9A-Z]/g, '')); } catch (x) {} toast(r.n >= 99 ? '✅ اتفتحت كل الصنايع' : '✅ اتفتح لك ' + r.n + ' صنعة زيادة'); routes.crafts(); });
+    on('[data-crest]', 'click', async () => { await refreshEnt(true); toast(ENT.crafts ? '✅ رجعت ' + (ENT.crafts >= 99 ? 'كل الصنايع' : ENT.crafts + ' صنعة') : 'مفيش مشتريات صنايع على الحساب ده'); routes.crafts(); });
+    on('[data-cswap]', 'click', () => {
+      modal('<h3>🔁 تغيير ' + esc(db.spec.name) + '</h3><p class="hint">قوالب وخامات ' + esc(db.spec.name) + ' الأصلية هتتشال (اللي مستخدم في شغل قديم بيفضل). شغلك وعملاءك وحساباتك زي ما هما.</p><div class="sgrid">' + avail.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
+        w.querySelector('[data-c]').onclick = closeModal;
+        w.querySelectorAll('[data-ns]').forEach(b => { b.onclick = () => { const sp = specOf(b.dataset.ns); confirmBox('تبدّل ' + db.spec.name + ' بـ ' + sp.name + '؟' + (c.changeDays ? ' مش هتقدر تغيّر تاني قبل ' + c.changeDays + ' يوم.' : ''), () => { applySpec(sp, db.spec.id); db.craftChangedAt = Date.now(); save(); toast('بقيت على ' + sp.name); go('/home'); }, 'غيّر'); }; });
+      });
+    });
+    if (PLAY && craftGate() && !unl) billing().then(async sv => { if (!sv) return; try { const det = await sv.getDetails([c.skus.x1, c.skus.x2, c.skus.all]); det.forEach(d => { const el = app().querySelector('[data-price="' + d.itemId + '"]'); if (!el || !d.price) return; try { el.textContent = new Intl.NumberFormat('ar-EG', { style: 'currency', currency: d.price.currency, maximumFractionDigits: 0 }).format(d.price.value); } catch (x) { el.textContent = d.price.value + ' ' + d.price.currency; } }); } catch (x) {} });
+  };
   function on(sel, ev, fn) { app().querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(e, el))); }
   function logoSvg(s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d3557"/><path d="M14 14h10v26h26v10H14z" fill="#f4a134"/><g stroke="#1d3557" stroke-width="2.5"><path d="M14 22h5M14 30h7M14 38h5M32 50v-5M40 50v-7M48 50v-5"/></g><circle cx="44" cy="22" r="7" fill="none" stroke="#e9eef5" stroke-width="3.5"/></svg>'; }
 
@@ -352,12 +435,12 @@
     if (o) return E.computeJob(j, db, o);
     const sig = stamp + '|' + JSON.stringify(j); const hit = calcCache.get(j.id);
     if (hit && hit.sig === sig) return hit.r;
-    const r = E.computeJob(j, db, { useRemnants: j.useRemnants !== false && isPro() }); calcCache.set(j.id, { sig, r }); return r;
+    const r = E.computeJob(j, db, { useRemnants: j.useRemnants !== false && proOK('rem') }); calcCache.set(j.id, { sig, r }); return r;
   }
   function custName(id) { const c = db.customers[id]; return c ? c.name : ''; }
   function waPhone(p) { p = String(p || '').replace(/[^0-9]/g, ''); if (p.startsWith('00')) p = p.slice(2); if (p.startsWith('01') && p.length === 11) p = '2' + p; return p; }
   function matOptions(filterKind) {
-    const ms = Object.values(db.materials).filter(m => !filterKind || filterKind.includes(m.kind));
+    const ms = myM().filter(m => !filterKind || filterKind.includes(m.kind));
     const ord = { bar: 0, sheet: 1, acc: 2 };
     return ms.sort((a, b) => ord[a.kind] - ord[b.kind]).map(m => ({ v: m.id, t: m.name + (m.kind === 'bar' ? ' (' + m.length + ' سم)' : m.kind === 'sheet' ? ' (' + m.w + '×' + m.h + ')' : '') }));
   }
@@ -377,13 +460,16 @@
       ['/jobs/new', '➕', 'أمر شغل جديد', 'o'], ['/calc', '📐', 'حاسبة التقطيع', 'b'], ['/jobs', '📋', 'أوامر الشغل', 'b'], ['/customers', '👥', 'العملاء', 'g'],
       ['/stock', '📦', 'المخزن والخامات', 'g'], ['/workers', '👷', 'العمال واليومية', 'p'], ['/cash', '💰', 'الخزنة', 'p'], ['/templates', '🧩', 'قوالب الشغل', 'b']
     ];
-    page(db.settings.shopName || 'الأسطى', proHint() + (st.trial ? '<a class="banner" href="#/license">⏳ فترة تجربة: باقي ' + st.daysLeft + ' يوم — اضغط للتفعيل</a>' : (st.licensed && !st.life && st.daysLeft <= 7 ? '<a class="banner" href="#/license">⚠️ الترخيص باقي عليه ' + st.daysLeft + ' يوم</a>' : '')) +
-      '<section class="hero"><div><div class="hk">' + esc(db.spec.icon || '') + ' ' + esc(db.spec.name) + '</div><div class="hs">أهلاً ' + esc((db.profile.name || '').split(' ')[0]) + ' • مقاسات • تقطيع • تسعير • متابعة</div></div>' + logoSvg(54) + '</section>' +
+    const TSEC = { '/calc': 'calc', '/customers': 'customers', '/stock': 'stock', '/workers': 'workers', '/cash': 'cash', '/templates': 'templates' };
+    for (let i = tiles.length - 1; i >= 0; i--) if (TSEC[tiles[i][0]] && hid(TSEC[tiles[i][0]])) tiles.splice(i, 1);
+    page(db.settings.shopName || 'الأسطى', annBox() + proHint() + (st.trial ? '<a class="banner" href="#/license">⏳ فترة تجربة: باقي ' + st.daysLeft + ' يوم — اضغط للتفعيل</a>' : (st.licensed && !st.life && st.daysLeft <= 7 ? '<a class="banner" href="#/license">⚠️ الترخيص باقي عليه ' + st.daysLeft + ' يوم</a>' : '')) +
+      '<section class="hero"><div><button class="hk hkb" data-crafts>' + esc(db.spec.icon || '') + ' ' + esc(db.spec.name) + (multi() || craftGate() || cfg().allowSpecChange ? ' <span class="hkd">' + (multi() ? '⇄' : '▾') + '</span>' : '') + '</button><div class="hs">أهلاً ' + esc((db.profile.name || '').split(' ')[0]) + ' • مقاسات • تقطيع • تسعير • متابعة</div></div>' + logoSvg(54) + '</section>' +
       (smartTpls().length ? '<a class="smartbtn" href="#/smart"><span class="sbi">🧠</span><span><b>الورشة الذكية</b><small>اختار الشغل واكتب المقاس… والبرنامج يطلّعلك القطع والخامات والتقطيع</small></span><span class="sba">‹</span></a>' : '') +
       '<div class="stats"><a class="stat" href="#/jobs"><b>' + active.length + '</b><span>شغل جاري</span></a><a class="stat" href="#/customers"><b>' + fmt(due) + '</b><span>مستحق عند العملاء</span></a><a class="stat" href="#/cash"><b class="' + (inc - out < 0 ? 'neg' : '') + '">' + fmt(inc - out) + '</b><span>صافي الشهر</span></a></div>' +
       '<div class="tiles">' + tiles.map(t => '<a class="tile t-' + t[3] + '" href="#' + t[0] + '"><i>' + t[1] + '</i><span>' + t[2] + '</span></a>').join('') + '</div>' +
       '<h2 class="sec">مواعيد التسليم القريبة</h2>' + (soon.length ? '<div class="list">' + soon.map(jobCard).join('') + '</div>' : '<div class="empty">مفيش مواعيد تسليم مسجلة</div>'),
       { action: '⚙️', onAction: () => go('/settings') });
+    on('[data-crafts]', 'click', () => multi() ? craftSheet() : go('/crafts'));
   };
 
   function jobCard(j) {
@@ -501,7 +587,7 @@
   }
 
   function pickTemplate(j) {
-    const tpls = Object.values(db.templates);
+    const tpls = myT();
     modal('<h3>اختار نوع الشغل</h3><div class="tgrid">' + (tpls.length ? tpls.map(t => '<button class="tcard" data-tpl="' + t.id + '"><i>' + esc(t.icon || '▫️') + '</i><span>' + esc(t.name) + '</span></button>').join('') : '<div class="empty">مفيش قوالب. اعمل قالب من صفحة القوالب</div>') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
       w.querySelectorAll('[data-tpl]').forEach(b => { b.onclick = () => { const t = db.templates[b.dataset.tpl]; if (t.smart) smartUnitForm(j, t, undefined, () => routes.job(j.id)); else itemForm(j, t); }; });
       w.querySelector('[data-c]').onclick = closeModal;
@@ -687,7 +773,7 @@
   // ----- quick calculator -----
   const calc = { mode: 'bar', mat: '', L: 600, W: 244, H: 122, kerf: '', rotate: true, rows: [{ a: '', b: '', q: 1, n: '' }] };
   routes.calc = function () {
-    const mats = Object.values(db.materials).filter(m => m.kind === calc.mode);
+    const mats = myM().filter(m => m.kind === calc.mode);
     let h = '<div class="seg"><button class="' + (calc.mode === 'bar' ? 'on' : '') + '" data-mode="bar">📏 تقطيع عيدان (قطاعات/مواسير)</button><button class="' + (calc.mode === 'sheet' ? 'on' : '') + '" data-mode="sheet">▭ تقطيع ألواح (خشب/زجاج/صاج)</button></div>';
     h += '<div class="card"><label class="field"><span>الخامة</span><select data-cm><option value="">— مقاس مخصص —</option>' + mats.map(m => '<option value="' + m.id + '"' + (calc.mat === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select></label><div class="fgrid">' +
       (calc.mode === 'bar' ? '<label class="field half"><span>طول العود (سم)</span><input inputmode="decimal" data-cv="L" value="' + calc.L + '"></label>' : '<label class="field half"><span>عرض اللوح</span><input inputmode="decimal" data-cv="W" value="' + calc.W + '"></label><label class="field half"><span>طول اللوح</span><input inputmode="decimal" data-cv="H" value="' + calc.H + '"></label>') +
@@ -759,7 +845,7 @@
       h += Object.keys(g).length ? Object.keys(g).map(mid => '<div class="card"><div class="ch"><b>' + esc((db.materials[mid] || {}).name || 'خامة محذوفة') + '</b><span>' + g[mid].length + ' باقي</span></div><div class="rems">' + g[mid].sort((a, b) => b.len - a.len).map(r => '<button class="rem" data-rdel="' + r.id + '">' + fmt(r.len) + ' سم ✕</button>').join('') + '</div></div>').join('') : '<div class="empty">مفيش بواقي متسجلة. البواقي بتتضاف لوحدها لما تخصم خامات شغلانة، أو ضيفها يدوي.</div>';
       h += '<button class="btn pri big" data-radd>➕ إضافة باقي</button>';
     } else {
-      const all = Object.values(db.materials).filter(m => m.kind === stockKind);
+      const all = myM().filter(m => m.kind === stockKind);
       const BRN = { mac: 'شريف علي حسن', ps: 'بي إس', valve: 'قالف', '': 'عام' };
       const brs = [...new Set(all.map(m => m.brand || ''))];
       if (stockBr && stockBr !== '_' && !brs.includes(stockBr)) stockBr = '';
@@ -796,7 +882,7 @@
       { k: 'grain', label: 'ممنوع لف القطعة (اتجاه العرق / النقشة)', type: 'check', value: m.grain, x: 'sheet' });
     form(isNew ? 'خامة جديدة' : 'تعديل خامة', f, v => {
       const kind = isNew ? v.kind : k; const id = m.id || uid();
-      const o = Object.assign({}, m, { id, name: v.name, kind, src: m.src || 'user', price: toNum(v.price), stock: toNum(v.stock) });
+      const o = Object.assign({}, m, { id, name: v.name, kind, src: m.src || 'user', price: toNum(v.price), stock: toNum(v.stock) }); if (isNew) o.ind = db.spec.id; if (toNum(v.price) !== toNum(m.price)) o.priceSet = true;
       if (kind === 'bar') { if (!(v.length > 0)) return 'اكتب طول العود'; o.length = v.length; o.priceMode = v.pmBar; o.kerfMm = v.kerfMm; }
       if (kind === 'sheet') { if (!(v.w > 0 && v.h > 0)) return 'اكتب مقاس اللوح'; o.w = v.w; o.h = v.h; o.priceMode = v.pmSheet; o.kerfMm = v.kerfMm; o.grain = v.grain; }
       if (kind === 'acc') o.unit = v.unit;
@@ -898,7 +984,7 @@
   // ----- templates -----
   let draft = null;
   routes.templates = function () {
-    const ts = Object.values(db.templates);
+    const ts = myT();
     page('قوالب الشغل', '<p class="hint">القالب بيحوّل المقاس (العرض والارتفاع) لقطع جاهزة للقص. عدّل الخصومات عشان تطابق القطاع أو الشغل بتاعك.</p>' +
       
       (ts.length ? '<div class="list">' + ts.map(t => '<a class="card crow2" href="#/tpl/' + t.id + '"><div><b>' + esc((t.icon || '') + ' ' + t.name) + '</b><small>' + (t.parts || []).length + ' قطعة • ' + (t.accs || []).length + ' إكسسوار</small></div><span>✏️</span></a>').join('') + '</div>' : '<div class="empty">مفيش قوالب لسه</div>') +
@@ -939,7 +1025,7 @@
     { id: 'fixed', name: 'ثابت', sub: 'واجهات وزجاج ثابت' }
   ];
   const smartCtx = { jobId: '' };
-  const smartTpls = type => Object.values(db.templates).filter(t => t.smart && (!type || t.smart.type === type));
+  const smartTpls = type => myT().filter(t => t.smart && (!type || t.smart.type === type));
   const optText = (inp, v) => { if (inp.t === 'choice') { const c = (inp.ch || []).find(x => Number(x[0]) === Number(v)); return c ? c[1] : fmt(v); } if (inp.t === 'bool') return v ? 'نعم' : 'لا'; return fmt(v); };
   function valText(tpl, vars) {
     return tpl.inputs.map(i => {
@@ -1027,7 +1113,7 @@
     page('الورشة الذكية', (job ? '<div class="banner ok">📌 بتضيف على: #' + job.no + ' ' + esc(job.title) + ' <button class="x" data-clr>✕</button></div>' : '') +
       '<section class="shero"><div><b>اختار، اكتب المقاس، واستلم كل حاجة</b><span>القطع والتجميع والزجاج والخامات والإكسسوارات وتقسيم الأعواد</span></div></section>' +
       (types.length ? '<div class="sgrid2">' + types.map(t => '<a class="smcard" href="#/smart/type/' + t.id + '"><div class="smi">' + typeIcon(t.id, 96) + '</div><b>' + t.name + '</b><small>' + t.sub + ' • ' + smartTpls(t.id).length + ' سيستم</small></a>').join('') + '</div>' : '<div class="empty">الورشة الذكية متاحة لتخصص الألوميتال حالياً. لو إنت ألوميتال ومش ظاهرلك حاجة، ادخل الإعدادات ← رجّع قوالب التخصص الأصلية.</div>') +
-      (kTpls().length ? '<div class="sgrid2"><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi">' + kIcon(kTpls('base')[1] || kTpls()[0], 96) + '</div><b>مطابخ ألوميتال</b><small>وحدات سفلي وعلوي ودواليب • ' + kTpls().length + ' وحدة</small></a><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi big">🧊</div><b>صمّم مطبخك 2D / 3D</b><small>واجهة بالمقاسات وعرض مجسّم</small></a></div>' : '') +
+      (kTpls().length && !hid('kitchen') ? '<div class="sgrid2"><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi">' + kIcon(kTpls('base')[1] || kTpls()[0], 96) + '</div><b>مطابخ ألوميتال</b><small>وحدات سفلي وعلوي ودواليب • ' + kTpls().length + ' وحدة</small></a><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi big">🧊</div><b>صمّم مطبخك 2D / 3D</b><small>واجهة بالمقاسات وعرض مجسّم</small></a></div>' : '') +
       '<div class="row2"><a class="btn ghost" href="#/catalogs">📚 الكتالوجات</a><a class="btn ghost" href="#/works">🖼️ أعمالنا</a></div>', { back: '/home' });
     on('[data-clr]', 'click', () => { smartCtx.jobId = ''; routes.smart(); });
   };
@@ -1249,9 +1335,9 @@
   const KSTR = { t25: { STR: 1, TS: 2.5, tube: 'k_tube25', t: 'علبة ألومنيوم 2.5×2.5' }, t30: { STR: 1, TS: 3, tube: 'k_tube30', t: 'علبة ألومنيوم 3×3' }, t40: { STR: 1, TS: 4, tube: 'k_tube40', t: 'علبة ألومنيوم 4×4' }, flat: { STR: 2, TS: 0, tube: '', t: 'مسطحات 18 مم (بدون علب)' } };
   const KCAT = { base: 'سفلي', wall: 'علوي', tall: 'دولاب', corner: 'ركنة', fixed: 'ثابت' };
   const KPTAB = [['base', 'سفلي', '▤'], ['wall', 'علوي', '▭'], ['tall', 'دولاب', '▯'], ['corner', 'ركنة', '◣'], ['fixed', 'ثابت', '▮'], ['open', 'شباك وباب', '⊞']];
-  const kPalTpls = tab => Object.values(db.templates).filter(t => isK(t) && (tab === 'corner' || tab === 'fixed' ? (t.smart.k || {}).grp === tab : (t.smart.k || {}).cat === tab && !(t.smart.k || {}).grp));
+  const kPalTpls = tab => myT().filter(t => isK(t) && (tab === 'corner' || tab === 'fixed' ? (t.smart.k || {}).grp === tab : (t.smart.k || {}).cat === tab && !(t.smart.k || {}).grp));
   const KDEF = { str: 't30', door: 'k_door_flat', infill: 'k_hpl', panel: 'k_hpl', back: 'k_back', T: 1.8, DG: 0.3, DPF: 2, DPI: 0.8, DRH: 18, wallLen: 300, wallLen2: 0, slabMax: 300, over: 2, sinkD: 45, hobW: 56, hobD: 49, baseH: 72, wallH: 70, tallH: 210, baseD: 56, wallD: 33, legs: 10, top: 3, gapWall: 60, wallLen2: 0, JA: 90, DJ: 45, BM: 1, HB: 0, HBV: 3 };
-  const kTpls = cat => Object.values(db.templates).filter(t => t.smart && t.smart.type === 'kitchen' && (!cat || (t.smart.k || {}).cat === cat));
+  const kTpls = cat => myT().filter(t => t.smart && t.smart.type === 'kitchen' && (!cat || (t.smart.k || {}).cat === cat));
   const isKTpl = t => t && t.smart && t.smart.type === 'kitchen';
   const isK = t => t && t.smart && t.smart.type === 'kitchen';
   function kcfg(j) { j.kitchen = Object.assign({}, KDEF, j.kitchen || {}); return j.kitchen; }
@@ -1697,12 +1783,12 @@
   async function shareSvg(svgEl, name) {
     try {
       const xml = new XMLSerializer().serializeToString(svgEl).replace(/var\(--bg,#edf1f6\)/g, '#ffffff');
-      const vb = (svgEl.getAttribute('viewBox') || '0 0 800 600').split(/\s+/).map(Number); const W = isPro() ? 2400 : 1200, H = Math.round(W * vb[3] / vb[2]);
+      const vb = (svgEl.getAttribute('viewBox') || '0 0 800 600').split(/\s+/).map(Number); const W = proOK('hd') ? 2400 : 1200, H = Math.round(W * vb[3] / vb[2]);
       const img = new Image(); const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H + 60; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, W, H);
       cx.fillStyle = '#1d3557'; cx.font = 'bold 26px sans-serif'; cx.textAlign = 'right'; cx.direction = 'rtl'; cx.fillText((db.settings.shopName || '') + (db.settings.shopPhone ? '  📞 ' + db.settings.shopPhone : ''), W - 20, H + 40);
-      if (!isPro()) { cx.fillStyle = 'rgba(29,53,87,.35)'; cx.font = 'bold 20px sans-serif'; cx.textAlign = 'left'; cx.fillText('الأسطى • Osta', 20, H + 40); }
+      if (!proOK('hd')) { cx.fillStyle = 'rgba(29,53,87,.35)'; cx.font = 'bold 20px sans-serif'; cx.textAlign = 'left'; cx.fillText('الأسطى • Osta', 20, H + 40); }
       URL.revokeObjectURL(url);
       const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const file = new File([blob], (name || 'osta') + '.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
@@ -2011,8 +2097,9 @@
     on('[data-spec]', 'click', (e, el) => { onb.spec = el.dataset.spec; app().querySelectorAll('.scard').forEach(b => b.classList.toggle('on', b === el)); });
     on('[data-done]', 'click', () => {
       const spec = specOf(onb.spec); if (!spec) return ($('#oerr').textContent = 'اختار تخصصك');
-      applySpec(spec);
+      applySpec(spec, (db.spec || {}).id);
       db.profile = { name: onb.name, shop: onb.shop, phone: onb.phone, city: onb.city, joined: today() };
+      const dfs = cfg().defaults || {}; Object.keys(dfs).forEach(k => { if (dfs[k] !== '' && dfs[k] !== undefined && dfs[k] !== null) db.settings[k] = ['currency', 'quoteNote'].includes(k) ? String(dfs[k]) : toNum(dfs[k]); });
       Object.assign(db.settings, { shopName: onb.shop, shopPhone: onb.phone, shopAddress: onb.city });
       save(); lic(); go('/home'); toast('أهلاً بيك يا ' + onb.name.split(' ')[0] + ' 👋');
     });
@@ -2020,8 +2107,9 @@
 
   // ----- more / settings / license -----
   routes.more = function () {
-    const items = [].concat(proGate() || isPro() && PLAY ? [['/pro', '⭐', isPro() ? 'الأسطى برو — مشترك ✅' : 'الأسطى برو']] : [], [['/smart', '🧠', 'الورشة الذكية']]); items.push(...[ ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']]);
+    const items = [].concat(proGate() || isPro() && PLAY ? [['/pro', '⭐', isPro() ? 'الأسطى برو — مشترك ✅' : 'الأسطى برو']] : [], [['/smart', '🧠', 'الورشة الذكية'], ['/crafts', '🧰', multi() ? 'صنايعي (' + crafts().length + ')' : 'صنايعي — أضف صنعة']]); items.push(...[ ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']]);
     if (PLAY) { const ix = items.findIndex(x => x[0] === '/license'); if (ix >= 0) items.splice(ix, 1); }
+    for (let i = items.length - 1; i >= 0; i--) { const k = items[i][0].slice(1); if (hid(k)) items.splice(i, 1); }
     page('المزيد', '<div class="list">' + items.map(i => '<a class="card crow2" href="#' + i[0] + '"><div><b>' + i[1] + ' ' + i[2] + '</b></div><span>‹</span></a>').join('') + '</div><p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix</p>');
   };
   routes.settings = function () {
@@ -2033,9 +2121,9 @@
       [['kerfMm', 'سُمك السلاح (مم)'], ['minRemnant', 'أقل باقي يتشال (سم)'], ['wasteAllowPct', 'نسبة هالك للتسعير بالمتر %'], ['defaultProfit', 'نسبة الربح الافتراضية %']].map(f => '<label class="field half"><span>' + f[1] + '</span><input inputmode="decimal" data-s="' + f[0] + '" data-num value="' + esc(S[f[0]]) + '"></label>').join('') +
       '<label class="field"><span>ملاحظة عرض السعر</span><textarea data-s="quoteNote" rows="2">' + esc(S.quoteNote) + '</textarea></label></div></div>' +
       '<div class="card"><div class="ch"><b>النسخ الاحتياطي</b><small>البيانات محفوظة على الموبايل ده بس</small></div><p class="hint">اعمل نسخة كل أسبوع وابعتها لنفسك على واتساب أو درايف. لو الموبايل ضاع أو اتمسح، النسخة دي هي اللي هترجّع شغلك.</p><div class="row2"><button class="btn pri" data-exp>⬇️ حفظ نسخة</button><button class="btn ghost" data-imp>⬆️ استرجاع نسخة</button></div><input type="file" accept=".json,application/json" id="impf" hidden>' + (S.lastBackup ? '<small>آخر نسخة: ' + fdate(S.lastBackup) + '</small>' : '') + '</div>' +
-      '<div class="card"><div class="ch"><b>🏷️ لوجو الورشة</b><small>بيظهر في عرض السعر والفاتورة</small></div>' + (isPro() ? (S.shopLogo ? '<img class="slogo big" src="' + esc(S.shopLogo) + '" alt="">' : '') + '<div class="row2"><button class="btn ghost" data-logo>📷 ' + (S.shopLogo ? 'غيّر اللوجو' : 'ارفع اللوجو') + '</button>' + (S.shopLogo ? '<button class="btn ghost" data-logodel>🗑️ شيل اللوجو</button>' : '') + '</div><input type="file" accept="image/*" id="logof" hidden>' : '<button class="btn ghost" data-pro="brand">📷 ارفع لوجو ورشتك ' + lockTag + '</button>') + '</div>' +
-      '<div class="card"><div class="ch"><b>📊 تصدير وحماية البيانات</b></div>' + (isPro() ? '<button class="btn ghost" data-xls>📊 تصدير إكسل (الشغل • العملاء • المخزن • الخزنة)</button><div id="snaps"><p class="hint">🛟 النسخ التلقائية: البرنامج بيحفظ نسخة كل يوم ويخلّي آخر 7 أيام.</p></div>' : '<button class="btn ghost" data-pro="xls">📊 تصدير إكسل ' + lockTag + '</button><button class="btn ghost" data-pro="snap">🛟 نسخة احتياطية تلقائية كل يوم ' + lockTag + '</button>') + '</div>' +
-      '<div class="card"><div class="ch"><b>التخصص</b></div><p class="spec1">' + esc(db.spec.icon || '') + ' <b>' + esc(db.spec.name) + '</b></p>' + (cfg().allowSpecChange ? '<button class="btn ghost" data-chspec>🔁 تغيير التخصص</button>' : '') + '</div>' +
+      '<div class="card"><div class="ch"><b>🏷️ لوجو الورشة</b><small>بيظهر في عرض السعر والفاتورة</small></div>' + (proOK('brand') ? (S.shopLogo ? '<img class="slogo big" src="' + esc(S.shopLogo) + '" alt="">' : '') + '<div class="row2"><button class="btn ghost" data-logo>📷 ' + (S.shopLogo ? 'غيّر اللوجو' : 'ارفع اللوجو') + '</button>' + (S.shopLogo ? '<button class="btn ghost" data-logodel>🗑️ شيل اللوجو</button>' : '') + '</div><input type="file" accept="image/*" id="logof" hidden>' : '<button class="btn ghost" data-pro="brand">📷 ارفع لوجو ورشتك ' + lockTag + '</button>') + '</div>' +
+      '<div class="card"><div class="ch"><b>📊 تصدير وحماية البيانات</b></div>' + (proOK('xls') ? '<button class="btn ghost" data-xls>📊 تصدير إكسل (الشغل • العملاء • المخزن • الخزنة)</button>' : '<button class="btn ghost" data-pro="xls">📊 تصدير إكسل ' + lockTag + '</button>') + (proOK('snap') ? '<div id="snaps"><p class="hint">🛟 النسخ التلقائية: البرنامج بيحفظ نسخة كل يوم ويخلّي آخر 7 أيام.</p></div>' : '<button class="btn ghost" data-pro="snap">🛟 نسخة احتياطية تلقائية كل يوم ' + lockTag + '</button>') + '</div>' +
+      '<div class="card"><div class="ch"><b>🧰 صنايعي</b></div><p class="spec1">' + crafts().map(id => { const x = specOf(id) || { name: id }; return esc(x.icon || '') + ' <b>' + esc(x.name) + '</b>' + (id === db.spec.id ? ' ✅' : ''); }).join(' • ') + '</p><a class="btn ghost" href="#/crafts">🧰 إضافة أو تغيير صنعة</a></div>' +
       '<div class="card"><div class="ch"><b>أدوات</b></div><button class="btn ghost" data-restore>🧩 رجّع قوالب وخامات التخصص الأصلية</button><button class="btn danger ghost" data-reset>⚠️ مسح كل البيانات</button></div>' +
       (PLAY ? '<div class="card"><div class="ch"><b>الأسطى برو</b></div><p>' + (isPro() ? '⭐ مشترك في الأسطى برو' : ENT.noads ? '🚫 الإعلانات متشالة' : '📱 النسخة المجانية — كل الشغل الأساسي مجاني') + '</p>' + (proGate() ? '<a class="btn ghost" href="#/pro">⭐ ' + (isPro() ? 'تفاصيل الاشتراك' : 'اعرف الأسطى برو') + '</a>' : '') + '</div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
       '<div class="card"><div class="ch"><b>الخصوصية</b></div><p class="hint">بياناتك كلها محفوظة على موبايلك بس، ومش بنرفعها لأي سيرفر.</p><a class="btn ghost" href="privacy.html" target="_blank">🔒 سياسة الخصوصية</a></div>' +
@@ -2046,7 +2134,7 @@
     on('[data-logo]', 'click', () => $('#logof').click());
     const lf = $('#logof'); if (lf) lf.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { S.shopLogo = await logoImg(f); save(); toast('اتحفظ اللوجو'); routes.settings(); } catch (x) { toast('مقدرتش أقرا الصورة'); } };
     on('[data-logodel]', 'click', () => { delete S.shopLogo; save(); routes.settings(); });
-    if (isPro() && $('#snaps')) IDB.all().then(all => { const ks = Object.keys(all).filter(k => k.indexOf('snap:') === 0).sort().reverse(); const box = $('#snaps'); if (!box || !ks.length) return; box.insertAdjacentHTML('beforeend', '<div class="list">' + ks.map(k => '<button class="card crow2" data-snap="' + k + '"><div><b>🛟 نسخة ' + fdate(k.slice(5)) + '</b></div><span>رجّع</span></button>').join('') + '</div>'); box.querySelectorAll('[data-snap]').forEach(b => { b.onclick = () => confirmBox('ترجّع بياناتك لنسخة ' + fdate(b.dataset.snap.slice(5)) + '؟ أي حاجة اتعملت بعدها هتتمسح.', () => { try { db = JSON.parse(all[b.dataset.snap]); save(); load(); toast('✅ اترجعت النسخة'); go('/home'); } catch (x) { toast('النسخة دي بايظة'); } }, 'رجّع'); }); }).catch(() => {});
+    if (proOK('snap') && $('#snaps')) IDB.all().then(all => { const ks = Object.keys(all).filter(k => k.indexOf('snap:') === 0).sort().reverse(); const box = $('#snaps'); if (!box || !ks.length) return; box.insertAdjacentHTML('beforeend', '<div class="list">' + ks.map(k => '<button class="card crow2" data-snap="' + k + '"><div><b>🛟 نسخة ' + fdate(k.slice(5)) + '</b></div><span>رجّع</span></button>').join('') + '</div>'); box.querySelectorAll('[data-snap]').forEach(b => { b.onclick = () => confirmBox('ترجّع بياناتك لنسخة ' + fdate(b.dataset.snap.slice(5)) + '؟ أي حاجة اتعملت بعدها هتتمسح.', () => { try { db = JSON.parse(all[b.dataset.snap]); save(); load(); toast('✅ اترجعت النسخة'); go('/home'); } catch (x) { toast('النسخة دي بايظة'); } }, 'رجّع'); }); }).catch(() => {});
     on('[data-imp]', 'click', () => $('#impf').click());
     $('#impf').onchange = e => importBackup(e.target.files[0]);
     on('[data-pf]', 'change', (e, el) => { db.profile[el.dataset.pf] = el.value.trim(); save(); toast('اتحفظ'); });
@@ -2062,7 +2150,7 @@
       const specs = cat().specialties.filter(x => x.active !== false && x.id !== db.spec.id);
       modal('<h3>تغيير التخصص</h3><p class="hint">شغلك القديم وعملاءك وحساباتك هيفضلوا زي ما هما. القوالب والخامات هتتغير للتخصص الجديد.</p><div class="sgrid">' + specs.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
         w.querySelector('[data-c]').onclick = closeModal;
-        w.querySelectorAll('[data-ns]').forEach(b => { b.onclick = () => { const sp = specOf(b.dataset.ns); confirmBox('تحويل البرنامج لتخصص ' + sp.name + '؟', () => { applySpec(sp); save(); toast('بقيت على تخصص ' + sp.name); go('/home'); }, 'حوّل'); }; });
+        w.querySelectorAll('[data-ns]').forEach(b => { b.onclick = () => { const sp = specOf(b.dataset.ns); confirmBox('تحويل البرنامج لتخصص ' + sp.name + '؟', () => { applySpec(sp, db.spec.id); save(); toast('بقيت على تخصص ' + sp.name); go('/home'); }, 'حوّل'); }; });
       });
     });
     on('[data-reset]', 'click', () => confirmBox('هيتمسح كل الشغل والعملاء والمخزن والخزنة من الموبايل ده. اعمل نسخة احتياطية الأول! متأكد؟', () => confirmBox('آخر تأكيد: مسح نهائي؟', () => { db = D.freshDB(null, null); save(); go('/welcome'); }, 'امسح'), 'امسح'));
@@ -2109,13 +2197,13 @@
     load();
     document.body.insertAdjacentHTML('beforeend', '<nav class="nav"><a href="#/home" data-n="home"><i>🏠</i>الرئيسية</a><a href="#/jobs" data-n="jobs"><i>📋</i>الشغل</a><a href="#/calc" data-n="calc"><i>📐</i>الحاسبة</a><a href="#/stock" data-n="stock"><i>📦</i>المخزن</a><a href="#/more" data-n="more"><i>☰</i>المزيد</a></nav>');
     window.addEventListener('hashchange', render);
-    firstRun();
-    document.addEventListener('click', e => { const hx = e.target.closest && e.target.closest('[data-phx]'); if (hx) { try { localStorage.setItem('osta_phx', String(Date.now())); } catch (x) {} const c = hx.closest('.phint'); if (c) c.remove(); return; } const el = e.target.closest && e.target.closest('[data-pro]'); if (el) { e.preventDefault(); goPro(el.dataset.pro); } });
+    firstRun(); try { enforceCrafts(); } catch (e) {}
+    document.addEventListener('click', e => { const ax = e.target.closest && e.target.closest('[data-annx]'); if (ax) { try { localStorage.setItem('osta_ann', ax.dataset.annx); } catch (x) {} const c = ax.closest('.ann'); if (c) c.remove(); return; } const hx = e.target.closest && e.target.closest('[data-phx]'); if (hx) { try { localStorage.setItem('osta_phx', String(Date.now())); } catch (x) {} const c = hx.closest('.phint'); if (c) c.remove(); return; } const el = e.target.closest && e.target.closest('[data-pro]'); if (el) { e.preventDefault(); goPro(el.dataset.pro); } });
     render();
     setTimeout(() => { refreshEnt(); autoSnap(); }, 1500);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshEnt(); });
     if (syncBuiltins()) render();
-    fetchCat().then(c => { if (!c) return; if (syncCatalog()) { db.builtinVer = ''; syncBuiltins(); toast('🔄 اتحدثت قوالب تخصصك'); render(); } else if (!onboarded() && onb.step !== 1) render(); });
+    fetchCat().then(c => { if (!c) return; try { enforceCrafts(); } catch (e) {} if (syncCatalog()) { db.builtinVer = ''; syncBuiltins(); toast('🔄 اتحدثت قوالب تخصصك'); render(); } else if (!onboarded() && onb.step !== 1) render(); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {

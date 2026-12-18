@@ -118,7 +118,7 @@
   function exportFile() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 1)], { type: 'application/json' })); a.download = 'catalog.json'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
 
   // ---------- render ----------
-  const NAV = [['home', '🏠', 'الرئيسية', 'ملخص وحالة كل حاجة'], ['specs', '🧰', 'التخصصات', 'القوالب والخامات والشركات والكتالوجات'], ['colors', '🎨', 'ألوان المطابخ', 'فايبر، كلادينج، UV، رخام، مقابض'], ['config', '⚙️', 'إعدادات البرنامج', 'واتساب، أيام التجربة، شاشة الترحيب'], ['conn', '🔌', 'ربط GitHub', 'التوكن والمستودع'], ['tools', '🧩', 'أدوات الكتالوج', 'إضافة الجديد، نسخة احتياطية، استيراد'], ['publish', '🚀', 'النشر والسجل', 'راجع وانشر للمستخدمين']];
+  const NAV = [['home', '🏠', 'الرئيسية', 'ملخص وحالة كل حاجة'], ['specs', '🧰', 'التخصصات', 'القوالب والخامات والشركات والكتالوجات'], ['colors', '🎨', 'ألوان المطابخ', 'فايبر، كلادينج، UV، رخام، مقابض'], ['config', '⚙️', 'إعدادات البرنامج', 'واتساب، التجربة، الترحيب، الإعلانات، البرو'], ['control', '📱', 'التحكم في البرنامج', 'الأقسام، رسالة للمستخدمين، الافتراضي، البرو، الإعلانات'], ['prices', '💰', 'الأسعار', 'أسعار الخامات وزيادة بالنسبة'], ['conn', '🔌', 'ربط GitHub', 'التوكن والمستودع'], ['tools', '🧩', 'أدوات الكتالوج', 'إضافة الجديد، نسخة احتياطية، استيراد'], ['publish', '🚀', 'النشر والسجل', 'راجع وانشر للمستخدمين']];
   const navOf = v => ['spec', 'tpl'].includes(v) ? 'specs' : v;
   function stats() {
     const S = C ? C.specialties : []; let tpl = 0, mat = 0, br = 0, cat = 0, sm = 0, unv = [];
@@ -137,6 +137,8 @@
     else if (view === 'spec' && curSpec) body = specView(curSpec);
     else if (view === 'tpl' && curSpec && curTpl) body = tplView(curSpec, curTpl);
     else if (view === 'config') body = configView();
+    else if (view === 'control') body = controlView();
+    else if (view === 'prices') body = pricesView();
     else if (view === 'colors') body = colorsView();
     else if (view === 'conn') body = connView();
     else if (view === 'tools') body = toolsView();
@@ -148,7 +150,7 @@
       '<div class="olay"><nav class="onav">' + NAV.map(n => '<button class="' + (cv === n[0] ? 'on' : '') + '" data-view="' + n[0] + '"><span>' + n[1] + '</span><b>' + n[2] + '</b>' + (n[0] === 'publish' && dirty ? '<i class="odot"></i>' : '') + (n[0] === 'conn' && !ghUser ? '<i class="odot w"></i>' : '') + '</button>').join('') + '</nav>' +
       '<main class="page omain">' + crumbs() + body + '</main></div>' +
       '<div class="osave"><span class="st' + (dirty ? ' dirty' : '') + '">' + (C ? (dirty ? '● في تعديلات لسه متنشرتش' : '✔ كل حاجة منشورة — نسخة ' + C.version) : 'مفيش كتالوج متحمّل') + '</span>' + (C ? '<button class="btn pri" data-pub>🚀 نشر للمستخدمين</button>' : '') + '</div>';
-    bind();
+    bind(); bindExtra();
     if (view === 'tpl') preview();
     const an = $('.onav button.on'); if (an && window.innerWidth < 900) { const nv = $('.onav'); nv.scrollLeft = an.offsetLeft - (nv.clientWidth - an.clientWidth) / 2; }
   }
@@ -274,11 +276,95 @@
     const body = { basic: T.name + T.smart, inputs: T.inputs + T.derived, parts: T.parts, accs: T.accs + T.slots, labor: T.labor }[tplTab];
     return '<div class="osub">' + tabs.map(x => '<button class="' + (tplTab === x[0] ? 'on' : '') + '" data-ttab="' + x[0] + '">' + x[1] + ' ' + x[2] + (x[3] !== undefined ? ' <i>' + x[3] + '</i>' : '') + '</button>').join('') + '</div>' + body + T.help;
   }
-  function preview() {
-    const el = $('#tpv'); if (!el || !curTpl) return;
-    const ex = E.expandItem(curTpl, { vals: {}, qty: 1 }, matMap(curSpec));
-    el.innerHTML = '<div class="card ' + (ex.errors.length ? 'warnc' : '') + '"><div class="ch"><b>تجربة بالقيم الافتراضية</b></div>' + (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : '') + ex.pieces.map(p => esc(p.name) + ': <b>' + (p.len !== undefined ? E.fmtNum(p.len) : E.fmtNum(p.w) + '×' + E.fmtNum(p.h)) + '</b> ×' + p.qty).join(' • ') + '<br><small>' + ex.accs.map(a => esc((matMap(curSpec)[a.mat] || {}).name) + ' ' + E.fmtNum(a.qty)).join(' • ') + '</small><br><small>مصنعية: ' + E.fmtNum(ex.labor) + '</small></div>';
+  // ---------- 📱 التحكم في البرنامج ----------
+  const SECTIONS = [['calc', '📐 الحاسبة'], ['smart', '🧠 الورشة الذكية'], ['kitchen', '🍳 صمّم مطبخك'], ['works', '🖼️ أعمالنا'], ['catalogs', '📚 الكتالوجات'], ['customers', '👥 العملاء'], ['workers', '👷 العمال واليومية'], ['cash', '💰 الخزنة'], ['stock', '📦 المخزن'], ['templates', '🧩 قوالب الشغل']];
+  const PROF = [['brand', '🏷️ لوجو الورشة في عرض السعر (ومن غير «اتعمل بالأسطى»)'], ['rem', '♻️ التقسيم بالبواقي'], ['waste', '📉 تقرير الهالك'], ['hd', '🖼️ صور بجودة عالية من غير علامة مائية'], ['xls', '📊 تصدير إكسل'], ['snap', '🛟 النسخة الاحتياطية التلقائية']];
+  const ADR = [['home', 'الرئيسية'], ['jobs', 'الشغل'], ['more', 'المزيد'], ['stock', 'المخزن'], ['customers', 'العملاء'], ['cash', 'الخزنة'], ['works', 'أعمالنا'], ['catalogs', 'الكتالوجات'], ['workers', 'العمال']];
+  const DEFS = [['kerfMm', 'سُمك السلاح (مم)', 3], ['minRemnant', 'أقل باقي يتشال (سم)', 50], ['wasteAllowPct', 'نسبة هالك التسعير بالمتر %', 10], ['defaultProfit', 'نسبة الربح الافتراضية %', 0], ['currency', 'العملة', 'ج.م'], ['quoteNote', 'ملاحظة عرض السعر', '']];
+  function craftsCard() {
+    const k = C.config.crafts || {}; const sk = k.skus || {}, w = k.web || {};
+    const f = (path, label, val, ph, half, ltr) => '<label class="field' + (half ? ' half' : '') + '"><span>' + label + '</span><input data-crf="' + path + '"' + (ltr ? ' dir="ltr"' : ' inputmode="decimal"') + ' value="' + esc(val === undefined ? '' : val) + '" placeholder="' + esc(ph) + '"></label>';
+    return '<div class="card"><div class="ch"><b>🧰 الصنايع (الأقسام)</b><small>صنعة واحدة مع البرنامج — وأي صنعة زيادة مدفوعة بعرض</small></div><div class="fgrid">' +
+      '<label class="fchk"><input type="checkbox" data-crfc="paid"' + (k.paid !== false ? ' checked' : '') + '> الصنعة الزيادة مدفوعة</label>' +
+      f('free', 'عدد الصنايع اللي معاه من غير دفع', k.free, '1', true) + f('changeDays', 'يقدر يغيّر صنعته مرة كل (يوم)', k.changeDays, '30', true) +
+      f('proBonus', 'صنايع هدية لمشترك البرو (جوجل بلاي)', k.proBonus, '0', true) +
+      '<label class="field"><span>كلمة العرض (بتظهر فوق العروض)</span><input data-crf="offer" value="' + esc(k.offer || '') + '" placeholder="مثال: افتح صنعتين بسعر صنعة ونص"></label>' +
+      '<div class="fsep">أسعار نسخة الويب (التفعيل بمفتاح على واتساب)</div>' + f('web.x1', 'صنعة زيادة', w.x1, '150', true) + f('web.x2', 'صنعتين زيادة (عرض)', w.x2, '250', true) + f('web.all', 'كل الصنايع', w.all, '350', true) +
+      '<div class="fsep">منتجات جوجل بلاي (لازم نفس الأكواد في Play Console)</div>' + f('skus.x1', 'صنعة زيادة', sk.x1, 'osta_craft_x1', true, 1) + f('skus.x2', 'صنعتين زيادة', sk.x2, 'osta_craft_x2', true, 1) + f('skus.all', 'كل الصنايع', sk.all, 'osta_craft_all', true, 1) +
+      '</div><p class="hint">الصنايع نفسها (ألوميتال، نجارة، زجاج…) بتضيفها من «التخصصات». مفاتيح الويب بتطلعها من أداة المالك على جهازك (اختيار Crafts key). في جوجل بلاي القفل بيشتغل بس لما «تشغيل الأسطى برو» يكون متفعّل.</p></div>';
   }
+  function controlView() {
+    const g = C.config; const a = g.ann || {}; const hidden = g.hidden || [], free = g.proFree || [], adr = g.adRoutes && g.adRoutes.length ? g.adRoutes : ['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'], df = g.defaults || {};
+    const ck = (attr, k, on, label) => '<label class="fchk half"><input type="checkbox" ' + attr + '="' + k + '"' + (on ? ' checked' : '') + '> ' + esc(label) + '</label>';
+    return '<div class="card"><div class="ch"><b>📢 رسالة لكل المستخدمين</b><small>بتظهر فوق في الرئيسية — عرض، تنبيه، خبر جديد</small></div><div class="fgrid">' +
+      '<label class="fchk"><input type="checkbox" data-ann="on"' + (a.on ? ' checked' : '') + '> إظهار الرسالة</label>' +
+      '<label class="field"><span>نص الرسالة</span><textarea data-ann="text" rows="2" placeholder="مثال: خصم 30% على الاشتراك السنوي لحد آخر الشهر">' + esc(a.text || '') + '</textarea></label>' +
+      '<label class="field half"><span>النوع</span><select data-ann="type">' + [['info', '📢 خبر'], ['offer', '🎁 عرض'], ['warn', '⚠️ تنبيه']].map(o => '<option value="' + o[0] + '"' + ((a.type || 'info') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
+      '<label class="fchk half"><input type="checkbox" data-ann="closable"' + (a.closable !== false ? ' checked' : '') + '> المستخدم يقدر يقفلها</label>' +
+      '<label class="field half"><span>من يوم</span><input type="date" data-ann="from" value="' + esc(a.from || '') + '"></label><label class="field half"><span>لحد يوم</span><input type="date" data-ann="to" value="' + esc(a.to || '') + '"></label>' +
+      '<label class="field half"><span>رابط (اختياري)</span><input data-ann="link" dir="ltr" value="' + esc(a.link || '') + '" placeholder="#/pro أو https://..."></label><label class="field half"><span>كلمة الرابط</span><input data-ann="linkText" value="' + esc(a.linkText || '') + '" placeholder="اعرف أكتر"></label></div>' +
+      '<p class="hint">أي تعديل في النص بيخلّي الرسالة تظهر تاني حتى للي قفلها قبل كده. <b>#/pro</b> بيفتح صفحة الأسطى برو.</p></div>' +
+      '<div class="card"><div class="ch"><b>🧩 أقسام البرنامج</b><small>اللي تشيل علامته يختفي من البرنامج عند كل المستخدمين</small></div><div class="fgrid">' + SECTIONS.map(x => ck('data-sec', x[0], !hidden.includes(x[0]), x[1])).join('') + '</div><p class="hint">بيانات المستخدم في القسم المخفي مش بتتمسح — بس القسم مش بيظهر لحد ما ترجّعه.</p></div>' +
+      '<div class="card"><div class="ch"><b>🧮 الإعدادات الافتراضية</b><small>بتتحط لأي مستخدم جديد أول ما يسجّل — وهو يقدر يغيرها بعدين</small></div><div class="fgrid">' +
+      DEFS.map(d => '<label class="field' + (d[0] === 'quoteNote' ? '' : ' half') + '"><span>' + d[1] + '</span>' + (d[0] === 'quoteNote' ? '<textarea data-cdf="quoteNote" rows="2" placeholder="سيبها فاضية للافتراضي">' + esc(df.quoteNote || '') + '</textarea>' : '<input data-cdf="' + d[0] + '"' + (d[0] === 'currency' ? '' : ' inputmode="decimal"') + ' value="' + esc(df[d[0]] === undefined ? '' : df[d[0]]) + '" placeholder="' + esc(d[2]) + '">') + '</label>').join('') + '</div></div>' +
+      '<div class="card"><div class="ch"><b>⭐ إيه اللي مدفوع في الأسطى برو؟</b><small>علّم على الميزة اللي تبقى للمشتركين بس</small></div><div class="fgrid">' + PROF.map(x => ck('data-prof', x[0], !free.includes(x[0]), x[1])).join('') + '</div><p class="hint">«من غير إعلانات» دايماً للمشترك. الميزة اللي تشيل علامتها بتبقى مجانية للكل وبتختفي من صفحة البرو. ده بيشتغل بس لما «تشغيل الأسطى برو» يكون متفعّل في الإعدادات.</p></div>' +
+      '<div class="card"><div class="ch"><b>📺 الإعلانات تظهر فين؟</b><small>شريط صغير تحت الصفحة</small></div><div class="fgrid">' + ADR.map(x => ck('data-adr', x[0], adr.includes(x[0]), x[1])).join('') + '</div><p class="hint">الإعلانات مش بتظهر أبداً في تقارير التقطيع، ولا وهو بيرسم أو بيدخّل مقاسات، ولا في عرض السعر.</p></div>' + craftsCard();
+  }
+  // ---------- 💰 الأسعار ----------
+  let pSpec = 0, pQ = '', pBr = '', pKind = '';
+  function pricesView() {
+    const s = C.specialties[pSpec] || C.specialties[0]; if (!s) return '<div class="card">مفيش تخصصات</div>';
+    const q = pQ.trim().toLowerCase(); const list = s.materials.map((m, i) => [m, i]).filter(([m]) => (!pBr || (pBr === '_' ? !m.brand : m.brand === pBr)) && (!pKind || m.kind === pKind) && (!q || (m.name + ' ' + (m.code || '')).toLowerCase().includes(q)));
+    const brs = [...new Set(s.materials.map(m => m.brand || '_'))]; const bn = id => id === '_' ? 'عام' : ((s.brands.find(b => b.id === id) || {}).name || id);
+    const pm = m => m.kind === 'bar' ? (m.priceMode === 'm' ? 'بالمتر' : 'بالعود') : m.kind === 'sheet' ? (m.priceMode === 'm2' ? 'بالمتر²' : 'باللوح') : (m.unit || 'قطعة');
+    return '<div class="card"><div class="fgrid"><label class="field half"><span>التخصص</span><select data-psp>' + C.specialties.map((x, i) => '<option value="' + i + '"' + (i === pSpec ? ' selected' : '') + '>' + esc(x.icon + ' ' + x.name) + '</option>').join('') + '</select></label>' +
+      '<label class="field half"><span>النوع</span><select data-pk>' + [['', 'الكل'], ['bar', 'أعواد'], ['sheet', 'ألواح'], ['acc', 'إكسسوار']].map(o => '<option value="' + o[0] + '"' + (pKind === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
+      '<label class="field half"><span>الشركة</span><select data-pb><option value="">الكل</option>' + brs.map(b => '<option value="' + esc(b) + '"' + (pBr === b ? ' selected' : '') + '>' + esc(bn(b)) + '</option>').join('') + '</select></label>' +
+      '<label class="field half"><span>بحث</span><input data-pq type="search" value="' + esc(pQ) + '" placeholder="اسم أو كود"></label></div></div>' +
+      '<div class="card"><div class="ch"><b>📈 تعديل جماعي</b><small>على الـ ' + list.length + ' خامة المعروضين تحت</small></div><div class="fgrid"><label class="field half"><span>زوّد / قلّل بنسبة %</span><input id="ppct" inputmode="decimal" placeholder="مثال: 10 أو -5"></label><div class="field half"><span>&nbsp;</span><button class="btn pri" data-pbulk>تطبيق النسبة</button></div></div>' +
+      '<label class="fchk"><input type="checkbox" data-cfc="pushPrices"' + (C.config.pushPrices ? ' checked' : '') + '> ابعت الأسعار دي للمستخدمين كأسعار مقترحة</label><p class="hint">لو متعلّم: الأسعار بتتحط عند أي مستخدم لسه مغيّرش سعر الخامة بنفسه. أي سعر المستخدم كتبه بإيده مش بيتلمس أبداً.</p></div>' +
+      '<div class="card"><table class="otbl"><tr><th>الخامة</th><th>الكود</th><th>التسعير</th><th>السعر</th></tr>' + list.slice(0, 200).map(([m, i]) => '<tr><td>' + esc(m.name) + '</td><td dir="ltr">' + esc(m.code || '') + '</td><td>' + pm(m) + '</td><td><input class="pin" data-mp="' + i + '" inputmode="decimal" value="' + esc(m.price || '') + '" placeholder="0"></td></tr>').join('') + '</table>' + (list.length > 200 ? '<p class="hint">ظاهر أول 200 من ' + list.length + ' — استخدم البحث أو الشركة.</p>' : '') + '</div>';
+  }
+  function bindExtra() {
+    on('[data-ann]', 'input', (e, el) => { const a = C.config.ann = Object.assign({}, C.config.ann || {}); const k = el.dataset.ann; a[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'text') a.id = String(Date.now()); mark(); });
+    on('[data-ann]', 'change', (e, el) => { if (el.type !== 'checkbox' && el.tagName !== 'SELECT' && el.type !== 'date') return; const a = C.config.ann = Object.assign({}, C.config.ann || {}); a[el.dataset.ann] = el.type === 'checkbox' ? el.checked : el.value; mark(); });
+    const togl = (attr, key, inv) => on('[' + attr + ']', 'change', (e, el) => { const k = el.getAttribute(attr); let arr = (C.config[key] || []).slice(); const want = inv ? !el.checked : el.checked; arr = arr.filter(x => x !== k); if (want) arr.push(k); C.config[key] = arr; mark(); });
+    togl('data-sec', 'hidden', true); togl('data-prof', 'proFree', true);
+    on('[data-adr]', 'change', () => { C.config.adRoutes = [...document.querySelectorAll('[data-adr]')].filter(x => x.checked).map(x => x.dataset.adr); mark(); });
+    on('[data-cdf]', 'input', (e, el) => { const d = C.config.defaults = Object.assign({}, C.config.defaults || {}); const k = el.dataset.cdf; if (el.value.trim() === '') delete d[k]; else d[k] = ['currency', 'quoteNote'].includes(k) ? el.value : num(el.value); mark(); });
+    on('[data-crf]', 'input', (e, el) => { const k = C.config.crafts = JSON.parse(JSON.stringify(C.config.crafts || {})); const p = el.dataset.crf.split('.'); let o = k; if (p.length > 1) o = k[p[0]] = k[p[0]] || {}; const key = p[p.length - 1]; const txt = p[0] === 'skus' || key === 'offer'; if (el.value.trim() === '') delete o[key]; else o[key] = txt ? el.value.trim() : num(el.value); mark(); });
+    on('[data-crfc]', 'change', (e, el) => { const k = C.config.crafts = Object.assign({}, C.config.crafts || {}); k[el.dataset.crfc] = el.checked; mark(); });
+    on('[data-psp]', 'change', (e, el) => { pSpec = Number(el.value); pBr = ''; render(); });
+    on('[data-pk]', 'change', (e, el) => { pKind = el.value; render(); });
+    on('[data-pb]', 'change', (e, el) => { pBr = el.value; render(); });
+    const pq = $('[data-pq]'); if (pq) { let t; pq.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { pQ = pq.value; render(); const n = $('[data-pq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 350); }); }
+    on('[data-mp]', 'change', (e, el) => { const m = C.specialties[pSpec].materials[Number(el.dataset.mp)]; m.price = num(el.value); mark(); });
+    on('[data-pbulk]', 'click', () => {
+      const pct = num(($('#ppct') || {}).value); if (!pct) return toast('اكتب النسبة');
+      const ins = [...document.querySelectorAll('[data-mp]')]; const s = C.specialties[pSpec];
+      const q = pQ.trim().toLowerCase(); const all = s.materials.filter(m => (!pBr || (pBr === '_' ? !m.brand : m.brand === pBr)) && (!pKind || m.kind === pKind) && (!q || (m.name + ' ' + (m.code || '')).toLowerCase().includes(q)) && num(m.price) > 0);
+      if (!all.length) return toast('مفيش أسعار مكتوبة في الخامات دي'); void ins;
+      ask((pct > 0 ? 'زيادة' : 'تقليل') + ' أسعار ' + all.length + ' خامة بنسبة ' + Math.abs(pct) + '%؟', () => { all.forEach(m => { m.price = Math.round(num(m.price) * (1 + pct / 100) * 100) / 100; }); mark(); render(); toast('اتعدلت ' + all.length + ' خامة'); });
+    });
+  }
+  // ---------- 🧪 جرّب التخصيم ----------
+  const testVals = {};
+  function preview() {
+    const el = $('#tpv'); if (!el || !curTpl) return; const t = curTpl; const mm = matMap(curSpec);
+    const tv = testVals[t.id] = testVals[t.id] || {}; const vals = {}; t.inputs.forEach(i => { vals[i.k] = tv[i.k] !== undefined ? tv[i.k] : i.def; });
+    let ex, vars = {}; try { ex = E.expandItem(t, { vals, qty: 1 }, mm); vars = E.buildVars(t, vals) || {}; } catch (x) { ex = { errors: [String(x.message || x)], pieces: [], accs: [], labor: 0 }; }
+    const field = i => i.hide ? '' : i.t === 'choice' ? '<label class="field half"><span>' + esc(i.label) + '</span><select data-tv="' + i.k + '">' + (i.ch || []).map(c => '<option value="' + c[0] + '"' + (Number(vals[i.k]) === Number(c[0]) ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select></label>' : i.t === 'bool' ? '<label class="fchk half"><input type="checkbox" data-tv="' + i.k + '"' + (Number(vals[i.k]) ? ' checked' : '') + '> ' + esc(i.label) + '</label>' : '<label class="field half"><span>' + esc(i.label) + '</span><input data-tv="' + i.k + '" inputmode="decimal" value="' + esc(vals[i.k] === undefined ? '' : vals[i.k]) + '"></label>';
+    const pcs = ex.pieces || []; const bars = pcs.filter(p => p.len !== undefined), sh = pcs.filter(p => p.len === undefined);
+    const dv = (t.derived || []).map(d => d.k + ' = <b>' + E.fmtNum(vars[d.k]) + '</b>').join(' • ');
+    el.innerHTML = '<div class="card tst ' + (ex.errors.length ? 'warnc' : '') + '"><div class="ch"><b>🧪 جرّب التخصيم</b><small>اكتب مقاس حقيقي وشوف التقطيع قبل ما تنشر</small></div><div class="fgrid">' + t.inputs.map(field).join('') + '</div>' +
+      (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : '') + (dv ? '<p class="hint">' + dv + '</p>' : '') +
+      (bars.length ? '<table class="otbl"><tr><th>القطعة</th><th>القطاع</th><th>الطول</th><th>العدد</th><th>الزاوية</th></tr>' + bars.map(p => '<tr><td>' + esc(p.name) + '</td><td>' + '<span dir="ltr">' + esc((mm[p.mat] || {}).code || '') + '</span>' + ((mm[p.mat] || {}).code ? '' : esc((mm[p.mat] || {}).name || p.mat)) + '</td><td><b>' + E.fmtNum(p.len) + '</b></td><td>' + p.qty + '</td><td>' + esc(p.angle || '') + '</td></tr>').join('') + '</table>' : '') +
+      (sh.length ? '<table class="otbl"><tr><th>زجاج / ألواح</th><th>المقاس</th><th>العدد</th></tr>' + sh.map(p => '<tr><td>' + esc(p.name) + '</td><td><b>' + E.fmtNum(p.w) + ' × ' + E.fmtNum(p.h) + '</b></td><td>' + p.qty + '</td></tr>').join('') + '</table>' : '') +
+      (ex.accs.length ? '<p class="hint">🔩 ' + ex.accs.map(a => esc((mm[a.mat] || {}).name || a.mat) + ' <b>' + E.fmtNum(a.qty) + '</b>').join(' • ') + '</p>' : '') + '<small>مصنعية: ' + E.fmtNum(ex.labor) + '</small> <button class="btn sm ghost" data-tvr>↺ القيم الافتراضية</button></div>';
+    el.querySelectorAll('[data-tv]').forEach(x => x.addEventListener(x.tagName === 'INPUT' && x.type !== 'checkbox' ? 'change' : 'change', () => { const v = x.type === 'checkbox' ? (x.checked ? 1 : 0) : num(x.value); if (tv[x.dataset.tv] === v) return; tv[x.dataset.tv] = v; setTimeout(preview, 0); }));
+    const r = el.querySelector('[data-tvr]'); if (r) r.onclick = () => { testVals[t.id] = {}; preview(); };
+  }
+
 
   function bind() {
     on('[data-view]', 'click', (e, el) => { view = el.dataset.view; curTpl = null; if (view !== 'spec') curSpec = view === 'specs' ? null : curSpec; render(); window.scrollTo(0, 0); });

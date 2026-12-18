@@ -60,3 +60,10 @@ body.owner .page{max-width:980px;padding-bottom:110px}
 .oerrs{margin:0 0 10px;padding-inline-start:20px;font-size:13px;color:#991b1b;max-height:240px;overflow:auto}
 .ohint{background:#eef6ff;border-color:#bfdbfe}
 .card.dz{border-color:#fecaca}
+.otbl{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.otbl th{background:#eef3f9;text-align:start;padding:7px 8px;font-size:12px;color:#5b6b80;position:sticky;top:0}
+.otbl td{padding:6px 8px;border-bottom:1px solid #e7edf4;vertical-align:middle}
+.otbl tr:hover td{background:#fafcff}
+.otbl .pin{width:90px;padding:6px 8px;border:1px solid #d6dfea;border-radius:8px;font:inherit}
+.tst .fgrid{margin-bottom:6px}
+.fsep{grid-column:1/-1;font-weight:800;color:#1d3557;border-top:1px dashed #d6dfea;padding-top:10px;margin-top:4px;font-size:14px}

@@ -1,5 +1,5 @@
 /* Osta service worker. Bump VERSION on every release so phones get the update. */
-const VERSION = 'osta-2.5.0';
+const VERSION = 'osta-2.7.0';
 const FILES = ['./', './index.html', './css/app.css', './js/engine.js', './js/data.js', './js/app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './privacy.html'];
 // install: always fetch fresh files (bypass the browser HTTP cache) and take over right away
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });

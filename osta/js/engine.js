@@ -330,11 +330,22 @@
     return { ok: true, expDay: day, expDate, expired: dayNum(Date.now()) > day };
   }
 
+  // مفتاح الصنايع الإضافية (نسخة الويب): بيتوقّع برسالة مختلفة عن مفتاح الترخيص، فمينفعش يتستخدم كترخيص والعكس
+  function checkCraftKey(device, key) {
+    const k = String(key || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (k.length !== 20 || k[0] !== 'C') return { ok: false, msg: 'ده مش مفتاح صنايع' };
+    const exp = k.slice(0, 4), sig = k.slice(4);
+    const good = hmacHex(secret(), String(device).trim().toUpperCase() + '|CR|' + exp).slice(0, 16).toUpperCase();
+    if (good !== sig) return { ok: false, msg: 'المفتاح غير صحيح للجهاز ده' };
+    const n = exp === 'CALL' ? 99 : parseInt(exp.slice(1), 10);
+    return n > 0 ? { ok: true, n } : { ok: false, msg: 'مفتاح غير صالح' };
+  }
+
   // ---------- helpers ----------
   function round1(x) { return Math.round(x * 10) / 10; }
   function round2(x) { return Math.round(x * 100) / 100; }
   function fmtNum(x) { x = round2(Number(x) || 0); return x.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
-  const api = { evalFormula, checkFormula, buildVars, expandItem, cut1D, cut2D, computeJob, makeKey, checkKey, hmacHex, dayNum, LIC_EPOCH, fmtNum, round1, round2 };
+  const api = { evalFormula, checkFormula, buildVars, expandItem, cut1D, cut2D, computeJob, makeKey, checkKey, checkCraftKey, hmacHex, dayNum, LIC_EPOCH, fmtNum, round1, round2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);
