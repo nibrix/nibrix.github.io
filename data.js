@@ -149,7 +149,7 @@ window.SITE_DATA = {
       "name": "الاسطي",
       "nameEn": "Osta",
       "visible": true,
-      "version": "2.1.4",
+      "version": "2.1.5",
       "color": "#3b82f6",
       "icon": "images/1797112294006-icon-512.png",
       "short": "",
