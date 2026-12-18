@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.2.2';
+  const APP_VERSION = '2.4.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -85,6 +85,8 @@
     const ds = D.defaultCatalog().specialties.find(x => x.id === 'alu'); if (!ds) return false; let n = 0;
     ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); n++; } });
     ds.templates.filter(t => t.smart && t.smart.type === 'kitchen').forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src !== 'user') { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
+    // new built-in systems (e.g. PS) reach phones on update; existing ones are never overwritten (the owner may have corrected them)
+    ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && t.smart.brandId && t.smart.brandId !== 'std').forEach(t => { if (!db.templates[t.id]) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
     db.builtinVer = APP_VERSION; save(); return n > 0;
   }
   function save() {
@@ -621,7 +623,7 @@
   };
 
   // ----- stock -----
-  let stockKind = 'bar';
+  let stockKind = 'bar', stockQ = '', stockBr = '';
   routes.stock = function () {
     const kinds = [['bar', '📏 عيدان'], ['sheet', '▭ ألواح'], ['acc', '🔩 إكسسوارات'], ['rem', '♻️ البواقي']];
     let h = '<div class="tabs">' + kinds.map(k => '<button class="tab' + (stockKind === k[0] ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + '</button>').join('') + '</div>';
@@ -631,13 +633,23 @@
       h += Object.keys(g).length ? Object.keys(g).map(mid => '<div class="card"><div class="ch"><b>' + esc((db.materials[mid] || {}).name || 'خامة محذوفة') + '</b><span>' + g[mid].length + ' باقي</span></div><div class="rems">' + g[mid].sort((a, b) => b.len - a.len).map(r => '<button class="rem" data-rdel="' + r.id + '">' + fmt(r.len) + ' سم ✕</button>').join('') + '</div></div>').join('') : '<div class="empty">مفيش بواقي متسجلة. البواقي بتتضاف لوحدها لما تخصم خامات شغلانة، أو ضيفها يدوي.</div>';
       h += '<button class="btn pri big" data-radd>➕ إضافة باقي</button>';
     } else {
-      const ms = Object.values(db.materials).filter(m => m.kind === stockKind);
-      h += ms.length ? '<div class="list">' + ms.map(m => '<a class="card mrow" href="#/mat/' + m.id + '"><div><b>' + esc(m.name) + '</b><small>' + (m.kind === 'bar' ? m.length + ' سم' : m.kind === 'sheet' ? sz(m.w, m.h) + ' سم' : esc(m.unit || '')) + ' • ' + (toNum(m.price) ? fmt(m.price) + ' ' + priceUnit(m) : '<span class="neg">بدون سعر</span>') + '</small></div><span class="stk' + (toNum(m.stock) <= 0 ? ' low' : '') + '">' + fmt(m.stock) + '<small>' + stockUnit(m) + '</small></span></a>').join('') + '</div>' : '<div class="empty">مفيش خامات هنا</div>';
+      const all = Object.values(db.materials).filter(m => m.kind === stockKind);
+      const BRN = { mac: 'شريف علي حسن', ps: 'بي إس', valve: 'قالف', '': 'عام' };
+      const brs = [...new Set(all.map(m => m.brand || ''))];
+      if (stockBr && stockBr !== '_' && !brs.includes(stockBr)) stockBr = '';
+      const q = stockQ.trim().toLowerCase();
+      let ms = all.filter(m => (!stockBr || (stockBr === '_' ? !m.brand : m.brand === stockBr)) && (!q || (m.name + ' ' + (m.code || '')).toLowerCase().includes(q)));
+      ms.sort((a, b) => (toNum(b.stock) > 0) - (toNum(a.stock) > 0) || (a.brand ? 1 : 0) - (b.brand ? 1 : 0));
+      const more = ms.length > 80; const shown = ms.slice(0, 80);
+      if (all.length > 20) h += '<div class="sbar noprint"><input id="stq" type="search" placeholder="🔎 دوّر بالاسم أو الكود (مثلاً 4110 أو جامبو)" value="' + esc(stockQ) + '"></div>' + (brs.length > 1 ? '<div class="chips">' + [''].concat(brs.filter(Boolean)).map(b => '<button class="chip' + (stockBr === b ? ' on' : '') + '" data-sb="' + b + '">' + (b ? esc(BRN[b] || b) + ' (' + all.filter(m => (m.brand || '') === b).length + ')' : 'الكل') + '</button>').join('') + (brs.includes('') ? '<button class="chip' + (stockBr === '_' ? ' on' : '') + '" data-sb="_">' + BRN[''] + '</button>' : '') + '</div>' : '');
+      h += shown.length ? '<div class="list">' + shown.map(m => '<a class="card mrow" href="#/mat/' + m.id + '"><div><b>' + esc(m.name) + '</b><small>' + (m.kind === 'bar' ? m.length + ' سم' : m.kind === 'sheet' ? sz(m.w, m.h) + ' سم' : esc(m.unit || '')) + ' • ' + (toNum(m.price) ? fmt(m.price) + ' ' + priceUnit(m) : '<span class="neg">بدون سعر</span>') + '</small></div><span class="stk' + (toNum(m.stock) <= 0 ? ' low' : '') + '">' + fmt(m.stock) + '<small>' + stockUnit(m) + '</small></span></a>').join('') + '</div>' + (more ? '<p class="hint">ظاهر أول 80 من ' + ms.length + ' — اكتب في البحث أو اختار الشركة عشان توصل للباقي</p>' : '') : '<div class="empty">' + (q || stockBr ? 'مفيش نتايج للبحث ده' : 'مفيش خامات هنا') + '</div>';
       h += '<button class="btn pri big" data-madd>➕ خامة جديدة</button>';
     }
     page('المخزن والخامات', h);
     on('[data-k]', 'click', (e, el) => { stockKind = el.dataset.k; routes.stock(); });
     on('[data-madd]', 'click', () => matForm({ kind: stockKind }));
+    on('[data-sb]', 'click', (e, el) => { stockBr = el.dataset.sb; routes.stock(); });
+    const sq = document.getElementById('stq'); if (sq) { let tmo; sq.addEventListener('input', () => { clearTimeout(tmo); tmo = setTimeout(() => { stockQ = sq.value; routes.stock(); const n = document.getElementById('stq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); }); }
     on('[data-rdel]', 'click', (e, el) => confirmBox('حذف الباقي ده؟', () => { db.remnants = db.remnants.filter(r => r.id !== el.dataset.rdel); save(); routes.stock(); }));
     on('[data-radd]', 'click', () => form('إضافة باقي', [{ k: 'mat', label: 'الخامة', type: 'select', options: matOptions(['bar']) }, { k: 'len', label: 'الطول (سم)', type: 'num', req: true }, { k: 'qty', label: 'العدد', type: 'num', value: 1 }], v => { for (let i = 0; i < Math.max(1, v.qty || 1); i++) db.remnants.push({ id: uid(), mat: v.mat, len: v.len }); save(); closeModal(); routes.stock(); return false; }));
   };
@@ -896,6 +908,8 @@
   function brandsOf(type) {
     const spec = specOf((db.spec || {}).id) || {}; const list = (spec.brands || []).slice();
     const ids = new Set(smartTpls(type).map(t => t.smart.brandId || 'std'));
+    const defB = ((D.defaultCatalog().specialties.find(x => x.id === (db.spec || {}).id) || {}).brands) || [];
+    ids.forEach(id => { const db0 = defB.find(b => b.id === id); if (!list.some(b => b.id === id) && db0) list.push(JSON.parse(JSON.stringify(db0))); });
     ids.forEach(id => { if (!list.some(b => b.id === id)) list.push({ id, name: id === 'std' ? 'سيستم قياسي' : (smartTpls(type).find(t => (t.smart.brandId || 'std') === id) || { smart: {} }).smart.brand || id, color: '#64748b', catalogs: [] }); });
     return list.filter(b => ids.has(b.id));
   }
@@ -965,13 +979,14 @@
       '<div class="fgrid"><label class="field half"><span>العرض (سم) *</span><input id="u_W" inputmode="decimal" value="' + esc(v.W === undefined ? '' : v.W) + '" placeholder="مثال 120"></label><label class="field half"><span>الارتفاع (سم) *</span><input id="u_H" inputmode="decimal" value="' + esc(v.H === undefined ? '' : v.H) + '" placeholder="مثال 120"></label>' +
       '<label class="field half"><span>العدد</span><input id="u_qty" inputmode="numeric" value="' + esc(it.qty || 1) + '"></label><label class="field half"><span>المكان</span><input id="u_label" value="' + esc(it.label || '') + '" placeholder="الصالة / المطبخ"></label>' +
       nums.map(i => '<label class="field half"><span>' + esc(i.label) + '</span><input data-un="' + i.k + '" inputmode="decimal" value="' + esc(v[i.k]) + '"></label>').join('') + '</div>' +
-      opts.map(i => '<div class="optg"><span>' + esc(i.label) + '</span><div class="seg">' + (i.t === 'bool' ? [[0, 'لا'], [1, 'نعم']] : i.ch).map(c => '<button data-uo="' + i.k + '" data-v="' + c[0] + '" class="' + (Number(v[i.k]) === Number(c[0]) ? 'on' : '') + '">' + esc(c[1]) + '</button>').join('') + '</div></div>').join('') +
+      opts.map(i => i.t === 'choice' && i.ch.length > 6 ? '<label class="optg"><span>' + esc(i.label) + '</span><select class="osel" data-uos="' + i.k + '">' + i.ch.map(c => '<option value="' + c[0] + '"' + (Number(v[i.k]) === Number(c[0]) ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select></label>' : '<div class="optg"><span>' + esc(i.label) + '</span><div class="seg">' + (i.t === 'bool' ? [[0, 'لا'], [1, 'نعم']] : i.ch).map(c => '<button data-uo="' + i.k + '" data-v="' + c[0] + '" class="' + (Number(v[i.k]) === Number(c[0]) ? 'on' : '') + '">' + esc(c[1]) + '</button>').join('') + '</div></div>').join('') +
       (slotsHtml ? '<div class="fsep">الإكسسوارات</div><div class="fgrid">' + slotsHtml + '</div>' : '') + (tpl.smart && !tpl.smart.verified ? '<div class="warn sm">⚠️ تخصيم السيستم ده مبدئي — راجع المقاسات قبل القص</div>' : '') +
       '<div class="ferr" id="uerr"></div><div class="mbtns"><button class="btn pri" data-us>' + (idx !== undefined ? 'حفظ' : 'إضافة') + '</button><button class="btn ghost" data-uc>إلغاء</button></div>';
     modal(body, w => {
       const read = () => { v.W = w.querySelector('#u_W').value === '' ? undefined : toNum(w.querySelector('#u_W').value); v.H = w.querySelector('#u_H').value === '' ? undefined : toNum(w.querySelector('#u_H').value); w.querySelectorAll('[data-un]').forEach(x => { v[x.dataset.un] = toNum(x.value); }); };
       const upd = () => { read(); const pv = Object.assign({}, v, { W: v.W || 100, H: v.H || 100 }); const vars = E.buildVars(tpl, pv); const ex = E.expandItem(tpl, { vals: pv, qty: 1 }, db.materials); w.querySelector('#upv').innerHTML = drawUnit(tpl, vars, 300, 200, true) + (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : ''); };
       w.querySelectorAll('input').forEach(x => x.addEventListener('input', upd));
+      w.querySelectorAll('[data-uos]').forEach(sl => { sl.onchange = () => { v[sl.dataset.uos] = toNum(sl.value); upd(); }; });
       w.querySelectorAll('[data-uo]').forEach(b => { b.onclick = () => { v[b.dataset.uo] = toNum(b.dataset.v); w.querySelectorAll('[data-uo="' + b.dataset.uo + '"]').forEach(x => x.classList.toggle('on', x === b)); upd(); }; });
       w.querySelector('[data-uc]').onclick = closeModal;
       w.querySelector('[data-us]').onclick = () => {

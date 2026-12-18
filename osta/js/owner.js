@@ -50,7 +50,7 @@
   async function loadRemote() {
     try {
       log('تحميل الكتالوج من GitHub...');
-      const j = await gh('GET'); C = JSON.parse(b64d(j.content)); sha = j.sha; dirty = false;
+      const j = await gh('GET'); C = JSON.parse(j.content ? b64d(j.content) : await (await fetch(j.download_url + (j.download_url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })).text()); sha = j.sha; dirty = false;
       fix(); store.set(KEYS.draft, ''); log('تم التحميل — النسخة رقم ' + C.version); toast('اتحمّل الكتالوج'); view = 'home'; render();
     } catch (e) {
       if (e.status === 404) { log('الملف مش موجود على GitHub. ابدأ من الافتراضي واحفظ عشان يتعمل.'); toast('الملف مش موجود لسه'); if (!C) { C = D.defaultCatalog(); sha = null; mark(); render(); } }
@@ -64,7 +64,7 @@
       C.version = (Number(C.version) || 0) + 1; C.updated = new Date().toISOString().slice(0, 10);
       log('نشر النسخة ' + C.version + '...');
       if (!sha) { try { const cur = await gh('GET'); sha = cur.sha; if (cur.content) { try { const rv = JSON.parse(b64d(cur.content)).version || 0; if (rv >= C.version) C.version = rv + 1; } catch (x) {} } } catch (x) { if (x.status !== 404) throw x; } }
-      const body = { message: 'Osta catalog v' + C.version, content: b64e(JSON.stringify(C, null, 1)), branch: conn().branch }; if (sha) body.sha = sha;
+      const body = { message: 'Osta catalog v' + C.version, content: b64e(JSON.stringify(C)), branch: conn().branch }; if (sha) body.sha = sha;
       let j;
       try { j = await gh('PUT', body); }
       catch (x) { if (x.status !== 409 && x.status !== 422) throw x; const cur = await gh('GET'); sha = cur.sha; body.sha = sha; j = await gh('PUT', body); } sha = j.content && j.content.sha; dirty = false; store.set(KEYS.draft, '');

@@ -371,3 +371,5 @@ body.onb .nav{display:none}
 #toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
 .adwrap{margin:14px 0 6px;padding:6px;border:1px dashed var(--line);border-radius:12px;background:#fff;min-height:60px;text-align:center}.adwrap small{display:block;font-size:10px;color:var(--mut);margin-bottom:2px}
 @media print{.adwrap{display:none!important}}
+.sbar{margin:0 0 8px}.sbar input{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.osel{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin-top:4px}
