@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nibrix.osta",
+        "sha256_cert_fingerprints": ["0D:7A:D1:84:7D:D3:C2:4A:26:C0:BA:AE:28:12:C5:3D:98:0D:7B:77:C1:D5:24:8C:86:99:47:26:8E:67:54:A6"]
+      }
+    }]
