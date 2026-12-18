@@ -1,8 +1,9 @@
+/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta (الأسطى) - workshop app by Nibrix */
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.7.0';
+  const APP_VERSION = '2.8.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -33,12 +34,16 @@
   }
   // ---------- catalog (specialties, managed by owner on the website) ----------
   let CAT = null;
-  function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return CAT; }
+  // الأكواد (IDs) اللي جاية من الكتالوج بتتنضف من أي رموز غريبة — حماية إضافية ضد حقن أكواد
+  const SID = v => String(v == null ? '' : v).replace(/[^\w.\-:@]/g, '');
+  function cleanTpl(t) { t.id = SID(t.id); if (t.ind) t.ind = SID(t.ind); (t.inputs || []).forEach(i => { i.k = SID(i.k); }); (t.derived || []).forEach(d => { d.k = SID(d.k); }); (t.parts || []).concat(t.accs || []).forEach(p => { if (p.mat) p.mat = SID(p.mat); }); (t.slots || []).forEach(x => { x.k = SID(x.k); if (x.def) x.def = SID(x.def); if (Array.isArray(x.opts)) x.opts = x.opts.map(SID); }); if (t.smart && t.smart.brandId) t.smart.brandId = SID(t.smart.brandId); }
+  function cleanCat(c) { (c.specialties || []).forEach(x => { x.id = SID(x.id); (x.templates || []).forEach(cleanTpl); (x.materials || []).forEach(m => { m.id = SID(m.id); if (m.brand) m.brand = SID(m.brand); }); (x.brands || []).forEach(b => { b.id = SID(b.id); }); }); const g = c.config || {}; [g.skus, (g.crafts || {}).skus].forEach(k => { if (k) Object.keys(k).forEach(x => { k[x] = SID(k[x]); }); }); return c; }
+  function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return cleanCat(CAT); }
   function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0, hidden: Array.isArray(c.hidden) ? c.hidden : [], defaults: c.defaults || {}, proFree: Array.isArray(c.proFree) ? c.proFree : [], adRoutes: Array.isArray(c.adRoutes) && c.adRoutes.length ? c.adRoutes : ['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'], ann: c.ann || {}, pushPrices: !!c.pushPrices, crafts: c.crafts || {} }; }
   async function fetchCat() {
     try {
       const r = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
-      const c = await r.json(); if (!c || !Array.isArray(c.specialties)) throw 0;
+      const c = await r.json(); if (!c || !Array.isArray(c.specialties)) throw 0; cleanCat(c);
       CAT = c; try { localStorage.setItem(CAT_KEY, JSON.stringify(c)); } catch (e) {}
       return c;
     } catch (e) { return null; }
@@ -115,13 +120,31 @@
     }
     return l;
   }
+  // نتيجة التحقق من التوقيع (بيتعمل مرة عند الفتح، وبعد أي تفعيل)
+  let LV = null, CV = null;
+  async function verifyAll() {
+    const l = lic();
+    if (l.key && !l.mig28) { l.mig28 = 1; const o = E.checkKey(l.device, l.key); if (o.ok) l.legacy = 1; try { localStorage.setItem(LIC_KEY, JSON.stringify(l)); } catch (e) {} }
+    if (l.key) { let r = await E.verifyKey(l.device, l.key); if (!r.ok && l.legacy) { const o = E.checkKey(l.device, l.key); if (o.ok) r = Object.assign({ kind: 'L' }, o); } if (r.ok && r.kind !== 'L') r = { ok: false }; LV = { key: l.key, r }; } else LV = null;
+    let ck = ''; try { ck = localStorage.getItem('osta_ck') || ''; } catch (e) {}
+    if (ck) { const r = await E.verifyKey(l.device, ck); CV = { key: ck, n: r.ok && r.kind === 'C' ? r.n : 0 }; } else CV = null;
+  }
+  // تفعيل مفتاح (ترخيص أو صنايع) — من صفحة التفعيل أو من رابط التفعيل
+  async function activateKey(key) {
+    const l = lic(); const r = await E.verifyKey(l.device, key);
+    if (!r.ok) return r;
+    const clean = String(key).toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (r.kind === 'L') { if (r.expired) return { ok: false, msg: 'المفتاح ده منتهي' }; l.key = clean; l.mig28 = 1; delete l.legacy; localStorage.setItem(LIC_KEY, JSON.stringify(l)); }
+    else localStorage.setItem('osta_ck', clean);
+    await verifyAll(); return r;
+  }
   function licStatus() {
     const l = lic(); const now = Date.now();
     if (PLAY) return { ok: true, play: true, l };
     if (l.lastSeen && now < l.lastSeen - 2 * 86400000) return { ok: false, clock: true, l };
     if (now > (l.lastSeen || 0)) { l.lastSeen = now; localStorage.setItem(LIC_KEY, JSON.stringify(l)); }
     if (l.key) {
-      const r = E.checkKey(l.device, l.key);
+      const r = LV && LV.key === l.key ? LV.r : { ok: false };
       if (r.ok && !r.expired) return { ok: true, licensed: true, life: r.life, expDate: r.expDate, daysLeft: r.life ? Infinity : r.expDay - E.dayNum(now) + 1, l };
       if (r.ok && r.expired) return { ok: false, expiredKey: true, l };
     }
@@ -194,10 +217,10 @@
     const h = (location.hash || '#/home').slice(1); current = h;
     const parts = h.split('/').filter(Boolean); const name = parts[0] || 'home';
     document.body.classList.toggle('onb', name === 'welcome');
-    if (!onboarded() && name !== 'welcome') return go('/welcome');
+    if (!onboarded() && name !== 'welcome' && name !== 'activate') return go('/welcome');
     if (onboarded() && name === 'welcome') return go('/home');
     const st = licStatus();
-    const open = ['license', 'settings', 'welcome'].includes(name);
+    const open = ['license', 'settings', 'welcome', 'activate'].includes(name);
     if (!st.ok && !open) return go('/license');
     const SEC = { calc: 'calc', kitchen: 'kitchen', smart: 'smart', works: 'works', catalogs: 'catalogs', customers: 'customers', workers: 'workers', cash: 'cash', stock: 'stock', mat: 'stock', templates: 'templates' };
     if (SEC[name] && hid(SEC[name])) { toast('القسم ده مش متاح حالياً'); return go('/home'); }
@@ -374,7 +397,7 @@
   }
   const CRAFT_N = sku => { const k = craftCfg().skus; return sku === k.x1 ? 1 : sku === k.x2 ? 2 : sku === k.all ? 99 : 0; };
   const craftGate = () => craftCfg().paid && (!PLAY || cfg().billingOn);   // في جوجل بلاي بيتقفل بس لما الدفع يكون شغال
-  function webCraftExtra() { try { const r = E.checkCraftKey(lic().device, localStorage.getItem('osta_ck') || ''); return r.ok ? r.n : 0; } catch (e) { return 0; } }
+  function webCraftExtra() { try { const k = localStorage.getItem('osta_ck') || ''; return CV && CV.key === k ? CV.n : 0; } catch (e) { return 0; } }
   function craftLimit() { if (!craftGate()) return 999; const c = craftCfg(); return c.free + (PLAY ? (ENT.crafts || 0) + (isPro() ? c.proBonus : 0) : webCraftExtra()); }
   const craftOpen = id => crafts().indexOf(id) > -1 && crafts().indexOf(id) < craftLimit();
   const allSpecs = () => cat().specialties.filter(x => x.active !== false);
@@ -406,7 +429,7 @@
     const wp = c.web || {}; const wprice = k => toNum(wp[k]) > 0 ? fmt(toNum(wp[k])) + ' ' + esc(db.settings.currency || 'ج.م') : '';
     const offer = (k, n, title, sub, badge) => '<button class="pplan' + (badge ? ' best' : '') + '" data-cbuy="' + esc(PLAY ? c.skus[k] : k) + '">' + (badge ? '<i>' + badge + '</i>' : '') + '<b>' + title + '</b><span data-price="' + esc(c.skus[k]) + '">' + (PLAY ? 'السعر بيظهر من جوجل بلاي' : (wprice(k) || sub)) + '</span><em>' + sub + '</em></button>';
     const offers = !craftGate() || unl ? '' : '<h2 class="sec">🎁 عروض الصنايع</h2>' + (c.offer ? '<p class="hint">' + esc(c.offer) + '</p>' : '') + '<div class="pplans three">' + offer('x1', 1, 'صنعة زيادة', 'دفعة واحدة') + offer('x2', 2, 'صنعتين زيادة', 'عرض — أوفر', 'عرض') + offer('all', 99, 'كل الصنايع', 'كل اللي موجود واللي جاي', 'الأوفر') + '</div>' +
-      (PLAY ? '<button class="btn ghost" data-crest>🔄 استرجاع مشترياتي</button>' : '<div class="card"><div class="ch"><b>🔑 عندك مفتاح صنايع؟</b><small>كود جهازك: <b dir="ltr">' + esc(lic().device) + '</b></small></div><div class="row2"><input id="ckey" dir="ltr" placeholder="CXXX-XXXX-XXXX-XXXX-XXXX"><button class="btn pri" data-ckey>تفعيل</button></div></div>');
+      (PLAY ? '<button class="btn ghost" data-crest>🔄 استرجاع مشترياتي</button>' : '<div class="card"><div class="ch"><b>🔑 عندك مفتاح صنايع؟</b><small>كود جهازك: <b dir="ltr">' + esc(lic().device) + '</b></small></div><textarea id="ckey" dir="ltr" rows="3" class="keyin" placeholder="الصق المفتاح هنا زي ما وصلك" autocapitalize="characters" spellcheck="false"></textarea><button class="btn pri" data-ckey>🔓 تفعيل</button><p class="hint">أو اضغط على رابط التفعيل اللي وصلك على واتساب وهيتفعّل لوحده.</p></div>');
     const swapOK = cfg().allowSpecChange && avail.length; const left = changeLeft();
     page('🧰 صنايعي', '<div class="card"><div class="ch"><b>صنايعك المفتوحة</b><small>' + (unl ? 'تقدر تضيف أي عدد' : own.length + ' من ' + lim) + '</small></div><p class="hint">الشغل والعملاء والخزنة والعمال واحدين لكل الصنايع — اللي بيتغير بس القوالب والخامات بتاعة كل صنعة.</p></div>' +
       own.map(id => { const x = specOf(id) || { id, name: id }; const open = craftOpen(id); return card(x, id === db.spec.id ? '<span class="tagok">✅ شغال</span>' : open ? '<button class="btn sm pri" data-csw="' + esc(id) + '">استخدم</button>' : '<span class="plock">🔒</span>'); }).join('') +
@@ -416,7 +439,7 @@
     on('[data-csw]', 'click', (e, el) => switchCraft(el.dataset.csw));
     on('[data-cadd]', 'click', (e, el) => { const sp = specOf(el.dataset.cadd); if (crafts().length < craftLimit()) return confirmBox('تضيف صنعة ' + sp.name + '؟ قوالبها وخاماتها هتتضاف، وتقدر تتنقل بين صنايعك من الرئيسية.', () => addCraft(sp.id), 'أضف'); const o = app().querySelector('.pplans'); if (o) { o.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('اختار عرض علشان تفتح صنعة زيادة'); } });
     on('[data-cbuy]', 'click', (e, el) => { if (PLAY) return buy(el.dataset.cbuy); const k = el.dataset.cbuy; const names = { x1: 'صنعة زيادة', x2: 'صنعتين زيادة', all: 'كل الصنايع' }; const P = db.profile || {}; window.open('https://wa.me/' + cfg().whatsapp + '?text=' + encodeURIComponent('عايز أفتح ' + names[k] + ' في الأسطى' + (wprice(k) ? ' (' + wprice(k) + ')' : '') + '\nكود الجهاز: ' + lic().device + '\nالاسم: ' + (P.name || '') + '\nصنايعي دلوقتي: ' + crafts().map(id => (specOf(id) || {}).name || id).join('، ')), '_blank'); });
-    on('[data-ckey]', 'click', () => { const k = ($('#ckey') || {}).value || ''; const r = E.checkCraftKey(lic().device, k); if (!r.ok) return toast(r.msg); try { localStorage.setItem('osta_ck', k.toUpperCase().replace(/[^0-9A-Z]/g, '')); } catch (x) {} toast(r.n >= 99 ? '✅ اتفتحت كل الصنايع' : '✅ اتفتح لك ' + r.n + ' صنعة زيادة'); routes.crafts(); });
+    on('[data-ckey]', 'click', async () => { const k = ($('#ckey') || {}).value || ''; const r = await activateKey(k); if (!r.ok) return toast(r.msg); if (r.kind === 'L') { toast('✅ ده مفتاح ترخيص — البرنامج اتفعّل'); return routes.crafts(); } enforceCrafts(); toast(r.n >= 99 ? '✅ اتفتحت كل الصنايع' : '✅ اتفتح لك ' + r.n + ' صنعة زيادة'); routes.crafts(); });
     on('[data-crest]', 'click', async () => { await refreshEnt(true); toast(ENT.crafts ? '✅ رجعت ' + (ENT.crafts >= 99 ? 'كل الصنايع' : ENT.crafts + ' صنعة') : 'مفيش مشتريات صنايع على الحساب ده'); routes.crafts(); });
     on('[data-cswap]', 'click', () => {
       modal('<h3>🔁 تغيير ' + esc(db.spec.name) + '</h3><p class="hint">قوالب وخامات ' + esc(db.spec.name) + ' الأصلية هتتشال (اللي مستخدم في شغل قديم بيفضل). شغلك وعملاءك وحساباتك زي ما هما.</p><div class="sgrid">' + avail.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
@@ -426,6 +449,60 @@
     });
     if (PLAY && craftGate() && !unl) billing().then(async sv => { if (!sv) return; try { const det = await sv.getDetails([c.skus.x1, c.skus.x2, c.skus.all]); det.forEach(d => { const el = app().querySelector('[data-price="' + d.itemId + '"]'); if (!el || !d.price) return; try { el.textContent = new Intl.NumberFormat('ar-EG', { style: 'currency', currency: d.price.currency, maximumFractionDigits: 0 }).format(d.price.value); } catch (x) { el.textContent = d.price.value + ' ' + d.price.currency; } }); } catch (x) {} });
   };
+  // ---------- الخصوصية: قفل البرنامج برقم سري + نسخ احتياطية متشفّرة ----------
+  const b64e = u => { let s = ''; u = new Uint8Array(u); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => { const u = new Uint8Array(n); crypto.getRandomValues(u); return u; };
+  const hasCrypto = () => typeof crypto !== 'undefined' && !!crypto.subtle;
+  async function pbkdf2(pass, salt, it, usage) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pass)), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+    if (usage === 'bits') return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: it, hash: 'SHA-256' }, base, 256));
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, [usage]);
+  }
+  async function encText(text, pass) { const salt = rnd(16), iv = rnd(12), it = 250000; const key = await pbkdf2(pass, salt, it, 'encrypt'); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)); return { app: 'osta', enc: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', it, salt: b64e(salt), iv: b64e(iv), data: b64e(ct) }; }
+  async function decText(o, pass) { const key = await pbkdf2(pass, b64d(o.salt), Number(o.it) || 250000, 'decrypt'); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(o.iv) }, key, b64d(o.data)); return new TextDecoder().decode(pt); }
+  // قفل الرقم السري
+  const PIN_KEY = 'osta_pin';
+  const pinInfo = () => { try { return JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); } catch (e) { return null; } };
+  async function pinHash(pin, salt, it) { return b64e(await pbkdf2(pin, salt, it, 'bits')); }
+  async function setPin(pin) { const salt = rnd(16), it = 150000; localStorage.setItem(PIN_KEY, JSON.stringify({ s: b64e(salt), h: await pinHash(pin, salt, it), it, lock: 5 })); }
+  async function pinOK(pin) { const p = pinInfo(); if (!p) return true; const h = await pinHash(pin, b64d(p.s), p.it); let d = 0; for (let i = 0; i < Math.max(h.length, p.h.length); i++) d |= (h.charCodeAt(i) || 0) ^ (p.h.charCodeAt(i) || 0); return d === 0 && h.length === p.h.length; }
+  let unlocked = false, hiddenAt = 0;
+  function lockScreen(after) {
+    const p = pinInfo(); if (!p || !hasCrypto()) { unlocked = true; return after && after(); }
+    unlocked = false; let old = $('#lockv'); if (old) old.remove();
+    const v = document.createElement('div'); v.id = 'lockv';
+    v.innerHTML = '<div class="lockin">' + logoSvg(64) + '<h2>🔒 الأسطى مقفول</h2><p>اكتب الرقم السري</p><input id="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" dir="ltr"><div class="ferr" id="pinerr"></div><button class="btn pri big" id="pingo">فتح</button><button class="btn ghost sm" id="pinforgot">نسيت الرقم؟</button></div>';
+    document.body.appendChild(v); document.body.classList.add('noscroll');
+    const inp = v.querySelector('#pinin'), err = v.querySelector('#pinerr'); setTimeout(() => inp.focus(), 80);
+    const tries = () => { try { return JSON.parse(localStorage.getItem('osta_pin_t') || '{"n":0,"u":0}'); } catch (e) { return { n: 0, u: 0 }; } };
+    const go1 = async () => {
+      const t = tries(); if (Date.now() < t.u) { err.textContent = 'استنى ' + Math.ceil((t.u - Date.now()) / 1000) + ' ثانية وجرّب تاني'; return; }
+      if (await pinOK(inp.value)) { localStorage.removeItem('osta_pin_t'); unlocked = true; v.remove(); document.body.classList.remove('noscroll'); if (after) after(); return; }
+      t.n++; if (t.n >= 5) t.u = Date.now() + Math.min(3600, 30 * Math.pow(2, t.n - 5)) * 1000; localStorage.setItem('osta_pin_t', JSON.stringify(t));
+      inp.value = ''; err.textContent = t.n >= 5 ? 'رقم غلط كذا مرة — البرنامج اتقفل ' + Math.ceil((t.u - Date.now()) / 1000) + ' ثانية' : 'الرقم غلط (' + t.n + ')';
+    };
+    v.querySelector('#pingo').onclick = go1; inp.addEventListener('keydown', e => { if (e.key === 'Enter') go1(); });
+    v.querySelector('#pinforgot').onclick = () => { err.innerHTML = 'الرقم السري مش بيتبعت لأي حد ومحدش يقدر يرجّعه، ولا حتى Nibrix. الحل الوحيد: <b>مسح بيانات البرنامج</b> من إعدادات الموبايل، وبعدها ترجّع آخر نسخة احتياطية عندك.'; };
+  }
+  function pinSettings() {
+    const p = pinInfo();
+    modal('<h3>🔒 قفل البرنامج برقم سري</h3><p class="hint">أي حد يمسك الموبايل مش هيقدر يشوف شغلك وعملاءك وخزنتك من غير الرقم. البرنامج بيتقفل لوحده لو سبته أكتر من ' + 5 + ' دقايق.</p>' +
+      (p ? '<label class="field"><span>الرقم الحالي</span><input id="pcur" type="password" inputmode="numeric" maxlength="8" dir="ltr"></label>' : '') +
+      '<label class="field"><span>' + (p ? 'الرقم الجديد (سيبه فاضي علشان تشيل القفل)' : 'الرقم السري (4 لـ 8 أرقام)') + '</span><input id="pnew" type="password" inputmode="numeric" maxlength="8" dir="ltr"></label><label class="field"><span>اكتبه تاني</span><input id="pnew2" type="password" inputmode="numeric" maxlength="8" dir="ltr"></label>' +
+      '<p class="hint">⚠️ لو نسيت الرقم مفيش طريقة ترجّعه — خلي عندك نسخة احتياطية دايماً.</p><div class="ferr" id="perr"></div><div class="mbtns"><button class="btn pri" data-ps>حفظ</button><button class="btn ghost" data-c>إلغاء</button></div>', w => {
+      w.querySelector('[data-c]').onclick = closeModal;
+      w.querySelector('[data-ps]').onclick = async () => {
+        const e = w.querySelector('#perr'), a = w.querySelector('#pnew').value.trim(), b = w.querySelector('#pnew2').value.trim();
+        if (p && !(await pinOK(w.querySelector('#pcur').value.trim()))) return (e.textContent = 'الرقم الحالي غلط');
+        if (p && !a && !b) { localStorage.removeItem(PIN_KEY); closeModal(); toast('🔓 اتشال القفل'); return render(); }
+        if (!/^\d{4,8}$/.test(a)) return (e.textContent = 'الرقم لازم يكون من 4 لـ 8 أرقام');
+        if (a !== b) return (e.textContent = 'الرقمين مش زي بعض');
+        await setPin(a); unlocked = true; closeModal(); toast('🔒 اتفعّل القفل'); render();
+      };
+    });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hiddenAt = Date.now(); else if (pinInfo() && hiddenAt && Date.now() - hiddenAt > 5 * 60000) lockScreen(); });
   function on(sel, ev, fn) { app().querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(e, el))); }
   function logoSvg(s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d3557"/><path d="M14 14h10v26h26v10H14z" fill="#f4a134"/><g stroke="#1d3557" stroke-width="2.5"><path d="M14 22h5M14 30h7M14 38h5M32 50v-5M40 50v-7M48 50v-5"/></g><circle cx="44" cy="22" r="7" fill="none" stroke="#e9eef5" stroke-width="3.5"/></svg>'; }
 
@@ -853,7 +930,7 @@
       let ms = all.filter(m => (!stockBr || (stockBr === '_' ? !m.brand : m.brand === stockBr)) && (!q || (m.name + ' ' + (m.code || '')).toLowerCase().includes(q)));
       ms.sort((a, b) => (toNum(b.stock) > 0) - (toNum(a.stock) > 0) || (a.brand ? 1 : 0) - (b.brand ? 1 : 0));
       const more = ms.length > 80; const shown = ms.slice(0, 80);
-      if (all.length > 20) h += '<div class="sbar noprint"><input id="stq" type="search" placeholder="🔎 دوّر بالاسم أو الكود (مثلاً 4110 أو جامبو)" value="' + esc(stockQ) + '"></div>' + (brs.length > 1 ? '<div class="chips">' + [''].concat(brs.filter(Boolean)).map(b => '<button class="chip' + (stockBr === b ? ' on' : '') + '" data-sb="' + b + '">' + (b ? esc(BRN[b] || b) + ' (' + all.filter(m => (m.brand || '') === b).length + ')' : 'الكل') + '</button>').join('') + (brs.includes('') ? '<button class="chip' + (stockBr === '_' ? ' on' : '') + '" data-sb="_">' + BRN[''] + '</button>' : '') + '</div>' : '');
+      if (all.length > 20) h += '<div class="sbar noprint"><input id="stq" type="search" placeholder="🔎 دوّر بالاسم أو الكود (مثلاً 4110 أو جامبو)" value="' + esc(stockQ) + '"></div>' + (brs.length > 1 ? '<div class="chips">' + [''].concat(brs.filter(Boolean)).map(b => '<button class="chip' + (stockBr === b ? ' on' : '') + '" data-sb="' + esc(b) + '">' + (b ? esc(BRN[b] || b) + ' (' + all.filter(m => (m.brand || '') === b).length + ')' : 'الكل') + '</button>').join('') + (brs.includes('') ? '<button class="chip' + (stockBr === '_' ? ' on' : '') + '" data-sb="_">' + BRN[''] + '</button>' : '') + '</div>' : '');
       h += shown.length ? '<div class="list">' + shown.map(m => '<a class="card mrow" href="#/mat/' + m.id + '"><div><b>' + esc(m.name) + '</b><small>' + (m.kind === 'bar' ? m.length + ' سم' : m.kind === 'sheet' ? sz(m.w, m.h) + ' سم' : esc(m.unit || '')) + ' • ' + (toNum(m.price) ? fmt(m.price) + ' ' + priceUnit(m) : '<span class="neg">بدون سعر</span>') + '</small></div><span class="stk' + (toNum(m.stock) <= 0 ? ' low' : '') + '">' + fmt(m.stock) + '<small>' + stockUnit(m) + '</small></span></a>').join('') + '</div>' + (more ? '<p class="hint">ظاهر أول 80 من ' + ms.length + ' — اكتب في البحث أو اختار الشركة عشان توصل للباقي</p>' : '') : '<div class="empty">' + (q || stockBr ? 'مفيش نتايج للبحث ده' : 'مفيش خامات هنا') + '</div>';
       h += '<button class="btn pri big" data-madd>➕ خامة جديدة</button>';
     }
@@ -865,8 +942,8 @@
     on('[data-rdel]', 'click', (e, el) => confirmBox('حذف الباقي ده؟', () => { db.remnants = db.remnants.filter(r => r.id !== el.dataset.rdel); save(); routes.stock(); }));
     on('[data-radd]', 'click', () => form('إضافة باقي', [{ k: 'mat', label: 'الخامة', type: 'select', options: matOptions(['bar']) }, { k: 'len', label: 'الطول (سم)', type: 'num', req: true }, { k: 'qty', label: 'العدد', type: 'num', value: 1 }], v => { for (let i = 0; i < Math.max(1, v.qty || 1); i++) db.remnants.push({ id: uid(), mat: v.mat, len: v.len }); save(); closeModal(); routes.stock(); return false; }));
   };
-  const priceUnit = m => m.kind === 'bar' ? (m.priceMode === 'm' ? 'للمتر' : 'للعود') : m.kind === 'sheet' ? (m.priceMode === 'm2' ? 'للمتر²' : 'للوح') : 'لل' + (m.unit || 'وحدة');
-  const stockUnit = m => m.kind === 'bar' ? 'عود' : m.kind === 'sheet' ? 'لوح' : (m.unit || '');
+  const priceUnit = m => m.kind === 'bar' ? (m.priceMode === 'm' ? 'للمتر' : 'للعود') : m.kind === 'sheet' ? (m.priceMode === 'm2' ? 'للمتر²' : 'للوح') : 'لل' + esc(m.unit || 'وحدة');
+  const stockUnit = m => m.kind === 'bar' ? 'عود' : m.kind === 'sheet' ? 'لوح' : esc(m.unit || '');
   function matForm(m) {
     const isNew = !m.id; const k = m.kind;
     const f = [{ k: 'name', label: 'اسم الخامة', value: m.name, req: true }];
@@ -1283,7 +1360,7 @@
     const spec = specOf((db.spec || {}).id) || {}; const list = (spec.catalogs || []).slice();
     (spec.brands || []).forEach(b => (b.catalogs || []).forEach(k => { if (!list.some(x => x.url === k.url)) list.push({ brand: b.name, name: k.name, url: k.url }); }));
     smartTpls().forEach(t => { if (t.smart.catalogUrl && !list.some(x => x.url === t.smart.catalogUrl)) list.push({ name: t.name, brand: t.smart.brand, url: t.smart.catalogUrl }); });
-    page('الكتالوجات', list.length ? '<div class="sgrid2">' + list.map(x => '<a class="smcard" target="_blank" rel="noopener" href="' + esc(x.url) + '"><div class="smi big">' + (/\.pdf($|\?)/i.test(x.url) ? '📕' : '🖼️') + '</div><b>' + esc(x.brand || x.name) + '</b><small>' + esc(x.brand ? x.name : '') + '</small><span class="btn sm ghost">📄 مشاهدة الكتالوج</span></a>').join('') + '</div>' : '<div class="empty">لسه مفيش كتالوجات منشورة لتخصصك</div>', { back: true });
+    page('الكتالوجات', '<p class="hint">ℹ️ الكتالوجات وأسماء الشركات ملك أصحابها، ومعروضة علشان تعرف قطاعك بس — Nibrix مش تابعة لأي شركة منهم.</p>' + (list.length ? '<div class="sgrid2">' + list.map(x => '<a class="smcard" target="_blank" rel="noopener" href="' + esc(x.url) + '"><div class="smi big">' + (/\.pdf($|\?)/i.test(x.url) ? '📕' : '🖼️') + '</div><b>' + esc(x.brand || x.name) + '</b><small>' + esc(x.brand ? x.name : '') + '</small><span class="btn sm ghost">📄 مشاهدة الكتالوج</span></a>').join('') + '</div>' : '<div class="empty">لسه مفيش كتالوجات منشورة لتخصصك</div>'), { back: true });
   };
 
   // ---- works gallery (IndexedDB) ----
@@ -2080,7 +2157,7 @@
       const specs = cat().specialties.filter(x => x.active !== false);
       h = '<div class="wstep"><div class="dots"><i class="on"></i><i class="on"></i></div><h2>اختار تخصصك</h2><p class="hint">البرنامج هيتجهّز بالقوالب والخامات بتاعة تخصصك.</p>' +
         (specs.length ? '<div class="sgrid">' + specs.map(x => '<button class="scard' + (onb.spec === x.id ? ' on' : '') + '" data-spec="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b>' + (x.desc ? '<small>' + esc(x.desc) + '</small>' : '<small>' + (x.templates || []).length + ' قالب جاهز</small>') + '</button>').join('') + '</div>' : '<div class="empty">مفيش تخصصات متاحة دلوقتي</div>') +
-        '<div class="ferr" id="oerr"></div><div class="row2"><button class="btn pri big" data-done>ابدأ الشغل</button><button class="btn ghost" data-prev>رجوع</button></div></div>';
+        '<div class="ferr" id="oerr"></div><p class="hint pc">بالضغط على «ابدأ الشغل» انت موافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p><div class="row2"><button class="btn pri big" data-done>ابدأ الشغل</button><button class="btn ghost" data-prev>رجوع</button></div></div>';
     }
     app().innerHTML = '<main class="page onbp">' + h + '</main>';
     const grab = () => ['name', 'shop', 'phone', 'city'].forEach(k => { const el = $('#o_' + k); if (el) onb[k] = el.value.trim(); });
@@ -2126,10 +2203,11 @@
       '<div class="card"><div class="ch"><b>🧰 صنايعي</b></div><p class="spec1">' + crafts().map(id => { const x = specOf(id) || { name: id }; return esc(x.icon || '') + ' <b>' + esc(x.name) + '</b>' + (id === db.spec.id ? ' ✅' : ''); }).join(' • ') + '</p><a class="btn ghost" href="#/crafts">🧰 إضافة أو تغيير صنعة</a></div>' +
       '<div class="card"><div class="ch"><b>أدوات</b></div><button class="btn ghost" data-restore>🧩 رجّع قوالب وخامات التخصص الأصلية</button><button class="btn danger ghost" data-reset>⚠️ مسح كل البيانات</button></div>' +
       (PLAY ? '<div class="card"><div class="ch"><b>الأسطى برو</b></div><p>' + (isPro() ? '⭐ مشترك في الأسطى برو' : ENT.noads ? '🚫 الإعلانات متشالة' : '📱 النسخة المجانية — كل الشغل الأساسي مجاني') + '</p>' + (proGate() ? '<a class="btn ghost" href="#/pro">⭐ ' + (isPro() ? 'تفاصيل الاشتراك' : 'اعرف الأسطى برو') + '</a>' : '') + '</div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
-      '<div class="card"><div class="ch"><b>الخصوصية</b></div><p class="hint">بياناتك كلها محفوظة على موبايلك بس، ومش بنرفعها لأي سيرفر.</p><a class="btn ghost" href="privacy.html" target="_blank">🔒 سياسة الخصوصية</a></div>' +
+      '<div class="card"><div class="ch"><b>🛡️ الخصوصية والأمان</b></div><p class="hint">شغلك وعملاءك وحساباتك محفوظين على موبايلك بس — مش بنرفعهم لأي سيرفر، ومحدش يقدر يشوفهم، ولا حتى Nibrix.</p>' + (hasCrypto() ? '<button class="btn ghost" data-pin>' + (pinInfo() ? '🔒 القفل شغال — تغيير أو شيل الرقم السري' : '🔒 اقفل البرنامج برقم سري') + '</button>' : '') + '<div class="row2"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">🔒 سياسة الخصوصية</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">📜 شروط الاستخدام</a></div></div>' +
       '<p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix | nibrix.github.io</p>', { back: st.ok ? '/home' : '/license' });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
     on('[data-exp]', 'click', exportBackup);
+    on('[data-pin]', 'click', pinSettings);
     on('[data-xls]', 'click', exportExcel);
     on('[data-logo]', 'click', () => $('#logof').click());
     const lf = $('#logof'); if (lf) lf.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { S.shopLogo = await logoImg(f); save(); toast('اتحفظ اللوجو'); routes.settings(); } catch (x) { toast('مقدرتش أقرا الصورة'); } };
@@ -2155,11 +2233,19 @@
     });
     on('[data-reset]', 'click', () => confirmBox('هيتمسح كل الشغل والعملاء والمخزن والخزنة من الموبايل ده. اعمل نسخة احتياطية الأول! متأكد؟', () => confirmBox('آخر تأكيد: مسح نهائي؟', () => { db = D.freshDB(null, null); save(); go('/welcome'); }, 'امسح'), 'امسح'));
   };
-  async function exportBackup() {
+  function exportBackup() {
+    if (!hasCrypto()) return exportBackup2('');
+    modal('<h3>⬇️ حفظ نسخة احتياطية</h3><p class="hint">النسخة فيها كل شغلك وأسماء وأرقام عملاءك. لو هتبعتها على واتساب أو درايف، احميها بكلمة سر علشان محدش يفتحها غيرك.</p><label class="field"><span>كلمة سر للنسخة (اختياري)</span><input id="bpw" type="password" autocomplete="new-password"></label><label class="field"><span>اكتبها تاني</span><input id="bpw2" type="password" autocomplete="new-password"></label><p class="hint">⚠️ لو نسيت كلمة السر، النسخة دي مش هتتفتح أبداً.</p><div class="ferr" id="berr"></div><div class="mbtns"><button class="btn pri" data-bs>حفظ</button><button class="btn ghost" data-c>إلغاء</button></div>', w => {
+      w.querySelector('[data-c]').onclick = closeModal;
+      w.querySelector('[data-bs]').onclick = () => { const a = w.querySelector('#bpw').value, b = w.querySelector('#bpw2').value; if (a !== b) return (w.querySelector('#berr').textContent = 'كلمتين السر مش زي بعض'); if (a && a.length < 4) return (w.querySelector('#berr').textContent = 'كلمة السر قصيرة — 4 حروف على الأقل'); closeModal(); exportBackup2(a); };
+    });
+  }
+  async function exportBackup2(pass) {
     db.settings.lastBackup = today(); save();
     let media = {}; try { if ((db.works || []).length) { media = await IDB.all(); Object.keys(media).forEach(k => { if (k.indexOf('snap:') === 0) delete media[k]; }); } } catch (e) {}
-    const data = JSON.stringify({ app: 'osta', version: APP_VERSION, date: new Date().toISOString(), db, media }, null, 0);
-    const name = 'osta-backup-' + today() + '.json';
+    let data = JSON.stringify({ app: 'osta', version: APP_VERSION, date: new Date().toISOString(), db, media }, null, 0);
+    if (pass) { try { data = JSON.stringify(Object.assign(await encText(data, pass), { version: APP_VERSION, date: new Date().toISOString() })); } catch (e) { return toast('مقدرتش أشفّر النسخة'); } }
+    const name = 'osta-backup-' + today() + (pass ? '-locked' : '') + '.json';
     const blob = new Blob([data], { type: 'application/json' });
     const file = typeof File !== 'undefined' ? new File([blob], name, { type: 'application/json' }) : null;
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'نسخة الأسطى' }).catch(() => dl()); } else dl();
@@ -2168,10 +2254,23 @@
   function importBackup(f) {
     if (!f) return; const r = new FileReader();
     r.onload = () => {
-      try { const o = JSON.parse(r.result); if (o.app !== 'osta' || !o.db || !o.db.materials) throw 0; confirmBox('استرجاع النسخة بتاريخ ' + String(o.date || '').slice(0, 10) + '؟ البيانات الحالية هتتبدل بيها.', async () => { db = o.db; save(); load(); if (o.media) { for (const k of Object.keys(o.media)) { try { await IDB.put(k, o.media[k]); } catch (e) {} } } toast('اترجعت النسخة'); go('/home'); }, 'استرجاع'); }
-      catch (e) { toast('الملف ده مش نسخة من الأسطى'); }
+      let o; try { o = JSON.parse(r.result); } catch (e) { return toast('الملف ده مش نسخة من الأسطى'); }
+      if (o && o.app === 'osta' && o.enc) {
+        if (!hasCrypto()) return toast('افتح البرنامج من الرابط الأصلي علشان تفتح نسخة متشفّرة');
+        return modal('<h3>🔐 نسخة محمية</h3><p class="hint">النسخة دي محمية بكلمة سر.</p><label class="field"><span>كلمة السر</span><input id="ipw" type="password"></label><div class="ferr" id="ierr"></div><div class="mbtns"><button class="btn pri" data-is>فتح</button><button class="btn ghost" data-c>إلغاء</button></div>', w => {
+          w.querySelector('[data-c]').onclick = closeModal;
+          w.querySelector('[data-is]').onclick = async () => { try { const t = await decText(o, w.querySelector('#ipw').value); closeModal(); importObj(JSON.parse(t)); } catch (e) { w.querySelector('#ierr').textContent = 'كلمة السر غلط'; } };
+        });
+      }
+      importObj(o);
     };
     r.readAsText(f);
+  }
+  function importObj(o) {
+    {
+      try { if (!o || o.app !== 'osta' || !o.db || !o.db.materials) throw 0; const T = {}, M = {}; Object.values(o.db.templates || {}).forEach(t => { cleanTpl(t); T[t.id] = t; }); Object.values(o.db.materials || {}).forEach(m => { m.id = SID(m.id); M[m.id] = m; }); o.db.templates = T; o.db.materials = M; confirmBox('استرجاع النسخة بتاريخ ' + String(o.date || '').slice(0, 10) + '؟ البيانات الحالية هتتبدل بيها.', async () => { db = o.db; save(); load(); if (o.media) { for (const k of Object.keys(o.media)) { try { await IDB.put(k, o.media[k]); } catch (e) {} } } toast('اترجعت النسخة'); go('/home'); }, 'استرجاع'); }
+      catch (e) { toast('الملف ده مش نسخة من الأسطى'); }
+    }
   }
   routes.license = function () {
     if (PLAY) return go('/home');
@@ -2179,17 +2278,24 @@
     let msg = st.clock ? '⚠️ تاريخ الموبايل راجع لورا. ظبط التاريخ والوقت وافتح تاني.' : st.licensed ? (st.life ? '✅ البرنامج مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG') + ' (باقي ' + st.daysLeft + ' يوم)') : st.expiredKey ? '⛔ الترخيص انتهى. ابعت الكود للتجديد.' : st.trial && st.ok ? '⏳ فترة التجربة المجانية: باقي ' + st.daysLeft + ' يوم' : '⛔ فترة التجربة خلصت. فعّل البرنامج عشان تكمل — بياناتك محفوظة ومش هتضيع.';
     page('تفعيل الأسطى', '<div class="card lic"><div class="licm">' + msg + '</div><div class="dev"><span>كود الجهاز</span><b id="devc">' + esc(l.device) + '</b><button class="btn sm ghost" data-copy>📋 نسخ</button></div>' +
       '<p class="hint">ابعت كود الجهاز لـ Nibrix على واتساب، وهيوصلك مفتاح التفعيل.</p><a class="btn wa" target="_blank" rel="noopener" data-wa href="#">💬 اطلب التفعيل على واتساب</a>' +
-      '<label class="field"><span>مفتاح التفعيل</span><input id="lkey" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" dir="ltr" value=""></label><div class="ferr" id="lerr"></div><button class="btn pri big" data-act>🔓 تفعيل</button></div>' +
+      '<label class="field"><span>مفتاح التفعيل</span><textarea id="lkey" class="keyin" rows="3" placeholder="الصق المفتاح هنا زي ما وصلك — أو اضغط رابط التفعيل اللي على واتساب" autocapitalize="characters" spellcheck="false" dir="ltr"></textarea></label><div class="ferr" id="lerr"></div><button class="btn pri big" data-act>🔓 تفعيل</button></div>' +
       (!st.ok ? '<div class="card"><div class="ch"><b>بياناتك في أمان</b></div><p class="hint">تقدر تحفظ نسخة احتياطية من شغلك حتى لو البرنامج مش مفعّل.</p><a class="btn ghost" href="#/settings">⬇️ الإعدادات والنسخ الاحتياطي</a></div>' : ''), st.ok ? { back: '/home' } : {});
     const P = db.profile || {};
     $('[data-wa]').href = 'https://wa.me/' + cfg().whatsapp + '?text=' + encodeURIComponent('عايز أفعّل برنامج الأسطى\nكود الجهاز: ' + l.device + '\nالاسم: ' + (P.name || '') + '\nالورشة: ' + (P.shop || '') + '\nالموبايل: ' + (P.phone || '') + '\nالمحافظة: ' + (P.city || '') + '\nالتخصص: ' + ((db.spec || {}).name || ''));
     on('[data-copy]', 'click', () => { (navigator.clipboard ? navigator.clipboard.writeText(l.device) : Promise.reject()).then(() => toast('اتنسخ'), () => toast(l.device)); });
-    on('[data-act]', 'click', () => {
-      const k = $('#lkey').value; const r = E.checkKey(l.device, k);
+    on('[data-act]', 'click', async () => {
+      const r = await activateKey($('#lkey').value);
       if (!r.ok) { $('#lerr').textContent = r.msg; return; }
-      if (r.expired) { $('#lerr').textContent = 'المفتاح ده منتهي'; return; }
-      l.key = k.toUpperCase().trim(); localStorage.setItem(LIC_KEY, JSON.stringify(l)); toast('تم التفعيل ✅'); go('/home');
+      toast(r.kind === 'C' ? '✅ اتفتحت الصنايع الزيادة' : 'تم التفعيل ✅'); go('/home');
     });
+  };
+  // رابط التفعيل: nibrix.github.io/osta/#/activate/KEY
+  routes.activate = async function (key) {
+    if (PLAY) return go('/home');
+    page('تفعيل الأسطى', '<div class="card lic"><div class="licm">⏳ بنتأكد من المفتاح…</div></div>', { back: '/home' });
+    const r = await activateKey(decodeURIComponent(key || ''));
+    if (!r.ok) { page('تفعيل الأسطى', '<div class="card lic"><div class="licm">⛔ ' + esc(r.msg) + '</div><p class="hint">اتأكد إن الرابط ده متبعت للموبايل ده بالظبط (كود الجهاز: <b dir="ltr">' + esc(lic().device) + '</b>).</p><a class="btn pri" href="#/license">🔑 صفحة التفعيل</a></div>', { back: '/home' }); return; }
+    enforceCrafts(); toast(r.kind === 'C' ? (r.n >= 99 ? '✅ اتفتحت كل الصنايع' : '✅ اتفتح لك ' + r.n + ' صنعة زيادة') : (r.life ? '✅ اتفعّل مدى الحياة' : '✅ تم التفعيل')); go(r.kind === 'C' ? '/crafts' : '/home');
   };
 
   // ---------- boot ----------
@@ -2199,7 +2305,7 @@
     window.addEventListener('hashchange', render);
     firstRun(); try { enforceCrafts(); } catch (e) {}
     document.addEventListener('click', e => { const ax = e.target.closest && e.target.closest('[data-annx]'); if (ax) { try { localStorage.setItem('osta_ann', ax.dataset.annx); } catch (x) {} const c = ax.closest('.ann'); if (c) c.remove(); return; } const hx = e.target.closest && e.target.closest('[data-phx]'); if (hx) { try { localStorage.setItem('osta_phx', String(Date.now())); } catch (x) {} const c = hx.closest('.phint'); if (c) c.remove(); return; } const el = e.target.closest && e.target.closest('[data-pro]'); if (el) { e.preventDefault(); goPro(el.dataset.pro); } });
-    render();
+    render(); if (pinInfo()) lockScreen();
     setTimeout(() => { refreshEnt(); autoSnap(); }, 1500);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshEnt(); });
     if (syncBuiltins()) render();
@@ -2224,5 +2330,5 @@
     const b = document.createElement('button'); b.className = 'upd'; b.textContent = '🔄 في تحديث جديد — اضغط للتحديث';
     b.onclick = () => { w.postMessage('skip'); b.remove(); }; document.body.appendChild(b);
   }
-  boot();
+  verifyAll().catch(() => {}).then(boot);
 })();

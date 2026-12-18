@@ -407,3 +407,11 @@ body.onb .nav{display:none}
 .pplans.three{grid-template-columns:repeat(3,1fr)}
 .pplans.three .pplan b{font-size:15px}.pplans.three .pplan span{font-size:13px}
 @media(max-width:380px){.pplans.three{grid-template-columns:1fr}}
+.keyin{width:100%;font:600 14px/1.5 ui-monospace,monospace;letter-spacing:.5px;padding:10px;border:1.5px solid var(--line);border-radius:12px;word-break:break-all;resize:vertical;margin-bottom:8px}
+/* قفل البرنامج */
+#lockv{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#1d3557,#24456e);display:flex;align-items:center;justify-content:center;padding:24px;color:#fff}
+#lockv .lockin{width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+#lockv h2{margin:6px 0 0;font-size:22px}#lockv p{margin:0;opacity:.85}
+#lockv input{width:100%;font-size:28px;text-align:center;letter-spacing:10px;padding:12px;border-radius:14px;border:0}
+#lockv .ferr{color:#ffd6a0;min-height:20px;font-size:14px;line-height:1.6}
+#lockv .btn{width:100%}#lockv .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}

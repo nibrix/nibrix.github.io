@@ -1,0 +1,14 @@
+Osta (الأسطى) — Copyright (c) 2026 Nibrix (nibrix.github.io). All rights reserved.
+
+This software, its source code, design, logo, smart templates and deduction
+formulas are proprietary to Nibrix. The source is published on GitHub Pages only
+so the web app can run; publication does NOT grant any licence.
+
+You may NOT copy, modify, redistribute, sell, sublicense, reverse-engineer or
+create derivative works of this software, or bypass its licensing/payment
+system, without written permission from Nibrix.
+
+Third-party names and profile codes (e.g. PS, Sherif Ali Hassan) are trademarks
+of their respective owners, used for identification only.
+
+See terms.html for the full Terms of Use.

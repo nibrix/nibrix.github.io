@@ -1,3 +1,4 @@
+/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta owner panel (Nibrix): manage catalog.json (specialties, materials, templates, config) on GitHub */
 (function () {
   'use strict';
@@ -11,7 +12,8 @@
   const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   let C = null, sha = null, dirty = false, view = 'home', curSpec = null, curTpl = null, logTxt = '', specTab = 'info', tplTab = 'basic', ghUser = store.get('osta_owner_user');
-  const conn = () => ({ tok: store.get(KEYS.tok), repo: store.get(KEYS.repo) || 'nibrix/nibrix.github.io', branch: store.get(KEYS.branch) || 'main', path: store.get(KEYS.path) || 'osta/catalog.json' });
+  const ss = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} } };
+  const conn = () => ({ tok: ss.get(KEYS.tok) || store.get(KEYS.tok), remember: !!store.get(KEYS.tok), repo: store.get(KEYS.repo) || 'nibrix/nibrix.github.io', branch: store.get(KEYS.branch) || 'main', path: store.get(KEYS.path) || 'osta/catalog.json' });
   function log(m) { logTxt = new Date().toLocaleTimeString() + '  ' + m + '\n' + logTxt; const l = $('#olog'); if (l) l.textContent = logTxt; }
   function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => { t.className = ''; }, 2600); }
   function mark() { dirty = true; store.set(KEYS.draft, JSON.stringify({ C, sha })); const s = $('.osave .st'); if (s) { s.textContent = 'في تعديلات لسه متنشرتش'; s.className = 'st dirty'; } }
@@ -180,9 +182,9 @@
     const c = conn();
     return '<div class="card"><div class="ch"><b>الحالة</b></div><div class="ochk ' + (ghUser ? 'ok' : 'warn') + '">' + (ghUser ? '✅ متربط بحساب ' + esc(ghUser) : (c.tok ? '⚠️ في توكن محفوظ بس لسه متختبرش — دوس «اختبار التوكن»' : '⚠️ مفيش توكن لسه')) + '</div></div>' +
       '<div class="card"><div class="ch"><b>🔑 التوكن</b><small>بيتحفظ على الجهاز ده بس</small></div><div class="fgrid">' +
-      '<label class="field"><span>GitHub Token</span><input id="c_tok" type="password" dir="ltr" value="' + esc(c.tok) + '" placeholder="ghp_..." autocomplete="off"></label></div><label class="fchk"><input type="checkbox" data-show> إظهار التوكن</label>' +
+      '<label class="field"><span>GitHub Token</span><input id="c_tok" type="password" dir="ltr" value="' + esc(c.tok) + '" placeholder="ghp_..." autocomplete="off"></label></div><label class="fchk"><input type="checkbox" data-show> إظهار التوكن</label><label class="fchk"><input type="checkbox" id="c_rem"' + (c.remember ? ' checked' : '') + '> تذكّر التوكن على الجهاز ده (شيل العلامة لو الجهاز مش بتاعك — هيتمسح أول ما تقفل الصفحة)</label>' +
       '<div class="row2"><button class="btn pri" data-test>🔎 حفظ واختبار التوكن</button>' + (c.tok ? '<button class="btn ghost danger" data-forget>🗑️ مسح التوكن من الجهاز</button>' : '') + '</div>' +
-      '<p class="hint">اعمله من github.com/settings/tokens/new (Tokens classic) وعلّم على صلاحية <b>repo</b>. متبعتهوش لحد.</p></div>' +
+      '<p class="hint">🔐 الأأمن: <b>Fine-grained token</b> من github.com/settings/personal-access-tokens/new — Repository access: <b>Only select repositories ← nibrix.github.io</b> بس، Permissions ← Repository ← <b>Contents: Read and write</b> بس، ومدة صلاحية 90 يوم. كده لو التوكن اتسرق، مش هيقدر يلمس غير ملفات الموقع ده. متبعتهوش لحد ولا تكتبه في أي شات.</p></div>' +
       '<div class="card"><div class="ch"><b>📁 المستودع</b><small>متغيّرهاش إلا لو عارف بتعمل إيه</small></div><div class="fgrid">' +
       '<label class="field half"><span>المستودع</span><input id="c_repo" dir="ltr" value="' + esc(c.repo) + '"></label><label class="field half"><span>الفرع</span><input id="c_branch" dir="ltr" value="' + esc(c.branch) + '"></label>' +
       '<label class="field"><span>مسار ملف الكتالوج</span><input id="c_path" dir="ltr" value="' + esc(c.path) + '"></label></div><button class="btn ghost" data-savec>💾 حفظ</button></div>' +
@@ -371,12 +373,12 @@
     on('[data-stab]', 'click', (e, el) => { specTab = el.dataset.stab; render(); });
     on('[data-ttab]', 'click', (e, el) => { tplTab = el.dataset.ttab; render(); });
     on('[data-gotpl]', 'click', (e, el) => { const [a, b] = el.dataset.gotpl.split('.').map(Number); curSpec = C.specialties[a]; curTpl = curSpec.templates[b]; tplTab = 'basic'; view = 'tpl'; render(); window.scrollTo(0, 0); });
-    on('[data-forget]', 'click', () => ask('مسح التوكن من الجهاز ده؟', () => { store.set(KEYS.tok, ''); ghUser = ''; store.set('osta_owner_user', ''); render(); toast('اتمسح'); }));
+    on('[data-forget]', 'click', () => ask('مسح التوكن من الجهاز ده؟', () => { store.set(KEYS.tok, ''); ss.set(KEYS.tok, ''); ghUser = ''; store.set('osta_owner_user', ''); render(); toast('اتمسح'); }));
     on('[data-back]', 'click', () => { if (view === 'tpl') { view = 'spec'; curTpl = null; } else { view = 'specs'; curSpec = null; } render(); window.scrollTo(0, 0); });
     on('[data-pub]', 'click', () => ask('نشر التعديلات لكل المستخدمين؟', publish));
     // conn
     on('[data-savec]', 'click', () => { store.set(KEYS.repo, $('#c_repo').value.trim()); store.set(KEYS.branch, $('#c_branch').value.trim()); store.set(KEYS.path, $('#c_path').value.trim()); toast('اتحفظ'); });
-    on('[data-test]', 'click', () => { const tk = $('#c_tok').value.replace(/\s/g, ''); store.set(KEYS.tok, tk); testToken(); });
+    on('[data-test]', 'click', () => { const tk = $('#c_tok').value.replace(/\s/g, ''); const rem = $('#c_rem') && $('#c_rem').checked; if (rem) { store.set(KEYS.tok, tk); ss.set(KEYS.tok, ''); } else { store.set(KEYS.tok, ''); ss.set(KEYS.tok, tk); } testToken(); });
     on('[data-show]', 'change', (e, el) => { $('#c_tok').type = el.checked ? 'text' : 'password'; });
     on('[data-load]', 'click', () => { if (dirty) ask('عندك تعديلات متنشرتش، هتضيع. تحمّل برضه؟', loadRemote); else loadRemote(); });
     on('[data-def]', 'click', () => ask('تبدأ من الكتالوج الافتراضي (4 تخصصات)؟ أي تعديلات مش منشورة هتضيع.', () => { const v = C ? C.version : 0; C = D.defaultCatalog(); C.version = v; fix(); mark(); view = 'specs'; render(); }));

@@ -1,3 +1,4 @@
+/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta default data: industries, materials, templates. All sizes in cm, prices in EGP. */
 (function (root) {
   'use strict';

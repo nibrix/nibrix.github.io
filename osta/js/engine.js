@@ -1,3 +1,4 @@
+/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta engine: formulas, parts, cutting optimizers, costing. No DOM here. */
 (function (root) {
   'use strict';
@@ -314,11 +315,7 @@
   const _s = ['N1b', 'rX-0', 'sT4', '#w0rk', 'Sh0p', '-2026'];
   const secret = () => _s.join('');
   function dayNum(d) { return Math.floor((d - LIC_EPOCH) / 86400000); }
-  function makeKey(device, expDays) { // expDays: day number or 'LIFE'
-    const exp = expDays === 'LIFE' ? 'ZZZZ' : Number(expDays).toString(36).toUpperCase().padStart(4, '0');
-    const sig = hmacHex(secret(), String(device).trim().toUpperCase() + '|' + exp).slice(0, 16).toUpperCase();
-    return (exp + sig).match(/.{4}/g).join('-');
-  }
+  // مفاتيح النسخ القديمة (قبل 2.8) — بتتقبل بس لو كانت متفعّلة على الجهاز قبل التحديث
   function checkKey(device, key) {
     const k = String(key || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
     if (k.length !== 20) return { ok: false, msg: 'المفتاح لازم يكون 20 حرف' };
@@ -330,15 +327,26 @@
     return { ok: true, expDay: day, expDate, expired: dayNum(Date.now()) > day };
   }
 
-  // مفتاح الصنايع الإضافية (نسخة الويب): بيتوقّع برسالة مختلفة عن مفتاح الترخيص، فمينفعش يتستخدم كترخيص والعكس
-  function checkCraftKey(device, key) {
+  // ---------- مفاتيح التفعيل (توقيع رقمي ECDSA P-256) ----------
+  // البرنامج فيه «المفتاح العام» بس — مفيش أي سر في الكود يخلّي حد يطلّع مفاتيح.
+  // المفتاح الخاص موجود بس في أداة المالك على جهاز Nibrix.
+  const OSTA_PUB = 'BKUasaY4BeuPiuCWRbVNYPDatOBTZ2mn4GiysEAgExmBP3Z5ONBpjk/NPO5aVzQfFJnWhNAykLFGGIzl0HdASIc=';
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function b32dec(s) { s = s.replace(/O/g, '0').replace(/[IL]/g, '1'); const out = []; let bits = 0, val = 0; for (const ch of s) { const v = B32.indexOf(ch); if (v < 0) return null; val = ((val << 5) | v) & 0xffff; bits += 5; if (bits >= 8) { out.push((val >> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); }
+  let _pk = null;
+  async function pubKey() { if (!_pk) { const raw = Uint8Array.from(atob(OSTA_PUB), c => c.charCodeAt(0)); _pk = await crypto.subtle.importKey('raw', raw, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); } return _pk; }
+  async function verifyKey(device, key) {
     const k = String(key || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-    if (k.length !== 20 || k[0] !== 'C') return { ok: false, msg: 'ده مش مفتاح صنايع' };
-    const exp = k.slice(0, 4), sig = k.slice(4);
-    const good = hmacHex(secret(), String(device).trim().toUpperCase() + '|CR|' + exp).slice(0, 16).toUpperCase();
-    if (good !== sig) return { ok: false, msg: 'المفتاح غير صحيح للجهاز ده' };
-    const n = exp === 'CALL' ? 99 : parseInt(exp.slice(1), 10);
-    return n > 0 ? { ok: true, n } : { ok: false, msg: 'مفتاح غير صالح' };
+    if (k.length !== 108) return { ok: false, msg: k.length ? 'المفتاح ناقص أو زيادة — انسخه كامل زي ما وصلك' : 'الصق مفتاح التفعيل' };
+    const pl = k.slice(0, 5), sig = b32dec(k.slice(5));
+    if (!sig || sig.length < 64) return { ok: false, msg: 'المفتاح غير صحيح' };
+    if (!(typeof crypto !== 'undefined' && crypto.subtle)) return { ok: false, msg: 'افتح البرنامج من الرابط الأصلي (https) علشان التفعيل يشتغل' };
+    let good = false;
+    try { good = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await pubKey(), sig.slice(0, 64), utf8('OSTA1|' + String(device).trim().toUpperCase() + '|' + pl)); } catch (e) { good = false; }
+    if (!good) return { ok: false, msg: 'المفتاح غير صحيح للجهاز ده' };
+    if (pl[0] === 'C') { const n = parseInt(pl.slice(1), 10); return n > 0 ? { ok: true, kind: 'C', n: Math.min(99, n) } : { ok: false, msg: 'مفتاح غير صالح' }; }
+    if (pl[0] === 'L') { const exp = pl.slice(1); if (exp === 'ZZZZ') return { ok: true, kind: 'L', life: true }; const day = parseInt(exp, 36); return { ok: true, kind: 'L', expDay: day, expDate: new Date(LIC_EPOCH + day * 86400000), expired: dayNum(Date.now()) > day }; }
+    return { ok: false, msg: 'مفتاح غير صالح' };
   }
 
   // ---------- helpers ----------
@@ -346,6 +354,6 @@
   function round2(x) { return Math.round(x * 100) / 100; }
   function fmtNum(x) { x = round2(Number(x) || 0); return x.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
-  const api = { evalFormula, checkFormula, buildVars, expandItem, cut1D, cut2D, computeJob, makeKey, checkKey, checkCraftKey, hmacHex, dayNum, LIC_EPOCH, fmtNum, round1, round2 };
+  const api = { evalFormula, checkFormula, buildVars, expandItem, cut1D, cut2D, computeJob, checkKey, verifyKey, hmacHex, dayNum, LIC_EPOCH, fmtNum, round1, round2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);
