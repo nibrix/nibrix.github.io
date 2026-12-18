@@ -1,6 +1,6 @@
 /*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta service worker. Bump VERSION on every release so phones get the update. */
-const VERSION = 'osta-2.9.0';
+const VERSION = 'osta-2.9.1';
 const FILES = ['./', './index.html', './css/app.css', './js/config.js', './js/engine.js', './js/data.js', './js/app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './privacy.html', './terms.html'];
 // install: always fetch fresh files (bypass the browser HTTP cache). The new version WAITS until the user taps «تحديث الآن»
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });

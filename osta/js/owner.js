@@ -191,8 +191,34 @@
       '<div class="card"><div class="ch"><b>⬇️ الكتالوج المنشور</b></div><button class="btn pri" data-load>⬇️ تحميل الكتالوج من الموقع</button><p class="hint">بيجيب آخر نسخة منشورة على GitHub عشان تعدّل عليها.</p></div>' +
       '<div class="olog" id="olog">' + esc(logTxt || 'جاهز.') + '</div>';
   }
+  // ---------- ربط تطبيق جوجل بلاي (assetlinks) — بيترفع في أول الموقع بزرار واحد ----------
+  const FP_KEY = 'osta_owner_fps', PKG = 'com.nibrix.osta';
+  const FP_DEF = '0D:7A:D1:84:7D:D3:C2:4A:26:C0:BA:AE:28:12:C5:3D:98:0D:7B:77:C1:D5:24:8C:86:99:47:26:8E:67:54:A6';
+  async function putRoot(path, text, msg) {
+    const c = conn(); if (!c.tok) throw new Error('حط التوكن الأول من «الاتصال بجيت هب»');
+    const base = 'https://api.github.com/repos/' + c.repo + '/contents/' + path; const H = { Authorization: 'Bearer ' + c.tok, Accept: 'application/vnd.github+json' };
+    let sha; const g = await fetch(base + '?ref=' + encodeURIComponent(c.branch) + '&t=' + Date.now(), { headers: H }); if (g.ok) sha = (await g.json()).sha;
+    const b64 = btoa(unescape(encodeURIComponent(text)));
+    const r = await fetch(base, { method: 'PUT', headers: H, body: JSON.stringify(Object.assign({ message: msg, content: b64, branch: c.branch }, sha ? { sha } : {})) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(ghMsg(r.status, j.message, 'PUT'));
+  }
+  function playLinkCard() {
+    const fps = store.get(FP_KEY) || FP_DEF;
+    return '<div class="card"><div class="ch"><b>📱 ربط تطبيق جوجل بلاي</b><small>بيخلّي التطبيق يفتح من غير شريط المتصفح</small></div>' +
+      '<label class="field"><span>بصمات الختم (SHA-256) — كل بصمة في سطر</span><textarea id="fps" rows="3" dir="ltr" style="font-family:monospace;font-size:12px">' + esc(fps) + '</textarea></label>' +
+      '<p class="hint">البصمة الأولى من PWABuilder موجودة. بعد أول رفع على جوجل بلاي: Play Console ← التطبيق ← <b>Test and release ← App integrity ← App signing</b> ← انسخ <b>SHA-256 certificate fingerprint</b> وحطها في سطر جديد ودوس الزرار تاني.</p>' +
+      '<div class="row2"><button class="btn pri" data-pllink>🔗 ارفع ملف الربط</button><a class="btn ghost" target="_blank" rel="noopener" href="https://' + esc(conn().repo.split('/')[1] || 'nibrix.github.io') + '/.well-known/assetlinks.json">👀 اتأكد</a></div></div>';
+  }
+  async function publishPlayLink() {
+    const lines = (($('#fps') || {}).value || '').toUpperCase().split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+    const bad = lines.filter(x => !/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x)); if (!lines.length || bad.length) return toast('في بصمة مش مظبوطة — لازم 32 زوج حروف بينهم :');
+    store.set(FP_KEY, lines.join('\n'));
+    const json = JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: PKG, sha256_cert_fingerprints: lines } }], null, 2) + '\n';
+    try { toast('جاري الرفع...'); await putRoot('.nojekyll', '', 'GitHub Pages: serve .well-known'); await putRoot('.well-known/assetlinks.json', json, 'Play app link (assetlinks)'); log('اترفع ✅ .well-known/assetlinks.json'); toast('✅ اترفع — استنى دقيقتين ودوس «اتأكد»'); }
+    catch (e) { log('❌ ' + e.message); toast('فشل: ' + e.message); }
+  }
   function toolsView() {
-    return '<div class="card"><div class="ch"><b>➕ إضافة الجديد من الافتراضي</b></div><p class="hint">بعد ما ترفع نسخة جديدة من البرنامج، دوس هنا عشان تنزل القوالب والخامات والألوان الجديدة من غير ما تلمس تعديلاتك.</p>' + (C ? '<button class="btn pri" data-merge>➕ إضافة الجديد</button>' : '<p class="hint">حمّل كتالوج الأول.</p>') + '</div>' +
+    return playLinkCard() + '<div class="card"><div class="ch"><b>➕ إضافة الجديد من الافتراضي</b></div><p class="hint">بعد ما ترفع نسخة جديدة من البرنامج، دوس هنا عشان تنزل القوالب والخامات والألوان الجديدة من غير ما تلمس تعديلاتك.</p>' + (C ? '<button class="btn pri" data-merge>➕ إضافة الجديد</button>' : '<p class="hint">حمّل كتالوج الأول.</p>') + '</div>' +
       '<div class="card"><div class="ch"><b>💾 نسخة احتياطية</b></div><div class="row2">' + (C ? '<button class="btn ghost" data-exp>📄 تنزيل catalog.json</button>' : '') + '<button class="btn ghost" data-imp>📂 فتح ملف catalog.json</button></div><input type="file" id="impf" accept=".json" hidden><p class="hint">نزّل نسخة على جهازك قبل أي تعديل كبير، وتقدر ترجعها في أي وقت.</p></div>' +
       '<div class="card dz"><div class="ch"><b>🧩 البداية من الصفر</b></div><p class="hint">بيرجّع الكتالوج للافتراضي (4 تخصصات). أي تعديلات مش منشورة هتضيع.</p><button class="btn ghost danger" data-def>🧩 ابدأ من الكتالوج الافتراضي</button></div>';
   }
@@ -381,6 +407,7 @@
     on('[data-test]', 'click', () => { const tk = $('#c_tok').value.replace(/\s/g, ''); const rem = $('#c_rem') && $('#c_rem').checked; if (rem) { store.set(KEYS.tok, tk); ss.set(KEYS.tok, ''); } else { store.set(KEYS.tok, ''); ss.set(KEYS.tok, tk); } testToken(); });
     on('[data-show]', 'change', (e, el) => { $('#c_tok').type = el.checked ? 'text' : 'password'; });
     on('[data-load]', 'click', () => { if (dirty) ask('عندك تعديلات متنشرتش، هتضيع. تحمّل برضه؟', loadRemote); else loadRemote(); });
+    on('[data-pllink]', 'click', publishPlayLink);
     on('[data-def]', 'click', () => ask('تبدأ من الكتالوج الافتراضي (4 تخصصات)؟ أي تعديلات مش منشورة هتضيع.', () => { const v = C ? C.version : 0; C = D.defaultCatalog(); C.version = v; fix(); mark(); view = 'specs'; render(); }));
     on('[data-exp]', 'click', exportFile);
     on('[data-merge]', 'click', () => ask('هنضيف القوالب والخامات الجديدة اللي مش موجودة عندك (من غير ما نلمس تعديلاتك). تكمل؟', mergeDefaults));
