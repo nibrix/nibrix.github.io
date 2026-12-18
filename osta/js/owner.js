@@ -204,8 +204,14 @@
       '<div class="card"><div class="ch"><b>💰 الإعلانات (Google AdSense)</b><small>بتظهر في نسخة جوجل بلاي، وللي لسه مش مفعّل</small></div><div class="fgrid">' +
       '<label class="fchk"><input type="checkbox" data-cfc="adsOn"' + (g.adsOn ? ' checked' : '') + '> تشغيل الإعلانات</label>' +
       '<label class="field"><span>Publisher ID (من AdSense)</span><input data-cf="adsClient" dir="ltr" value="' + esc(g.adsClient || '') + '" placeholder="ca-pub-1234567890123456"></label>' +
-      '<label class="field"><span>رقم الإعلان (Ad unit / slot ID)</span><input data-cfa="def" dir="ltr" inputmode="numeric" value="' + esc((g.adSlots || {}).def || '') + '" placeholder="1234567890"></label></div>' +
-      '<p class="hint">الإعلانات بتظهر في آخر الصفحات الهادية بس (الرئيسية، الشغل، النتايج، المخزن…)، ومش بتظهر أبدًا جوه صفحة الرسم ولا في عرض السعر المطبوع. المشترك اللي مفعّل بمفتاح مبيشوفش إعلانات.</p></div>';
+      '<label class="field"><span>رقم الإعلان (Ad unit / slot ID)</span><input data-cfa="def" dir="ltr" inputmode="numeric" value="' + esc((g.adSlots || {}).def || '') + '" placeholder="1234567890"></label>' +
+      '<label class="field half"><span>أيام من غير إعلانات للمستخدم الجديد</span><input data-cf="noAdDays" data-n inputmode="numeric" value="' + esc(g.noAdDays === undefined ? 3 : g.noAdDays) + '"></label></div>' +
+      '<p class="hint">الإعلانات بتظهر في شريط صغير تحت في الشاشات الهادية بس (الرئيسية، الشغل، المخزن، العملاء، الخزنة، الأعمال، الكتالوجات). مش بتظهر خالص في تقارير التقطيع ولا وهو بيرسم أو بيدخّل مقاسات، ولا في عرض السعر والفاتورة اللي بتروح للعميل.</p></div>' +
+      '<div class="card"><div class="ch"><b>⭐ الأسطى برو (الدفع من جوجل بلاي)</b><small>اشتراك شهري/سنوي + إزالة الإعلانات بدفعة واحدة</small></div><div class="fgrid">' +
+      '<label class="fchk"><input type="checkbox" data-cfc="billingOn"' + (g.billingOn ? ' checked' : '') + '> تشغيل الأسطى برو في نسخة جوجل بلاي</label>' +
+      '<label class="field"><span>رابط سيرفر تأكيد الشراء (Cloudflare Worker)</span><input data-cf="ackUrl" dir="ltr" value="' + esc(g.ackUrl || '') + '" placeholder="https://osta-billing.xxxx.workers.dev"></label>' +
+      [['month', 'كود الاشتراك الشهري', 'osta_pro_monthly'], ['year', 'كود الاشتراك السنوي', 'osta_pro_yearly'], ['noads', 'كود إزالة الإعلانات', 'osta_remove_ads']].map(k => '<label class="field half"><span>' + k[1] + '</span><input data-cfs="' + k[0] + '" dir="ltr" value="' + esc((g.skus || {})[k[0]] || '') + '" placeholder="' + k[2] + '"></label>').join('') + '</div>' +
+      '<p class="hint">' + (g.billingOn && !g.ackUrl ? '⚠️ لازم تحط رابط السيرفر، وإلا جوجل هترجّع فلوس أي شراء بعد 3 أيام. ' : '') + 'الأكواد لازم تبقى نفس أكواد المنتجات في Play Console بالظبط. سيبها فاضية لو استخدمت الأكواد الافتراضية. طول ما «تشغيل الأسطى برو» مقفول، كل المميزات بتفضل مفتوحة للكل.</p></div>';
   }
   const CG = [['fiber', 'فايبر'], ['clad', 'كلادينج'], ['uv', 'UV'], ['wood', 'خشابي'], ['frame', 'لون القطاع'], ['top', 'رخامة'], ['handle', 'مقابض'], ['wall', 'حيطة'], ['floor', 'أرضية']];
   const CT = [['solid', 'سادة'], ['matte', 'مط'], ['gloss', 'لامع'], ['wood', 'خشبي'], ['marble', 'رخامي'], ['metal', 'معدني'], ['tile', 'سيراميك']];
@@ -296,6 +302,7 @@
     on('[data-cf]', 'input', (e, el) => { C.config[el.dataset.cf] = el.dataset.n !== undefined ? num(el.value) : el.value; mark(); });
     on('[data-cfa]', 'input', (e, el) => { C.config.adSlots = Object.assign({}, C.config.adSlots || {}); C.config.adSlots[el.dataset.cfa] = el.value.trim(); mark(); });
     on('[data-cfc]', 'change', (e, el) => { C.config[el.dataset.cfc] = el.checked; mark(); });
+    on('[data-cfs]', 'input', (e, el) => { C.config.skus = Object.assign({}, C.config.skus || {}); C.config.skus[el.dataset.cfs] = el.value.trim(); mark(); });
     on('[data-colg]', 'click', (e, el) => { colG = el.dataset.colg; render(); });
     on('[data-col]', 'change', (e, el) => { C.config.colors[+el.dataset.col][el.dataset.k] = el.value; mark(); });
     on('[data-coldel]', 'click', (e, el) => { C.config.colors.splice(+el.dataset.coldel, 1); mark(); render(); });

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.5.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -34,7 +34,7 @@
   // ---------- catalog (specialties, managed by owner on the website) ----------
   let CAT = null;
   function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return CAT; }
-  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {} }; }
+  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0 }; }
   async function fetchCat() {
     try {
       const r = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
@@ -201,21 +201,147 @@
   function page(title, body, opt) {
     opt = opt || {};
     app().innerHTML = '<header class="top"><div class="topin">' + (opt.back ? '<button class="ib" data-back>➜</button>' : '<div class="logo">' + logoSvg(30) + '</div>') +
-      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (['home', 'jobs', 'smartrep', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'].includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
+      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'].includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
     const b = $('[data-back]'); if (b) b.onclick = () => { if (opt.back === true) history.length > 1 ? history.back() : go('/home'); else go(opt.back); };
     const a = $('[data-topact]'); if (a && opt.onAction) a.onclick = opt.onAction;
   }
   // ---------- ads (AdSense, set from the owner panel) ----------
-  function adsOn() { const c = cfg(); if (!c.adsOn || !/^ca-pub-\d{10,}$/.test(c.adsClient || '') || !navigator.onLine) return false; if (PLAY) return true; const st = licStatus(); return !st.licensed; }
+  function adsOn() { const c = cfg(); if (!c.adsOn || !/^ca-pub-\d{10,}$/.test(c.adsClient || '') || !navigator.onLine) return false; if (Date.now() - firstRun() < c.noAdDays * 864e5) return false; if (PLAY) return !(proGate() && (ENT.pro || ENT.noads)); const st = licStatus(); return !st.licensed; }
   function adBox(slotKey) {
     if (!adsOn()) return ''; const c = cfg(); const slot = (c.adSlots || {})[slotKey] || (c.adSlots || {}).def || '';
     if (!/^\d{6,}$/.test(slot)) return '';
-    return '<div class="adwrap noprint"><small>إعلان</small><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(c.adsClient) + '" data-ad-slot="' + esc(slot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
+    return '<div class="adwrap noprint"><small>إعلان' + (proGate() ? ' • <a href="#/pro/noads">إزالة الإعلانات</a>' : '') + '</small><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(c.adsClient) + '" data-ad-slot="' + esc(slot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
   }
   function adsFill() {
     if (!adsOn()) return; const c = cfg();
     if (!document.getElementById('adsjs')) { const sc = document.createElement('script'); sc.id = 'adsjs'; sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(c.adsClient); document.head.appendChild(sc); }
     app().querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} });
+  }
+  // ---------- الأسطى برو: Google Play Billing (Digital Goods API) + entitlements ----------
+  const SKU = () => { const s = cfg().skus || {}; return { month: s.month || 'osta_pro_monthly', year: s.year || 'osta_pro_yearly', noads: s.noads || 'osta_remove_ads' }; };
+  let ENT = (() => { try { return JSON.parse(localStorage.getItem('osta_ent') || '{}'); } catch (e) { return {}; } })();
+  function setEnt(o) { ENT = Object.assign({}, ENT, o, { at: Date.now() }); try { localStorage.setItem('osta_ent', JSON.stringify(ENT)); } catch (e) {} }
+  const proGate = () => PLAY && cfg().billingOn;              // البرو بيتقفل بس في نسخة جوجل بلاي ولما الدفع يكون متفعّل من لوحة المالك
+  function isPro() { if (!PLAY) return licStatus().ok; if (!proGate()) return true; return !!ENT.pro; }
+  function firstRun() { let t = 0; try { t = Number(localStorage.getItem('osta_first')) || 0; if (!t) { t = Date.now(); localStorage.setItem('osta_first', String(t)); } } catch (e) { t = Date.now(); } return t; }
+  const lockTag = '<span class="plock">🔒 برو</span>';
+  let _svc;
+  async function billing() {
+    if (_svc !== undefined) return _svc; _svc = null;
+    if ('getDigitalGoodsService' in window) { try { _svc = await window.getDigitalGoodsService('https://play.google.com/billing'); } catch (e) { _svc = null; } }
+    return _svc;
+  }
+  async function ackOnServer(p) {
+    const url = String(cfg().ackUrl || '').trim(); if (!url) return false;
+    const s = SKU(); const type = (p.itemId === s.month || p.itemId === s.year) ? 'subs' : 'inapp';
+    try { const r = await fetch(url.replace(/\/$/, '') + '/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sku: p.itemId, token: p.purchaseToken, type }) }); const j = await r.json().catch(() => ({})); return r.ok && j.ok !== false; } catch (e) { return false; }
+  }
+  async function refreshEnt(silent) {
+    if (!proGate()) return; const sv = await billing(); if (!sv) return;
+    try {
+      const ps = await sv.listPurchases(); const s = SKU();
+      const pro = ps.some(p => p.itemId === s.month || p.itemId === s.year), na = ps.some(p => p.itemId === s.noads);
+      const was = !!ENT.pro + '' + !!ENT.noads; setEnt({ pro, noads: na, plan: (ps.find(p => p.itemId === s.month || p.itemId === s.year) || {}).itemId || '' });
+      const acked = ENT.acked || {}; for (const p of ps) { if (!acked[p.purchaseToken] && await ackOnServer(p)) acked[p.purchaseToken] = 1; } setEnt({ acked });
+      if (was !== !!ENT.pro + '' + !!ENT.noads && !silent) render();
+    } catch (e) {}
+  }
+  async function buy(sku) {
+    const sv = await billing();
+    if (!sv) { modal('<h3>الاشتراك من جوجل بلاي</h3><p class="hint">الدفع بيتم من تطبيق «الأسطى» على جوجل بلاي. لو فاتح البرنامج من المتصفح، نزّل التطبيق من جوجل بلاي واشترك منه.</p><button class="btn pri big" data-c>تمام</button>', w => { w.querySelector('[data-c]').onclick = closeModal; }); return; }
+    try {
+      const req = new PaymentRequest([{ supportedMethods: 'https://play.google.com/billing', data: { sku } }], { total: { label: 'Total', amount: { currency: 'EGP', value: '0' } } });
+      const res = await req.show(); const token = res.details && res.details.purchaseToken;
+      const ok = await ackOnServer({ itemId: sku, purchaseToken: token });
+      await res.complete(ok ? 'success' : 'fail').catch(() => {});
+      const s = SKU(); if (sku === s.noads) setEnt({ noads: true }); else setEnt({ pro: true, plan: sku });
+      if (ok) { const a = ENT.acked || {}; a[token] = 1; setEnt({ acked: a }); }
+      toast(sku === s.noads ? '✅ الإعلانات اتشالت — شكراً لدعمك' : '⭐ أهلاً بيك في الأسطى برو'); setTimeout(() => refreshEnt(), 3000); go('/home');
+    } catch (e) { if (!e || e.name !== 'AbortError') toast('الشراء متمّش — جرّب تاني'); }
+  }
+  function logoImg(file) {
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 360 / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); });
+  }
+  function proHint() {
+    if (!proGate() || isPro() || Date.now() - firstRun() < 3 * 864e5) return '';
+    let x = 0; try { x = Number(localStorage.getItem('osta_phx')) || 0; } catch (e) {} if (Date.now() - x < 14 * 864e5) return '';
+    return '<div class="card phint"><a href="#/pro"><b>⭐ جرّب الأسطى برو</b><span>لوجو ورشتك في عرض السعر • تقسيم بالبواقي • من غير إعلانات</span></a><button class="ib0 x" data-phx aria-label="إخفاء">✕</button></div>';
+  }
+  function goPro(feat) { go('/pro' + (feat ? '/' + feat : '')); }
+  const PRO_FEATS = [
+    ['noads', '🚫', 'من غير إعلانات خالص', 'البرنامج كله نضيف وسريع'],
+    ['brand', '🏷️', 'عرض سعر وفاتورة بلوجو ورشتك', 'لوجو الورشة فوق، ومن غير «اتعمل بالأسطى» تحت'],
+    ['rem', '♻️', 'تقسيم ذكي بالبواقي', 'البرنامج يستخدم البواقي اللي في مخزنك الأول ويقلل العيدان الجديدة'],
+    ['waste', '📉', 'تقرير الهالك', 'هالك كل قطاع بالمتر والنسبة وتكلفته بالفلوس'],
+    ['hd', '🖼️', 'صور 3D بجودة عالية', 'صور المطبخ والوحدات بدقة عالية من غير علامة مائية للعميل'],
+    ['xls', '📊', 'تصدير إكسل', 'الشغل والعملاء والمخزن والخزنة في ملف إكسل واحد'],
+    ['snap', '🛟', 'نسخة احتياطية تلقائية', 'البرنامج يحفظ نسخة كل يوم ويخلّيك ترجع لأي يوم من آخر أسبوع']
+  ];
+  routes.pro = function (feat) {
+    const s = SKU(); const f = PRO_FEATS.find(x => x[0] === feat);
+    const plan = (id, title, sub, badge) => '<button class="pplan' + (badge ? ' best' : '') + '" data-buy="' + id + '">' + (badge ? '<i>' + badge + '</i>' : '') + '<b>' + title + '</b><span data-price="' + id + '">' + sub + '</span><em data-trial="' + id + '"></em></button>';
+    page('الأسطى برو', '<div class="phero"><div class="pstar">⭐</div><h2>الأسطى برو</h2><p>للورشة اللي عايزة تشتغل باحتراف وتوفّر في الخامات</p></div>' +
+      (f ? '<div class="card pwhy">' + f[1] + ' <b>' + esc(f[2]) + '</b> من مميزات الأسطى برو</div>' : '') +
+      (isPro() && PLAY ? '<div class="card pok">✅ إنت مشترك في الأسطى برو' + (ENT.plan ? ' (' + (ENT.plan === s.year ? 'سنوي' : 'شهري') + ')' : '') + ' — شكراً لدعمك</div>' : '') +
+      '<div class="pfeat">' + PRO_FEATS.map(x => '<div class="pf' + (x[0] === feat ? ' on' : '') + '"><span>' + x[1] + '</span><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div></div>').join('') + '</div>' +
+      (!isPro() || !PLAY ? '<div class="pplans">' + plan(s.year, 'سنوي', 'السعر بيظهر من جوجل بلاي', 'الأوفر') + plan(s.month, 'شهري', 'السعر بيظهر من جوجل بلاي') + '</div>' : '') +
+      (!ENT.noads && !isPro() ? '<button class="pplan one" data-buy="' + s.noads + '"><b>🚫 إزالة الإعلانات بس</b><span data-price="' + s.noads + '">دفعة واحدة مدى الحياة</span></button>' : '') +
+      '<p class="hint pc">الاشتراك بيتجدد أوتوماتيك وتقدر تلغيه في أي وقت من جوجل بلاي. كل الشغل الأساسي في البرنامج هيفضل مجاني دايماً.</p>' +
+      '<div class="row2"><button class="btn ghost" data-restorep>🔄 استرجاع مشترياتي</button><a class="btn ghost" target="_blank" rel="noopener" href="https://play.google.com/store/account/subscriptions?package=com.nibrix.osta">⚙️ إدارة الاشتراك</a></div>', { back: true });
+    on('[data-buy]', 'click', (e, el) => buy(el.dataset.buy));
+    on('[data-restorep]', 'click', async () => { const sv = await billing(); if (!sv) return toast('الاسترجاع من تطبيق جوجل بلاي'); await refreshEnt(true); toast(ENT.pro ? '✅ اشتراكك رجع' : ENT.noads ? '✅ إزالة الإعلانات رجعت' : 'مفيش مشتريات على الحساب ده'); routes.pro(feat); });
+    billing().then(async sv => {
+      if (!sv) return;
+      try {
+        const det = await sv.getDetails([s.month, s.year, s.noads]);
+        det.forEach(d => {
+          const el = app().querySelector('[data-price="' + d.itemId + '"]'); if (!el || !d.price) return;
+          let p = ''; try { p = new Intl.NumberFormat('ar-EG', { style: 'currency', currency: d.price.currency, maximumFractionDigits: 0 }).format(d.price.value); } catch (x) { p = d.price.value + ' ' + d.price.currency; }
+          el.textContent = p + (d.itemId === s.month ? ' / شهر' : d.itemId === s.year ? ' / سنة' : ' — مرة واحدة');
+          const tr = app().querySelector('[data-trial="' + d.itemId + '"]'); const m = /P(\d+)([DWM])/.exec(d.freeTrialPeriod || ''); if (tr && m) tr.textContent = 'أول ' + (m[2] === 'D' ? m[1] + ' أيام' : m[2] === 'W' ? (m[1] * 7) + ' أيام' : m[1] + ' شهر') + ' مجاناً';
+        });
+      } catch (x) {}
+    });
+  };
+  // ---------- pro helpers used across the app ----------
+  function shopLogo(sz) { return isPro() && db.settings.shopLogo ? '<img class="slogo" style="max-width:' + (sz * 1.8) + 'px;max-height:' + sz + 'px" src="' + esc(db.settings.shopLogo) + '" alt="">' : logoSvg(sz); }
+  function madeWith() { return isPro() ? '' : '<div class="dmade">اتعمل بتطبيق الأسطى • nibrix.github.io/osta</div>'; }
+  function remBox(j, cls) {
+    if (!isPro()) return '<button class="fchk inline lockrow ' + (cls || '') + '" data-pro="rem">♻️ استخدم البواقي اللي في المخزن الأول ' + lockTag + '</button>';
+    return '<label class="fchk inline ' + (cls || '') + '"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>';
+  }
+  function wasteReport(c) {
+    const ids = Object.keys(c.cuts).filter(mid => c.cuts[mid].kind === 'bar'); if (!ids.length) return '';
+    if (!isPro()) return '<button class="card ptease" data-pro="waste"><b>📉 تقرير الهالك</b><span>اعرف هالك كل قطاع بالمتر وتكلفته بالفلوس ' + lockTag + '</span></button>';
+    let tl = 0, tw = 0, tc = 0;
+    const rows = ids.map(mid => {
+      const m = db.materials[mid] || { name: mid, length: 600 }; const r = c.cuts[mid]; const stock = r.bins.reduce((a, b) => a + (b.stock || m.length || 0), 0);
+      const kept = (r.keptRemnants || []).reduce((a, b) => a + b, 0); const w = Math.max(0, stock - r.totalLen - kept); const cost = (toNum(m.price) || 0) * (m.priceMode === 'm' ? w / 100 : (m.length ? w / m.length : 0));
+      tl += stock; tw += w; tc += cost; return '<tr><td>' + esc(m.name) + '</td><td>' + fmt(w / 100) + ' م</td><td>' + r.wastePct + '%</td><td>' + (cost ? fmt(cost) : '—') + '</td></tr>';
+    }).join('');
+    return '<div class="card cut"><div class="ch"><b>📉 تقرير الهالك</b><span>' + (tl ? Math.round(tw / tl * 1000) / 10 : 0) + '%</span></div><table class="tbl"><tr><th>القطاع</th><th>الهالك</th><th>النسبة</th><th>التكلفة</th></tr>' + rows + '<tr><td><b>الإجمالي</b></td><td><b>' + fmt(tw / 100) + ' م</b></td><td></td><td><b>' + (tc ? fmt(tc) : '—') + '</b></td></tr></table><p class="hint">البواقي اللي تتشال (أطول من ' + (db.settings.minRemnant || 0) + ' سم) مش محسوبة هالك.</p></div>';
+  }
+  // Excel (SpreadsheetML 2003 — opens in Excel / Google Sheets with every section in its own sheet)
+  function exportExcel() {
+    const x = v => String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const sheet = (name, head, rows) => '<Worksheet ss:Name="' + x(name) + '"><Table><Row>' + head.map(hh => '<Cell ss:StyleID="h"><Data ss:Type="String">' + x(hh) + '</Data></Cell>').join('') + '</Row>' +
+      rows.map(r => '<Row>' + r.map(v => '<Cell><Data ss:Type="' + (typeof v === 'number' && isFinite(v) ? 'Number' : 'String') + '">' + x(v) + '</Data></Cell>').join('') + '</Row>').join('') + '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/></WorksheetOptions></Worksheet>';
+    const cus = db.customers || {};
+    const jobs = Object.values(db.jobs || {}).map(j => { let c = {}; try { c = jobCalc(j); } catch (e) {} return [j.no, j.title, (cus[j.customerId] || {}).name || '', j.date || '', j.stage || '', Math.round(c.total || 0), Math.round(c.paid || 0), Math.round(c.due || 0)]; });
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#DCE6F1" ss:Pattern="Solid"/></Style></Styles>' +
+      sheet('الشغل', ['رقم', 'الشغلانة', 'العميل', 'التاريخ', 'المرحلة', 'الإجمالي', 'المدفوع', 'الباقي'], jobs) +
+      sheet('العملاء', ['الاسم', 'التليفون', 'العنوان'], Object.values(cus).map(c => [c.name, c.phone, c.address])) +
+      sheet('المخزن', ['الكود', 'الخامة', 'النوع', 'الرصيد', 'السعر'], Object.values(db.materials || {}).filter(m => toNum(m.stock) || toNum(m.price)).map(m => [m.code || '', m.name, m.kind === 'bar' ? 'عود' : m.kind === 'sheet' ? 'لوح' : 'إكسسوار', toNum(m.stock), toNum(m.price)])) +
+      sheet('الخزنة', ['التاريخ', 'البيان', 'النوع', 'المبلغ'], (db.cash || []).map(t => [t.date || '', t.note || t.desc || '', t.type === 'out' ? 'مصروف' : 'وارد', toNum(t.amount)])) + '</Workbook>';
+    const name = 'الأسطى-' + today() + '.xls'; const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
+    const file = typeof File !== 'undefined' ? new File([blob], name, { type: 'application/vnd.ms-excel' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(() => dl()); else dl();
+    function dl() { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('اتحفظ ملف الإكسل'); }
+  }
+  // daily automatic snapshots (Pro) — kept in IndexedDB, last 7 days
+  async function autoSnap() {
+    if (!isPro()) return; const k = 'snap:' + today();
+    try { const all = await IDB.all(); if (!all[k]) await IDB.put(k, JSON.stringify(db)); Object.keys(all).filter(x => x.indexOf('snap:') === 0).sort().reverse().slice(7).forEach(x => IDB.del(x)); } catch (e) {}
   }
   function on(sel, ev, fn) { app().querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(e, el))); }
   function logoSvg(s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d3557"/><path d="M14 14h10v26h26v10H14z" fill="#f4a134"/><g stroke="#1d3557" stroke-width="2.5"><path d="M14 22h5M14 30h7M14 38h5M32 50v-5M40 50v-7M48 50v-5"/></g><circle cx="44" cy="22" r="7" fill="none" stroke="#e9eef5" stroke-width="3.5"/></svg>'; }
@@ -226,7 +352,7 @@
     if (o) return E.computeJob(j, db, o);
     const sig = stamp + '|' + JSON.stringify(j); const hit = calcCache.get(j.id);
     if (hit && hit.sig === sig) return hit.r;
-    const r = E.computeJob(j, db, { useRemnants: j.useRemnants !== false }); calcCache.set(j.id, { sig, r }); return r;
+    const r = E.computeJob(j, db, { useRemnants: j.useRemnants !== false && isPro() }); calcCache.set(j.id, { sig, r }); return r;
   }
   function custName(id) { const c = db.customers[id]; return c ? c.name : ''; }
   function waPhone(p) { p = String(p || '').replace(/[^0-9]/g, ''); if (p.startsWith('00')) p = p.slice(2); if (p.startsWith('01') && p.length === 11) p = '2' + p; return p; }
@@ -251,7 +377,7 @@
       ['/jobs/new', '➕', 'أمر شغل جديد', 'o'], ['/calc', '📐', 'حاسبة التقطيع', 'b'], ['/jobs', '📋', 'أوامر الشغل', 'b'], ['/customers', '👥', 'العملاء', 'g'],
       ['/stock', '📦', 'المخزن والخامات', 'g'], ['/workers', '👷', 'العمال واليومية', 'p'], ['/cash', '💰', 'الخزنة', 'p'], ['/templates', '🧩', 'قوالب الشغل', 'b']
     ];
-    page(db.settings.shopName || 'الأسطى', (st.trial ? '<a class="banner" href="#/license">⏳ فترة تجربة: باقي ' + st.daysLeft + ' يوم — اضغط للتفعيل</a>' : (st.licensed && !st.life && st.daysLeft <= 7 ? '<a class="banner" href="#/license">⚠️ الترخيص باقي عليه ' + st.daysLeft + ' يوم</a>' : '')) +
+    page(db.settings.shopName || 'الأسطى', proHint() + (st.trial ? '<a class="banner" href="#/license">⏳ فترة تجربة: باقي ' + st.daysLeft + ' يوم — اضغط للتفعيل</a>' : (st.licensed && !st.life && st.daysLeft <= 7 ? '<a class="banner" href="#/license">⚠️ الترخيص باقي عليه ' + st.daysLeft + ' يوم</a>' : '')) +
       '<section class="hero"><div><div class="hk">' + esc(db.spec.icon || '') + ' ' + esc(db.spec.name) + '</div><div class="hs">أهلاً ' + esc((db.profile.name || '').split(' ')[0]) + ' • مقاسات • تقطيع • تسعير • متابعة</div></div>' + logoSvg(54) + '</section>' +
       (smartTpls().length ? '<a class="smartbtn" href="#/smart"><span class="sbi">🧠</span><span><b>الورشة الذكية</b><small>اختار الشغل واكتب المقاس… والبرنامج يطلّعلك القطع والخامات والتقطيع</small></span><span class="sba">‹</span></a>' : '') +
       '<div class="stats"><a class="stat" href="#/jobs"><b>' + active.length + '</b><span>شغل جاري</span></a><a class="stat" href="#/customers"><b>' + fmt(due) + '</b><span>مستحق عند العملاء</span></a><a class="stat" href="#/cash"><b class="' + (inc - out < 0 ? 'neg' : '') + '">' + fmt(inc - out) + '</b><span>صافي الشهر</span></a></div>' +
@@ -439,7 +565,7 @@
     return h;
   }
   function jobCutTab(j, c) {
-    return '<label class="fchk inline"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>' + cutBlocks(c) +
+    return remBox(j) + wasteReport(c) + cutBlocks(c) +
       '<div class="row2"><button class="btn pri" data-print-cut>🖨️ قايمة القص للورشة</button>' + (j.consumed ? '<button class="btn ghost" data-unconsume>↩️ رجّع الخامات للمخزن</button>' : '<button class="btn ghost" data-consume>📦 اخصم الخامات من المخزن</button>') + '</div>';
   }
   function consume(j) {
@@ -533,7 +659,7 @@
     const j = db.jobs[id]; if (!j) return go('/jobs');
     const c = jobCalc(j); const cu = db.customers[j.customerId] || {}; const S = db.settings; const pr = itemPrices(j, c);
     page('عرض السعر', '<div class="noprint row2"><button class="btn pri" data-print>🖨️ طباعة / PDF</button><button class="btn wa" data-wa>💬 واتساب</button></div><label class="fchk inline noprint"><input type="checkbox" data-det' + (quoteDetail ? ' checked' : '') + '> إظهار تفاصيل الخامات</label>' +
-      '<div class="doc"><div class="dh"><div><h2>' + esc(S.shopName) + '</h2><div>' + esc(S.shopAddress) + '</div><div>' + esc(S.shopPhone) + '</div></div>' + logoSvg(52) + '</div>' +
+      '<div class="doc"><div class="dh"><div><h2>' + esc(S.shopName) + '</h2><div>' + esc(S.shopAddress) + '</div><div>' + esc(S.shopPhone) + '</div></div>' + shopLogo(52) + '</div>' +
       '<div class="dt">عرض سعر رقم ' + j.no + '</div><div class="dmeta"><span>العميل: <b>' + esc(cu.name || '—') + '</b></span><span>التاريخ: ' + fdate(today()) + '</span><span>الشغلانة: ' + esc(j.title) + '</span>' + (j.address ? '<span>العنوان: ' + esc(j.address) + '</span>' : '') + '</div>' +
       '<table class="dtbl"><thead><tr><th>#</th><th>البيان</th><th>المقاس</th><th>العدد</th><th>الإجمالي</th></tr></thead><tbody>' +
       c.itemRows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + (r.tpl.smart ? '<div class="qimg">' + drawUnit(r.tpl, r.ex.vars, 70, 56, false) + '</div>' : '') + esc((isK(r.tpl) ? KCAT[r.tpl.smart.k.cat] + ' — ' : '') + r.tpl.name) + (r.it.label ? '<small>' + esc(r.it.label) + '</small>' : '') + '</td><td>' + sz(...r.tpl.inputs.filter(x => ['W', 'H', 'D'].includes(x.k)).map(x => r.ex.vars[x.k])) + '</td><td>' + (r.it.qty || 1) + '</td><td>' + fmt(pr[i]) + '</td></tr>').join('') +
@@ -543,7 +669,7 @@
       (quoteDetail ? '<table class="dtbl sm"><thead><tr><th>الخامة</th><th>الكمية</th></tr></thead><tbody>' + c.costRows.map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.qtyText) + '</td></tr>').join('') + '</tbody></table>' : '') +
       (j.items.some(i => isK(db.templates[i.tplId])) ? '<div class="qkel"><b>واجهة المطبخ</b>' + kColSummary(j) + kElevation(j, 700, 1) + (kLayout(j).isL ? kElevation(j, 700, 2) : '') + '</div>' : '') +
       '<div class="dsum">' + (c.discount ? '<div><span>خصم</span><b>' + fmt(c.discount) + '</b></div>' : '') + '<div class="big"><span>الإجمالي</span><b>' + money(c.total) + '</b></div>' + (c.paid ? '<div><span>المدفوع</span><b>' + fmt(c.paid) + '</b></div><div><span>الباقي</span><b>' + fmt(c.due) + '</b></div>' : '') + '</div>' +
-      (S.quoteNote ? '<div class="dnote">' + esc(S.quoteNote) + '</div>' : '') + '<div class="dfoot">الأسطى • Nibrix</div></div>', { back: '/job/' + id });
+      (S.quoteNote ? '<div class="dnote">' + esc(S.quoteNote) + '</div>' : '') + madeWith() + '</div>', { back: '/job/' + id });
     on('[data-print]', 'click', () => window.print());
     on('[data-wa]', 'click', () => shareWA(j));
     on('[data-det]', 'change', (e, el) => { quoteDetail = el.checked; routes.quote(id); });
@@ -1048,7 +1174,7 @@
       const ids = Object.keys(c.accs);
       h = head('تقرير الإكسسوارات') + (ids.length ? '<div class="card rep"><table class="rtbl"><thead><tr><th>البيان</th><th>العدد</th></tr></thead><tbody>' + ids.map(mid => '<tr><td>' + esc((M[mid] || {}).name || mid) + ((M[mid] || {}).code ? '<small class="code">' + esc(M[mid].code) + '</small>' : '') + '</td><td><b>' + fmt(c.accs[mid]) + '</b> ' + esc((M[mid] || {}).unit || '') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">مفيش إكسسوارات</div>');
     } else {
-      const rem = '<label class="fchk inline noprint"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>';
+      const rem = remBox(j, 'noprint') + wasteReport(c);
       h = tab === 'sheets' ? head('تقسيم الألواح') + cutBlocks(c, true, 'sheet') : head('تقسيم الأعواد') + rem + cutBlocks(c, true, 'bar');
     }
     page('النتائج', '<div class="rtabs noprint">' + tabs.map(t => '<button class="' + (tab === t[0] ? 'on' : '') + '" data-rt="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
@@ -1571,11 +1697,12 @@
   async function shareSvg(svgEl, name) {
     try {
       const xml = new XMLSerializer().serializeToString(svgEl).replace(/var\(--bg,#edf1f6\)/g, '#ffffff');
-      const vb = (svgEl.getAttribute('viewBox') || '0 0 800 600').split(/\s+/).map(Number); const W = 1400, H = Math.round(W * vb[3] / vb[2]);
+      const vb = (svgEl.getAttribute('viewBox') || '0 0 800 600').split(/\s+/).map(Number); const W = isPro() ? 2400 : 1200, H = Math.round(W * vb[3] / vb[2]);
       const img = new Image(); const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H + 60; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, W, H);
       cx.fillStyle = '#1d3557'; cx.font = 'bold 26px sans-serif'; cx.textAlign = 'right'; cx.direction = 'rtl'; cx.fillText((db.settings.shopName || '') + (db.settings.shopPhone ? '  📞 ' + db.settings.shopPhone : ''), W - 20, H + 40);
+      if (!isPro()) { cx.fillStyle = 'rgba(29,53,87,.35)'; cx.font = 'bold 20px sans-serif'; cx.textAlign = 'left'; cx.fillText('الأسطى • Osta', 20, H + 40); }
       URL.revokeObjectURL(url);
       const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const file = new File([blob], (name || 'osta') + '.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
@@ -1893,7 +2020,7 @@
 
   // ----- more / settings / license -----
   routes.more = function () {
-    const items = [['/smart', '🧠', 'الورشة الذكية'], ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']];
+    const items = [].concat(proGate() || isPro() && PLAY ? [['/pro', '⭐', isPro() ? 'الأسطى برو — مشترك ✅' : 'الأسطى برو']] : [], [['/smart', '🧠', 'الورشة الذكية']]); items.push(...[ ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']]);
     if (PLAY) { const ix = items.findIndex(x => x[0] === '/license'); if (ix >= 0) items.splice(ix, 1); }
     page('المزيد', '<div class="list">' + items.map(i => '<a class="card crow2" href="#' + i[0] + '"><div><b>' + i[1] + ' ' + i[2] + '</b></div><span>‹</span></a>').join('') + '</div><p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix</p>');
   };
@@ -1906,13 +2033,20 @@
       [['kerfMm', 'سُمك السلاح (مم)'], ['minRemnant', 'أقل باقي يتشال (سم)'], ['wasteAllowPct', 'نسبة هالك للتسعير بالمتر %'], ['defaultProfit', 'نسبة الربح الافتراضية %']].map(f => '<label class="field half"><span>' + f[1] + '</span><input inputmode="decimal" data-s="' + f[0] + '" data-num value="' + esc(S[f[0]]) + '"></label>').join('') +
       '<label class="field"><span>ملاحظة عرض السعر</span><textarea data-s="quoteNote" rows="2">' + esc(S.quoteNote) + '</textarea></label></div></div>' +
       '<div class="card"><div class="ch"><b>النسخ الاحتياطي</b><small>البيانات محفوظة على الموبايل ده بس</small></div><p class="hint">اعمل نسخة كل أسبوع وابعتها لنفسك على واتساب أو درايف. لو الموبايل ضاع أو اتمسح، النسخة دي هي اللي هترجّع شغلك.</p><div class="row2"><button class="btn pri" data-exp>⬇️ حفظ نسخة</button><button class="btn ghost" data-imp>⬆️ استرجاع نسخة</button></div><input type="file" accept=".json,application/json" id="impf" hidden>' + (S.lastBackup ? '<small>آخر نسخة: ' + fdate(S.lastBackup) + '</small>' : '') + '</div>' +
+      '<div class="card"><div class="ch"><b>🏷️ لوجو الورشة</b><small>بيظهر في عرض السعر والفاتورة</small></div>' + (isPro() ? (S.shopLogo ? '<img class="slogo big" src="' + esc(S.shopLogo) + '" alt="">' : '') + '<div class="row2"><button class="btn ghost" data-logo>📷 ' + (S.shopLogo ? 'غيّر اللوجو' : 'ارفع اللوجو') + '</button>' + (S.shopLogo ? '<button class="btn ghost" data-logodel>🗑️ شيل اللوجو</button>' : '') + '</div><input type="file" accept="image/*" id="logof" hidden>' : '<button class="btn ghost" data-pro="brand">📷 ارفع لوجو ورشتك ' + lockTag + '</button>') + '</div>' +
+      '<div class="card"><div class="ch"><b>📊 تصدير وحماية البيانات</b></div>' + (isPro() ? '<button class="btn ghost" data-xls>📊 تصدير إكسل (الشغل • العملاء • المخزن • الخزنة)</button><div id="snaps"><p class="hint">🛟 النسخ التلقائية: البرنامج بيحفظ نسخة كل يوم ويخلّي آخر 7 أيام.</p></div>' : '<button class="btn ghost" data-pro="xls">📊 تصدير إكسل ' + lockTag + '</button><button class="btn ghost" data-pro="snap">🛟 نسخة احتياطية تلقائية كل يوم ' + lockTag + '</button>') + '</div>' +
       '<div class="card"><div class="ch"><b>التخصص</b></div><p class="spec1">' + esc(db.spec.icon || '') + ' <b>' + esc(db.spec.name) + '</b></p>' + (cfg().allowSpecChange ? '<button class="btn ghost" data-chspec>🔁 تغيير التخصص</button>' : '') + '</div>' +
       '<div class="card"><div class="ch"><b>أدوات</b></div><button class="btn ghost" data-restore>🧩 رجّع قوالب وخامات التخصص الأصلية</button><button class="btn danger ghost" data-reset>⚠️ مسح كل البيانات</button></div>' +
-      (PLAY ? '<div class="card"><div class="ch"><b>النسخة</b></div><p>📱 نسخة جوجل بلاي — كل المميزات مجانية، وفيها إعلانات بسيطة بتساعدنا نكمّل تطوير البرنامج.</p></div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
+      (PLAY ? '<div class="card"><div class="ch"><b>الأسطى برو</b></div><p>' + (isPro() ? '⭐ مشترك في الأسطى برو' : ENT.noads ? '🚫 الإعلانات متشالة' : '📱 النسخة المجانية — كل الشغل الأساسي مجاني') + '</p>' + (proGate() ? '<a class="btn ghost" href="#/pro">⭐ ' + (isPro() ? 'تفاصيل الاشتراك' : 'اعرف الأسطى برو') + '</a>' : '') + '</div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
       '<div class="card"><div class="ch"><b>الخصوصية</b></div><p class="hint">بياناتك كلها محفوظة على موبايلك بس، ومش بنرفعها لأي سيرفر.</p><a class="btn ghost" href="privacy.html" target="_blank">🔒 سياسة الخصوصية</a></div>' +
       '<p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix | nibrix.github.io</p>', { back: st.ok ? '/home' : '/license' });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
     on('[data-exp]', 'click', exportBackup);
+    on('[data-xls]', 'click', exportExcel);
+    on('[data-logo]', 'click', () => $('#logof').click());
+    const lf = $('#logof'); if (lf) lf.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { S.shopLogo = await logoImg(f); save(); toast('اتحفظ اللوجو'); routes.settings(); } catch (x) { toast('مقدرتش أقرا الصورة'); } };
+    on('[data-logodel]', 'click', () => { delete S.shopLogo; save(); routes.settings(); });
+    if (isPro() && $('#snaps')) IDB.all().then(all => { const ks = Object.keys(all).filter(k => k.indexOf('snap:') === 0).sort().reverse(); const box = $('#snaps'); if (!box || !ks.length) return; box.insertAdjacentHTML('beforeend', '<div class="list">' + ks.map(k => '<button class="card crow2" data-snap="' + k + '"><div><b>🛟 نسخة ' + fdate(k.slice(5)) + '</b></div><span>رجّع</span></button>').join('') + '</div>'); box.querySelectorAll('[data-snap]').forEach(b => { b.onclick = () => confirmBox('ترجّع بياناتك لنسخة ' + fdate(b.dataset.snap.slice(5)) + '؟ أي حاجة اتعملت بعدها هتتمسح.', () => { try { db = JSON.parse(all[b.dataset.snap]); save(); load(); toast('✅ اترجعت النسخة'); go('/home'); } catch (x) { toast('النسخة دي بايظة'); } }, 'رجّع'); }); }).catch(() => {});
     on('[data-imp]', 'click', () => $('#impf').click());
     $('#impf').onchange = e => importBackup(e.target.files[0]);
     on('[data-pf]', 'change', (e, el) => { db.profile[el.dataset.pf] = el.value.trim(); save(); toast('اتحفظ'); });
@@ -1935,7 +2069,7 @@
   };
   async function exportBackup() {
     db.settings.lastBackup = today(); save();
-    let media = {}; try { if ((db.works || []).length) media = await IDB.all(); } catch (e) {}
+    let media = {}; try { if ((db.works || []).length) { media = await IDB.all(); Object.keys(media).forEach(k => { if (k.indexOf('snap:') === 0) delete media[k]; }); } } catch (e) {}
     const data = JSON.stringify({ app: 'osta', version: APP_VERSION, date: new Date().toISOString(), db, media }, null, 0);
     const name = 'osta-backup-' + today() + '.json';
     const blob = new Blob([data], { type: 'application/json' });
@@ -1975,7 +2109,11 @@
     load();
     document.body.insertAdjacentHTML('beforeend', '<nav class="nav"><a href="#/home" data-n="home"><i>🏠</i>الرئيسية</a><a href="#/jobs" data-n="jobs"><i>📋</i>الشغل</a><a href="#/calc" data-n="calc"><i>📐</i>الحاسبة</a><a href="#/stock" data-n="stock"><i>📦</i>المخزن</a><a href="#/more" data-n="more"><i>☰</i>المزيد</a></nav>');
     window.addEventListener('hashchange', render);
+    firstRun();
+    document.addEventListener('click', e => { const hx = e.target.closest && e.target.closest('[data-phx]'); if (hx) { try { localStorage.setItem('osta_phx', String(Date.now())); } catch (x) {} const c = hx.closest('.phint'); if (c) c.remove(); return; } const el = e.target.closest && e.target.closest('[data-pro]'); if (el) { e.preventDefault(); goPro(el.dataset.pro); } });
     render();
+    setTimeout(() => { refreshEnt(); autoSnap(); }, 1500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshEnt(); });
     if (syncBuiltins()) render();
     fetchCat().then(c => { if (!c) return; if (syncCatalog()) { db.builtinVer = ''; syncBuiltins(); toast('🔄 اتحدثت قوالب تخصصك'); render(); } else if (!onboarded() && onb.step !== 1) render(); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
