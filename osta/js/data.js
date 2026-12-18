@@ -1491,7 +1491,7 @@
   const BRANDS = {
     alu: [
       { id: 'mac', name: 'شريف علي حسن', sub: 'مركز ماكينات ومستلزمات الألومنيوم (MAC)', color: '#1aa3e0', logo: '', catalogs: [{ name: 'كتالوجات شريف علي حسن (درايف)', url: 'https://drive.google.com/drive/folders/1Jw5FCrT0a2uedIueEOz934eLageI8YbT' }] },
-      { id: 'ps', name: 'بي إس', sub: 'السلام لتجارة الألومنيوم (PS) — 6600 • 9600 • 4800 • 5600', color: '#1f6fb2', logo: '', catalogs: [{ name: 'قطاعات PS — جرار ومفصلي (6600 • 9600 • 4800 • 5600)', url: 'catalogs/ps/ps_profiles.pdf' }, { name: 'PS 4800 مفصلي — القطاعات وجداول التقطيع', url: 'catalogs/ps/ps_4800.pdf' }] },
+      { id: 'ps', name: 'بي إس', sub: 'السلام لتجارة الألومنيوم (PS) — 6600 • 9600 • 4800 • 5600', color: '#1f6fb2', logo: '', catalogs: [] },
       { id: 'valve', name: 'قالف', sub: 'فالفيه — القباري (قالف كبير • ميني قالف)', color: '#c62828', logo: '', catalogs: [] },
       { id: 'std', name: 'سيستم قياسي', sub: 'قيم تقريبية لأي قطاع — عدّلها بنفسك', color: '#64748b', logo: '', catalogs: [] }
     ]

@@ -415,3 +415,16 @@ body.onb .nav{display:none}
 #lockv input{width:100%;font-size:28px;text-align:center;letter-spacing:10px;padding:12px;border-radius:14px;border:0}
 #lockv .ferr{color:#ffd6a0;min-height:20px;font-size:14px;line-height:1.6}
 #lockv .btn{width:100%}#lockv .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}
+/* شاشة التحديث */
+#updv{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:22px;animation:updf .2s ease}
+@keyframes updf{from{opacity:0}to{opacity:1}}
+#updv .updc{background:#fff;border-radius:28px;width:100%;max-width:400px;padding:28px 22px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+#updv .updi{width:84px;height:84px;border-radius:50%;background:#e8eef6;color:#1d3557;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+#updv h2{margin:4px 0 0;font-size:24px;font-weight:900;color:#0f172a}
+#updv .updv{display:flex;gap:8px;align-items:center;font-size:14px;color:#64748b;direction:rtl}#updv .updv b{color:#1d3557}
+#updv p{margin:0;color:#475569;line-height:1.7}
+#updv .updn{width:100%;text-align:start;background:#f5f8fc;border-radius:16px;padding:12px 14px;font-size:14.5px}
+#updv .updn ul,.msheet .updn ul{margin:6px 0 0;padding-inline-start:20px;line-height:1.8}
+#updv .upds{font-size:13px;color:#16794a}#updv .updf{font-size:13.5px;color:#b45309;font-weight:700}
+#updv .btn.big{width:100%;margin-top:8px;border-radius:18px;padding:16px;font-size:18px}
+#updv .updl{background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:#64748b;padding:12px;cursor:pointer}

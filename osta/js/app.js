@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.8.0';
+  const APP_VERSION = '2.9.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -503,6 +503,43 @@
     });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hiddenAt = Date.now(); else if (pinInfo() && hiddenAt && Date.now() - hiddenAt > 5 * 60000) lockScreen(); });
+  // ---------- التحديثات: البرنامج مش بيتحدث لوحده — بيظهر للمستخدم «تحديث جديد متوفر» وهو يختار ----------
+  let swReg = null, updWaiting = null, updShown = false;
+  const cmpV = (a, b) => { a = String(a || '0').split('.').map(Number); b = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+  async function updInfo() { try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) {} return null; }
+  function updLater() { try { return JSON.parse(localStorage.getItem('osta_upd_later') || '{}'); } catch (e) { return {}; } }
+  async function offerUpdate(w, manual) {
+    updWaiting = w; if (updShown) return; const info = (await updInfo()) || {};
+    const v = String(info.version || ''); if (v && cmpV(v, APP_VERSION) <= 0 && !manual) return;
+    const force = !!(info.min && cmpV(APP_VERSION, info.min) < 0);
+    const lt = updLater(); if (!force && !manual && lt.v === v && Date.now() - (lt.t || 0) < 12 * 3600e3) return;
+    updShown = true; const old = $('#updv'); if (old) old.remove();
+    const notes = Array.isArray(info.notes) ? info.notes.filter(Boolean).slice(0, 8) : [];
+    const d = document.createElement('div'); d.id = 'updv';
+    d.innerHTML = '<div class="updc" role="dialog" aria-modal="true"><div class="updi"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m-3.2-3.2L12 14l3.2-3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h2>تحديث جديد متوفر</h2>' + (v ? '<div class="updv"><span>نسختك ' + esc(APP_VERSION) + '</span><b>← النسخة ' + esc(v) + '</b></div>' : '') +
+      (notes.length ? '<div class="updn"><b>الجديد في التحديث:</b><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '<p>يتوفر إصدار جديد فيه تحسينات ومميزات جديدة تخلّي شغلك أسهل.</p>') +
+      '<p class="upds">🔒 شغلك وعملاءك وحساباتك مش هيتأثروا بالتحديث.</p>' + (force ? '<p class="updf">⚠️ التحديث ده مهم ولازم يتعمل علشان البرنامج يكمّل شغل.</p>' : '') +
+      '<button class="btn pri big" data-updgo>تحديث الآن</button>' + (force ? '' : '<button class="updl" data-updlater>لاحقاً</button>') + '</div>';
+    document.body.appendChild(d);
+    d.querySelector('[data-updgo]').onclick = () => {
+      const b = d.querySelector('[data-updgo]'); b.disabled = true; b.textContent = '⏳ جاري التحديث…';
+      try { localStorage.removeItem('osta_upd_later'); } catch (e) {}
+      if (updWaiting) updWaiting.postMessage('skip'); setTimeout(() => location.reload(), 4000);
+    };
+    const l = d.querySelector('[data-updlater]'); if (l) l.onclick = () => { try { localStorage.setItem('osta_upd_later', JSON.stringify({ v, t: Date.now() })); } catch (e) {} d.remove(); updShown = false; toast('تقدر تحدّث في أي وقت من الإعدادات'); if (current && current.indexOf('/settings') === 0) render(); };
+  }
+  async function checkUpdate() {
+    if (!swReg) return toast('التحديث بيشتغل من البرنامج المتثبت بس');
+    toast('🔎 بندوّر على تحديث…');
+    try { await swReg.update(); } catch (e) {}
+    setTimeout(() => { if (swReg.waiting && navigator.serviceWorker.controller) { updShown = false; offerUpdate(swReg.waiting, true); } else if (swReg.installing) toast('⏳ التحديث بينزل… استنى ثواني'); else toast('✅ انت على آخر نسخة (' + APP_VERSION + ')'); }, 1500);
+  }
+  async function whatsNew(prev) {
+    const info = await updInfo(); const notes = info && info.version === APP_VERSION && Array.isArray(info.notes) ? info.notes.filter(Boolean).slice(0, 8) : [];
+    if (!notes.length) return toast('✅ البرنامج اتحدث لنسخة ' + APP_VERSION);
+    modal('<h3>✅ البرنامج اتحدث لنسخة ' + esc(APP_VERSION) + '</h3><div class="updn"><b>الجديد:</b><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div><div class="mbtns"><button class="btn pri" data-c>تمام</button></div>', w => { w.querySelector('[data-c]').onclick = closeModal; });
+  }
   function on(sel, ev, fn) { app().querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(e, el))); }
   function logoSvg(s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d3557"/><path d="M14 14h10v26h26v10H14z" fill="#f4a134"/><g stroke="#1d3557" stroke-width="2.5"><path d="M14 22h5M14 30h7M14 38h5M32 50v-5M40 50v-7M48 50v-5"/></g><circle cx="44" cy="22" r="7" fill="none" stroke="#e9eef5" stroke-width="3.5"/></svg>'; }
 
@@ -2204,7 +2241,10 @@
       '<div class="card"><div class="ch"><b>أدوات</b></div><button class="btn ghost" data-restore>🧩 رجّع قوالب وخامات التخصص الأصلية</button><button class="btn danger ghost" data-reset>⚠️ مسح كل البيانات</button></div>' +
       (PLAY ? '<div class="card"><div class="ch"><b>الأسطى برو</b></div><p>' + (isPro() ? '⭐ مشترك في الأسطى برو' : ENT.noads ? '🚫 الإعلانات متشالة' : '📱 النسخة المجانية — كل الشغل الأساسي مجاني') + '</p>' + (proGate() ? '<a class="btn ghost" href="#/pro">⭐ ' + (isPro() ? 'تفاصيل الاشتراك' : 'اعرف الأسطى برو') + '</a>' : '') + '</div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
       '<div class="card"><div class="ch"><b>🛡️ الخصوصية والأمان</b></div><p class="hint">شغلك وعملاءك وحساباتك محفوظين على موبايلك بس — مش بنرفعهم لأي سيرفر، ومحدش يقدر يشوفهم، ولا حتى Nibrix.</p>' + (hasCrypto() ? '<button class="btn ghost" data-pin>' + (pinInfo() ? '🔒 القفل شغال — تغيير أو شيل الرقم السري' : '🔒 اقفل البرنامج برقم سري') + '</button>' : '') + '<div class="row2"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">🔒 سياسة الخصوصية</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">📜 شروط الاستخدام</a></div></div>' +
+      '<div class="card"><div class="ch"><b>🔄 التحديثات</b><small>نسختك: ' + APP_VERSION + '</small></div>' + (updWaiting ? '<button class="btn pri" data-updnow>⬇️ في تحديث جاهز — حدّث دلوقتي</button>' : '<button class="btn ghost" data-updchk>🔎 دوّر على تحديث</button>') + '</div>' +
       '<p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix | nibrix.github.io</p>', { back: st.ok ? '/home' : '/license' });
+    on('[data-updchk]', 'click', checkUpdate);
+    on('[data-updnow]', 'click', () => { updShown = false; offerUpdate(updWaiting, true); });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
     on('[data-exp]', 'click', exportBackup);
     on('[data-pin]', 'click', pinSettings);
@@ -2313,16 +2353,17 @@
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
-        // التحديث بقى تلقائي: أي نسخة جديدة تتركب وتشتغل من غير ما المستخدم يدوس حاجة
-        reg.addEventListener('updatefound', () => { const nw = reg.installing; nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage('skip'); }); });
-        if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage('skip');
+        // أي نسخة جديدة بتنزل في الخلفية، وبعدين بيظهر للمستخدم «تحديث جديد متوفر» وهو اللي يختار
+        swReg = reg;
+        reg.addEventListener('updatefound', () => { const nw = reg.installing; nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(nw); }); });
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
         const chk = () => reg.update().catch(() => {});
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') chk(); });
         setInterval(chk, 30 * 60000);
       }).catch(() => {});
       let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
     }
-    try { const pv = localStorage.getItem('osta_ver'); if (pv && pv !== APP_VERSION) setTimeout(() => toast('✅ البرنامج اتحدث لنسخة ' + APP_VERSION), 800); localStorage.setItem('osta_ver', APP_VERSION); } catch (e) {}
+    try { const pv = localStorage.getItem('osta_ver'); if (pv && pv !== APP_VERSION) setTimeout(() => { if (!$('#lockv')) whatsNew(pv); else toast('✅ البرنامج اتحدث لنسخة ' + APP_VERSION); }, 900); localStorage.setItem('osta_ver', APP_VERSION); } catch (e) {}
     const S = db.settings; const last = S.lastBackup ? (Date.now() - new Date(S.lastBackup).getTime()) / 86400000 : 999;
     if (Object.keys(db.jobs).length >= 3 && last > 7 && !sessionStorage.getItem('bk_nag')) { sessionStorage.setItem('bk_nag', 1); setTimeout(() => toast('💾 فاكر النسخة الاحتياطية؟ من الإعدادات'), 1500); }
   }

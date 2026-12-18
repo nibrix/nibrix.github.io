@@ -89,7 +89,7 @@
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(ghMsg(r.status, j.message, 'PUT'));
     log('اترفع ✅ catalogs/' + name); return 'catalogs/' + name;
   }
-  function pickUpload(cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.pdf,image/*'; i.onchange = async () => { const f = i.files[0]; if (!f) return; toast('جاري الرفع...'); try { const url = await uploadFile(f); cb(url, f.name); toast('اترفع ✅'); } catch (e) { log('❌ ' + e.message); toast('فشل الرفع: ' + e.message); } }; i.click(); }
+  function pickUpload(cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.pdf,image/*'; i.onchange = () => { const f = i.files[0]; if (!f) return; const up = async () => { toast('جاري الرفع...'); try { const url = await uploadFile(f); cb(url, f.name); toast('اترفع ✅'); } catch (e) { log('❌ ' + e.message); toast('فشل الرفع: ' + e.message); } }; if (/\.pdf$/i.test(f.name)) ask('⚖️ ارفع بس ملفات إنت عاملها أو معاك إذن مكتوب بنشرها. كتالوجات الشركات التانية الأأمن تحط لها «رابط» لموقعهم أو صفحتهم بدل ما ترفع الملف على موقعك. ترفع الملف ده؟', up); else up(); }; i.click(); }
   function mergeDefaults() {
     const D0 = D.defaultCatalog(); let n = 0;
     D0.specialties.forEach(ds => {
