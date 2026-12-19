@@ -428,3 +428,18 @@ body.onb .nav{display:none}
 #updv .upds{font-size:13px;color:#16794a}#updv .updf{font-size:13.5px;color:#b45309;font-weight:700}
 #updv .btn.big{width:100%;margin-top:8px;border-radius:18px;padding:16px;font-size:18px}
 #updv .updl{background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:#64748b;padding:12px;cursor:pointer}
+/* الشركات والسيستمات */
+.blist{display:flex;flex-direction:column;gap:10px}
+.bcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--bc);border-radius:18px;padding:12px 14px;color:inherit;text-decoration:none;box-shadow:0 2px 10px rgba(15,27,45,.05)}
+.bcard .bx{flex:1;min-width:0}.bcard b{display:block;color:var(--navy);font-size:17px}
+.bcard .en,.bhero .en{font-family:system-ui,'Segoe UI',Roboto,sans-serif;font-weight:800;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
+.bcard b .en{font-size:13px;color:var(--bc);margin-inline-start:4px}
+.bcard small{display:block;color:var(--mut);font-size:12.5px;line-height:1.5}
+.bch{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.bch span{font-size:11.5px;font-weight:700;background:#eef3f9;color:var(--navy);border-radius:20px;padding:2px 9px}.bch .ok{background:#e7f6ec;color:#16794a}
+.bcard .go{font-style:normal;font-size:26px;color:var(--mut)}
+.blogo.mk{font-family:system-ui,'Segoe UI',Roboto,sans-serif;font-weight:900;letter-spacing:.5px;direction:ltr;box-shadow:inset 0 -6px 14px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.12);border-radius:18px}
+.bhero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--bc),var(--bc2));color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(15,27,45,.18)}
+.bhero .blogo{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.bhero b{display:block;font-size:22px;font-weight:900}.bhero .en{display:block;font-size:14px;opacity:.9}.bhero small{display:block;opacity:.85;font-size:12.5px;margin-top:4px;line-height:1.5}
+.card.sys .sx .code{display:inline-block;font-family:system-ui,'Segoe UI',Roboto,sans-serif;font-weight:900;direction:ltr;background:var(--navy);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:4px}
+.card.sys .sx b{display:block}.card.sys .sx .ar{display:block;color:var(--acc2);font-weight:700;font-size:13.5px}

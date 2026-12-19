@@ -574,7 +574,7 @@
     const fr = o.frames, opts = fr.map((f, i) => [i + 1, f[1]]);
     return T(id, {
       ind: 'alu', name: o.name, icon: '🪟',
-      smart: { type: 'slide', brandId: 'ps', brand: 'PS — السلام', series: o.series, verified: false, desc: o.desc },
+      smart: { type: 'slide', brandId: 'ps', brand: 'PS', series: o.series, verified: false, desc: o.desc },
       inputs: SMIN([{ k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[2, '2 ضلفة'], [4, '4 ضلف']] },
         { k: 'FRM', label: 'الحلق', t: 'choice', def: 1, ch: opts }, { k: 'NET', label: 'ضلفة سلك', t: 'bool', def: 0 }, OPT_GL]),
       derived: [{ k: 'BAR', f: 'if(FRM>=3,1,0)' },
@@ -601,7 +601,7 @@
   };
   const psHinged = (id, o) => T(id, {
     ind: 'alu', name: o.name, icon: '🪟',
-    smart: { type: 'hinged', brandId: 'ps', brand: 'PS — السلام', series: 'PS 4800', verified: o.verified, desc: o.desc },
+    smart: { type: 'hinged', brandId: 'ps', brand: 'PS', series: 'PS 4800', verified: o.verified, desc: o.desc },
     inputs: [{ k: 'W', label: 'عرض الفتحة (من الحيطة للحيطة)', def: o.n === 1 ? 70 : 120 }, { k: 'H', label: 'ارتفاع الفتحة', def: 120 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: o.n, hide: true, ch: [[o.n, o.n + ' ضلفة']] },
       { k: 'FRM', label: 'الحلق', t: 'choice', def: 1, ch: [[1, 'PS 4801 — جناح 76 (حلق +6)'], [2, 'PS 4802 — جناح 96 (حلق +10)']] },
       { k: 'SS', label: 'الضلفة', t: 'choice', def: 1, ch: [[1, 'PS 4807 — 63.5'], [2, 'PS 4808 — 79.5']] }, OPT_GL],
@@ -629,20 +629,20 @@
   });
   TEMPLATES.push(
     psSlide('ps_6600_slide', {
-      name: 'PS 6600 — جرار صغير', series: 'PS 6600', wheel: 'ps_wheel66', sash: 'ps_6602', intl: 'ps_6607', hook: 'ps_6603', net: 'ps_6606', gl: 11,
-      sw: 'round(if(N==2,W/2,(W+5.8)/4),1)', sh: 'H-if(N==2,6.6,6.5)',
+      name: 'PS 6600 — Mini Sliding • جرار ميني', series: 'PS 6600', wheel: 'ps_wheel66', sash: 'ps_6602', intl: 'ps_6607', hook: 'ps_6603', net: 'ps_6606', gl: 11,
+      sw: 'round(if(N==2,W/2,(W+7)/4),1)', sh: 'H-6.6',
       frames: [['ps_6600', 'PS 6600 — عادي', 0], ['ps_6622', 'PS 6622 — بجناح', 0], ['ps_6601', 'PS 6601 — ببار مدوّر', 1], ['ps_6621', 'PS 6621 — بجناح وبار مدوّر', 1], ['ps_6652', 'PS 6652 — بجناح وبار عدل', 1]],
-      desc: 'جرار صغير للشبابيك — ضلفة 2: العرض ÷ 2 والارتفاع −6.6 • 4 ضلف: (العرض +5.8) ÷ 4 والارتفاع −6.5 • الزجاج = الضلفة −11 • السلك = الضلفة والارتفاع +0.3'
+      desc: 'جرار ميني للشبابيك — 2 ضلفة: العرض ÷ 2 • 4 ضلف: (العرض +7) ÷ 4 • الارتفاع −6.6 • الزجاج = الضلفة −11 • السلك = الضلفة والارتفاع +0.3. (فيه مرجع بيقول 4 ضلف: +5.8 و −6.5 — جرّب أول شباك)'
     }),
     psSlide('ps_9600_slide', {
-      name: 'PS 9600 — جرار كبير', series: 'PS 9600', wheel: 'ps_wheel96', sash: 'ps_9602', intl: 'ps_9607', hook: 'ps_9603', net: 'ps_9606', gl: 12.5,
-      sw: 'round(if(N==2,(W-2)/2,(W+2.5)/4),1)', sh: 'H-9.5',
+      name: 'PS 9600 — Big Sliding • جرار كبير', series: 'PS 9600', wheel: 'ps_wheel96', sash: 'ps_9602', intl: 'ps_9607', hook: 'ps_9603', net: 'ps_9606', gl: 12.5,
+      sw: 'round(if(N==2,(W+2)/2,(W+2.5)/4),1)', sh: 'H-9.5',
       frames: [['ps_9601', 'PS 9601 — عادي', 0], ['ps_9632', 'PS 9632 — بجناح', 0], ['ps_9642', 'PS 9642 — بجناح وبار مدوّر', 1], ['ps_9652', 'PS 9652 — بجناح وبار عدل', 1]],
-      desc: 'جرار كبير للشبابيك والأبواب الواسعة — ضلفة 2: (العرض −2) ÷ 2 • 4 ضلف: (العرض +2.5) ÷ 4 • الارتفاع −9.5 • الزجاج = الضلفة −12.5 • السلك = الضلفة والارتفاع +0.3'
+      desc: 'جرار كبير للشبابيك والأبواب الواسعة — 2 ضلفة: (العرض +2) ÷ 2 • 4 ضلف: (العرض +2.5) ÷ 4 • الارتفاع −9.5 • الزجاج = الضلفة −12.5 • السلك = الضلفة والارتفاع +0.3. (مرجعين اختلفوا في ضلفتين: −2 أو +2 — جرّب أول شباك)'
     }),
-    psHinged('ps_4800_1', { n: 1, verified: true, name: 'PS 4800 — شباك مفصلي ضلفة', sw: 'W-4.2',
+    psHinged('ps_4800_1', { n: 1, verified: true, name: 'PS 4800 — Casement • شباك مفصلي ضلفة', sw: 'W-4.2',
       desc: 'من جدول تقطيع كتالوج PS 4800: الحلق +6 (4801) أو +10 (4802) • الضلفة −4.2 • الكلبس 4812 −12.1 • الزجاج محسوب من الكلبس −0.5. المقاسات من الحيطة للحيطة' }),
-    psHinged('ps_4800_2', { n: 2, verified: false, name: 'PS 4800 — شباك مفصلي ضلفتين', sw: 'round((W-4.7)/2,1)',
+    psHinged('ps_4800_2', { n: 2, verified: false, name: 'PS 4800 — Casement • شباك مفصلي ضلفتين', sw: 'round((W-4.7)/2,1)',
       desc: 'الحلق والارتفاع والكلبس من الكتالوج • عرض الضلفة (العرض −4.7) ÷ 2 من مصدر خارجي — راجعه في أول شغلانة • تقابل 4809 على ضلفة واحدة' })
   );
   // ---- Sherif Ali Hassan — every profile of the 2022 general catalogue (codes from the catalogue; weights read from it, Jumbo & Tango checked by eye) ----
@@ -1456,7 +1456,7 @@
   // ---- PS 4800 doors ----
   const psDoor = (id, o) => T(id, {
     ind: 'alu', name: o.name, icon: '🚪',
-    smart: { type: 'door', brandId: 'ps', brand: 'PS — السلام', series: 'PS 4800', verified: o.verified, desc: o.desc },
+    smart: { type: 'door', brandId: 'ps', brand: 'PS', series: 'PS 4800', verified: o.verified, desc: o.desc },
     inputs: [{ k: 'W', label: 'عرض الفتحة (من الحيطة للحيطة)', def: o.n === 1 ? 90 : 140 }, { k: 'H', label: 'ارتفاع الفتحة', def: 220 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: o.n, hide: true, ch: [[o.n, o.n + ' ضلفة']] },
       { k: 'FRM', label: 'الحلق', t: 'choice', def: 1, ch: [[1, 'PS 4801 — جناح 76 (جوانب +3 • راس +6)'], [2, 'PS 4802 — جناح 96 (جوانب +5 • راس +10)']] },
       { k: 'RL', label: 'العارضة السفلية', t: 'choice', def: 2, ch: [[1, 'PS 4816 — 10.5'], [2, 'PS 4817 — 12']] },
@@ -1482,18 +1482,229 @@
     labor: 'A*220'
   });
   TEMPLATES.push(
-    psDoor('ps_4800_door1', { n: 1, verified: true, name: 'PS 4800 — باب مفصلي ضلفة', sw: 'W-4.2', iw: 'W-15.3', bh: 'round((H-17.7)/2,1)', bh0: '17.7',
+    psDoor('ps_4800_door1', { n: 1, verified: true, name: 'PS 4800 — Door • باب ضلفة', sw: 'W-4.2', iw: 'W-15.3', bh: 'round((H-17.7)/2,1)', bh0: '17.7',
       desc: 'من جدول تقطيع كتالوج PS 4800: الجوانب +3 والراس +6 (4801) • الضلفة 4808: الرأسي −2.6 والراس −4.2 • العوارض 4815/4816/4817 والكلبس العرضي −15.3 • الكلبس الرأسي (الارتفاع −17.7) ÷ 2' }),
-    psDoor('ps_4800_door2', { n: 2, verified: false, name: 'PS 4800 — باب مفصلي ضلفتين', sw: 'round((W-4.5)/2,1)', iw: 'round((W-26.7)/2,1)', bh: 'round((H-20)/2,1)', bh0: '20',
+    psDoor('ps_4800_door2', { n: 2, verified: false, name: 'PS 4800 — Door • باب ضلفتين', sw: 'round((W-4.5)/2,1)', iw: 'round((W-26.7)/2,1)', bh: 'round((H-20)/2,1)', bh0: '20',
       desc: 'الحلق والارتفاع من الكتالوج • عرض الضلفة (العرض −4.5) ÷ 2 • العوارض والكلبس العرضي (العرض −26.7) ÷ 2 • الكلبس الرأسي (الارتفاع −20) ÷ 2 — من مصدر خارجي، راجعه في أول باب' })
   );
+  // ---- السعد (ANC 80) — جرار: الضلفة بتتقص عدل (90°) وبتتجمع بزوايا بلاستيك؛ تخصيم من مراجع الصنعة المصرية (تانيين متطابقين) ----
+  MATERIALS.push(M('alu_corner_pl', { ind: 'alu', kind: 'acc', name: 'زاوية كرنال بلاستيك', code: '', unit: 'قطعة', price: 0, brand: '' }));
+  const SB = (id, name) => M(id, { ind: 'alu', kind: 'bar', name, code: '', weight: 0, length: 600, price: 0, priceMode: 'bar', brand: 'saad' });
+  MATERIALS.push(SB('sd_fr', 'السعد — حلق جرار'), SB('sd_rail', 'السعد — رباط الضلفة'), SB('sd_jamb', 'السعد — عادل'), SB('sd_intl', 'السعد — سكينة'), SB('sd_net', 'السعد — ضلفة سلك'));
+  TEMPLATES.push(T('saad_slide', {
+    ind: 'alu', name: 'السعد ANC 80 — جرار', icon: '🪟',
+    smart: { type: 'slide', brandId: 'saad', brand: 'السعد', series: 'ANC 80', verified: false,
+      desc: '2 ضلفة: الرباط (العرض −19.5) ÷ 2 • 4 ضلف: الرباط (العرض −34) ÷ 4 • العادل والسكينة: الارتفاع −5.5 (الضلف بتتقص عدل 90° وتتجمع بزوايا بلاستيك) • الزجاج: العرض = الرباط +2.5 والارتفاع = الارتفاع −16 • السلك: الرباط +10 × العادل +0.5' },
+    inputs: SMIN([{ k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[2, '2 ضلفة'], [4, '4 ضلف']] }, { k: 'NET', label: 'ضلفة سلك', t: 'bool', def: 0 }, OPT_GL]),
+    derived: [{ k: 'RB', f: 'round(if(N==2,(W-19.5)/2,(W-34)/4),1)' }, { k: 'SH', f: 'H-5.5' }, { k: 'NI', f: 'if(N==4,4,2)' }, { k: 'NW', f: 'RB+10' }, { k: 'NH', f: 'SH+0.5' }],
+    parts: [
+      { name: 'حلق عرضي', mat: 'sd_fr', qty: '2', len: 'W', angle: '45°', group: 'frame' }, { name: 'حلق جانبي', mat: 'sd_fr', qty: '2', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'رباط (عرض الضلفة)', mat: 'sd_rail', qty: '2*N', len: 'RB', angle: '90°', group: 'sash' },
+      { name: 'عادل', mat: 'sd_jamb', qty: '2*N-NI', len: 'SH', angle: '90°', group: 'sash' },
+      { name: 'سكينة', mat: 'sd_intl', qty: 'NI', len: 'SH', angle: '90°', group: 'sash' },
+      { name: 'سلك عرضي', mat: 'sd_net', qty: 'if(NET,2,0)', len: 'NW', angle: '45°', group: 'net' }, { name: 'سلك رأسي', mat: 'sd_net', qty: 'if(NET,2,0)', len: 'NH', angle: '45°', group: 'net' },
+      { name: 'زجاج الضلفة', mat: 'gl_6f', qty: 'N*GL', w: 'RB+2.5', h: 'H-16', group: 'glass' }
+    ],
+    accs: [{ mat: 'alu_corner', qty: '4' }, { mat: 'alu_corner_pl', qty: '4*N+if(NET,4,0)' }, { mat: 'sx_wheel', qty: 'N' }, { mat: 'sx_lock', qty: 'N' }, { mat: 'sx_netkit', qty: 'if(NET,1,0)' },
+      { mat: 'sx_mesh', qty: 'if(NET,round(NW*NH/10000,2),0)' }, { mat: 'alu_brush', qty: 'round((4*N*SH+2*N*RB)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(N*2*(RB+2.5+H-16)/100*GL,1)' }],
+    labor: 'A*150'
+  }));
+  // ---- الشركة العربية — سيستم 600 جرار (حلق علب 4×8 أو حلق بشفة) — الرباط 605 بيتقص عدل بين العادل والسكينة ----
+  const AB = (id, name) => M(id, { ind: 'alu', kind: 'bar', name, code: '', weight: 0, length: 600, price: 0, priceMode: 'bar', brand: 'arab' });
+  MATERIALS.push(AB('ar_box', 'العربية — علبة 4×8 (حلق علب)'), AB('ar_fr', 'العربية — حلق بشفة'), AB('ar_605', 'العربية 605 — رباط الضلفة'), AB('ar_jamb', 'العربية — عادل / مقابل'), AB('ar_intl', 'العربية — سكينة'), AB('ar_net', 'العربية — ضلفة سلك'));
+  TEMPLATES.push(T('arab_600_slide', {
+    ind: 'alu', name: 'الشركة العربية 600 — جرار', icon: '🪟',
+    smart: { type: 'slide', brandId: 'arab', brand: 'الشركة العربية', series: '600', verified: false,
+      desc: 'حلق علب: الضلفة الارتفاع −10.5 • الرباط 605 (عدل وسكينة): 2 ضلفة (العرض −22) ÷ 2 و 4 ضلف (العرض −37) ÷ 4 — (مقابل وسكينة): −24 و −39 • حلق بشفة: الارتفاع −4.3 والرباط −16/−18 (2 ضلفة) و −31/−33 (4 ضلف) • الزجاج: الارتفاع = الضلفة −10.5 والعرض = الرباط +1.5' },
+    inputs: SMIN([{ k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[2, '2 ضلفة'], [4, '4 ضلف']] },
+      { k: 'FT', label: 'الحلق', t: 'choice', def: 1, ch: [[1, 'حلق علب 4×8'], [2, 'حلق بشفة']] },
+      { k: 'MT', label: 'التقابل', t: 'choice', def: 1, ch: [[1, 'عدل وسكينة'], [2, 'مقابل وسكينة']] },
+      { k: 'NET', label: 'ضلفة سلك', t: 'bool', def: 0 }, OPT_GL]),
+    derived: [
+      { k: 'SH', f: 'if(FT==1,H-10.5,H-4.3)' },
+      { k: 'DD', f: 'if(FT==1,if(N==2,22,37),if(N==2,16,31))+if(MT==2,2,0)' },
+      { k: 'RB', f: 'round((W-DD)/N,1)' },
+      { k: 'NI', f: 'if(N==4,4,2)' },
+      { k: 'NW', f: 'round((W-if(FT==1,8,2))/N,1)' }],
+    parts: [
+      { name: 'علبة جانبية', mat: 'ar_box', qty: 'if(FT==1,2,0)', len: 'H', angle: '90°', group: 'frame' },
+      { name: 'علبة أرضية وسقف', mat: 'ar_box', qty: 'if(FT==1,2,0)', len: 'W-8', angle: '90°', group: 'frame' },
+      { name: 'حلق عرضي', mat: 'ar_fr', qty: 'if(FT==2,2,0)', len: 'W', angle: '45°', group: 'frame' },
+      { name: 'حلق جانبي', mat: 'ar_fr', qty: 'if(FT==2,2,0)', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'رباط 605', mat: 'ar_605', qty: '2*N', len: 'RB', angle: '90°', group: 'sash' },
+      { name: 'عادل / مقابل', mat: 'ar_jamb', qty: '2*N-NI', len: 'SH', angle: '90°', group: 'sash' },
+      { name: 'سكينة', mat: 'ar_intl', qty: 'NI', len: 'SH', angle: '90°', group: 'sash' },
+      { name: 'سلك عرضي', mat: 'ar_net', qty: 'if(NET,2,0)', len: 'NW', angle: '45°', group: 'net' }, { name: 'سلك رأسي', mat: 'ar_net', qty: 'if(NET,2,0)', len: 'SH', angle: '45°', group: 'net' },
+      { name: 'زجاج الضلفة', mat: 'gl_6f', qty: 'N*GL', w: 'RB+1.5', h: 'SH-10.5', group: 'glass' }
+    ],
+    accs: [{ mat: 'alu_corner', qty: 'if(FT==2,4,0)' }, { mat: 'alu_corner_pl', qty: '4*N+if(NET,4,0)' }, { mat: 'sx_wheel', qty: 'N' }, { mat: 'sx_lock', qty: 'N' }, { mat: 'sx_netkit', qty: 'if(NET,1,0)' },
+      { mat: 'sx_mesh', qty: 'if(NET,round(NW*SH/10000,2),0)' }, { mat: 'alu_brush', qty: 'round((4*N*SH+2*N*RB)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(N*2*(RB+1.5+SH-10.5)/100*GL,1)' }],
+    labor: 'A*150'
+  }));
+  // ---- مفصلي السعد والشركة العربية 200 — التخصيم من مقاس الحلق من جوه (المرجعين متطابقين) ----
+  const HB = (brand, id, name) => M(id, { ind: 'alu', kind: 'bar', name, code: '', weight: 0, length: 600, price: 0, priceMode: 'bar', brand });
+  MATERIALS.push(HB('saad', 'sd_hfr', 'السعد — حلق مفصلي'), HB('saad', 'sd_hsash', 'السعد — ضلفة مفصلي'), HB('saad', 'sd_band', 'السعد — باند وكعب'),
+    HB('arab', 'ar_hfr', 'العربية 200 — حلق مفصلي'), HB('arab', 'ar_hsash', 'العربية 200 — ضلفة مفصلي'), HB('arab', 'ar_band', 'العربية 200 — باند وكعب'));
+  const hingeIn = (id, o) => T(id, {
+    ind: 'alu', name: o.name, icon: o.door ? '🚪' : '🪟',
+    smart: { type: o.door ? 'door' : 'hinged', brandId: o.brand, brand: o.brandName, series: o.series, verified: false, desc: o.desc },
+    inputs: [{ k: 'W', label: 'عرض الحلق من جوه', def: o.door ? 90 : (o.n === 1 ? 60 : 110) }, { k: 'H', label: 'ارتفاع الحلق من جوه', def: o.door ? 210 : 110 },
+      { k: 'FW', label: 'عرض وش الحلق (سم) — قيسه من القطاع', def: 2.75 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: o.n, hide: true, ch: [[o.n, o.n + ' ضلفة']] }, OPT_GL],
+    derived: [{ k: 'OW', f: 'W+2*FW' }, { k: 'OH', f: 'H+' + (o.door ? 'FW' : '2*FW') }, { k: 'SW', f: o.sw }, { k: 'SH', f: o.sh }],
+    parts: [
+      { name: 'حلق عرضي', mat: o.p + '_hfr', qty: o.door ? '1' : '2', len: 'OW', angle: '45°', group: 'frame' },
+      { name: 'حلق جانبي', mat: o.p + '_hfr', qty: '2', len: 'OH', angle: '45°', group: 'frame' },
+      { name: 'ضلفة عرضي', mat: o.p + '_hsash', qty: o.door ? 'N' : '2*N', len: 'SW', angle: '45°', group: 'sash' },
+      { name: 'ضلفة رأسي', mat: o.p + '_hsash', qty: '2*N', len: 'SH', angle: '45°', group: 'sash' }]
+      .concat(o.door ? [{ name: 'باند وكعب (راس الباب من جوه)', mat: o.p + '_band', qty: '2', len: 'W', angle: '90°', group: 'sash' }] : [])
+      .concat([{ name: o.door ? 'زجاج / حشو (تقريبي)' : 'زجاج الضلفة (تقريبي)', mat: 'gl_6f', qty: 'N*GL', w: 'SW-8', h: 'SH-' + (o.door ? '20' : '8'), group: 'glass' }]),
+    accs: [{ mat: 'alu_corner', qty: (o.door ? '2' : '4') + '+4*N' }, { mat: 'alu_hinge', qty: (o.door ? 3 : 2) + '*N' }, { mat: o.door ? 'dx_lock' : 'alu_handle', qty: o.door ? '1' : 'N' },
+      { mat: 'alu_rubber', qty: 'round(N*2*(SW+SH)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(N*2*(SW+SH-16)/100*GL,1)' }],
+    labor: o.door ? 'A*220' : 'A*180'
+  });
+  [['saad', 'sd', 'السعد', 'السعد مفصلي'], ['arab', 'ar', 'الشركة العربية', '200']].forEach(([b, p, bn, ser]) => {
+    const pre = b === 'saad' ? 'السعد مفصلي' : 'العربية 200';
+    TEMPLATES.push(
+      hingeIn(b + '_h1', { brand: b, brandName: bn, series: ser, p, n: 1, name: pre + ' — شباك ضلفة', sw: 'W+1.2', sh: 'H+1.2',
+        desc: 'الضلفة: عرض الحلق من جوه +1.2 • الارتفاع من جوه +1.2. اكتب مقاس الحلق من جوه، وعرض وش الحلق علشان نحسب أطوال الحلق. مقاس الزجاج تقريبي — قيسه من الضلفة بعد التجميع' }),
+      hingeIn(b + '_h2', { brand: b, brandName: bn, series: ser, p, n: 2, name: pre + ' — شباك ضلفتين', sw: 'round((W+3)/2,1)', sh: 'H+1.2',
+        desc: 'الضلفة: (عرض الحلق من جوه +3) ÷ 2 • الارتفاع من جوه +1.2. مقاس الزجاج تقريبي — قيسه من الضلفة بعد التجميع' }),
+      hingeIn(b + '_d1', { brand: b, brandName: bn, series: ser, p, n: 1, door: true, name: pre + ' — باب ضلفة', sw: 'W+1.2', sh: 'H-0.5',
+        desc: 'الضلفة: عرض الحلق من جوه +1.2 • الارتفاع من جوه −0.5 • الباند والكعب = مقاس راس الباب من جوه. الحلق 3 أضلاع (من غير عتبة). مقاس الحشو تقريبي' })
+    );
+  });
+  // ================= v2.12 — قلاب وشفاط • شيش حصيرة • كابينة شاور • باب حمام =================
+  const MA2 = (id, name, o) => M(id, Object.assign({ ind: 'alu', kind: 'acc', name, unit: 'قطعة', price: 0 }, o || {}));
+  const MB2 = (id, name, o) => M(id, Object.assign({ ind: 'alu', kind: 'bar', name, code: '', weight: 0, length: 600, price: 0, priceMode: 'bar' }, o || {}));
+  MATERIALS.push(
+    MA2('tl_arm', 'ذراع قلاب (مقص)'), MA2('tl_tt', 'طقم قلاب ومفصلي (Tilt & Turn)', { unit: 'طقم' }), MA2('tl_fan', 'شفاط (حسب المقاس)'),
+    M('gl_6fr', { ind: 'alu', kind: 'sheet', name: 'زجاج فاميه / مصنفر 6 مم', w: 321, h: 225, price: 0, priceMode: 'm2', grain: false }),
+    // شيش حصيرة
+    MB2('rs_guide', 'مجرى شيش حصيرة'), MB2('rs_axis', 'ماسورة لف (اكتاجون)'), MB2('rs_box', 'صندوق شيش (وش + ضهر)'),
+    MB2('rs_slat', 'شريحة شيش حصيرة'), MB2('rs_end', 'شريحة نهاية (عتبة الشيش)'),
+    MA2('rs_slatcap', 'طبة جانب شريحة'), MA2('rs_boxcap', 'طبة / جنب صندوق', { unit: 'جوز' }), MA2('rs_bear', 'بيلية ودعامة ماسورة', { unit: 'طقم' }),
+    MA2('rs_spring', 'زمبلك ربط الستارة بالماسورة'), MA2('rs_stop', 'كعب / مانع صعود'), MA2('rs_belt', 'طقم شريط (حزام) يدوي', { unit: 'طقم' }),
+    MA2('rs_crank', 'طقم مانفلا', { unit: 'طقم' }), MA2('rs_motor', 'موتور شيش + مفتاح', { unit: 'طقم' }), MA2('rs_brush', 'فرشة مجرى', { unit: 'متر' }),
+    // كابينة شاور
+    MB2('sh_track', 'مجرى كابينة (علوي / سفلي)'), MB2('sh_jamb', 'كعب حيطة كابينة'), MB2('sh_post', 'زاوية ركنة كابينة'), MB2('sh_sash', 'برواز ضلفة كابينة'),
+    M('sh_glass', { ind: 'alu', kind: 'sheet', name: 'زجاج سيكوريت 6 مم (كابينة)', w: 321, h: 225, price: 0, priceMode: 'm2', grain: false }),
+    MA2('sh_roll', 'عجل كابينة', { unit: 'جوز' }), MA2('sh_handle', 'مقبض كابينة'), MA2('sh_magnet', 'كاوتش مغناطيس / قفل', { unit: 'متر' }), MA2('sh_seal', 'كاوتش منع تسريب', { unit: 'متر' }),
+    // باب حمام
+    MA2('bd_vent', 'شراعة تهوية (لوفر)'), MA2('bd_lock', 'كالون حمام (فاضي / مشغول)')
+  );
+  const OPT_FAN = { k: 'FP', label: 'الشفاط', t: 'choice', def: 0, ch: [[0, 'من غير شفاط'], [1, 'شفاط جنب القلاب'], [2, 'شفاط تحت القلاب']] };
+  const OPT_FS = { k: 'FS', label: 'مقاس مكان الشفاط (سم) — 0 لو مفيش', def: 30 };
+  const OPT_MD = { k: 'MD', label: 'طريقة الفتح', t: 'choice', def: 1, ch: [[1, 'قلاب بس (يفتح من فوق لجوه)'], [2, 'قلاب ومفصلي (Tilt & Turn)']] };
+  const tiltParts = (fr, sash, bead) => [
+    { name: 'حلق عرضي', mat: fr, qty: '2', len: 'OW', angle: '45°', group: 'frame' },
+    { name: 'حلق جانبي', mat: fr, qty: '2', len: 'OH', angle: '45°', group: 'frame' },
+    { name: 'قاطع الشفاط', mat: 'hx_mull', qty: 'if(FP>0,1,0)', len: 'if(FP==1,IH,IW)+0.5', angle: '90°', group: 'frame' },
+    { name: 'ضلفة قلاب عرضي', mat: sash, qty: '2', len: 'SW', angle: '45°', group: 'sash' },
+    { name: 'ضلفة قلاب رأسي', mat: sash, qty: '2', len: 'SH', angle: '45°', group: 'sash' }]
+    .concat(bead ? [{ name: 'كلبس رأسي', mat: 'hx_bead', qty: '2', len: 'SH-10', angle: '90°', group: 'bead' }, { name: 'كلبس عرضي', mat: 'hx_bead', qty: '2', len: 'SW-10', angle: '90°', group: 'bead' }] : [])
+    .concat([
+      { name: 'زجاج القلاب (فاميه)', mat: 'gl_6fr', qty: 'GL', w: 'SW-' + (bead ? 11 : 8), h: 'SH-' + (bead ? 11 : 8), group: 'glass' },
+      { name: 'لوح مكان الشفاط (يتخرم على مقاس الشفاط)', mat: 'gl_6f', qty: 'if(FP>0,1,0)', w: 'if(FP==1,FS,IW)-0.6', h: 'if(FP==1,IH,FS)-0.6', group: 'glass' }]);
+  const tiltAccs = [{ mat: 'alu_corner', qty: '8' }, { mat: 'hx_hinge', qty: 'if(MD==1,2,0)' }, { mat: 'tl_arm', qty: 'if(MD==1,2,0)' }, { mat: 'tl_tt', qty: 'if(MD==2,1,0)' },
+    { mat: 'hx_handle', qty: '1' }, { mat: 'alu_rubber', qty: 'round(2*(SW+SH)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(2*(SW+SH)/100*GL,1)' }, { mat: 'sx_spacer', qty: 'if(GL>1,round(2*(SW+SH)/100,1),0)' }];
+  TEMPLATES.push(T('smx_tilt', {
+    ind: 'alu', name: 'Tilt Window • قلاب وشفاط', icon: '🪟',
+    smart: { type: 'tilt', brand: 'سيستم قياسي', verified: false, desc: 'شباك حمام أو مطبخ: ضلفة قلاب، ولو عايز شفاط اختار مكانه (جنب أو تحت) ومقاس الشفاط. القلاب بيتعمل من قطاع المفصلي — التخصيم هنا تقريبي، عدّله على كتالوج القطاع' },
+    inputs: [{ k: 'W', label: 'عرض الشباك من بره', def: 80 }, { k: 'H', label: 'ارتفاع الشباك من بره', def: 60 }, OPT_FAN, OPT_FS, OPT_MD, OPT_GL],
+    derived: [{ k: 'FR', f: '4.5' }, { k: 'MW', f: '4' }, { k: 'OW', f: 'W' }, { k: 'OH', f: 'H' }, { k: 'IW', f: 'W-2*FR' }, { k: 'IH', f: 'H-2*FR' },
+      { k: 'SW', f: 'if(FP==1,IW-FS-MW,IW)+1.6' }, { k: 'SH', f: 'if(FP==2,IH-FS-MW,IH)+1.6' }],
+    parts: tiltParts('hx_frame', 'hx_sash', true), accs: tiltAccs, labor: 'A*170'
+  }));
+  const tiltIn = (b, p, bn, ser, pre) => T(b + '_tilt', {
+    ind: 'alu', name: pre + ' — قلاب وشفاط', icon: '🪟',
+    smart: { type: 'tilt', brandId: b, brand: bn, series: ser, verified: false, desc: 'القلاب من قطاع المفصلي نفسه: الضلفة = فتحة القلاب من جوه +1.2 في العرض والارتفاع. لو فيه شفاط بنطرح مقاسه وعرض القاطع من فتحة الحلق. قيس عرض القاطع ووش الحلق من القطاع اللي معاك' },
+    inputs: [{ k: 'W', label: 'عرض الحلق من جوه', def: 70 }, { k: 'H', label: 'ارتفاع الحلق من جوه', def: 50 }, { k: 'FW', label: 'عرض وش الحلق (سم) — قيسه من القطاع', def: 2.75 },
+      OPT_FAN, OPT_FS, { k: 'MW', label: 'عرض القاطع (سم) — لو فيه شفاط', def: 4 }, OPT_MD, OPT_GL],
+    derived: [{ k: 'OW', f: 'W+2*FW' }, { k: 'OH', f: 'H+2*FW' }, { k: 'IW', f: 'W' }, { k: 'IH', f: 'H' },
+      { k: 'SW', f: 'if(FP==1,W-FS-MW,W)+1.2' }, { k: 'SH', f: 'if(FP==2,H-FS-MW,H)+1.2' }],
+    parts: tiltParts(p + '_hfr', p + '_hsash', false), accs: tiltAccs, labor: 'A*180'
+  });
+  TEMPLATES.push(tiltIn('saad', 'sd', 'السعد', 'السعد مفصلي', 'السعد'), tiltIn('arab', 'ar', 'الشركة العربية', '200', 'العربية 200'));
+
+  // ---- شيش حصيرة: الصندوق من جدول استرشادي (45 مم / 55 مم)، عدد الشرايح = ارتفاع الستارة ÷ عرض الشريحة ----
+  TEMPLATES.push(T('smx_shutter', {
+    ind: 'alu', name: 'Roller Shutter • شيش حصيرة', icon: '🟫',
+    smart: { type: 'shutter', brand: 'سيستم قياسي', verified: false, desc: 'اكتب مقاس الفتحة من غير الصندوق. الصندوق بيتحسب من جدول استرشادي حسب الارتفاع ونوع الشريحة — أكّد المقاس من المورد. عرض المجرى ودخول الشريحة فيه قيسهم من القطاع' },
+    inputs: [{ k: 'W', label: 'عرض الفتحة', def: 120 }, { k: 'H', label: 'ارتفاع الفتحة (من غير الصندوق)', def: 140 },
+      { k: 'SL', label: 'الشريحة', t: 'choice', def: 1, ch: [[1, 'شريحة فوم 45 مم'], [2, 'شريحة فوم 55 مم']] },
+      { k: 'OP', label: 'التشغيل', t: 'choice', def: 1, ch: [[1, 'شريط (حزام)'], [2, 'مانفلا'], [3, 'موتور كهربا']] },
+      { k: 'GW', label: 'عرض المجرى (سم)', def: 3 }, { k: 'GI', label: 'دخول الشريحة جوه المجرى من كل ناحية (سم)', def: 1.5 }],
+    derived: [{ k: 'SLH', f: 'if(SL==1,4.5,5.5)' },
+      { k: 'BX', f: 'if(SL==1,if(H<=135,15,if(H<=203,16.5,if(H<=262,18,if(H<=330,20.5,25)))),if(H<=133,16.5,if(H<=202,18,if(H<=259,20.5,if(H<=325,25,30)))))' },
+      { k: 'NS', f: 'round((H+BX/2)/SLH+0.49,0)' }, { k: 'SLL', f: 'W-2*GW+2*GI-0.5' }],
+    parts: [
+      { name: 'مجرى جانبي', mat: 'rs_guide', qty: '2', len: 'H', angle: '90°', group: 'frame' },
+      { name: 'صندوق (وش وضهر)', mat: 'rs_box', qty: '2', len: 'W', angle: '90°', group: 'frame' },
+      { name: 'ماسورة لف', mat: 'rs_axis', qty: '1', len: 'W-3', angle: '90°', group: 'sash' },
+      { name: 'شريحة نهاية (العتبة)', mat: 'rs_end', qty: '1', len: 'SLL', angle: '90°', group: 'sash' },
+      { name: 'شرايح الستارة', mat: 'rs_slat', qty: 'NS', len: 'SLL', angle: '90°', group: 'sash' }],
+    accs: [{ mat: 'rs_slatcap', qty: '2*NS' }, { mat: 'rs_boxcap', qty: '1' }, { mat: 'rs_bear', qty: '1' }, { mat: 'rs_spring', qty: 'round(W/40+1.49,0)' }, { mat: 'rs_stop', qty: '2' },
+      { mat: 'rs_brush', qty: 'round(4*H/100,1)' }, { mat: 'rs_belt', qty: 'if(OP==1,1,0)' }, { mat: 'rs_crank', qty: 'if(OP==2,1,0)' }, { mat: 'rs_motor', qty: 'if(OP==3,1,0)' }],
+    labor: 'A*120'
+  }));
+
+  // ---- كابينة شاور ألوميتال: لوحين في كل ضلع (ثابت + جرار) بتراكب ----
+  TEMPLATES.push(T('smx_shower', {
+    ind: 'alu', name: 'Shower Cabin • كابينة شاور', icon: '🚿',
+    smart: { type: 'shower', brand: 'سيستم قياسي', verified: false, desc: 'كل ضلع فيه لوحين (ثابت وجرار) راكبين على بعض. اكتب العرض من الحيطة للحيطة. عرض كعب الحيطة والتراكب قيسهم من القطاع — الأرقام تقريبية' },
+    inputs: [{ k: 'W', label: 'عرض الواجهة (من الحيطة للحيطة)', def: 120 }, { k: 'H', label: 'ارتفاع الكابينة', def: 190 },
+      { k: 'ST', label: 'شكل الكابينة', t: 'choice', def: 1, ch: [[1, 'واجهة بين حيطتين (2 لوح)'], [2, 'ركنة — ضلعين (4 ألواح)']] },
+      { k: 'D', label: 'عمق الضلع التاني (للركنة بس)', def: 90 },
+      { k: 'FM', label: 'الألواح', t: 'choice', def: 1, ch: [[1, 'ببرواز ألوميتال'], [2, 'سيكوريت من غير برواز']] },
+      { k: 'JW', label: 'عرض كعب الحيطة / الزاوية (سم)', def: 2.5 }, { k: 'OV', label: 'تراكب اللوحين (سم)', def: 5 }],
+    derived: [{ k: 'S2', f: 'if(ST==2,D,0)' }, { k: 'PW1', f: 'round((W-if(ST==2,1,2)*JW-if(ST==2,JW,0)+OV)/2,1)' }, { k: 'PW2', f: 'round((S2-2*JW+OV)/2,1)' },
+      { k: 'PH', f: 'H-6' }, { k: 'NP', f: 'if(ST==2,4,2)' }],
+    parts: [
+      { name: 'مجرى علوي وسفلي — الواجهة', mat: 'sh_track', qty: '2', len: 'W-if(ST==2,0,2*JW)', angle: '90°', group: 'frame' },
+      { name: 'مجرى علوي وسفلي — الضلع التاني', mat: 'sh_track', qty: 'if(ST==2,2,0)', len: 'S2', angle: '45°', group: 'frame' },
+      { name: 'كعب حيطة', mat: 'sh_jamb', qty: '2', len: 'H', angle: '90°', group: 'frame' },
+      { name: 'برواز لوح رأسي', mat: 'sh_sash', qty: 'if(FM==1,2*NP,0)', len: 'PH', angle: '45°', group: 'sash' },
+      { name: 'برواز لوح عرضي — الواجهة', mat: 'sh_sash', qty: 'if(FM==1,4,0)', len: 'PW1', angle: '45°', group: 'sash' },
+      { name: 'برواز لوح عرضي — الضلع التاني', mat: 'sh_sash', qty: 'if(FM==1,if(ST==2,4,0),0)', len: 'PW2', angle: '45°', group: 'sash' },
+      { name: 'زجاج سيكوريت — الواجهة', mat: 'sh_glass', qty: '2', w: 'PW1-if(FM==1,5,0)', h: 'PH-if(FM==1,5,0)', group: 'glass' },
+      { name: 'زجاج سيكوريت — الضلع التاني', mat: 'sh_glass', qty: 'if(ST==2,2,0)', w: 'PW2-if(FM==1,5,0)', h: 'PH-if(FM==1,5,0)', group: 'glass' }],
+    accs: [{ mat: 'sh_roll', qty: 'NP/2' }, { mat: 'sh_handle', qty: 'NP/2' }, { mat: 'sh_magnet', qty: 'round(NP/2*H/100,1)' }, { mat: 'sh_seal', qty: 'round(2*(W+S2)/100+NP*H/100,1)' },
+      { mat: 'alu_corner', qty: 'if(FM==1,4*NP,0)' }, { mat: 'gl_silicon', qty: '2' }],
+    labor: '(W+S2)*H/10000*250'
+  }));
+
+  // ---- باب حمام / مطبخ ----
+  TEMPLATES.push(T('smx_bathdoor', {
+    ind: 'alu', name: 'Bathroom Door • باب حمام ومطبخ', icon: '🚪',
+    smart: { type: 'door', brand: 'سيستم قياسي', verified: false, desc: 'باب داخلي خفيف: حشو كامل أو نص زجاج فاميه أو زجاج فاميه كامل، وشراعة تهوية تحت لو عايز. التخصيم تقريبي — عدّله على كتالوج القطاع' },
+    inputs: [{ k: 'W', label: 'عرض الباب من بره', def: 70 }, { k: 'H', label: 'ارتفاع الباب من بره', def: 200 },
+      { k: 'HT', label: 'شكل الضلفة', t: 'choice', def: 2, ch: [[1, 'حشو كامل'], [2, 'نص زجاج فاميه + نص حشو'], [3, 'زجاج فاميه كامل']] },
+      { k: 'VENT', label: 'شراعة تهوية تحت', t: 'bool', def: 1 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: 1, hide: true, ch: [[1, 'ضلفة']] }],
+    derived: [{ k: 'FR', f: '4.5' }, { k: 'SW', f: 'W-2*FR+1' }, { k: 'SH', f: 'H-FR-1' }, { k: 'RL', f: 'SW-2*9+2' },
+      { k: 'PN', f: 'if(HT==1,SH,if(HT==2,round(SH/2,0),0))' }],
+    parts: [
+      { name: 'حلق جانبي', mat: 'dx_frame', qty: '2', len: 'H', angle: '45°', group: 'frame' },
+      { name: 'حلق علوي', mat: 'dx_frame', qty: '1', len: 'W', angle: '45°', group: 'frame' },
+      { name: 'ضلفة رأسي', mat: 'dx_sash', qty: '2', len: 'SH', angle: '45°', group: 'sash' },
+      { name: 'ضلفة عرضي علوي', mat: 'dx_sash', qty: '1', len: 'SW', angle: '45°', group: 'sash' },
+      { name: 'عارضة سفلية', mat: 'dx_rail', qty: '1', len: 'RL', angle: '90°', group: 'sash' },
+      { name: 'عارضة وسط', mat: 'dx_rail', qty: 'if(HT==2,1,0)', len: 'RL', angle: '90°', group: 'sash' },
+      { name: 'كلبس', mat: 'hx_bead', qty: '4', len: 'RL-1', angle: '90°', group: 'bead' },
+      { name: 'زجاج فاميه', mat: 'gl_6fr', qty: 'if(HT==1,0,1)', w: 'RL-1', h: 'if(HT==2,SH-PN-12,SH-24-if(VENT,22,0))', group: 'glass' },
+      { name: 'حشو', mat: 'dx_panel', qty: 'if(HT==3,0,1)', w: 'RL-1', h: 'if(HT==1,SH-24,PN-12)-if(VENT,22,0)', group: 'panel' }],
+    accs: [{ mat: 'alu_corner', qty: '7' }, { mat: 'hx_hinge', qty: '3' }, { mat: 'bd_lock', qty: '1' }, { mat: 'dx_handle', qty: '1' }, { mat: 'bd_vent', qty: 'if(VENT,1,0)' },
+      { mat: 'alu_rubber', qty: 'round(2*(SW+SH)/100,1)' }],
+    labor: 'A*200'
+  }));
   TEMPLATES.forEach(t => { if (t.smart && !t.smart.brandId) t.smart.brandId = 'std'; });
   const BRANDS = {
     alu: [
-      { id: 'mac', name: 'شريف علي حسن', sub: 'مركز ماكينات ومستلزمات الألومنيوم (MAC)', color: '#1aa3e0', logo: '', catalogs: [{ name: 'كتالوجات شريف علي حسن (درايف)', url: 'https://drive.google.com/drive/folders/1Jw5FCrT0a2uedIueEOz934eLageI8YbT' }] },
-      { id: 'ps', name: 'بي إس', sub: 'السلام لتجارة الألومنيوم (PS) — 6600 • 9600 • 4800 • 5600', color: '#1f6fb2', logo: '', catalogs: [] },
-      { id: 'valve', name: 'قالف', sub: 'فالفيه — القباري (قالف كبير • ميني قالف)', color: '#c62828', logo: '', catalogs: [] },
-      { id: 'std', name: 'سيستم قياسي', sub: 'قيم تقريبية لأي قطاع — عدّلها بنفسك', color: '#64748b', logo: '', catalogs: [] }
+      { id: 'mac', name: 'شريف علي حسن', en: 'Sherif Ali Hassan', mark: 'MAC', sub: 'جامبو • تانجو • وكل قطاعات الكتالوج', color: '#1aa3e0', color2: '#0b6aa8', logo: '', catalogs: [{ name: 'كتالوجات شريف علي حسن (درايف)', url: 'https://drive.google.com/drive/folders/1Jw5FCrT0a2uedIueEOz934eLageI8YbT' }] },
+      { id: 'ps', name: 'PS', en: 'PS Aluminium Profiles', mark: 'PS', sub: 'جرار ميني 6600 • جرار كبير 9600 • مفصلي وأبواب 4800', color: '#1f6fb2', color2: '#0d3b66', logo: '', catalogs: [{ name: 'PS Profiles Catalogue', url: 'https://caluminium.com/wp-content/uploads/2022/08/PS_Profiles.pdf' }, { name: 'صفحة PS على موقع الشركة', url: 'https://caluminium.com/profiles/ps-profiles/' }] },
+      { id: 'saad', name: 'السعد', en: 'ANC 80', mark: 'ANC', sub: 'جرار 2 و 4 ضلف • مفصلي شباك وباب • قلاب وشفاط', color: '#2e7d32', color2: '#1b5e20', logo: '', catalogs: [] },
+      { id: 'arab', name: 'الشركة العربية', en: 'Arab Co. 600 / 200', mark: 'AC', sub: 'جرار 600 (علب أو بشفة) • مفصلي 200 • قلاب وشفاط', color: '#6a1b9a', color2: '#4a148c', logo: '', catalogs: [] },
+      { id: 'valve', name: 'قالف', en: 'Valve', mark: 'VALVE', sub: 'قالف كبير • ميني قالف', color: '#c62828', color2: '#8e1b1b', logo: '', catalogs: [] },
+      { id: 'std', name: 'سيستم قياسي', en: 'Generic', mark: 'STD', sub: 'قيم تقريبية لأي قطاع — عدّلها بنفسك', color: '#64748b', color2: '#475569', logo: '', catalogs: [] }
     ]
   };
 

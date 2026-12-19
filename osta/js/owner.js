@@ -219,7 +219,7 @@
   }
   // ---------- ربط جوجل أدسنس (ads.txt في أول الموقع) ----------
   function adsTxtCard() {
-    const g = C.config || {};
+    const g = (C && C.config) || {};
     return '<div class="card"><div class="ch"><b>💰 ربط جوجل أدسنس</b><small>إثبات إن الموقع بتاعك (ads.txt)</small></div>' +
       '<label class="field"><span>Publisher ID من أدسنس</span><input id="adspub" dir="ltr" value="' + esc(g.adsClient || '') + '" placeholder="ca-pub-1234567890123456"></label>' +
       '<p class="hint">هتلاقيه في أدسنس ← الحساب ← معلومات الحساب (رقم الناشر). الزرار بيحفظه في إعدادات الإعلانات ويرفع ملف <b>ads.txt</b> في أول الموقع. بعدها اعمل «نشر للمستخدمين».</p>' +
@@ -228,7 +228,7 @@
   async function publishAdsTxt() {
     let v = (($('#adspub') || {}).value || '').trim().replace(/\s/g, '');
     const m = v.match(/(\d{10,})/); if (!m) return toast('الرقم مش مظبوط — لازم يكون زي ca-pub-1234567890123456');
-    const id = m[1]; C.config.adsClient = 'ca-pub-' + id; mark();
+    const id = m[1]; if (C && C.config) { C.config.adsClient = 'ca-pub-' + id; mark(); }
     try { toast('جاري الرفع...'); await putRoot('ads.txt', 'google.com, pub-' + id + ', DIRECT, f08c47fec0942fa0\n', 'AdSense ads.txt'); log('اترفع ✅ ads.txt'); toast('✅ اترفع — متنساش «نشر للمستخدمين»'); }
     catch (e) { log('❌ ' + e.message); toast('فشل: ' + e.message); }
   }

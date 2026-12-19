@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.9.1';
+  const APP_VERSION = '2.12.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -98,8 +98,11 @@
     const ds = D.defaultCatalog().specialties.find(x => x.id === 'alu'); if (!ds) return false; let n = 0;
     ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); n++; } });
     ds.templates.filter(t => t.smart && t.smart.type === 'kitchen').forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src !== 'user') { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
-    // new built-in systems (e.g. PS) reach phones on update; existing ones are never overwritten (the owner may have corrected them)
-    ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && t.smart.brandId && t.smart.brandId !== 'std').forEach(t => { if (!db.templates[t.id]) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
+    // built-in systems (PS, السعد…) reach phones on update and get the latest deductions — unless the user edited them or the owner publishes his own copy in the catalogue
+    const ownIds = new Set(((specOf('alu') || {}).templates || []).map(t => t.id));
+    ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && t.smart.brandId && t.smart.brandId !== 'std').forEach(t => { const cur = db.templates[t.id]; if (!cur || (cur.src !== 'user' && !ownIds.has(t.id))) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
+    // new standard systems (قلاب، شيش، كابينة…) get added once; an existing one is never overwritten
+    ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && (t.smart.brandId || 'std') === 'std').forEach(t => { if (!db.templates[t.id]) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
     db.builtinVer = APP_VERSION; save(); return n > 0;
   }
   function save() {
@@ -1135,7 +1138,10 @@
   const SMART_TYPES = [
     { id: 'slide', name: 'منزلق (جرار)', sub: 'شبابيك وأبواب جرار' },
     { id: 'hinged', name: 'مفصلي / قلاب', sub: 'شبابيك مفصلي وقلاب' },
-    { id: 'door', name: 'أبواب', sub: 'باب ضلفة وضلفتين بحشو' },
+    { id: 'tilt', name: 'قلاب وشفاط', sub: 'شبابيك الحمامات والمطابخ' },
+    { id: 'door', name: 'أبواب', sub: 'أبواب بلكونة وحمامات ومطابخ' },
+    { id: 'shutter', name: 'شيش حصيرة', sub: 'شيش بالصندوق والمجرى' },
+    { id: 'shower', name: 'كابينة شاور', sub: 'كابينة ألوميتال جرار' },
     { id: 'fixed', name: 'ثابت', sub: 'واجهات وزجاج ثابت' }
   ];
   const smartCtx = { jobId: '' };
@@ -1193,12 +1199,37 @@
           const gh = PN > 0 ? ah - PN - b : ah - 2 * b;
           g += glass(px + b, ay + b, pw - 2 * b, gh - b);
           if (PN > 0) { g += R(px + b, ay + ah - PN, pw - 2 * b, PN - b, '#d5dbe3', '#7d8fa3', 0.8); for (let k = 1; k < 4; k++) g += L(px + b + 3, ay + ah - PN + k * (PN - b) / 4, px + pw - b - 3, ay + ah - PN + k * (PN - b) / 4, '#b8c1cc', 0.6); }
+          if (toNum(vars.VENT)) { const vh = Math.min(22 * s, ah * 0.15), vy = ay + ah - b - vh; g += R(px + b, vy, pw - 2 * b, vh, '#cbd3dc', '#7d8fa3', 0.8); for (let k = 1; k < 5; k++) g += L(px + b + 3, vy + k * vh / 5, px + pw - b - 3, vy + k * vh / 5 - 2, '#64748b', 0.8); }
         } else g += sash(px, ay, pw, ah);
         const hingeLeft = N === 1 ? true : i === 0, oxn = hingeLeft ? px : px + pw, ox = hingeLeft ? px + pw : px;
         g += L(oxn, ay, ox, ay + ah / 2, '#64748b', 0.8, '5 4') + L(oxn, ay + ah, ox, ay + ah / 2, '#64748b', 0.8, '5 4');
         const hx = hingeLeft ? px + pw - 6 : px + 6, hy = type === 'door' ? ay + ah * 0.5 : ay + ah / 2;
         g += L(hx, hy - 8, hx, hy + 8, '#1f2937', 2.6);
       }
+    } else if (type === 'tilt') {
+      const FP = toNum(vars.FP), fs = Math.min(FP === 1 ? aw * 0.6 : ah * 0.6, Math.max(0, toNum(vars.FS)) * s), mw = fr;
+      let sx = ax, sy = ay, sw2 = aw, sh2 = ah;
+      if (FP === 1 && fs > 0) { const fx = ax + aw - fs; g += R(fx - mw, ay, mw, ah, '#eef1f5', '#4a5868', 0.8) + R(fx, ay, fs, ah, '#dfe7ef', '#7d8fa3', 0.8); g += '<circle cx="' + (fx + fs / 2).toFixed(1) + '" cy="' + (ay + ah / 2).toFixed(1) + '" r="' + (fs * 0.36).toFixed(1) + '" fill="#cfd8e3" stroke="#475569" stroke-width="1"/>' + '<circle cx="' + (fx + fs / 2).toFixed(1) + '" cy="' + (ay + ah / 2).toFixed(1) + '" r="' + (fs * 0.08).toFixed(1) + '" fill="#475569"/>'; sw2 = aw - fs - mw; }
+      if (FP === 2 && fs > 0) { const fy = ay + ah - fs; g += R(ax, fy - mw, aw, mw, '#eef1f5', '#4a5868', 0.8) + R(ax, fy, aw, fs, '#dfe7ef', '#7d8fa3', 0.8); g += '<circle cx="' + (ax + aw / 2).toFixed(1) + '" cy="' + (fy + fs / 2).toFixed(1) + '" r="' + (fs * 0.36).toFixed(1) + '" fill="#cfd8e3" stroke="#475569" stroke-width="1"/>' + '<circle cx="' + (ax + aw / 2).toFixed(1) + '" cy="' + (fy + fs / 2).toFixed(1) + '" r="' + (fs * 0.08).toFixed(1) + '" fill="#475569"/>'; sh2 = ah - fs - mw; }
+      g += sash(sx, sy, sw2, sh2);
+      g += L(sx, sy, sx + sw2 / 2, sy + sh2, '#64748b', 0.8, '5 4') + L(sx + sw2, sy, sx + sw2 / 2, sy + sh2, '#64748b', 0.8, '5 4');
+      g += L(sx + sw2 / 2 - 8, sy + 6, sx + sw2 / 2 + 8, sy + 6, '#1f2937', 2.6);
+    } else if (type === 'shutter') {
+      const bx = Math.min(ah * 0.3, Math.max(8, (toNum(vars.BX) || 16) * s)), gw = Math.max(3, Math.min(7, (toNum(vars.GW) || 3) * s));
+      g += R(x0, y0, w, bx, '#cfd6df', '#334155', 1.2) + L(x0 + 4, y0 + bx / 2, x0 + w - 4, y0 + bx / 2, '#9aa5b1', 0.8);
+      g += R(x0, y0 + bx, gw, h - bx, '#b9c3ce', '#334155', 1) + R(x0 + w - gw, y0 + bx, gw, h - bx, '#b9c3ce', '#334155', 1);
+      const cx0 = x0 + gw, cw = w - 2 * gw, ch = h - bx; g += R(cx0, y0 + bx, cw, ch, '#e6ebf1', '#64748b', 0.8);
+      const st = Math.max(3, (toNum(vars.SLH) || 4.5) * s); for (let yy = y0 + bx + st; yy < y0 + h - 1; yy += st) g += L(cx0 + 1, yy, cx0 + cw - 1, yy, '#94a3b8', 0.7);
+      g += R(cx0, y0 + h - Math.max(3, st), cw, Math.max(3, st), '#94a3b8', '#475569', 0.8);
+    } else if (type === 'shower') {
+      const jw = Math.max(3, (toNum(vars.JW) || 2.5) * s), cw = aw + 2 * fr - 2 * jw, cx0 = x0 + jw, pw = cw / 2, ov = Math.min(10, (toNum(vars.OV) || 5) * s);
+      g = g.replace(R(x0, y0, w, h, '#eef1f5', '#334155', 1.4) + R(x0 + fr, y0 + fr, w - 2 * fr, h - 2 * fr, '#dfe5ec', '#4a5868', 0.8), '');
+      g += R(x0, y0, jw, h, '#b9c3ce', '#334155', 1) + R(x0 + w - jw, y0, jw, h, '#b9c3ce', '#334155', 1) + R(cx0, y0, cw, 5, '#cfd6df', '#334155', 1) + R(cx0, y0 + h - 5, cw, 5, '#cfd6df', '#334155', 1);
+      const fm = toNum(vars.FM) !== 2;
+      for (let i = 0; i < 2; i++) { const px = cx0 + i * (pw - ov / 2), ww = pw + ov / 2; g += fm ? sash(px, y0 + 5, ww, h - 10) : glass(px, y0 + 5, ww, h - 10); }
+      g += L(cx0 + cw * 0.72, y0 + h * 0.4, cx0 + cw * 0.72, y0 + h * 0.6, '#1f2937', 3);
+      const cy = y0 + h * 0.5, al = Math.min(pw * 0.25, 22), mx = cx0 + cw * 0.6; g += L(mx - al, cy, mx + al, cy, '#475569', 1) + L(mx - al, cy, mx - al + 5, cy - 4, '#475569', 1) + L(mx - al, cy, mx - al + 5, cy + 4, '#475569', 1);
+      if (toNum(vars.ST) === 2) g += '<text x="' + (x0 + w / 2).toFixed(1) + '" y="' + (y0 + h - 12).toFixed(1) + '" font-size="10" font-weight="700" text-anchor="middle" fill="#334155">ركنة + ' + fmt(vars.D) + '</text>';
     } else {
       const DV = Math.max(1, Math.round(toNum(vars.DV) || 1)), pw = aw / DV;
       for (let i = 0; i < DV; i++) { g += glass(ax + i * pw + 1, ay + 1, pw - 2, ah - 2); if (i) g += R(ax + i * pw - fr / 2, ay, fr, ah, '#eef1f5', '#4a5868', 0.8); }
@@ -1214,7 +1245,7 @@
     return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px" xmlns="http://www.w3.org/2000/svg" direction="ltr">' + g + '</svg>';
   }
   function typeIcon(type, size) {
-    const tpl = { smart: { type }, inputs: [] }; const v = { W: 100, H: type === 'door' ? 200 : 100, N: type === 'door' ? 1 : 2, PN: 80, DV: 2 };
+    const tpl = { smart: { type }, inputs: [] }; const v = { W: type === 'shower' ? 120 : 100, H: type === 'door' ? 200 : type === 'shower' ? 190 : 100, N: type === 'door' ? 1 : 2, PN: 80, DV: 2, FP: 1, FS: 32, BX: 16, SLH: 6, GW: 3, JW: 3, OV: 6 };
     return drawUnit(tpl, v, size, size, false);
   }
 
@@ -1235,21 +1266,24 @@
     const spec = specOf((db.spec || {}).id) || {}; const list = (spec.brands || []).slice();
     const ids = new Set(smartTpls(type).map(t => t.smart.brandId || 'std'));
     const defB = ((D.defaultCatalog().specialties.find(x => x.id === (db.spec || {}).id) || {}).brands) || [];
+    list.forEach((b, i) => { const d0 = defB.find(x => x.id === b.id); if (d0) list[i] = Object.assign({}, b, { mark: b.mark || d0.mark, en: b.en || d0.en, color2: b.color2 || d0.color2 }); });
     ids.forEach(id => { const db0 = defB.find(b => b.id === id); if (!list.some(b => b.id === id) && db0) list.push(JSON.parse(JSON.stringify(db0))); });
     ids.forEach(id => { if (!list.some(b => b.id === id)) list.push({ id, name: id === 'std' ? 'سيستم قياسي' : (smartTpls(type).find(t => (t.smart.brandId || 'std') === id) || { smart: {} }).smart.brand || id, color: '#64748b', catalogs: [] }); });
-    return list.filter(b => ids.has(b.id));
+    const ORD = ['ps', 'mac', 'saad', 'valve', 'arab']; const rk = b => b.id === 'std' ? 99 : (ORD.indexOf(b.id) + 1 || 50);
+    return list.filter(b => ids.has(b.id)).sort((a, b) => rk(a) - rk(b));
   }
-  const brandBadge = (b, sz) => b.logo ? '<img class="blogo" style="width:' + sz + 'px;height:' + sz + 'px" src="' + esc(b.logo) + '" alt="">' : '<span class="blogo l" style="width:' + sz + 'px;height:' + sz + 'px;background:' + esc(b.color || '#1d3557') + ';font-size:' + Math.round(sz * 0.42) + 'px">' + esc((b.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join(' ')) + '</span>';
+  const brandBadge = (b, sz) => { if (b.logo) return '<img class="blogo" style="width:' + sz + 'px;height:' + sz + 'px" src="' + esc(b.logo) + '" alt="">'; const mk = String(b.mark || (b.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join(' ')); const fs = Math.round(sz * (mk.length <= 2 ? 0.44 : mk.length <= 3 ? 0.34 : 0.24)); return '<span class="blogo l mk" style="width:' + sz + 'px;height:' + sz + 'px;background:linear-gradient(135deg,' + esc(b.color || '#1d3557') + ',' + esc(b.color2 || b.color || '#0f1b2d') + ');font-size:' + fs + 'px">' + esc(mk) + '</span>'; };
   function smartSystems(type, brandId) {
     const T = SMART_TYPES.find(x => x.id === type) || { name: '' };
     const brands = brandsOf(type);
     if (!brandId && brands.length > 1) {
-      page(T.name + ' — القطاعات', '<p class="hint">اختار الشركة / القطاع اللي هتشتغل بيه.</p><div class="sgrid2">' + brands.map(b => '<a class="smcard brand" href="#/smart/type/' + type + '/' + esc(b.id) + '">' + brandBadge(b, 72) + '<b>' + esc(b.name) + '</b><small>' + esc(b.sub || '') + '</small><small class="cnt">' + smartTpls(type).filter(t => (t.smart.brandId || 'std') === b.id).length + ' سيستم</small></a>').join('') + '</div>', { back: '/smart' });
+      page(T.name + ' — القطاعات', '<p class="hint">اختار الشركة / القطاع اللي هتشتغل بيه.</p><div class="blist">' + brands.map(b => { const ts = smartTpls(type).filter(t => (t.smart.brandId || 'std') === b.id); const ok = ts.filter(t => t.smart.verified).length; return '<a class="bcard" href="#/smart/type/' + type + '/' + esc(b.id) + '" style="--bc:' + esc(b.color || '#1d3557') + '">' + brandBadge(b, 64) + '<div class="bx"><b>' + esc(b.name) + (b.en && b.en !== b.name ? ' <span class="en">' + esc(b.en) + '</span>' : '') + '</b><small>' + esc(b.sub || '') + '</small><div class="bch"><span>' + ts.length + ' سيستم</span>' + (ok ? '<span class="ok">✔ ' + ok + ' من الكتالوج</span>' : '') + '</div></div><i class="go">‹</i></a>'; }).join('') + '</div>', { back: '/smart' });
       return;
     }
     const br = brands.find(b => b.id === brandId) || brands[0] || { id: 'std', name: '', catalogs: [] };
     const ts = smartTpls(type).filter(t => (t.smart.brandId || 'std') === br.id);
-    page(br.name || T.name, '<div class="card bhead">' + brandBadge(br, 56) + '<div class="sx"><b>' + esc(br.name) + '</b><small>' + esc(T.name) + (br.sub ? ' • ' + esc(br.sub) : '') + '</small></div></div>' + ((br.catalogs || []).length ? '<div class="ibtns wrap">' + br.catalogs.map(k => '<a class="btn sm ghost" target="_blank" rel="noopener" href="' + esc(k.url) + '">📄 ' + esc(k.name || 'الكتالوج') + '</a>').join('') + '</div>' : '') + '<p class="hint">اختار السيستم. تقدر تعدّل التخصيم بتاعه عشان يطابق شغلك.</p>' + ts.map(t => '<div class="card sys"><div class="sysh"><div class="smi">' + typeIcon(type, 64) + '</div><div class="sx"><b>' + esc(t.name) + '</b>' + (t.smart.series ? '<span class="code">' + esc(t.smart.series) + '</span>' : '') + '<small>' + esc(t.smart.desc || '') + '</small>' + (t.smart.verified ? '<span class="vok">✅ تخصيم معتمد</span>' : '<span class="vno">⚠️ تخصيم مبدئي — راجعه قبل القص</span>') + '</div></div><div class="ibtns">' +
+    const nm = n => { const p = String(n || '').split(' • '); return p.length > 1 ? '<b>' + esc(p[0]) + '</b><span class="ar">' + esc(p.slice(1).join(' • ')) + '</span>' : '<b>' + esc(n) + '</b>'; };
+    page(br.name || T.name, '<div class="bhero" style="--bc:' + esc(br.color || '#1d3557') + ';--bc2:' + esc(br.color2 || br.color || '#0f1b2d') + '">' + brandBadge(br, 72) + '<div class="sx"><b>' + esc(br.name) + '</b>' + (br.en && br.en !== br.name ? '<span class="en">' + esc(br.en) + '</span>' : '') + '<small>' + esc(T.name) + (br.sub ? ' • ' + esc(br.sub) : '') + '</small></div></div>' + ((br.catalogs || []).length ? '<div class="ibtns wrap">' + br.catalogs.map(k => '<a class="btn sm ghost" target="_blank" rel="noopener" href="' + esc(k.url) + '">📄 ' + esc(k.name || 'الكتالوج') + '</a>').join('') + '</div>' : '') + '<p class="hint">اختار السيستم. تقدر تعدّل التخصيم بتاعه عشان يطابق شغلك.</p>' + ts.map(t => '<div class="card sys"><div class="sysh"><div class="smi">' + typeIcon(type, 64) + '</div><div class="sx">' + (t.smart.series ? '<span class="code">' + esc(t.smart.series) + '</span>' : '') + nm(t.name) + '<small>' + esc(t.smart.desc || '') + '</small>' + (t.smart.verified ? '<span class="vok">✅ تخصيم معتمد من الكتالوج</span>' : '<span class="vno">⚠️ تخصيم مبدئي — راجع أول شغلانة قبل القص</span>') + '</div></div><div class="ibtns">' +
       '<button class="btn sm pri" data-pick="' + t.id + '">✅ اختيار</button>' + (t.smart.catalogUrl ? '<a class="btn sm ghost" target="_blank" rel="noopener" href="' + esc(t.smart.catalogUrl) + '">📄 الكتالوج</a>' : '') + '<a class="btn sm ghost" href="#/tpl/' + t.id + '">✂️ تعديل التخصيم</a></div></div>').join(''), { back: brands.length > 1 ? '/smart/type/' + type : '/smart' });
     on('[data-pick]', 'click', (e, el) => chooseProject(el.dataset.pick));
   }
@@ -1302,7 +1336,7 @@
     const v = Object.assign({}, it.vals); tpl.inputs.forEach(i => { if (v[i.k] === undefined && i.k !== 'W' && i.k !== 'H') v[i.k] = i.def; });
     const nums = tpl.inputs.filter(i => !i.t && !i.hide && i.k !== 'W' && i.k !== 'H'), opts = tpl.inputs.filter(i => i.t && !i.hide);
     const body = '<h3>' + (idx !== undefined ? 'تعديل مقاس — ' : 'مقاس جديد — ') + esc(tpl.name) + '</h3><div class="upv" id="upv"></div>' +
-      '<div class="fgrid"><label class="field half"><span>العرض (سم) *</span><input id="u_W" inputmode="decimal" value="' + esc(v.W === undefined ? '' : v.W) + '" placeholder="مثال 120"></label><label class="field half"><span>الارتفاع (سم) *</span><input id="u_H" inputmode="decimal" value="' + esc(v.H === undefined ? '' : v.H) + '" placeholder="مثال 120"></label>' +
+      '<div class="fgrid"><label class="field half"><span>' + esc(((tpl.inputs.find(i => i.k === 'W') || {}).label || 'العرض') + ' (سم)') + ' *</span><input id="u_W" inputmode="decimal" value="' + esc(v.W === undefined ? '' : v.W) + '" placeholder="مثال 120"></label><label class="field half"><span>' + esc(((tpl.inputs.find(i => i.k === 'H') || {}).label || 'الارتفاع') + ' (سم)') + ' *</span><input id="u_H" inputmode="decimal" value="' + esc(v.H === undefined ? '' : v.H) + '" placeholder="مثال 120"></label>' +
       '<label class="field half"><span>العدد</span><input id="u_qty" inputmode="numeric" value="' + esc(it.qty || 1) + '"></label><label class="field half"><span>المكان</span><input id="u_label" value="' + esc(it.label || '') + '" placeholder="الصالة / المطبخ"></label>' +
       nums.map(i => '<label class="field half"><span>' + esc(i.label) + '</span><input data-un="' + i.k + '" inputmode="decimal" value="' + esc(v[i.k]) + '"></label>').join('') + '</div>' +
       opts.map(i => i.t === 'choice' && i.ch.length > 6 ? '<label class="optg"><span>' + esc(i.label) + '</span><select class="osel" data-uos="' + i.k + '">' + i.ch.map(c => '<option value="' + c[0] + '"' + (Number(v[i.k]) === Number(c[0]) ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select></label>' : '<div class="optg"><span>' + esc(i.label) + '</span><div class="seg">' + (i.t === 'bool' ? [[0, 'لا'], [1, 'نعم']] : i.ch).map(c => '<button data-uo="' + i.k + '" data-v="' + c[0] + '" class="' + (Number(v[i.k]) === Number(c[0]) ? 'on' : '') + '">' + esc(c[1]) + '</button>').join('') + '</div></div>').join('') +
