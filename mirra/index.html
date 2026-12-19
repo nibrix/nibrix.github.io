@@ -145,7 +145,7 @@ body.dark .opt{border-color:rgba(255,60,90,.12)}
 .secret.open .tap{opacity:0;pointer-events:none}
 .lock{text-align:center;border-style:dashed}
 .lock .small{margin-top:4px}
-#snd{position:fixed;top:14px;left:14px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--dim);font-size:17px;cursor:pointer}
+#snd,#cog{position:fixed;top:14px;left:14px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--dim);font-size:17px;cursor:pointer}
 .foot{text-align:center;font-size:12px;color:#5f587a;margin-top:26px;line-height:1.8}
 /* ===== v2: الأختام، البطاقات، الميلاد، الرسالة اليومية ===== */
 .seals{display:flex;justify-content:center;gap:9px;margin-bottom:30px;direction:rtl}
@@ -197,11 +197,37 @@ body.dark .opt{border-color:rgba(255,60,90,.12)}
 .fate b{display:block;font:700 22px "Reem Kufi";color:var(--gold)}
 .fate small{color:var(--dim);font-size:12px}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(20,14,40,.95);border:1px solid var(--line);color:var(--gold);padding:10px 18px;border-radius:30px;z-index:9;font-size:15px;animation:in .4s ease}
+/* ===== v3: قاعة المرآة ===== */
+.hubtop{text-align:center;margin-bottom:16px}
+.hubtop .you{font-size:17px;margin:6px 0 12px}
+.dep{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:5px}
+.hubtop .tr{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
+.hubtop .fl{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:8px;width:0;transition:width 1.4s ease}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;text-align:right;padding:16px 14px;border-radius:16px;background:var(--card);border:1px solid rgba(255,255,255,.08);color:var(--ink);font-family:inherit;cursor:pointer;opacity:0;animation:in .6s ease forwards;display:flex;flex-direction:column;gap:4px;min-height:112px}
+.tiles .tile:nth-child(n){animation-delay:calc(var(--i,0)*80ms)}
+.tile .ti{font-size:26px;color:var(--gold)}
+.tile b{font:600 16px "Reem Kufi",Tajawal}
+.tile small{font-size:12.5px;color:var(--dim);line-height:1.5}
+.tile:active{border-color:var(--gold)}
+.badge{position:absolute;top:10px;left:10px;background:#ff3b5c;color:#fff;font:700 11px Tajawal;font-style:normal;padding:3px 8px;border-radius:20px;box-shadow:0 0 12px #ff3b5c}
+.minih{text-align:center;color:var(--gold);letter-spacing:2px;font:600 15px "Reem Kufi",Tajawal;margin-bottom:6px}
+.doorlist{display:grid;gap:10px;margin-top:8px}
+.dl{display:flex;gap:14px;align-items:center;text-align:right;padding:14px;border-radius:14px;background:var(--card);border:1px solid rgba(255,255,255,.08);color:var(--ink);font-family:inherit;cursor:pointer;opacity:0;animation:in .6s ease forwards}
+.dl .ti{font-size:30px;width:40px;text-align:center}
+.dl b{display:block;font:600 16px "Reem Kufi",Tajawal}
+.dl small{color:var(--dim);font-size:13px}
+.dl.locked{opacity:.45!important;cursor:default}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.album .tcard{font-size:26px;border-radius:9px;gap:4px;cursor:pointer}
+.album .tcard small{font-size:10px}
+.album .tcard.back{font-size:22px;color:rgba(232,199,122,.3);cursor:default}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas><div class="fog"></div>
 <button id="snd" aria-label="الصوت">🔇</button>
+<button id="cog" aria-label="الإعدادات" style="left:62px">⚙</button>
 <main>
 
 <section class="screen on" id="s-splash">
@@ -308,6 +334,14 @@ body.dark .opt{border-color:rgba(255,60,90,.12)}
   <div class="reading" id="readT"></div>
 </section>
 
+<section class="screen" id="s-hub" style="justify-content:flex-start;padding-top:40px"><div id="hubC"></div></section>
+<section class="screen" id="s-mini" style="justify-content:flex-start;padding-top:40px">
+  <div class="minih" id="miniH"></div>
+  <div class="typed" id="miniT" style="min-height:70px"></div>
+  <div id="miniO"></div>
+  <div id="miniB"></div>
+</section>
+<section class="screen" id="s-about" style="justify-content:flex-start"><div id="about"></div></section>
 <section class="screen" id="s-deep" style="justify-content:flex-start"><div id="deep"></div></section>
 <section class="screen" id="s-pay" style="justify-content:flex-start"><div id="pay"></div></section>
 <section class="screen" id="s-res" style="justify-content:flex-start">
@@ -316,7 +350,8 @@ body.dark .opt{border-color:rgba(255,60,90,.12)}
 
 </main>
 <!-- ===== إعدادات التحليل العميق: حط رقم واتساب نيبركس والسعر هنا ===== -->
-<script>window.MIRRA_CONFIG={whatsapp:'',price:''};</script>
+<!-- whatsapp: رقم واتساب نيبركس (201xxxxxxxxx) · price: السعر · playDeep: التحليل العميق جوه تطبيق جوجل بلاي ('free' مجاني، 'soon' قريبًا) -->
+<script>window.MIRRA_CONFIG={whatsapp:'',price:'',playDeep:'free'};</script>
 <script src="premium-codes.js"></script>
 <script>
 "use strict";
@@ -634,12 +669,13 @@ function insights(){
   if(S.inv){const ig=S.inv.g||'m';line=`«${S.inv.n||'شخصٌ ما'}» ${G('{يدعوك|تدعوك}',ig)} إلى المرآة…\n${G('{ويريد أن يعرف|وتريد أن تعرف}',ig)} ما بينكما.\nسبعة أختام تنتظرك.`}
   else if(prev&&prev.last){S.g=prev.g||'m';S.name=prev.name||'';
     line=G(`{عُدتَ|عُدتِ}${S.name?' يا '+S.name:''}… المرآة لم تنسَك.\nفي المرة الماضية رأتك «`)+G(ARCH[prev.last].n)+G(`».\nلنرَ إن كنت قد {تغيّرت|تغيّرتِ}.`);}
-  await sleep(700);await type($('splashT'),line,38);reveal($('enter'));if(prev&&prev.last&&!S.inv)reveal($('dailyBtn'));
+  if(prev&&prev.last){if(S.inv){$('enter').textContent='اعرف ما بيننا الآن';$('dailyBtn').textContent='قراءة جديدة'}else $('enter').textContent='ادخل قاعة المرآة'}
+  await sleep(700);await type($('splashT'),line,38);reveal($('enter'));if(prev&&prev.last&&S.inv)reveal($('dailyBtn'));
 })();
 function startSound(){let pref='1';try{pref=localStorage.getItem('mirra.snd')||'1'}catch(e){}setSnd(pref==='1')}
 async function beginJourney(){swell(1.2,.1);arp(62,[0,7,12],.15,.08);vib(20);show('s-gender');await type($('genT'),'قبل أن تنظر إليك المرآة…\nمن يقف أمامها؟');reveal($('genB'))}
-$('enter').onclick=()=>{startSound();beginJourney()};
-$('dailyBtn').onclick=()=>{startSound();tick();dailyScreen()};
+$('enter').onclick=()=>{startSound();const p=store.get();if(p&&p.last){S.inv?instantCompat():hub()}else beginJourney()};
+$('dailyBtn').onclick=()=>{startSound();tick();resetRun();beginJourney()};
 document.querySelectorAll('.gbtn').forEach(b=>b.onclick=async()=>{S.g=b.dataset.g;tick();chime(740);vib(15);show('s-name');
   await type($('nameT'),G('بأيّ اسم {أناديك|أناديكِ}؟'));reveal($('nameB'));const p=store.get();if(p&&p.name)$('nameI').value=p.name;});
 async function afterName(){tick();chime(820);show('s-num');
@@ -843,16 +879,14 @@ const DAILY=[['☾','القمر','ليس كل ما {تراه|ترينه} الي�
 const LCOL=['الأزرق الليليّ','الذهبيّ','البنفسجيّ','الأخضر الزيتونيّ','الفضّي','الأحمر القاني','الأبيض'];
 async function dailyScreen(){const p=store.get()||{};const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
   if(p.lastDay!==today){p.streak=p.lastDay===dayKey(y)?(p.streak||1)+1:1;p.lastDay=today}
-  let fresh=false;if(!p.daily||p.daily.day!==today){p.daily={day:today,idx:hsh(today+'|'+(p.name||'')+'|'+p.last)%DAILY.length};fresh=true}
+  let fresh=false;if(!p.daily||p.daily.day!==today){const al=p.album||[],left=DAILY.map((_,i)=>i).filter(i=>!al.includes(i)),pool=left.length?left:DAILY.map((_,i)=>i);p.daily={day:today,idx:pool[hsh(today+'|'+(p.name||'')+'|'+p.last)%pool.length]};fresh=true;p.album=[...new Set([...al,p.daily.idx])]}
   store.set(p);const c=DAILY[p.daily.idx],h=hsh(today+p.last);
   show('s-daily');$('dStreak').textContent=p.streak>1?`✦ ${p.streak} أيام متتالية أمام المرآة ✦`:'';$('dMsg').innerHTML='';$('dB').innerHTML='';$('dMeta').classList.add('hide');
   const fl=$('dFlip'),fi=$('dFlipI');fi.classList.remove('on');fl.classList.add('hide');$('dG').textContent=c[0];$('dN').textContent=c[1];
   await type($('dailyT'),G(fresh?'المرآة {اختارت لك|اختارت لكِ} بطاقة اليوم…\n{المسها|المسيها} لتنقلب.':'{سحبت|سحبتِ} بطاقتك اليوم بالفعل…\nالمرآة تعود غدًا ببطاقة جديدة.'),38);reveal(fl);
   const flip=()=>{if(fi.classList.contains('on'))return;fi.classList.add('on');swell(.9,.08);setTimeout(()=>{impact(.25);arp(62,[0,7,12,16],.1,.08);vib([20,30,40])},800);
     setTimeout(async()=>{await type($('dMsg'),G(c[2]),34);$('dMeta').innerHTML=`<span>رقم اليوم <b>${h%9+1}</b></span><span>لون اليوم <b>${LCOL[h%LCOL.length]}</b></span>`;reveal($('dMeta'));
-      const b1=document.createElement('button');b1.className='btn fadein';b1.textContent='انظر في المرآة من جديد';b1.onclick=()=>{tick();beginJourney()};
-      const b2=document.createElement('button');b2.className='btn ghost fadein';b2.textContent='آخر قراءة لي';b2.onclick=()=>{if(p.lastRes){Object.assign(S,{name:p.name||'',g:p.g||'m'});S.restore=p.lastRes;result(true)}};
-      $('dB').append(b1);if(p.lastRes)$('dB').append(b2)},1300)};
+      const al=(st().album||[]).length;const m=document.createElement('p');m.className='small center fadein';m.style.marginTop='8px';m.textContent=`ألبومك: ${al} من ${DAILY.length} بطاقة`;$('dB').append(m,backBtn())},1300)};
   fl.onclick=flip;if(!fresh)setTimeout(flip,400)}
 
 const DREAMS=['حلم السقوط يزورك لأن جزءًا منك يخشى أن يفلت منه ما {بنيته|بنيتِه}… لكنك لم {تسقط|تسقطي} حتى الآن.','ما يطاردك في الحلم ليس غريبًا… إنه شيءٌ {تؤجّل|تؤجّلين} مواجهته في الواقع.','حلم التأخّر يعني أن عقلك لا يستريح حتى وأنت {نائم|نائمة}… {تحمل|تحملين} مواعيد العالم كلّه.','{تطير|تطيرين} في أحلامك لأن روحك أوسع من المكان الذي {تعيش|تعيشين} فيه الآن.'];
@@ -861,7 +895,10 @@ const REAL=Q.filter(q=>!['inter','crack','chapter'].includes(q.type)).length;
 
 
 /* ==================== التحليل العميق (مدفوع) ==================== */
-const CFG=Object.assign({whatsapp:'',price:''},window.MIRRA_CONFIG||{});
+const CFG=Object.assign({whatsapp:'',price:'',playDeep:'free'},window.MIRRA_CONFIG||{});
+const VERSION='3.0.0';
+// نسخة جوجل بلاي: التطبيق بيفتح على ?src=play — جوه التطبيق ممنوع البيع بره نظام الدفع بتاع جوجل
+const PLAY=(()=>{try{if(new URLSearchParams(location.search).get('src')==='play'||String(document.referrer).startsWith('android-app://'))sessionStorage.setItem('mirra.play','1');return sessionStorage.getItem('mirra.play')==='1'}catch(e){return false}})();
 function sha256(s){const K=[],H=[];let n=2,c=0;const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i==0)return 0;return 1};
   while(c<64){if(isP(n)){if(c<8)H[c]=(Math.pow(n,1/2)*4294967296)|0;K[c++]=(Math.pow(n,1/3)*4294967296)|0}n++}
   const B=[...unescape(encodeURIComponent(s))].map(ch=>ch.charCodeAt(0)),l=B.length*8;B.push(0x80);while(B.length%64!=56)B.push(0);
@@ -872,7 +909,7 @@ function sha256(s){const K=[],H=[];let n=2,c=0;const isP=x=>{for(let i=2;i*i<=x;
     for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),mj=(a&b)^(a&c2)^(b&c2),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c2;c2=b;b=a;a=(t1+t2)|0}
     [a,b,c2,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
   return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
-const isPremium=()=>{try{return localStorage.getItem('mirra.premium')==='1'}catch(e){return false}};
+const isPremium=()=>{if(PLAY&&CFG.playDeep==='free')return true;try{return localStorage.getItem('mirra.premium')==='1'}catch(e){return false}};
 function checkCode(code){const n=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(n.length<8)return false;
   const h=sha256('mirra|'+n).slice(0,20);return (window.MIRRA_CODES||[]).includes(h)}
 
@@ -923,7 +960,7 @@ function openDeep(){show('s-deep');$('deep').innerHTML=deepHTML();swell(1.4,.1);
   setTimeout(()=>document.querySelectorAll('#deep .fl').forEach(f=>f.style.width=f.dataset.w+'%'),1800);
   $('deepBack').onclick=()=>{show('s-res');tick()}}
 
-function openPay(){show('s-pay');const A=ARCH[S.res.arch];tick();
+function openPay(){if(PLAY)return;show('s-pay');const A=ARCH[S.res.arch];tick();
   const secs=['خريطة روحك','قوّتك الخفيّة','طريقك في العمل','في الحبّ: من يناسبك ومن يؤذيك','علاقتك بالمال','ظلّك بالتفصيل وكيف {تروّضه|تروّضينه}','سنتك القادمة من يوم ميلادك','رسالة المرآة إليك وحدك'];
   const wa=CFG.whatsapp?`https://wa.me/${CFG.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(`مرحبًا نيبركس 🔮 عايز كود "التحليل العميق" في لعبة مِرآة. نمطي: ${G(A.n)} (${S.res.code})`)}`:'https://nibrix.github.io/';
   $('pay').innerHTML=`
@@ -946,9 +983,213 @@ function openPay(){show('s-pay');const A=ARCH[S.res.arch];tick();
   let taps=0;document.querySelector('#pay .chapn').onclick=()=>{if(++taps>=7){try{localStorage.setItem('mirra.premium','1')}catch(e){}updateLock();openDeep()}};
 }
 function updateLock(){const L=$('lockCard');if(!L)return;
+  if(PLAY&&!isPremium()){L.innerHTML=`<h3>التحليل العميق ✦</h3><p>${G('خريطة روحك، وطريقك في العمل، ومن {يناسبك|يناسبكِ} في الحب، وظلّك بالتفصيل… قريبًا داخل التطبيق.')}</p>`;return}
   L.innerHTML=isPremium()?`<h3>التحليل العميق ✦</h3><p>${G('أبواب المرآة كلها مفتوحة لك.')}</p><button class="btn" id="lockBtn">افتح تحليلك العميق</button>`
    :`<h3>التحليل العميق 🔒</h3><p>${G('خريطة روحك، وطريقك في العمل، ومن {يناسبك|يناسبكِ} في الحب، وظلّك بالتفصيل، وسنتك القادمة… ورسالة من المرآة لك وحدك.')}</p><button class="btn" id="lockBtn">اكشف التحليل العميق</button>`;
   $('lockBtn').onclick=()=>isPremium()?openDeep():openPay()}
+
+
+/* ==================== v3: محتوى الرجوع اليومي ==================== */
+// بطاقات إضافية لتكمل الألبوم لـ 22 بطاقة
+DAILY.push(['☉','العين','شخصٌ يراقبك بإعجاب أكثر مما {تتخيّل|تتخيّلين}. {تصرّف|تصرّفي} على طبيعتك.'],['⚔','السيف','كلمة حاسمة تنتظرك اليوم… {قلها|قوليها} بهدوء لا بغضب.'],['✿','الوردة','شيءٌ جميل صغير سيمرّ بك اليوم. {توقّف|توقّفي} لتراه.'],['☁','السحابة','يومٌ ضبابي قليلًا… لا {تأخذ|تأخذي} قرارًا كبيرًا قبل أن تنقشع.'],['⚡','البرق','فكرة مفاجئة ستضيء رأسك. {صدّقها|صدّقيها} هذه المرة.'],['☯','التوازن','{أعطِ|أعطي} نفسك اليوم ما {تعطيه|تعطينه} للآخرين.'],['⛓','السلسلة','عادة قديمة تثقلك… اليوم مناسب لتكسر حلقة واحدة منها.'],['✺','الشمس السوداء','ما {تخفيه|تخفينه} ليس عيبًا… قد يكون أجمل ما فيك.']);
+
+// سؤال اليوم: كل إجابة ليها ردّ من المرآة، وبتتحفظ في "ذاكرة المرآة"
+const DQ=[
+ ['لو {استطعت|استطعتِ} أن تمحو ذكرى واحدة… هل {تفعل|تفعلين}؟',[['نعم، فورًا','هناك ذكرى ما زالت تؤلمك أكثر مما {تعترف|تعترفين}.'],['لا، كلها صنعتني','{تحتضن|تحتضنين} ماضيك… حتى الجزء الذي جرحك.'],['لا أعرف','بعض الأبواب لم {تقرّر|تقرّري} بعد هل {تغلقها|تغلقيها} أم لا.']]],
+ ['حين {تكون|تكونين} وحدك تمامًا… ما أكثر ما يدور في رأسك؟',[['المستقبل','عقلك يعيش دائمًا بعد خطوتين من الآن.'],['الماضي','قلبك ما زال يزور أماكن قديمة.'],['الناس','{تحمل|تحملين} الآخرين في رأسك حتى حين يغيبون.']]],
+ ['ما الذي {تتمنّى|تتمنّين} أن يقوله لك أحدٌ اليوم؟',[['أنا فخور بك','{تتعب|تتعبين} كثيرًا… و{تحتاج|تحتاجين} أن يرى أحدٌ هذا التعب.'],['أنا هنا','الوحدة تزورك أكثر مما {تظهر|تُظهرين}.'],['أنت على حق','{تشكّ|تشكّين} في نفسك أكثر مما يظن الناس.']]],
+ ['لو كان قلبك غرفة… كيف تبدو الآن؟',[['مرتّبة وهادئة','{تعيش|تعيشين} فترة سلام… {احرسها|احرسيها}.'],['فوضى جميلة','مشاعرك كثيرة ومتشابكة… لكنها حيّة.'],['مغلقة بالمفتاح','{أغلقت|أغلقتِ} قلبك مؤخرًا… لسبب {تعرفه|تعرفينه} جيدًا.']]],
+ ['أيّهما يخيفك أكثر؟',[['أن أفشل','{تضع|تضعين} على نفسك ضغطًا لا يضعه أحد غيرك.'],['أن أنجح ثم أخسر كل شيء','{تعرف|تعرفين} أن القمة مكان وحيد.'],['ألّا أحاول أصلًا','الندم عندك أثقل من أي خسارة.']]],
+ ['لو {قابلت|قابلتِ} نفسك قبل خمس سنوات… ماذا {تقول|تقولين} لها؟',[['لا تخف','كنت أشجع مما {ظننت|ظننتِ}… وما زلت.'],['احذر من شخص ما','شخصٌ واحد غيّر الكثير فيك.'],['لا شيء، ستتعلّم وحدها','{تؤمن|تؤمنين} أن الطريق نفسه هو المعلّم.']]],
+ ['ما الشيء الذي {تؤجّله|تؤجّلينه} منذ وقت طويل؟',[['كلام لشخص ما','هناك جملة تنتظر منذ زمن أن {تقولها|تقوليها}.'],['قرار كبير','الخوف من الخطأ يجعلك {تنتظر|تنتظرين} أكثر من اللازم.'],['حلم قديم','الحلم لم يمت… فقط {تركته|تركتِه} ينام.']]],
+ ['في الخلاف… أيّها {أنت|أنتِ}؟',[['أواجه فورًا','لا {تحتمل|تحتملين} أن يبقى شيءٌ معلّقًا.'],['أصمت وأبتعد','صمتك ليس ضعفًا… بل طريقتك في حماية الجميع.'],['أضحك وأتجاهل','الضحك درعك… لكنه لا يحميك من الداخل.']]],
+ ['ما الذي يجعلك {تشعر|تشعرين} بأنك على قيد الحياة فعلًا؟',[['الموسيقى','روحك تفهم ما لا تقوله الكلمات.'],['الإنجاز','{تقيس|تقيسين} الحياة بما {تتركه|تتركينه} خلفك.'],['الناس الذين أحبهم','قلبك هو بيتك الحقيقي.']]],
+ ['لو {أعطيت|أعطيتِ} يومًا كاملًا بلا مسؤوليات… ماذا {تفعل|تفعلين}؟',[['أنام وأختفي','{أنت متعب|أنتِ متعبة} أكثر مما {تعترف|تعترفين}.'],['أسافر لمكان جديد','روحك تختنق من التكرار.'],['أقضيه مع من أحب','لا شيء عندك أغلى من الوقت مع قلبٍ تحبّه.']]],
+ ['هل {سامحت|سامحتِ} نفسك على كل شيء؟',[['نعم','{صالحت|صالحتِ} ماضيك… وهذا نادر.'],['ليس بعد','ما زلت {تحاسب|تحاسبين} نفسك على شيء قديم.'],['لا أظن أنني سأفعل','{أنت|أنتِ} أقسى على نفسك من أي شخص آخر.']]],
+ ['حين يمدحك أحد… ماذا {تشعر|تشعرين}؟',[['سعادة','{تعرف|تعرفين} قيمتك ولا {تخجل|تخجلين} منها.'],['إحراج','لم {تتعوّد|تتعوّدي} أن تُرى.'],['شكّ في نواياه','{تعلّمت|تعلّمتِ} ألّا {تصدّق|تصدّقي} الكلام الحلو بسهولة.']]],
+ ['أيّ صوتٍ يريحك أكثر؟',[['المطر','{تحتاج|تحتاجين} هدوءًا يغسل الضجيج من داخلك.'],['ضحك الناس','الحياة عندك أجمل حين تكون مشتركة.'],['الصمت التام','عقلك مزدحم… والصمت هديته الوحيدة.']]],
+ ['ما أكثر ما {تخفيه|تخفينه} عن من {تحبّهم|تحبّينهم}؟',[['تعبي','{تحمي|تحمين} الجميع من حزنك.'],['خوفي','{تبدو قويًّا|تبدين قوية}… لأنك {تظن|تظنين} أنه ليس مسموحًا لك أن تخاف.'],['أحلامي','{تخشى|تخشين} أن يسخر أحد مما {تريده|تريدينه} حقًّا.']]],
+ ['لو كان لك أن {تعيش|تعيشي} حياة أخرى… أين؟',[['قرية هادئة','روحك تبحث عن البساطة وسط تعقيد كل شيء.'],['مدينة لا تنام','{تخاف|تخافين} أن تفوتك الحياة.'],['هنا، لكن بشجاعة أكبر','{تعرف|تعرفين} أن ما ينقصك ليس المكان… بل الجرأة.']]],
+ ['ما الذي {يغضبك|يغضبك} بسرعة؟',[['الظلم','{تحمل|تحملين} ميزانًا في صدرك لا يهدأ.'],['التجاهل','أن تُرى أهمّ عندك مما {تعترف|تعترفين}.'],['الكذب','الصدق عندك خطٌّ لا يُعبر.']]],
+ ['{اختر|اختاري} كلمة تصف هذا الأسبوع:',[['ثقيل','{حملت|حملتِ} أكثر من نصيبك هذا الأسبوع… {خفّف|خفّفي} قليلًا.'],['عادي','الهدوء أحيانًا هو أكبر نعمة لا نلاحظها.'],['مختلف','شيءٌ تغيّر فيك هذا الأسبوع… حتى لو لم يلاحظه أحد.']]],
+ ['من الشخص الذي {تفكّر|تفكّرين} فيه أكثر من غيره هذه الأيام؟',[['شخص بعيد','المسافة لم تُطفئ شيئًا في قلبك.'],['شخص قريب','قلبك مشغول بمن حولك أكثر من نفسك.'],['نفسي','{بدأت|بدأتِ} أخيرًا {تنتبه|تنتبهين} لنفسك… وهذا جميل.']]],
+ ['هل {تثق|تثقين} بحدسك؟',[['دائمًا','حدسك نادرًا ما يخذلك… والمرآة تعرف ذلك.'],['حين يتفق مع عقلي','{توازن|توازنين} بين القلب والعقل ببراعة.'],['لا، خذلني من قبل','جرحٌ قديم جعلك {تشك|تشكّين} في صوتك الداخلي.']]],
+ ['ما الذي {تحتاجه|تحتاجينه} الآن أكثر من أي شيء؟',[['راحة','{أعطِ|أعطي} نفسك إذنًا بأن {تتوقف|تتوقفي} قليلًا.'],['تغيير','شيءٌ ما في حياتك انتهى وقته.'],['شخص يفهمني','{تبحث|تبحثين} عن قلبٍ يسمعك دون أن {تشرح|تشرحي}.']]],
+ ['لو {نظرت|نظرتِ} في المرآة الآن… ماذا {ترى|ترين}؟',[['شخصًا يتغيّر','{أنت|أنتِ} في منتصف تحوّل كبير.'],['شخصًا متعبًا','عيناك تحكيان ما لا تقوله.'],['شخصًا لا أعرفه جيدًا','ما زال فيك الكثير لم {تكتشفه|تكتشفيه}… ولهذا {أنت|أنتِ} هنا.']]]
+];
+
+// الأبواب السرية: اختبارات قصيرة، باب جديد كل يوم
+const MINIS=[
+ {id:'love',n:'لغة حبّك',gl:'♡',c:'#ff8597',q:[
+   ['ما الذي يجعلك {تشعر|تشعرين} بأنك {محبوب|محبوبة}؟',['كلمة صادقة','وقت معًا بلا هاتف','هدية صغيرة غير متوقعة','أن يساعدني دون أن أطلب']],
+   ['أكثر ما يجرحك من شخص {تحبّه|تحبّينه}:',['كلمة قاسية','أن يكون مشغولًا عنّي دائمًا','أن ينسى مناسبة مهمة','أن يتركني وحدي في وقت صعب']],
+   ['كيف {تعبّر|تعبّرين} عن حبّك عادةً؟',['أقول ما أشعر به','أخصص وقتًا له','أشتري له شيئًا يحبه','أفعل أشياء تسهّل حياته']],
+   ['{اختر|اختاري} أجمل لحظة:',['رسالة طويلة في منتصف الليل','مشي هادئ وحديث طويل','وردة بلا مناسبة','شخص يحضر لك الطعام {وأنتَ متعب|وأنتِ متعبة}']],
+   ['في عيد ميلادك {تتمنّى|تتمنّين}:',['كلمات تبقى معي','يومًا كاملًا معه','هدية تعني أنه يعرفني','أن يتولّى كل شيء عنّي']]],
+  r:[['الكلمات','{تحتاج|تحتاجين} أن {تسمع|تسمعي} الحب، لا أن {تخمّنه|تخمّنيه}. كلمة صادقة واحدة تبني عندك جسرًا، وكلمة قاسية واحدة تهدمه.'],['الوقت','الحب عندك حضور. {تريد|تريدين} من يكون معك فعلًا، عقلًا وقلبًا، لا جسدًا وهاتفًا.'],['الهدايا','ليست الهدية ما يهمك… بل أن يتذكّرك أحد وأنت غائب. الهدية عندك دليل أنك في باله.'],['الأفعال','الحب عندك يُرى ولا يُقال. من يخفف عنك حملًا واحدًا يقول لك «أحبك» بأوضح لغة.']]},
+ {id:'elem',n:'عنصرك الخفيّ',gl:'🌀',c:'#9fdcec',q:[
+   ['{اختر|اختاري} مكانًا:',['صحراء تحت الشمس','شاطئ في الليل','قمّة جبل عالية','غابة كثيفة']],
+   ['حين {تغضب|تغضبين}:',['أنفجر ثم أهدأ','أبكي أو أنسحب','أتكلم كثيرًا وبسرعة','أصمت طويلًا']],
+   ['ما الذي يجددك؟',['المغامرة','العاطفة','الأفكار الجديدة','الثبات والروتين']],
+   ['أصدقاؤك يقولون عنك إنك:',['{متحمّس|متحمّسة} دائمًا','{حنون|حنونة} جدًا','لا يمكن التنبؤ بي','يمكن الاعتماد عليّ']],
+   ['{اختر|اختاري} لونًا:',['البرتقالي','الأزرق العميق','الأبيض','البني الدافئ']]],
+  r:[['النار 🔥','{تشعل|تشعلين} كل مكان {تدخله|تدخلينه}. شغفك طاقة نادرة… فقط لا {تحرق|تحرقي} نفسك قبل أن {تدفئ|تدفئي} غيرك.'],['الماء 🌊','{تتشكّل|تتشكّلين} حسب من {تحبّ|تحبّين}، و{تحمل|تحملين} عمقًا لا يُرى من السطح. هدوءك قوّة، وأمواجك صادقة.'],['الهواء 🌪','عقلك لا يستقر، و{تنتقل|تنتقلين} بين الأفكار كما تنتقل الريح. الحرية عندك ليست رغبة… بل نَفَس.'],['التراب 🌳','{أنت|أنتِ} الأرض التي يقف عليها الآخرون. صبرك طويل، وما {تزرعه|تزرعينه} يبقى.']]},
+ {id:'animal',n:'حيوان روحك',gl:'🐺',c:'#c3a9ff',q:[
+   ['في مجموعة جديدة {تكون|تكونين}:',['{القائد|القائدة}','{المراقب الصامت|المراقبة الصامتة}','{الأذكى|الأذكى} في الخطة','{الأكثر|الأكثر} حرية']],
+   ['أكثر ما {تقدّسه|تقدّسينه}:',['الولاء','الحكمة','الذكاء','الحرية']],
+   ['متى {تكون|تكونين} في أفضل حالاتك؟',['مع جماعتي','في الليل والهدوء','حين أحل مشكلة صعبة','حين أنطلق بلا قيود']],
+   ['حين يهاجمك أحد:',['أحمي من معي أولًا','أراقب وأنتظر','أخدعه بذكاء','أبتعد بسرعة']],
+   ['{اختر|اختاري} مكانًا للعيش:',['جبال باردة','برج قديم','مدينة مزدحمة','سهول مفتوحة']]],
+  r:[['الذئب 🐺','ولاؤك لجماعتك لا يُشترى. {تبدو|تبدين} {وحيدًا|وحيدة} أحيانًا، لكنك {تعيش|تعيشين} من أجل من {تحبّهم|تحبّينهم}.'],['البومة 🦉','{ترى|ترين} في الظلام ما لا يراه أحد. حكمتك هادئة، وعيناك تقرآن الناس قبل أن يتكلموا.'],['الثعلب 🦊','ذكاؤك سلاحك. {تجد|تجدين} الطريق حيث لا طريق، و{تخرج|تخرجين} من أصعب المواقف بابتسامة.'],['الحصان 🐎','روحٌ حرّة لا تقبل اللجام. {تركض|تركضين} نحو ما {تريده|تريدينه}، ولا يوقفك إلا قلبك.']]},
+ {id:'era',n:'العصر الذي تنتمي إليه روحك',gl:'⌛',c:'#f2c46d',q:[
+   ['{اختر|اختاري} صوتًا:',['آذان في سوق قديم','عود في حديقة','طبول في معبد','صمت مدينة من زجاج']],
+   ['{تتمنّى|تتمنّين} أن {تكون|تكوني}:',['{تاجرًا يسافر|تاجرة تسافر} بالقوافل','{شاعرًا|شاعرة} في بلاط','{كاهنًا يعرف|كاهنة تعرف} أسرار النجوم','{مخترعًا يسبق|مخترعة تسبق} زمنه']],
+   ['أجمل ما في الحياة:',['الحِرفة والتجارة','الفن والجمال','الأسرار والغموض','الاكتشاف']],
+   ['{اختر|اختاري} لونًا:',['النحاسي','الأخضر والذهبي','الأزرق الفيروزي','الفضي اللامع']],
+   ['ما الذي يشدّك في القصص؟',['الحارات والناس','الحب والقصائد','الآلهة والرموز','الآلات والمستقبل']]],
+  r:[['القاهرة الفاطمية','روحك تنتمي لأزقة القاهرة القديمة: أسواق، وفوانيس، وحكايات على المقاهي. {تحب|تحبين} الناس، والدفء، والمكان الذي له رائحة.'],['الأندلس','روحك من حدائق الأندلس: شعرٌ، وموسيقى، ونوافير. الجمال عندك ليس رفاهية… بل حاجة.'],['مصر القديمة','روحك من زمن المعابد والنجوم. {تنجذب|تنجذبين} للأسرار، وفيك صبر من بنوا ما بقي آلاف السنين.'],['المستقبل البعيد','روحك لم تولد بعد في زمنها. {تفكّر|تفكّرين} بطريقة سيفهمها الناس بعد مئة عام.']]},
+ {id:'aura',n:'لون هالتك',gl:'◎',c:'#b69cff',q:[
+   ['كيف {تبدأ|تبدئين} يومك؟',['بالتفكير والتأمل','بالحركة والنشاط','بالاطمئنان على من أحب','بالتخطيط لما سأفعله']],
+   ['الناس يأتون إليك حين:',['يحتاجون نصيحة عميقة','يحتاجون طاقة','يحتاجون حضنًا','يحتاجون حلًّا']],
+   ['أكثر ما يتعبك:',['السطحية','الملل','القسوة','الفوضى']],
+   ['{اختر|اختاري} وقتًا:',['منتصف الليل','الظهيرة','الغروب','الفجر']],
+   ['لو كانت لك قوة خارقة:',['قراءة الأفكار','طاقة لا تنتهي','شفاء الآخرين','إيقاف الزمن']]],
+  r:[['البنفسجي','هالتك بنفسجية: روحٌ حدسية عميقة، {تشعر|تشعرين} بما يحدث قبل أن يحدث. الناس يرون فيك غموضًا يشدّهم.'],['الأحمر','هالتك حمراء: طاقة، وشغف، وحضور لا يُنسى. حين {تدخل|تدخلين} المكان، يشعر به الجميع.'],['الأخضر','هالتك خضراء: قلب شافٍ. الناس يرتاحون بقربك، و{تمنح|تمنحين} الأمان دون أن {تقصد|تقصدي}.'],['الذهبي','هالتك ذهبية: حكمة وثبات ووضوح. {تحوّل|تحوّلين} الفوضى إلى نظام، والأحلام إلى خطط.']]},
+ {id:'hide',n:'ما تخفيه عن الجميع',gl:'🗝',c:'#ff7a8a',q:[
+   ['في آخر الليل {تفكّر|تفكّرين} في:',['هل أنا {وحيد|وحيدة} فعلًا؟','لماذا لا يقدّرني أحد كما يجب؟','كم أنا {متعب|متعبة}','الحلم الذي لم أحققه']],
+   ['أكثر جملة {تكرهها|تكرهينها}:',['«{أنت|أنتِ} دائمًا بخير»','«ما الذي فعلته أصلًا؟»','«{أنت قوي، ستتحمّل|أنتِ قوية، ستتحمّلين}»','«انسَ هذا الحلم»']],
+   ['لو {كتبت|كتبتِ} رسالة لن يقرأها أحد:',['عن شخص رحل','عن مجهود لم يره أحد','عن ثقل أحمله وحدي','عن نسخة مني لم تولد']],
+   ['ما الذي {تبتسم|تبتسمين} لتخفيه؟',['الوحدة','الخذلان','التعب','الحنين']],
+   ['ماذا {تتمنّى|تتمنّين} سرًّا؟',['أن يبقى أحد','أن يعترف بي أحد','أن أرتاح','أن أبدأ من جديد']]],
+  r:[['الخوف من الوحدة','{تخفي|تخفين} خوفًا عميقًا من أن {تُترك|تُتركي}. لذلك {تعطي|تعطين} كثيرًا… لتضمن أن يبقى الناس.'],['الرغبة في أن تُرى','{تخفي|تخفين} رغبة صامتة في أن يعترف أحد بكل ما {فعلته|فعلتِه}. {تستحق|تستحقين} ذلك أكثر مما {تظن|تظنين}.'],['التعب','{تخفي|تخفين} تعبًا لا يعرفه أحد، لأنك {اعتدت|اعتدتِ} أن {تكون الأقوى|تكوني الأقوى}. حتى الأقوياء يحتاجون أن يجلسوا.'],['حلمٌ مؤجّل','{تخفي|تخفين} حلمًا {وضعته|وضعتِه} جانبًا. لم يمت… ينتظر فقط أن {تعود|تعودي} إليه.']]}
+];
+
+/* ==================== v3: قاعة المرآة ==================== */
+const st=()=>store.get()||{};
+const saveSt=o=>store.set(o);
+const daysBetween=(a,b)=>{const p=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+function touchDay(){const p=st(),t=dayKey(),y=new Date();y.setDate(y.getDate()-1);
+  if(!p.first)p.first=t;if(p.lastDay!==t){p.streak=p.lastDay===dayKey(y)?(p.streak||1)+1:1;p.lastDay=t}saveSt(p);return p}
+function depth(p){let d=p.last?40:0;if(p.birth)d+=5;d+=(p.dqAns||[]).length*3;d+=Object.keys(p.minis||{}).length*4;if(p.history&&p.history.length>1)d+=5;return Math.min(99,d)}
+function unlockedMinis(p){return Math.min(MINIS.length,1+Math.max(0,daysBetween(p.first||dayKey(),dayKey())))}
+function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const h=Math.floor((m-n)/36e5),mi=Math.floor((m-n)%36e5/6e4);return h?`${h} ساعة و${mi} دقيقة`:`${mi} دقيقة`}
+function loadMe(){const p=st();S.name=p.name||S.name;S.g=p.g||S.g;if(p.lastRes)Object.assign(S,p.lastRes);if(p.last)S.res=compute();return p}
+
+function hub(){const p=touchDay();loadMe();show('s-hub');const A=p.last?ARCH[p.last]:null,t=dayKey();
+  const dqNew=!(p.dq&&p.dq.day===t&&p.dq.done),cardNew=!(p.daily&&p.daily.day===t),un=unlockedMinis(p),played=Object.keys(p.minis||{}).length,mNew=un-played;
+  let k=0;const tile=(id,ic,tt,sub,badge)=>`<button class="tile" id="${id}" style="animation-delay:${(k++)*70}ms"><span class="ti">${ic}</span><b>${tt}</b><small>${sub}</small>${badge?`<i class="badge">${badge}</i>`:''}</button>`;
+  $('hubC').innerHTML=`
+   <div class="hubtop"><div class="streak">${(p.streak||1)>1?`🔥 ${p.streak} أيام متتالية`:'✦ أول يوم أمام المرآة'}</div>
+   <div class="you">${S.name?esc(S.name)+'، ':''}${A?G('{أنتَ|أنتِ}')+' <b style="color:'+A.c+'">'+G(A.n)+'</b>':''}</div>
+   <div class="dep"><span>عمق قراءة المرآة لك</span><span>${depth(p)}%</span></div><div class="tr"><div class="fl" data-w="${depth(p)}"></div></div></div>
+   <div class="tiles">
+    ${tile('tCard','✦','بطاقة اليوم',cardNew?'لم {تسحبها|تسحبيها} بعد':'{سحبتها|سحبتِها} اليوم',cardNew?'جديدة':'')}
+    ${tile('tDq','❓','سؤال اليوم',dqNew?'المرآة تنتظر إجابتك':'{أجبت|أجبتِ} اليوم',dqNew?'جديد':'')}
+    ${tile('tDoors','🚪','الأبواب السرّية',`${played} من ${MINIS.length} أبواب`,mNew>0?String(mNew):'')}
+    ${tile('tAlbum','🃏','ألبوم البطاقات',`${(p.album||[]).length} من ${DAILY.length}`,'')}
+    ${tile('tMem','◈','ذاكرة المرآة',`${(p.dqAns||[]).length} شيء تعرفه عنك`,'')}
+    ${tile('tCircle','👥','دائرتك',`${(p.circle||[]).length} ${(p.circle||[]).length===1?'شخص':'أشخاص'}`,'')}
+    ${p.last?tile('tRes','☾','قراءتي','نمطك ووجهك المظلم والتحليل العميق',''):''}
+    ${tile('tNew','↻','قراءة جديدة','هل {تغيّرت|تغيّرتِ}؟','')}
+   </div>
+   <p class="small center" style="margin-top:14px">⏳ بطاقة وسؤال جديدين بعد ${untilMidnight()}${un<MINIS.length?' · وباب سرّي جديد':''}</p>`;
+  $('hubC').innerHTML=G($('hubC').innerHTML);
+  setTimeout(()=>document.querySelectorAll('#hubC .fl').forEach(f=>f.style.width=f.dataset.w+'%'),300);
+  $('tCard').onclick=()=>{tick();dailyScreen()};$('tDq').onclick=()=>{tick();dqScreen()};$('tDoors').onclick=()=>{tick();doorsScreen()};
+  $('tAlbum').onclick=()=>{tick();albumScreen()};$('tMem').onclick=()=>{tick();memScreen()};$('tCircle').onclick=()=>{tick();circleScreen()};
+  if($('tRes'))$('tRes').onclick=()=>{tick();S.restore=p.lastRes;result(true)};$('tNew').onclick=()=>{tick();resetRun();beginJourney()}}
+function resetRun(){Object.assign(S,{num:null,score:{E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0,M:0,Nc:0,Ps:0,L:0},door:null,color:null,symbol:null,fear:null,hold:0,times:[],birth:null,chap:0,cards:null,dream:null,crowd:null,energy:null,mind:null,leaves:0,inQuiz:false,dark:false});qi=0;done=0}
+const backBtn=()=>{const b=document.createElement('button');b.className='btn ghost fadein';b.textContent='رجوع لقاعة المرآة';b.onclick=()=>{tick();hub()};return b};
+
+/* --- سؤال اليوم --- */
+async function dqScreen(){const p=touchDay(),t=dayKey();show('s-mini');const T=$('miniT'),O=$('miniO'),B=$('miniB');O.innerHTML='';B.innerHTML='';$('miniH').textContent='سؤال اليوم';
+  if(!p.dq||p.dq.day!==t){p.dq={day:t,idx:(p.dqAns||[]).length%DQ.length,done:false};saveSt(p)}
+  const q=DQ[p.dq.idx];
+  if(p.dq.done){await type(T,G('{أجبت|أجبتِ} سؤال اليوم بالفعل…\nالمرآة تحفظ إجابتك في ذاكرتها.\nسؤال جديد بعد ')+untilMidnight()+'.',34);B.append(backBtn());return}
+  await type(T,G(q[0]),36);
+  q[1].forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.style.animationDelay=(200+i*140)+'ms';b.textContent=G(o[0]);
+    b.onclick=async()=>{if(O.dataset.l)return;O.dataset.l=1;b.classList.add('pick');tick();vib(15);const pp=st();pp.dqAns=pp.dqAns||[];pp.dqAns.push({q:p.dq.idx,a:i,day:t});pp.dq.done=true;saveSt(pp);
+      await sleep(600);O.innerHTML='';delete O.dataset.l;swell(1,.06);await type(T,G(o[1]),40);arp(62,[0,7,12],.12,.07);
+      const m=document.createElement('p');m.className='small center fadein';m.style.marginTop='10px';m.textContent=`عمق قراءة المرآة لك: ${depth(st())}%`;B.append(m,backBtn())};O.append(b)});O.className='opts'}
+
+/* --- الأبواب السرّية --- */
+function doorsScreen(){const p=touchDay(),un=unlockedMinis(p);show('s-mini');$('miniH').textContent='الأبواب السرّية';const O=$('miniO'),B=$('miniB'),T=$('miniT');B.innerHTML='';
+  T.innerHTML=G('<p class="center" style="font-size:17px">خلف كل باب… شيءٌ لم {تعرفه|تعرفيه} عن نفسك.<br>بابٌ جديد يُفتح كل يوم.</p>');O.className='doorlist';
+  O.innerHTML=G(MINIS.map((m,i)=>{const r=(p.minis||{})[m.id];const open=i<un;return`<button class="dl ${open?'':'locked'}" data-i="${i}" ${open?'':'disabled'}><span class="ti" style="color:${m.c}">${open?m.gl:'🔒'}</span><span><b>${open?m.n:'بابٌ مغلق'}</b><small>${r!=null?G('نتيجتك: '+m.r[r][0]):open?'لم {تفتحه|تفتحيه} بعد':`يُفتح بعد ${i-un+1} ${i-un+1===1?'يوم':'أيام'}`}</small></span></button>`}).join(''));
+  O.querySelectorAll('.dl:not(.locked)').forEach(b=>b.onclick=()=>{tick();playMini(MINIS[+b.dataset.i])});B.append(backBtn())}
+async function playMini(m){show('s-mini');$('miniH').textContent=m.n;const T=$('miniT'),O=$('miniO'),B=$('miniB');B.innerHTML='';O.className='opts';const cnt=[0,0,0,0];
+  swell(1.2,.07);arp(50,[0,7,12],.25,.06);
+  for(const q of m.q){O.innerHTML='';await type(T,G(q[0]),32);
+    const order=[0,1,2,3].sort(()=>Math.random()-.5);
+    const pick=await new Promise(res=>order.forEach((i,k)=>{const b=document.createElement('button');b.className='opt';b.style.animationDelay=(150+k*110)+'ms';b.textContent=G(q[1][i]);b.onclick=()=>{b.classList.add('pick');tick();chime(600+Math.random()*300,1.4,.05);res(i)};O.append(b)}));
+    cnt[pick]++;await sleep(450)}
+  O.innerHTML='';const r=cnt.indexOf(Math.max(...cnt)),p=st();p.minis=p.minis||{};p.minis[m.id]=r;saveSt(p);
+  T.innerHTML='';heart(true,700);await sleep(1300);heart(false);impact(.4);vib([30,30,60]);arp(62,[0,7,12,19],.1,.09);
+  O.className='';O.innerHTML=`<div class="hero"><div class="glyph" style="color:${m.c};font-size:70px">${m.gl}</div><div class="chapn">${m.n}</div><h1 class="arch kufi" style="color:${m.c};font-size:34px">${G(m.r[r][0])}</h1><p class="tag">${G(m.r[r][1])}</p></div>`;
+  decipher(O.querySelector('.arch'),G(m.r[r][0]),1300);
+  const sh=document.createElement('button');sh.className='btn fadein';sh.textContent='شارك النتيجة';sh.onclick=()=>miniShare(m,r);
+  const nb=document.createElement('button');nb.className='btn ghost fadein';nb.textContent='الأبواب السرّية';nb.onclick=()=>{tick();doorsScreen()};B.append(sh,nb,backBtn())}
+async function miniShare(m,r){try{await document.fonts.ready}catch(e){}const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const gr=x.createRadialGradient(W/2,450,50,W/2,600,900);gr.addColorStop(0,'#2a1b55');gr.addColorStop(1,'#07060f');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  for(let i=0;i<160;i++){x.globalAlpha=Math.random()*.7;x.fillStyle='#fff';x.beginPath();x.arc(Math.random()*W,Math.random()*H,Math.random()*2,0,7);x.fill()}
+  x.globalAlpha=1;x.strokeStyle='rgba(232,199,122,.35)';x.lineWidth=2;x.strokeRect(40,40,W-80,H-80);x.textAlign='center';x.direction='rtl';
+  x.fillStyle='#e8c77a';x.font='500 40px "Reem Kufi",Tajawal';x.fillText('مِرآة · '+m.n,W/2,140);
+  x.shadowColor=m.c;x.shadowBlur=60;x.fillStyle=m.c;x.font='200px serif';x.fillText(m.gl,W/2,440);x.shadowBlur=0;
+  x.fillStyle='#bdb3dd';x.font='40px Tajawal';if(S.name)x.fillText(S.name,W/2,560);
+  x.fillStyle=m.c;x.font='700 92px "Reem Kufi",Tajawal';x.fillText(G(m.r[r][0]),W/2,690);
+  x.fillStyle='#ece6ff';x.font='40px Tajawal';wrap(x,G(m.r[r][1]),W/2,800,880,62);
+  x.fillStyle='#7d7599';x.font='32px Tajawal';x.fillText('nibrix.github.io/mirra ← اعرف شخصيتك',W/2,1262);
+  c.toBlob(async bl=>{const f=new File([bl],'mirra.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'مِرآة',text:`${m.n}: ${G(m.r[r][0])}… اكتشف نفسك: https://nibrix.github.io/mirra/`});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='mirra.png';a.click()},'image/png')}
+
+/* --- ألبوم البطاقات --- */
+function albumScreen(){const p=st(),al=p.album||[];show('s-mini');$('miniH').textContent='ألبوم البطاقات';$('miniT').innerHTML=G(`<p class="center" style="font-size:17px">${al.length} من ${DAILY.length} بطاقة.<br>كل يوم بطاقة… {اجمعها|اجمعيها} كلها لتكتمل المرآة.</p>`);
+  const O=$('miniO');O.className='album';O.innerHTML=DAILY.map((c,i)=>al.includes(i)?`<div class="tcard" style="animation-delay:${i*40}ms">${c[0]}<small>${c[1]}</small></div>`:`<div class="tcard back" style="animation-delay:${i*40}ms">?</div>`).join('');
+  O.querySelectorAll('.tcard').forEach((el,i)=>{if(al.includes(i))el.onclick=()=>{tick();toast(G(DAILY[i][2]))}});
+  const B=$('miniB');B.innerHTML='';B.append(backBtn())}
+
+/* --- ذاكرة المرآة --- */
+function memScreen(){const p=st();show('s-mini');$('miniH').textContent='ذاكرة المرآة';const O=$('miniO');O.className='';
+  const facts=(p.dqAns||[]).slice().reverse().map(x=>G(DQ[x.q][1][x.a][1]));const mins=Object.entries(p.minis||{}).map(([id,r])=>{const m=MINIS.find(z=>z.id===id);return m?`${m.n}: ${G(m.r[r][0])}`:''}).filter(Boolean);
+  $('miniT').innerHTML=G(`<p class="center" style="font-size:17px">كل يوم {تجيب|تجيبين} فيه… تعرفك المرآة أكثر.</p>`);
+  O.innerHTML=`<div class="card"><h3>عمق القراءة</h3><div class="pct">${depth(p)}%</div></div>
+   ${mins.length?`<div class="card"><h3>ما كشفته الأبواب</h3><ul>${mins.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+   <div class="card"><h3>ما تعرفه المرآة عنك</h3>${facts.length?`<ul>${facts.map(x=>`<li>${x}</li>`).join('')}</ul>`:G('<p class="small">لا شيء بعد… {أجب|أجيبي} سؤال اليوم.</p>')}</div>
+   ${(p.history||[]).length?`<div class="card"><h3>قراءاتك السابقة</h3><ul>${p.history.slice().reverse().map(h=>`<li>${h.day} · ${G(ARCH[h.arch].n)} · ${h.code}</li>`).join('')}</ul></div>`:''}`;
+  const B=$('miniB');B.innerHTML='';B.append(backBtn())}
+
+/* --- دائرتك --- */
+function addCircle(o,p0){const p=st();p.circle=(p.circle||[]).filter(x=>!(x.n===o.n&&x.a===o.a));p.circle.push({n:o.n,g:o.g,a:o.a,c:o.c,d:o.d,p:p0,day:dayKey()});saveSt(p)}
+function circleScreen(){const p=st(),c=(p.circle||[]).slice().sort((a,b)=>b.p-a.p);show('s-mini');$('miniH').textContent='دائرتك';const O=$('miniO');O.className='';
+  $('miniT').innerHTML=G('<p class="center" style="font-size:17px">كل من {قارنت|قارنتِ} روحك بروحه.</p>');
+  O.innerHTML=c.length?c.map(x=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${esc(x.n||'بلا اسم')}</b><br><small style="color:${ARCH[x.a].c}">${G(ARCH[x.a].n,x.g)} · ${x.c}</small></div><div class="pct" style="font-size:34px">${x.p}%</div></div></div>`).join('')
+   :G('<div class="card"><p>دائرتك فارغة… {ادعُ|ادعي} شخصًا إلى المرآة، ولما يرجّعلك نتيجته هيظهر هنا.</p></div>');
+  const B=$('miniB');B.innerHTML='';if(p.last){const b=document.createElement('button');b.className='btn fadein';b.textContent=G('{ادعُ|ادعي} شخصًا إلى المرآة');b.onclick=()=>{loadMe();shareLink('المرآة كشفتني… هل تجرؤ أن تنظر فيها؟ وسنعرف ما بيننا:')};B.append(b)}B.append(backBtn())}
+// رابط دعوة وصل لشخص عنده قراءة بالفعل: التوافق على طول
+async function instantCompat(){const p=loadMe();const r=S.res,CP=compat(r,S.inv);addCircle(S.inv,CP.p);show('s-mini');$('miniH').textContent='ما بينكما';const O=$('miniO'),B=$('miniB');O.className='';B.innerHTML='';
+  await type($('miniT'),G('المرآة تعرفك بالفعل…\nلا {تحتاج|تحتاجين} قراءة جديدة لترى ما بينكما.'),36);heart(true,700);await sleep(1400);heart(false);impact(.4);arp(62,[0,7,12,16],.1,.09);
+  O.innerHTML=`<div class="card compat"><h3>ما بينك وبين ${esc(CP.on)}</h3><div class="pct">${CP.p}%</div><p>${CP.txt}</p></div>`;
+  const s=document.createElement('button');s.className='btn fadein';s.textContent=G('{أرسل|أرسلي}')+' النتيجة إلى '+(S.inv.n||'');s.onclick=()=>shareLink(`المرآة تقول إن بيننا ${CP.p}%… ${G('{انظر|انظري}',CP.ig)} بنفسك:`);
+  const n=document.createElement('button');n.className='btn ghost fadein';n.textContent='قراءة جديدة';n.onclick=()=>{tick();resetRun();beginJourney()};B.append(s,n,backBtn())}
+
+/* ==================== الإعدادات ==================== */
+let lastScreen='s-splash';
+$('cog').onclick=()=>{const on=document.querySelector('.screen.on');if(on&&on.id!=='s-about')lastScreen=on.id;tick();
+  const wa=CFG.whatsapp?`https://wa.me/${CFG.whatsapp.replace(/\D/g,'')}`:'https://nibrix.github.io/';
+  $('about').innerHTML=`<div class="hero" style="padding-top:0"><div class="glyph" style="font-size:54px;color:var(--acc)">◈</div><h1 class="arch kufi" style="font-size:30px">مِرآة</h1><p class="small">الإصدار ${VERSION} · من Nibrix</p></div>
+  <div class="card" style="animation-delay:100ms"><h3>الصوت</h3><button class="btn" id="aSnd">${sndOn?'إيقاف الصوت 🔇':'تشغيل الصوت 🔊'}</button></div>
+  <div class="card" style="animation-delay:200ms"><h3>عن مِرآة</h3><p>رحلة غامضة عبر سبعة أختام، تقرأ شخصيتك من اختياراتك وتردّدك، وتكشف لك وجهك الآخر.</p><p class="small" style="margin-top:6px">للتسلية والتأمّل في الذات، وليست تشخيصًا نفسيًّا.</p></div>
+  <div class="card" style="animation-delay:300ms"><h3>خصوصيتك</h3><p>إجاباتك ونتائجك محفوظة على جهازك فقط، ولا تُرسَل لأي مكان.</p>
+   <a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+   <button class="btn ghost" id="aDel" style="color:#ff8597;border-color:rgba(255,80,100,.3)">امسح كل بياناتي من الجهاز</button></div>
+  <div class="card" style="animation-delay:400ms"><h3>تواصل معنا</h3><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">اقتراح أو مشكلة؟ كلّمنا</a></div>
+  <button class="btn ghost" id="aBack">رجوع</button>`;
+  show('s-about');
+  $('aSnd').onclick=()=>{if(!AC)initAudio();setSnd(!sndOn);$('aSnd').textContent=sndOn?'إيقاف الصوت 🔇':'تشغيل الصوت 🔊'};
+  $('aDel').onclick=()=>{if(!confirm('هتتمسح نتايجك، ورسالة اليوم، والتحليل العميق لو مفتوح. متأكد؟'))return;
+    try{Object.keys(localStorage).filter(k=>k.startsWith('mirra.')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.href=location.pathname};
+  $('aBack').onclick=()=>{tick();show(lastScreen)}};
 
 /* ========== لحظة القراءة ========== */
 async function reading(){S.inQuiz=false;clearTimeout(hesT);heart(true,1500);document.body.classList.remove('dark');padMood(false);const ck=$('crack');if(ck)ck.remove();show('s-read');const R=$('readT');R.innerHTML='';chime(330,4,.12);
@@ -961,8 +1202,11 @@ async function reading(){S.inQuiz=false;clearTimeout(hesT);heart(true,1500);docu
 function result(restore){if(restore&&S.restore)Object.assign(S,S.restore);const r=compute(),A=ARCH[r.arch],C=CODE[r.code],D=DARK[r.dark];S.res=r;
   const prev=store.get()||{};
   if(!restore){const snap={};['score','times','door','color','symbol','fear','hold','crowd','energy','mind','leaves','birth','cards','dream','num'].forEach(k=>snap[k]=S[k]);
-    store.set(Object.assign(prev,{name:S.name,g:S.g,last:r.arch,code:r.code,dark:r.dark,visits:(prev.visits||0)+1,birth:S.birth||prev.birth||null,lastRes:snap}))}
-  const BI=birthInfo(S.birth),CP=S.inv?compat(r,S.inv):null;
+    const hist=prev.history||(prev.last?[{day:'من قبل',arch:prev.last,code:prev.code}]:[]);S.prevArch=hist.length?hist[hist.length-1].arch:null;hist.push({day:dayKey(),arch:r.arch,code:r.code,dark:r.dark});
+    store.set(Object.assign(prev,{name:S.name,g:S.g,last:r.arch,code:r.code,dark:r.dark,visits:(prev.visits||0)+1,birth:S.birth||prev.birth||null,lastRes:snap,history:hist.slice(-20),first:prev.first||dayKey()}))}
+  else S.prevArch=null;
+  const BI=birthInfo(S.birth),CP=S.inv?compat(r,S.inv):null;if(CP&&!restore)addCircle(S.inv,CP.p);
+  const CH=S.prevArch?(S.prevArch===r.arch?`ما زلت «${G(A.n)}»… الثبات نادر، والمرآة تحترمه.`:`آخر مرة رأتك المرآة «${G(ARCH[S.prevArch].n)}»… واليوم «${G(A.n)}». شيءٌ فيك تحرّك.`):'';
   const ins=insights(),b=(l,rl,v)=>`<div class="bar"><div class="lb"><span>${l} ${v}%</span><span>${rl} ${100-v}%</span></div><div class="tr"><div class="fl" data-w="${v}"></div></div></div>`;
   let d=0;const dl=()=>`style="animation-delay:${(d+=350)}ms"`;
   $('res').innerHTML=`
@@ -970,6 +1214,7 @@ function result(restore){if(restore&&S.restore)Object.assign(S,S.restore);const 
    <div class="you">${S.name?esc(S.name)+'، ':''}${G('{أنتَ|أنتِ}')}…</div>
    <h1 class="arch kufi" style="color:${A.c}">${G(A.n)}</h1><p class="tag">${G(A.tag)}</p></div>
   ${CP?`<div class="card compat" ${dl()}><h3>ما بينك وبين ${esc(CP.on)}</h3><div class="pct">${CP.p}%</div><p>${CP.txt}</p><button class="btn" id="sendBack">${G('{أرسل|أرسلي}')} النتيجة إلى ${esc(CP.on)}</button></div>`:''}
+  ${CH?`<div class="card compat" ${dl()}><h3>${G('هل {تغيّرت|تغيّرتِ}؟')}</h3><p>${CH}</p></div>`:''}
   <div class="card" ${dl()}><h3>جوهرك</h3><p>${G(A.ess)}</p></div>
   <div class="card" ${dl()}><h3>ما لا يراه الآخرون</h3><p>${G(A.hid)}</p></div>
   <div class="card" ${dl()}><h3>ما قرأته المرآة فيك</h3><ul>${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>
@@ -986,8 +1231,8 @@ function result(restore){if(restore&&S.restore)Object.assign(S,S.restore);const 
   <div class="card lock" id="lockCard" ${dl()}></div>
   <button class="btn" id="share">شارك صورتك في المرآة</button>
   <button class="btn" id="invite">${G('{ادعُ|ادعي}')} شخصًا إلى المرآة… واكتشفا ما بينكما</button>
-  <button class="btn ghost" id="again">انظر مرة أخرى</button>
-  <p class="foot">مِرآة من Nibrix · للتسلية والتأمّل في الذات، وليست تشخيصًا نفسيًّا.<br>إجاباتك تبقى على جهازك.</p>`;
+  <button class="btn" id="again" style="background:linear-gradient(180deg,rgba(182,156,255,.2),rgba(182,156,255,.05));color:#d8ccff">ادخل قاعة المرآة ✦</button>
+  <p class="foot">مِرآة من Nibrix · للتسلية والتأمّل في الذات، وليست تشخيصًا نفسيًّا.<br>إجاباتك تبقى على جهازك · <a href="privacy.html" target="_blank" style="color:inherit">سياسة الخصوصية</a></p>`;
   show('s-res');impact(.45);vib([30,40,30]);arp(50,[0,7,12,15,19,24],.14,.09);decipher(document.querySelector('#res .arch'),G(A.n),1700);
   updateLock();
   $('invite').onclick=()=>shareLink('المرآة كشفتني… هل تجرؤ أن تنظر فيها؟ وسنعرف ما بيننا:');
@@ -995,7 +1240,7 @@ function result(restore){if(restore&&S.restore)Object.assign(S,S.restore);const 
   setTimeout(()=>document.querySelectorAll('.fl').forEach(f=>f.style.width=f.dataset.w+'%'),2400);
   $('sec').onclick=()=>{if(!$('sec').classList.contains('open')){$('sec').classList.add('open');arp(74,[0,3,7],.1,.07);vib(15)}};
   $('shd').onclick=()=>{const e=$('shd');if(e.classList.contains('open'))return;e.classList.add('open');decipher(e.querySelector('.dn'),G(D.n),1200);document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600);impact(.5);thump();vib([50,30,90]);setTimeout(()=>arp(50,[0,6,12],.25,.06),300)};
-  $('again').onclick=()=>location.reload();
+  $('again').onclick=()=>{tick();hub()};
   $('share').onclick=shareCard;
 }
 
