@@ -217,8 +217,23 @@
     try { toast('جاري الرفع...'); await putRoot('.nojekyll', '', 'GitHub Pages: serve .well-known'); await putRoot('.well-known/assetlinks.json', json, 'Play app link (assetlinks)'); log('اترفع ✅ .well-known/assetlinks.json'); toast('✅ اترفع — استنى دقيقتين ودوس «اتأكد»'); }
     catch (e) { log('❌ ' + e.message); toast('فشل: ' + e.message); }
   }
+  // ---------- ربط جوجل أدسنس (ads.txt في أول الموقع) ----------
+  function adsTxtCard() {
+    const g = C.config || {};
+    return '<div class="card"><div class="ch"><b>💰 ربط جوجل أدسنس</b><small>إثبات إن الموقع بتاعك (ads.txt)</small></div>' +
+      '<label class="field"><span>Publisher ID من أدسنس</span><input id="adspub" dir="ltr" value="' + esc(g.adsClient || '') + '" placeholder="ca-pub-1234567890123456"></label>' +
+      '<p class="hint">هتلاقيه في أدسنس ← الحساب ← معلومات الحساب (رقم الناشر). الزرار بيحفظه في إعدادات الإعلانات ويرفع ملف <b>ads.txt</b> في أول الموقع. بعدها اعمل «نشر للمستخدمين».</p>' +
+      '<div class="row2"><button class="btn pri" data-adstxt>📤 ارفع ads.txt</button><a class="btn ghost" target="_blank" rel="noopener" href="https://' + esc(conn().repo.split('/')[1] || 'nibrix.github.io') + '/ads.txt">👀 اتأكد</a></div></div>';
+  }
+  async function publishAdsTxt() {
+    let v = (($('#adspub') || {}).value || '').trim().replace(/\s/g, '');
+    const m = v.match(/(\d{10,})/); if (!m) return toast('الرقم مش مظبوط — لازم يكون زي ca-pub-1234567890123456');
+    const id = m[1]; C.config.adsClient = 'ca-pub-' + id; mark();
+    try { toast('جاري الرفع...'); await putRoot('ads.txt', 'google.com, pub-' + id + ', DIRECT, f08c47fec0942fa0\n', 'AdSense ads.txt'); log('اترفع ✅ ads.txt'); toast('✅ اترفع — متنساش «نشر للمستخدمين»'); }
+    catch (e) { log('❌ ' + e.message); toast('فشل: ' + e.message); }
+  }
   function toolsView() {
-    return playLinkCard() + '<div class="card"><div class="ch"><b>➕ إضافة الجديد من الافتراضي</b></div><p class="hint">بعد ما ترفع نسخة جديدة من البرنامج، دوس هنا عشان تنزل القوالب والخامات والألوان الجديدة من غير ما تلمس تعديلاتك.</p>' + (C ? '<button class="btn pri" data-merge>➕ إضافة الجديد</button>' : '<p class="hint">حمّل كتالوج الأول.</p>') + '</div>' +
+    return playLinkCard() + adsTxtCard() + '<div class="card"><div class="ch"><b>➕ إضافة الجديد من الافتراضي</b></div><p class="hint">بعد ما ترفع نسخة جديدة من البرنامج، دوس هنا عشان تنزل القوالب والخامات والألوان الجديدة من غير ما تلمس تعديلاتك.</p>' + (C ? '<button class="btn pri" data-merge>➕ إضافة الجديد</button>' : '<p class="hint">حمّل كتالوج الأول.</p>') + '</div>' +
       '<div class="card"><div class="ch"><b>💾 نسخة احتياطية</b></div><div class="row2">' + (C ? '<button class="btn ghost" data-exp>📄 تنزيل catalog.json</button>' : '') + '<button class="btn ghost" data-imp>📂 فتح ملف catalog.json</button></div><input type="file" id="impf" accept=".json" hidden><p class="hint">نزّل نسخة على جهازك قبل أي تعديل كبير، وتقدر ترجعها في أي وقت.</p></div>' +
       '<div class="card dz"><div class="ch"><b>🧩 البداية من الصفر</b></div><p class="hint">بيرجّع الكتالوج للافتراضي (4 تخصصات). أي تعديلات مش منشورة هتضيع.</p><button class="btn ghost danger" data-def>🧩 ابدأ من الكتالوج الافتراضي</button></div>';
   }
@@ -408,6 +423,7 @@
     on('[data-show]', 'change', (e, el) => { $('#c_tok').type = el.checked ? 'text' : 'password'; });
     on('[data-load]', 'click', () => { if (dirty) ask('عندك تعديلات متنشرتش، هتضيع. تحمّل برضه؟', loadRemote); else loadRemote(); });
     on('[data-pllink]', 'click', publishPlayLink);
+    on('[data-adstxt]', 'click', publishAdsTxt);
     on('[data-def]', 'click', () => ask('تبدأ من الكتالوج الافتراضي (4 تخصصات)؟ أي تعديلات مش منشورة هتضيع.', () => { const v = C ? C.version : 0; C = D.defaultCatalog(); C.version = v; fix(); mark(); view = 'specs'; render(); }));
     on('[data-exp]', 'click', exportFile);
     on('[data-merge]', 'click', () => ask('هنضيف القوالب والخامات الجديدة اللي مش موجودة عندك (من غير ما نلمس تعديلاتك). تكمل؟', mergeDefaults));
