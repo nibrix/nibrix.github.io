@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.12.0';
+  const APP_VERSION = '2.13.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -1162,85 +1162,142 @@
   function drawUnit(tpl, vars, maxW, maxH, dims) {
     const type = (tpl.smart || {}).type || 'fixed';
     if (type === 'kitchen') { const s = Math.min((maxW - 10) / toNum(vars.W), (maxH - 10) / toNum(vars.H)); const w = toNum(vars.W) * s, h = toNum(vars.H) * s; return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px" direction="ltr">' + kFront(tpl, vars, (maxW - w) / 2, (maxH - h) / 2, s) + (dims ? '<text x="' + maxW / 2 + '" y="12" font-size="12" font-weight="800" text-anchor="middle">' + fmt(vars.W) + ' × ' + fmt(vars.H) + '</text>' : '') + '</svg>'; }
-    const W = Math.max(1, toNum(vars.W)), H = Math.max(1, toNum(vars.H));
-    const padL = dims ? 46 : 6, padT = dims ? 34 : 6, padR = 6, padB = 6;
-    const s = Math.min((maxW - padL - padR) / W, (maxH - padT - padB) / H);
-    const w = W * s, h = H * s, x0 = padL + ((maxW - padL - padR) - w) / 2, y0 = padT;
-    const fr = Math.max(3, Math.min(9, 4.5 * s)), N = Math.max(1, Math.round(toNum(vars.N) || 1));
-    const TF = toNum(vars.TF), tf = TF > 0 ? TF * s : 0;
+    const V = k => toNum(vars[k]);
+    const inp = k => (tpl.inputs || []).find(i => i.k === k);
+    const chLabel = k => { const i = inp(k); if (!i || !i.ch) return ''; const c = i.ch.find(x => Number(x[0]) === V(k)); return c ? String(c[1]) : ''; };
+    const frLbl = chLabel('FRM') + ' ' + chLabel('FT');
+    const W = Math.max(1, V('W')), H = Math.max(1, V('H'));
+    const corner = type === 'shower' && V('ST') === 2, sideW = corner ? Math.max(20, V('D')) * 0.5 : 0;
+    const VIS = ['N', 'GL', 'BAR', 'NET', 'DS', 'HT', 'FP', 'MD', 'OP', 'ST', 'FM', 'DV', 'VENT', 'TF', 'SL'];
+    const legParts = dims && maxW >= 250 ? (tpl.inputs || []).filter(i => i.t === 'choice' && !i.hide && !VIS.includes(i.k)).map(i => { const l = chLabel(i.k).split(' (')[0].trim(), c = l.split(' — ')[0].trim(); return /[\u0600-\u06FF]/.test(c) ? l : c; }).filter(Boolean) : [];
+    const legAr = legParts.some(x => /[\u0600-\u06FF]/.test(x)), legend = legParts.join(legAr ? '  •  ' : '  ·  ');
+    const padL = dims ? 46 : 6, padT = dims ? 34 : 6, padR = 6, padB = legend ? 22 : 6;
+    const s = Math.min((maxW - padL - padR) / (W + sideW), (maxH - padT - padB) / H);
+    const w = W * s, h = H * s, x0 = padL + ((maxW - padL - padR) - (W + sideW) * s) / 2, y0 = padT;
+    const fr = Math.max(3, Math.min(9, 4.5 * s)), N = Math.max(1, Math.round(V('N') || 1));
+    const GL2 = V('GL') === 2, frosted = type === 'tilt' || tpl.id === 'smx_bathdoor';
+    const TF = V('TF'), tf = TF > 0 ? TF * s : 0;
     const gid = 'g' + Math.random().toString(36).slice(2, 7);
-    let g = '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ecfa"/><stop offset=".55" stop-color="#eef8fe"/><stop offset="1" stop-color="#c7e4f6"/></linearGradient></defs>';
-    const R = (x, y, ww, hh, f, st, sw) => '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(0, ww).toFixed(1) + '" height="' + Math.max(0, hh).toFixed(1) + '" fill="' + f + '" stroke="' + (st || '#4a5868') + '" stroke-width="' + (sw || 1) + '"/>';
+    let g = '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ecfa"/><stop offset=".55" stop-color="#eef8fe"/><stop offset="1" stop-color="#c7e4f6"/></linearGradient>' +
+      '<pattern id="' + gid + 'f" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#e3e8ee"/><circle cx="1.5" cy="1.5" r=".7" fill="#c3ccd6"/><circle cx="4" cy="3.8" r=".6" fill="#cfd6de"/></pattern>' +
+      '<pattern id="' + gid + 'p" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#d9dee5"/><path d="M0 6L6 0" stroke="#c4cbd4" stroke-width=".8"/></pattern></defs>';
+    const R = (x, y, ww, hh, f, st, sw, rx) => '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(0, ww).toFixed(1) + '" height="' + Math.max(0, hh).toFixed(1) + '"' + (rx ? ' rx="' + rx + '"' : '') + ' fill="' + f + '" stroke="' + (st || '#4a5868') + '" stroke-width="' + (sw || 1) + '"/>';
     const L = (x1, y1, x2, y2, st, sw, da) => '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (st || '#4a5868') + '" stroke-width="' + (sw || 1) + '"' + (da ? ' stroke-dasharray="' + da + '"' : '') + '/>';
-    const glass = (x, y, ww, hh) => R(x, y, ww, hh, 'url(#' + gid + ')', '#7d8fa3', 0.8) + (ww > 20 && hh > 20 ? L(x + ww * 0.15, y + hh * 0.25, x + ww * 0.35, y + hh * 0.08, '#ffffff', 1.4) : '');
-    const sash = (x, y, ww, hh) => { const b = Math.max(2.5, fr * 0.8); return R(x, y, ww, hh, '#f7f9fb', '#4a5868', 1) + glass(x + b, y + b, ww - 2 * b, hh - 2 * b); };
-    // outer frame
-    g += R(x0, y0, w, h, '#eef1f5', '#334155', 1.4) + R(x0 + fr, y0 + fr, w - 2 * fr, h - 2 * fr, '#dfe5ec', '#4a5868', 0.8);
-    if (toNum(vars.BAR)) g += L(x0 - 3, y0 + h, x0 + w + 3, y0 + h, '#334155', 3);
-    let ax = x0 + fr, ay = y0 + fr, aw = w - 2 * fr, ah = h - 2 * fr;
-    if (tf > 0) { const th = Math.min(tf, ah * 0.6); g += glass(ax + 1, ay + 1, aw - 2, th - fr / 2 - 2) + R(ax, ay + th - fr / 2, aw, fr, '#eef1f5', '#4a5868', 0.8); ay += th + fr / 2; ah -= th + fr / 2; }
+    const T = (x, y, t, sz, col, anc) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (sz || 10) + '" font-weight="700" text-anchor="' + (anc || 'middle') + '" fill="' + (col || '#334155') + '">' + esc(t) + '</text>';
+    // glass: clear / frosted, single / double (double = second pane line)
+    const glass = (x, y, ww, hh, fz) => { if (ww < 1 || hh < 1) return ''; const fro = fz === undefined ? frosted : fz; let o = R(x, y, ww, hh, fro ? 'url(#' + gid + 'f)' : 'url(#' + gid + ')', '#7d8fa3', 0.8); if (!fro && ww > 20 && hh > 20) o += L(x + ww * 0.15, y + hh * 0.25, x + ww * 0.35, y + hh * 0.08, '#ffffff', 1.4); if (GL2 && ww > 8 && hh > 8) o += R(x + 2.2, y + 2.2, ww - 4.4, hh - 4.4, 'none', '#5b7fa3', 0.7); return o; };
+    const panel = (x, y, ww, hh) => ww < 1 || hh < 1 ? '' : R(x, y, ww, hh, 'url(#' + gid + 'p)', '#7d8fa3', 0.8) + (ww > 16 && hh > 16 ? R(x + 4, y + 4, ww - 8, hh - 8, 'none', '#b4bdc8', 0.7) : '');
+    const louver = (x, y, ww, hh) => { let o = R(x, y, ww, hh, '#cbd3dc', '#7d8fa3', 0.8); const n = Math.max(3, Math.floor(hh / 4)); for (let k = 1; k < n; k++) o += L(x + 2, y + k * hh / n + 1, x + ww - 2, y + k * hh / n - 1.5, '#64748b', 0.8); return o; };
+    const sash = (x, y, ww, hh, b0) => { const b = b0 || Math.max(2.5, fr * 0.8); return R(x, y, ww, hh, '#f7f9fb', '#4a5868', 1) + glass(x + b, y + b, ww - 2 * b, hh - 2 * b); };
+    const hatch = (x, y, ww, hh) => { let o = ''; for (let k = 6; k < ww + hh; k += 7) o += L(Math.max(x, x + k - hh), Math.min(y + hh, y + k), Math.min(x + ww, x + k), Math.max(y, y + k - ww), '#64748b', 0.4); return '<g opacity=".55">' + o + '</g>'; };
+    const arrow = (cx, cy, dir, al) => L(cx - dir * al, cy, cx + dir * al, cy, '#475569', 1) + L(cx + dir * al, cy, cx + dir * (al - 5), cy - 4, '#475569', 1) + L(cx + dir * al, cy, cx + dir * (al - 5), cy + 4, '#475569', 1);
+    const flange = /جناح|شفة/.test(frLbl), round = /مدو/.test(frLbl);
+    const isWin = !['shutter', 'shower'].includes(type);
+    if (isWin) {
+      const wm = frLbl.match(/جناح\s*(\d+)/), fl = Math.max(2.5, Math.min(7, wm ? 3.5 * Number(wm[1]) / 76 : 3.5));
+      if (flange) g += R(x0 - fl, y0 - fl, w + 2 * fl, h + (type === 'door' ? fl : 2 * fl), '#e2e7ee', '#64748b', 0.9);
+      g += R(x0, y0, w, h, '#eef1f5', '#334155', 1.4, round ? 4 : 0) + R(x0 + fr, y0 + fr, w - 2 * fr, h - (type === 'door' ? fr : 2 * fr), '#dfe5ec', '#4a5868', 0.8);
+      const bm = frLbl.match(/بار\s*(\d+(?:\.\d+)?)/), barCm = bm ? Number(bm[1]) : (V('BAR') > 1 ? V('BAR') : 3);
+      if (V('BAR')) { const bh = Math.max(2.5, Math.min(10, barCm * s * 0.8)); g += R(x0 - 2, y0 + h - bh / 2, w + 4, bh, '#334155', '#334155', 0.6); }
+    }
+    let ax = x0 + fr, ay = y0 + fr, aw = w - 2 * fr, ah = h - (type === 'door' ? fr : 2 * fr);
+    if (tf > 0 && isWin) { const th = Math.min(tf, ah * 0.6); g += glass(ax + 1, ay + 1, aw - 2, th - fr / 2 - 2) + R(ax, ay + th - fr / 2, aw, fr, '#eef1f5', '#4a5868', 0.8); ay += th + fr / 2; ah -= th + fr / 2; }
+    // door leaf layout → list of sections from the top: ['g'|'p'|'v', heightFraction]
+    const doorStyle = () => {
+      if (tpl.id === 'smx_bathdoor') return { 1: 4, 2: 3, 3: 1 }[V('HT')] || 3;
+      if (inp('DS')) return V('DS') || 1;
+      if (inp('PN') && !inp('PN').t) return V('PN') > 0 ? 5 : 1; // panel height in cm
+      return 1;
+    };
+    const doorLeaf = (px, py, pw, ph) => {
+      const b = Math.max(3, fr * 0.9), bb = Math.max(b * 1.8, (V('RL') === 2 ? 12 : 10.5) * s * 0.9), ds = doorStyle();
+      let o = R(px, py, pw, ph, '#f7f9fb', '#4a5868', 1);
+      const ix = px + b, iw = pw - 2 * b, top = py + b, bot = py + ph - bb, ih = bot - top;
+      let vent = V('VENT') && tpl.id === 'smx_bathdoor' ? Math.min(22 * s, ih * 0.15) : 0;
+      if (vent) { o += louver(ix, bot - vent, iw, vent); }
+      const hh = ih - (vent ? vent + b * 0.6 : 0), mr = Math.max(2.5, b * 0.8);
+      if (ds === 1) o += glass(ix, top, iw, hh);
+      else if (ds === 4) o += panel(ix, top, iw, hh);
+      else {
+        let lowH = ds === 5 ? Math.min(hh * 0.8, V('PN') * s) : (hh - mr) / 2;
+        if (tpl.id === 'smx_bathdoor') lowH = (hh - mr) / 2;
+        const upH = hh - lowH - mr;
+        o += glass(ix, top, iw, upH) + R(ix - 0.5, top + upH, iw + 1, mr, '#eef1f5', '#4a5868', 0.8);
+        o += (ds === 2 ? glass(ix, top + upH + mr, iw, lowH) : panel(ix, top + upH + mr, iw, lowH));
+      }
+      return o + R(px + 1, bot, pw - 2, bb - 1, '#e9edf2', '#94a3b8', 0.6);
+    };
     if (type === 'slide') {
-      const pw = aw / N, ov = Math.min(6, pw * 0.06);
+      const pw = aw / N, ov = Math.min(6, pw * 0.06), nI = V('NET') ? N - 1 : -1;
       for (let i = 0; i < N; i++) {
-        const px = ax + i * pw - (i ? ov : 0), ww = pw + (i ? ov : 0) + (i < N - 1 ? 0 : 0);
+        const px = ax + i * pw - (i ? ov : 0), ww = pw + (i ? ov : 0);
         g += sash(px, ay + (i % 2 ? 1.5 : 0), ww, ah - 1.5);
         const cx = px + ww / 2, cy = ay + ah / 2, dir = (i < N / 2) ? 1 : -1, al = Math.min(ww * 0.22, 22);
-        if (ww > 24) g += L(cx - dir * al, cy, cx + dir * al, cy, '#475569', 1) + L(cx + dir * al, cy, cx + dir * (al - 5), cy - 4, '#475569', 1) + L(cx + dir * al, cy, cx + dir * (al - 5), cy + 4, '#475569', 1);
+        if (ww > 24) g += arrow(cx, cy, dir, al);
         const hx = i < N / 2 ? px + 5 : px + ww - 5; g += L(hx, cy - Math.min(10, ah * 0.08), hx, cy + Math.min(10, ah * 0.08), '#1f2937', 2.4);
+        if (i === nI) g += hatch(px + 2, ay + 2, ww - 4, ah - 5);
       }
-      if (toNum(vars.NET)) { const px = ax + (N - 1) * pw; let hatch = ''; for (let k = 6; k < pw + ah; k += 7) hatch += L(Math.max(px, px + k - ah), Math.min(ay + ah, ay + k), Math.min(px + pw, px + k), Math.max(ay, ay + k - pw), '#64748b', 0.4); g += '<g opacity=".55">' + hatch + '</g>'; }
+      if (V('NET')) g += T(ax + aw - 4, ay + ah - 5, 'سلك', 9, '#475569', 'end');
     } else if (type === 'hinged' || type === 'door') {
-      const gap = N > 1 ? fr : 0, pw = (aw - gap * (N - 1)) / N;
+      const gap = N > 1 ? Math.max(2, fr * 0.5) : 0, pw = (aw - gap * (N - 1)) / N;
       for (let i = 0; i < N; i++) {
         const px = ax + i * (pw + gap);
-        if (type === 'door') {
-          const b = Math.max(3, fr), PN = toNum(vars.PN) * s;
-          g += R(px, ay, pw, ah, '#f7f9fb', '#4a5868', 1);
-          const gh = PN > 0 ? ah - PN - b : ah - 2 * b;
-          g += glass(px + b, ay + b, pw - 2 * b, gh - b);
-          if (PN > 0) { g += R(px + b, ay + ah - PN, pw - 2 * b, PN - b, '#d5dbe3', '#7d8fa3', 0.8); for (let k = 1; k < 4; k++) g += L(px + b + 3, ay + ah - PN + k * (PN - b) / 4, px + pw - b - 3, ay + ah - PN + k * (PN - b) / 4, '#b8c1cc', 0.6); }
-          if (toNum(vars.VENT)) { const vh = Math.min(22 * s, ah * 0.15), vy = ay + ah - b - vh; g += R(px + b, vy, pw - 2 * b, vh, '#cbd3dc', '#7d8fa3', 0.8); for (let k = 1; k < 5; k++) g += L(px + b + 3, vy + k * vh / 5, px + pw - b - 3, vy + k * vh / 5 - 2, '#64748b', 0.8); }
-        } else g += sash(px, ay, pw, ah);
+        g += type === 'door' ? doorLeaf(px, ay, pw, ah) : sash(px, ay, pw, ah);
         const hingeLeft = N === 1 ? true : i === 0, oxn = hingeLeft ? px : px + pw, ox = hingeLeft ? px + pw : px;
         g += L(oxn, ay, ox, ay + ah / 2, '#64748b', 0.8, '5 4') + L(oxn, ay + ah, ox, ay + ah / 2, '#64748b', 0.8, '5 4');
-        const hx = hingeLeft ? px + pw - 6 : px + 6, hy = type === 'door' ? ay + ah * 0.5 : ay + ah / 2;
+        const hx = hingeLeft ? px + pw - 6 : px + 6, hy = ay + ah / 2;
         g += L(hx, hy - 8, hx, hy + 8, '#1f2937', 2.6);
+        const hgx = hingeLeft ? px - 1 : px + pw + 1; [0.12, 0.5, 0.88].slice(0, type === 'door' ? 3 : 2).forEach((f, k) => { const yy = type === 'door' ? ay + ah * f : ay + ah * (k ? 0.85 : 0.15); g += R(hgx - 1.5, yy - 4, 3, 8, '#334155', '#334155', 0.5); });
       }
     } else if (type === 'tilt') {
-      const FP = toNum(vars.FP), fs = Math.min(FP === 1 ? aw * 0.6 : ah * 0.6, Math.max(0, toNum(vars.FS)) * s), mw = fr;
-      let sx = ax, sy = ay, sw2 = aw, sh2 = ah;
-      if (FP === 1 && fs > 0) { const fx = ax + aw - fs; g += R(fx - mw, ay, mw, ah, '#eef1f5', '#4a5868', 0.8) + R(fx, ay, fs, ah, '#dfe7ef', '#7d8fa3', 0.8); g += '<circle cx="' + (fx + fs / 2).toFixed(1) + '" cy="' + (ay + ah / 2).toFixed(1) + '" r="' + (fs * 0.36).toFixed(1) + '" fill="#cfd8e3" stroke="#475569" stroke-width="1"/>' + '<circle cx="' + (fx + fs / 2).toFixed(1) + '" cy="' + (ay + ah / 2).toFixed(1) + '" r="' + (fs * 0.08).toFixed(1) + '" fill="#475569"/>'; sw2 = aw - fs - mw; }
-      if (FP === 2 && fs > 0) { const fy = ay + ah - fs; g += R(ax, fy - mw, aw, mw, '#eef1f5', '#4a5868', 0.8) + R(ax, fy, aw, fs, '#dfe7ef', '#7d8fa3', 0.8); g += '<circle cx="' + (ax + aw / 2).toFixed(1) + '" cy="' + (fy + fs / 2).toFixed(1) + '" r="' + (fs * 0.36).toFixed(1) + '" fill="#cfd8e3" stroke="#475569" stroke-width="1"/>' + '<circle cx="' + (ax + aw / 2).toFixed(1) + '" cy="' + (fy + fs / 2).toFixed(1) + '" r="' + (fs * 0.08).toFixed(1) + '" fill="#475569"/>'; sh2 = ah - fs - mw; }
-      g += sash(sx, sy, sw2, sh2);
-      g += L(sx, sy, sx + sw2 / 2, sy + sh2, '#64748b', 0.8, '5 4') + L(sx + sw2, sy, sx + sw2 / 2, sy + sh2, '#64748b', 0.8, '5 4');
-      g += L(sx + sw2 / 2 - 8, sy + 6, sx + sw2 / 2 + 8, sy + 6, '#1f2937', 2.6);
+      const FP = V('FP'), fs = Math.min(FP === 1 ? aw * 0.6 : ah * 0.6, Math.max(0, V('FS')) * s), mw = fr;
+      let sw2 = aw, sh2 = ah;
+      const fan = (cx, cy, r) => '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#cfd8e3" stroke="#475569" stroke-width="1"/>' + [0, 120, 240].map(a => { const rad = a * Math.PI / 180; return L(cx, cy, cx + Math.cos(rad) * r * 0.8, cy + Math.sin(rad) * r * 0.8, '#64748b', 1.6); }).join('') + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + Math.max(1.5, r * 0.18).toFixed(1) + '" fill="#475569"/>';
+      if (FP === 1 && fs > 0) { const fx = ax + aw - fs; g += R(fx - mw, ay, mw, ah, '#eef1f5', '#4a5868', 0.8) + R(fx, ay, fs, ah, '#dfe7ef', '#7d8fa3', 0.8) + fan(fx + fs / 2, ay + ah / 2, Math.min(fs, ah) * 0.36); sw2 = aw - fs - mw; }
+      if (FP === 2 && fs > 0) { const fy = ay + ah - fs; g += R(ax, fy - mw, aw, mw, '#eef1f5', '#4a5868', 0.8) + R(ax, fy, aw, fs, '#dfe7ef', '#7d8fa3', 0.8) + fan(ax + aw / 2, fy + fs / 2, Math.min(fs, aw) * 0.36); sh2 = ah - fs - mw; }
+      g += sash(ax, ay, sw2, sh2);
+      g += L(ax, ay, ax + sw2 / 2, ay + sh2, '#64748b', 0.8, '5 4') + L(ax + sw2, ay, ax + sw2 / 2, ay + sh2, '#64748b', 0.8, '5 4');
+      if (V('MD') === 2) g += L(ax + sw2, ay, ax, ay + sh2 / 2, '#b45309', 0.8, '3 3') + L(ax + sw2, ay + sh2, ax, ay + sh2 / 2, '#b45309', 0.8, '3 3');
+      g += L(ax + sw2 / 2 - 8, ay + 6, ax + sw2 / 2 + 8, ay + 6, '#1f2937', 2.6);
     } else if (type === 'shutter') {
-      const bx = Math.min(ah * 0.3, Math.max(8, (toNum(vars.BX) || 16) * s)), gw = Math.max(3, Math.min(7, (toNum(vars.GW) || 3) * s));
-      g += R(x0, y0, w, bx, '#cfd6df', '#334155', 1.2) + L(x0 + 4, y0 + bx / 2, x0 + w - 4, y0 + bx / 2, '#9aa5b1', 0.8);
+      const bx = Math.min(h * 0.3, Math.max(8, (V('BX') || 16) * s)), gw = Math.max(3, Math.min(7, (V('GW') || 3) * s));
+      g += R(x0 - 2, y0, w + 4, bx, '#cfd6df', '#334155', 1.2, 2) + L(x0 + 4, y0 + bx * 0.5, x0 + w - 4, y0 + bx * 0.5, '#9aa5b1', 0.8);
       g += R(x0, y0 + bx, gw, h - bx, '#b9c3ce', '#334155', 1) + R(x0 + w - gw, y0 + bx, gw, h - bx, '#b9c3ce', '#334155', 1);
-      const cx0 = x0 + gw, cw = w - 2 * gw, ch = h - bx; g += R(cx0, y0 + bx, cw, ch, '#e6ebf1', '#64748b', 0.8);
-      const st = Math.max(3, (toNum(vars.SLH) || 4.5) * s); for (let yy = y0 + bx + st; yy < y0 + h - 1; yy += st) g += L(cx0 + 1, yy, cx0 + cw - 1, yy, '#94a3b8', 0.7);
+      const cx0 = x0 + gw, cw = w - 2 * gw; g += R(cx0, y0 + bx, cw, h - bx, '#e6ebf1', '#64748b', 0.8);
+      const st = Math.max(3, (V('SLH') || 4.5) * s); for (let yy = y0 + bx + st; yy < y0 + h - 1; yy += st) g += L(cx0 + 1, yy, cx0 + cw - 1, yy, '#94a3b8', 0.7);
       g += R(cx0, y0 + h - Math.max(3, st), cw, Math.max(3, st), '#94a3b8', '#475569', 0.8);
+      const OP = V('OP') || 1, ex = x0 + w + 1;
+      if (OP === 3) g += R(x0 + w - bx * 0.9, y0 + bx * 0.15, bx * 0.7, bx * 0.7, '#f59e0b', '#92400e', 0.8, 2) + T(x0 + w - bx * 0.55, y0 + bx * 0.68, '⚡', Math.max(7, bx * 0.5), '#fff');
+      else if (OP === 2) g += L(ex - gw - 2, y0 + bx, ex - gw - 2, y0 + h * 0.62, '#334155', 1.6) + L(ex - gw - 6, y0 + h * 0.62, ex - gw + 2, y0 + h * 0.62, '#334155', 2);
+      else g += L(ex - gw - 3, y0 + bx, ex - gw - 3, y0 + h * 0.65, '#b45309', 2.2) + R(ex - gw - 6, y0 + h * 0.65, 6, 9, '#e2e8f0', '#475569', 0.7);
     } else if (type === 'shower') {
-      const jw = Math.max(3, (toNum(vars.JW) || 2.5) * s), cw = aw + 2 * fr - 2 * jw, cx0 = x0 + jw, pw = cw / 2, ov = Math.min(10, (toNum(vars.OV) || 5) * s);
-      g = g.replace(R(x0, y0, w, h, '#eef1f5', '#334155', 1.4) + R(x0 + fr, y0 + fr, w - 2 * fr, h - 2 * fr, '#dfe5ec', '#4a5868', 0.8), '');
-      g += R(x0, y0, jw, h, '#b9c3ce', '#334155', 1) + R(x0 + w - jw, y0, jw, h, '#b9c3ce', '#334155', 1) + R(cx0, y0, cw, 5, '#cfd6df', '#334155', 1) + R(cx0, y0 + h - 5, cw, 5, '#cfd6df', '#334155', 1);
-      const fm = toNum(vars.FM) !== 2;
-      for (let i = 0; i < 2; i++) { const px = cx0 + i * (pw - ov / 2), ww = pw + ov / 2; g += fm ? sash(px, y0 + 5, ww, h - 10) : glass(px, y0 + 5, ww, h - 10); }
-      g += L(cx0 + cw * 0.72, y0 + h * 0.4, cx0 + cw * 0.72, y0 + h * 0.6, '#1f2937', 3);
-      const cy = y0 + h * 0.5, al = Math.min(pw * 0.25, 22), mx = cx0 + cw * 0.6; g += L(mx - al, cy, mx + al, cy, '#475569', 1) + L(mx - al, cy, mx - al + 5, cy - 4, '#475569', 1) + L(mx - al, cy, mx - al + 5, cy + 4, '#475569', 1);
-      if (toNum(vars.ST) === 2) g += '<text x="' + (x0 + w / 2).toFixed(1) + '" y="' + (y0 + h - 12).toFixed(1) + '" font-size="10" font-weight="700" text-anchor="middle" fill="#334155">ركنة + ' + fmt(vars.D) + '</text>';
+      const jw = Math.max(3, (V('JW') || 2.5) * s), fm = V('FM') !== 2;
+      const face = (fx, fw, wallL, wallR) => {
+        let o = '';
+        if (wallL) o += R(fx, y0, jw, h, '#b9c3ce', '#334155', 1); if (wallR) o += R(fx + fw - jw, y0, jw, h, '#b9c3ce', '#334155', 1);
+        const cx0 = fx + (wallL ? jw : 0), cw = fw - (wallL ? jw : 0) - (wallR ? jw : 0), pw = cw / 2, ov = Math.min(10, (V('OV') || 5) * s);
+        o += R(cx0, y0, cw, 5, '#cfd6df', '#334155', 1) + R(cx0, y0 + h - 5, cw, 5, '#cfd6df', '#334155', 1);
+        for (let i = 0; i < 2; i++) { const px = cx0 + i * (pw - ov / 2), ww = pw + ov / 2; o += fm ? sash(px, y0 + 5 + (i ? 1.5 : 0), ww, h - 11.5, 3) : glass(px, y0 + 5 + (i ? 1.5 : 0), ww, h - 11.5); }
+        o += L(cx0 + cw * 0.7, y0 + h * 0.42, cx0 + cw * 0.7, y0 + h * 0.58, '#1f2937', 3) + arrow(cx0 + cw * 0.58, y0 + h * 0.5, -1, Math.min(pw * 0.25, 20));
+        return o;
+      };
+      if (corner) {
+        const sw = sideW * s; g += face(x0, w, true, false);
+        g += '<g transform="matrix(1,-0.2,0,1,' + (x0 + w).toFixed(1) + ',0)" opacity=".92">' + face(0, sw, false, true) + '</g>';
+        g += R(x0 + w - 1.5, y0, 3, h, '#94a3b8', '#334155', 0.8) + (dims ? T(x0 + w + sw / 2, y0 + h - 8 - sw * 0.1, fmt(V('D')), 11, '#111827') : '');
+      } else g += face(x0, w, true, true);
     } else {
-      const DV = Math.max(1, Math.round(toNum(vars.DV) || 1)), pw = aw / DV;
+      const DV = Math.max(1, Math.round(V('DV') || 1)), pw = aw / DV;
       for (let i = 0; i < DV; i++) { g += glass(ax + i * pw + 1, ay + 1, pw - 2, ah - 2); if (i) g += R(ax + i * pw - fr / 2, ay, fr, ah, '#eef1f5', '#4a5868', 0.8); }
     }
+    if (GL2 && dims && isWin) g += R(x0 + w - 30, y0 - 1, 30, 13, '#1e5fa8', '#1e5fa8', 0.5, 3) + T(x0 + w - 15, y0 + 9, 'دبل', 9, '#fff');
+    if (legend) g += '<text x="' + (maxW / 2).toFixed(1) + '" y="' + (maxH - 5).toFixed(1) + '" font-size="10" font-weight="700" text-anchor="middle" fill="#1e5fa8" direction="' + (legAr ? 'rtl' : 'ltr') + '">' + esc(legend.length > 70 ? legend.slice(0, 68) + '…' : legend) + '</text>';
     if (dims) {
       const ty = 14, lx = 16;
       g += L(x0, ty, x0 + w, ty, '#111827', 1.6) + L(x0, ty - 5, x0, ty + 5, '#111827', 1.6) + L(x0 + w, ty - 5, x0 + w, ty + 5, '#111827', 1.6);
       g += '<rect x="' + (x0 + w / 2 - 26) + '" y="' + (ty - 9) + '" width="52" height="18" fill="var(--bg,#edf1f6)"/><text x="' + (x0 + w / 2) + '" y="' + (ty + 5) + '" font-size="14" font-weight="800" text-anchor="middle" fill="#111827">' + fmt(W) + '</text>';
       g += L(lx, y0, lx, y0 + h, '#9aa5b1', 1.6) + L(lx - 5, y0, lx + 5, y0, '#111827', 1.6) + L(lx - 5, y0 + h, lx + 5, y0 + h, '#111827', 1.6);
       g += '<rect x="' + (lx - 16) + '" y="' + (y0 + h / 2 - 10) + '" width="44" height="20" fill="var(--bg,#edf1f6)"/><text x="' + (lx + 6) + '" y="' + (y0 + h / 2 + 5) + '" font-size="14" font-weight="800" text-anchor="middle" fill="#111827">' + fmt(H) + '</text>';
-      if (tf > 0) g += '<text x="' + (x0 + w + 2) + '" y="' + (y0 + tf / 2 + 4) + '" font-size="10" fill="#64748b" text-anchor="start"></text>';
     }
     return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px" xmlns="http://www.w3.org/2000/svg" direction="ltr">' + g + '</svg>';
   }

@@ -1454,14 +1454,15 @@
       desc: 'ضلفتين: العرض ÷ 2 • 4 ضلف: (العرض +4.5) ÷ 4 • الارتفاع −5.4 • الزجاج مأخوذ زي القالف الكبير (−9.8) لحد ما يتراجع من الكتالوج' })
   );
   // ---- PS 4800 doors ----
+  const OPT_DS = { k: 'DS', label: 'شكل الضلفة', t: 'choice', def: 2, ch: [[1, 'زجاج كامل'], [2, 'عارضة وسط — زجاج فوق وتحت'], [3, 'عارضة وسط — زجاج فوق وحشو تحت'], [4, 'حشو كامل']] };
   const psDoor = (id, o) => T(id, {
     ind: 'alu', name: o.name, icon: '🚪',
     smart: { type: 'door', brandId: 'ps', brand: 'PS', series: 'PS 4800', verified: o.verified, desc: o.desc },
     inputs: [{ k: 'W', label: 'عرض الفتحة (من الحيطة للحيطة)', def: o.n === 1 ? 90 : 140 }, { k: 'H', label: 'ارتفاع الفتحة', def: 220 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: o.n, hide: true, ch: [[o.n, o.n + ' ضلفة']] },
       { k: 'FRM', label: 'الحلق', t: 'choice', def: 1, ch: [[1, 'PS 4801 — جناح 76 (جوانب +3 • راس +6)'], [2, 'PS 4802 — جناح 96 (جوانب +5 • راس +10)']] },
       { k: 'RL', label: 'العارضة السفلية', t: 'choice', def: 2, ch: [[1, 'PS 4816 — 10.5'], [2, 'PS 4817 — 12']] },
-      { k: 'PN', label: 'عارضة وسط (1 = أيوه)', t: 'choice', def: 1, ch: [[1, 'بعارضة وسط 4815'], [0, 'زجاج كامل']] }, OPT_GL],
-    derived: [{ k: 'SW', f: o.sw }, { k: 'SH', f: 'H-2.6' }, { k: 'IW', f: o.iw }, { k: 'BH', f: 'if(PN,' + o.bh + ',H-' + o.bh0 + ')' }],
+      OPT_DS, OPT_GL],
+    derived: [{ k: 'PN', f: 'if(DS==2,1,if(DS==3,1,0))' }, { k: 'SW', f: o.sw }, { k: 'SH', f: 'H-2.6' }, { k: 'IW', f: o.iw }, { k: 'BH', f: 'if(PN,' + o.bh + ',H-' + o.bh0 + ')' }],
     parts: [
       { name: 'حلق جانبي', mat: 'ps_4801', qty: 'if(FRM==1,2,0)', len: 'H+3', angle: '45°', group: 'frame' },
       { name: 'حلق راس', mat: 'ps_4801', qty: 'if(FRM==1,1,0)', len: 'W+6', angle: '45°', group: 'frame' },
@@ -1475,7 +1476,8 @@
       { name: 'عارضة وسط', mat: 'ps_4815', qty: 'if(PN,N,0)', len: 'IW', angle: '90°', group: 'sash' },
       { name: 'كلبس رأسي', mat: 'ps_4812', qty: 'if(PN,4,2)*N', len: 'BH', angle: '45°', group: 'bead' },
       { name: 'كلبس عرضي', mat: 'ps_4812', qty: 'if(PN,4,2)*N', len: 'IW', angle: '45°', group: 'bead' },
-      { name: 'زجاج / حشو', mat: 'gl_6f', qty: 'if(PN,2,1)*N*GL', w: 'IW-0.5', h: 'BH-0.5', group: 'glass' }
+      { name: 'زجاج', mat: 'gl_6f', qty: '(if(PN,2,1)-if(DS>=3,1,0))*N*GL', w: 'IW-0.5', h: 'BH-0.5', group: 'glass' },
+      { name: 'حشو', mat: 'dx_panel', qty: 'if(DS>=3,N,0)', w: 'IW-0.5', h: 'BH-0.5', group: 'panel' }
     ],
     accs: [{ mat: 'alu_corner', qty: '3+2*N' }, { mat: 'ps_hinge', qty: '3*N' }, { mat: 'dx_lock', qty: '1' }, { mat: 'dx_handle', qty: '1' }, { mat: 'ps_bolt', qty: 'if(N>1,2,0)' },
       { mat: 'alu_rubber', qty: 'round(N*2*(SW+SH)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(if(PN,2,1)*N*2*(IW+BH)/100*GL,1)' }],
@@ -1549,15 +1551,18 @@
     ind: 'alu', name: o.name, icon: o.door ? '🚪' : '🪟',
     smart: { type: o.door ? 'door' : 'hinged', brandId: o.brand, brand: o.brandName, series: o.series, verified: false, desc: o.desc },
     inputs: [{ k: 'W', label: 'عرض الحلق من جوه', def: o.door ? 90 : (o.n === 1 ? 60 : 110) }, { k: 'H', label: 'ارتفاع الحلق من جوه', def: o.door ? 210 : 110 },
-      { k: 'FW', label: 'عرض وش الحلق (سم) — قيسه من القطاع', def: 2.75 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: o.n, hide: true, ch: [[o.n, o.n + ' ضلفة']] }, OPT_GL],
+      { k: 'FW', label: 'عرض وش الحلق (سم) — قيسه من القطاع', def: 2.75 }, { k: 'N', label: 'عدد الضلف', t: 'choice', def: o.n, hide: true, ch: [[o.n, o.n + ' ضلفة']] }].concat(o.door ? [OPT_DS] : [], [OPT_GL]),
     derived: [{ k: 'OW', f: 'W+2*FW' }, { k: 'OH', f: 'H+' + (o.door ? 'FW' : '2*FW') }, { k: 'SW', f: o.sw }, { k: 'SH', f: o.sh }],
     parts: [
       { name: 'حلق عرضي', mat: o.p + '_hfr', qty: o.door ? '1' : '2', len: 'OW', angle: '45°', group: 'frame' },
       { name: 'حلق جانبي', mat: o.p + '_hfr', qty: '2', len: 'OH', angle: '45°', group: 'frame' },
       { name: 'ضلفة عرضي', mat: o.p + '_hsash', qty: o.door ? 'N' : '2*N', len: 'SW', angle: '45°', group: 'sash' },
       { name: 'ضلفة رأسي', mat: o.p + '_hsash', qty: '2*N', len: 'SH', angle: '45°', group: 'sash' }]
-      .concat(o.door ? [{ name: 'باند وكعب (راس الباب من جوه)', mat: o.p + '_band', qty: '2', len: 'W', angle: '90°', group: 'sash' }] : [])
-      .concat([{ name: o.door ? 'زجاج / حشو (تقريبي)' : 'زجاج الضلفة (تقريبي)', mat: 'gl_6f', qty: 'N*GL', w: 'SW-8', h: 'SH-' + (o.door ? '20' : '8'), group: 'glass' }]),
+      .concat(o.door ? [{ name: 'باند وكعب (راس الباب من جوه)', mat: o.p + '_band', qty: '2', len: 'W', angle: '90°', group: 'sash' },
+        { name: 'عارضة وسط', mat: o.p + '_band', qty: 'if(DS==2,N,if(DS==3,N,0))', len: 'W', angle: '90°', group: 'sash' },
+        { name: 'زجاج الباب (تقريبي)', mat: 'gl_6f', qty: 'N*GL*if(DS==1,1,if(DS==2,2,if(DS==3,1,0)))', w: 'SW-8', h: 'if(DS==1,SH-20,round((SH-28)/2,1))', group: 'glass' },
+        { name: 'حشو الباب (تقريبي)', mat: 'dx_panel', qty: 'N*if(DS>=3,1,0)', w: 'SW-8', h: 'if(DS==4,SH-20,round((SH-28)/2,1))', group: 'panel' }]
+        : [{ name: 'زجاج الضلفة (تقريبي)', mat: 'gl_6f', qty: 'N*GL', w: 'SW-8', h: 'SH-8', group: 'glass' }]),
     accs: [{ mat: 'alu_corner', qty: (o.door ? '2' : '4') + '+4*N' }, { mat: 'alu_hinge', qty: (o.door ? 3 : 2) + '*N' }, { mat: o.door ? 'dx_lock' : 'alu_handle', qty: o.door ? '1' : 'N' },
       { mat: 'alu_rubber', qty: 'round(N*2*(SW+SH)/100,1)' }, { mat: 'sx_rub_glass', qty: 'round(N*2*(SW+SH-16)/100*GL,1)' }],
     labor: o.door ? 'A*220' : 'A*180'

@@ -73,6 +73,8 @@
   function buildVars(tpl, vals) {
     const v = {};
     (tpl.inputs || []).forEach(i => { v[i.k] = Number(vals && vals[i.k] !== undefined && vals[i.k] !== '' ? vals[i.k] : i.def) || 0; });
+    // old PS door items saved «PN» (عارضة وسط 1/0) before «شكل الضلفة» existed
+    if (vals && (vals.DS === undefined || vals.DS === '') && vals.PN !== undefined && (tpl.inputs || []).some(i => i.k === 'DS') && !(tpl.inputs || []).some(i => i.k === 'PN')) v.DS = Number(vals.PN) ? 2 : 1;
     const W = v.W || 0, H = v.H || 0;
     v.A = (W * H) / 10000; // m2
     v.P = (2 * (W + H)) / 100; // m
