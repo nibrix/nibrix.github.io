@@ -82,7 +82,10 @@
     return v;
   }
 
+  let tplHook = null; // app-level adjustments (e.g. the craftsman's own labour price)
+  function setTplHook(fn) { tplHook = typeof fn === 'function' ? fn : null; }
   function expandItem(tpl, item, materials) {
+    if (tplHook) { try { tpl = tplHook(tpl) || tpl; } catch (e) {} }
     const vars = buildVars(tpl, item.vals || {});
     const q = Math.max(1, Number(item.qty) || 1);
     const pieces = []; const accs = []; const errors = [];
@@ -356,6 +359,6 @@
   function round2(x) { return Math.round(x * 100) / 100; }
   function fmtNum(x) { x = round2(Number(x) || 0); return x.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
-  const api = { evalFormula, checkFormula, buildVars, expandItem, cut1D, cut2D, computeJob, checkKey, verifyKey, hmacHex, dayNum, LIC_EPOCH, fmtNum, round1, round2 };
+  const api = { setTplHook, evalFormula, checkFormula, buildVars, expandItem, cut1D, cut2D, computeJob, checkKey, verifyKey, hmacHex, dayNum, LIC_EPOCH, fmtNum, round1, round2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);

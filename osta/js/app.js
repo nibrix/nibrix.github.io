@@ -3,7 +3,32 @@
 (function () {
   'use strict';
   const E = window.Engine, D = window.OstaData;
-  const APP_VERSION = '2.13.0';
+  // ---------- labour price per unit set by the craftsman ----------
+  // a template's labour formula ends with «× price» (W/100*600 = price per metre run, A*170 = price per m²).
+  // The craftsman only types his own price; the formula itself stays hidden and keeps its proportions.
+  const LR_GROUPS = [
+    ['kb', 'وحدات المطبخ السفلي', 'م.ط', 'kb_2d'], ['kw', 'وحدات المطبخ العلوي', 'م.ط', 'kw_2d'], ['kt', 'دواليب المطبخ', 'م.ط', 'kt_2d'], ['kp', 'جنب ثابت وفلر ورفوف', 'م.ط', 'kb_side'],
+    ['w_slide', 'شبابيك جرار', 'م²', 'smx_slide'], ['w_hinged', 'شبابيك مفصلي', 'م²', 'smx_hinged'], ['w_door', 'أبواب', 'م²', 'smx_door'], ['w_tilt', 'قلاب وشفاط', 'م²', 'smx_tilt'],
+    ['w_shutter', 'شيش حصيرة', 'م²', 'smx_shutter'], ['w_shower', 'كابينة شاور', 'م²', 'smx_shower'], ['w_fixed', 'ثابت وواجهات', 'م²', 'smx_fixed']];
+  const lrSplit = f => { const m = String(f || '').replace(/\s+/g, '').match(/^(.+)\*(\d+(?:\.\d+)?)$/); return m ? { u: m[1], n: Number(m[2]) } : null; };
+  function lrKey(t) {
+    const sm = t && t.smart; if (!sm) return '';
+    if (sm.type === 'kitchen') { const k = sm.k || {}; if (k.shape === 'appl') return ''; if (['panel', 'filler', 'shelf'].includes(k.shape)) return 'kp'; return { base: 'kb', wall: 'kw', tall: 'kt' }[k.cat] || ''; }
+    return LR_GROUPS.some(g => g[0] === 'w_' + sm.type) ? 'w_' + sm.type : '';
+  }
+  function lrDefault(key) {
+    const g = LR_GROUPS.find(x => x[0] === key); if (!g) return 0; let t = db && db.templates && db.templates[g[3]];
+    if (!t && db && db.templates) t = Object.values(db.templates).find(x => lrKey(x) === key && lrSplit(x.labor));
+    const sp = t && lrSplit(t.labor); return sp ? sp.n : 0;
+  }
+  function lrApply(t) {
+    if (!t || !db || !db.settings) return t; const r = db.settings.laborRates || {}; const key = lrKey(t); const mine = toNum(r[key]);
+    if (!key || !(mine > 0)) return t; const sp = lrSplit(t.labor); if (!sp) return t;
+    const def = key[0] === 'k' ? lrDefault(key) : 0; const nr = def > 0 ? sp.n * mine / def : mine; // kitchens keep their size multipliers (e.g. ×1.1 for split units)
+    return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
+  }
+  E.setTplHook(lrApply);
+  const APP_VERSION = '2.15.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -97,7 +122,8 @@
     if (!db.spec || !(db.spec.id === 'alu' || (db.crafts || []).includes('alu')) || db.builtinVer === APP_VERSION) return false;
     const ds = D.defaultCatalog().specialties.find(x => x.id === 'alu'); if (!ds) return false; let n = 0;
     ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); n++; } });
-    ds.templates.filter(t => t.smart && t.smart.type === 'kitchen').forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src !== 'user') { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
+    const ownK = {}; ((specOf('alu') || {}).templates || []).forEach(t => { if (t.smart && t.smart.type === 'kitchen') ownK[t.id] = t; });
+    ds.templates.filter(t => t.smart && t.smart.type === 'kitchen').forEach(t => { const cur = db.templates[t.id]; if (!cur || cur.src !== 'user') { const nt = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); const ow = ownK[t.id]; if (ow) { if (ow.labor) nt.labor = ow.labor; if (ow.name) nt.name = ow.name; } db.templates[t.id] = nt; n++; } });
     // built-in systems (PS, السعد…) reach phones on update and get the latest deductions — unless the user edited them or the owner publishes his own copy in the catalogue
     const ownIds = new Set(((specOf('alu') || {}).templates || []).map(t => t.id));
     ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && t.smart.brandId && t.smart.brandId !== 'std').forEach(t => { const cur = db.templates[t.id]; if (!cur || (cur.src !== 'user' && !ownIds.has(t.id))) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
@@ -169,7 +195,7 @@
     const f = w.querySelector('input:not([type=hidden]):not([readonly]),select,textarea'); if (f && f.dataset.nofocus === undefined) setTimeout(() => f.focus(), 60);
     return w;
   }
-  function closeModal() { const m = $('#modal'); if (m) m.remove(); document.body.classList.remove('noscroll'); }
+  function closeModal() { const m = $('#modal'); if (m) { m.id = 'modal-x'; m.dataset.closing = '1'; try { m.remove(); } catch (e) {} } document.body.classList.remove('noscroll'); }
   function confirmBox(msg, onYes, yesText) {
     modal('<h3>تأكيد</h3><p class="mmsg">' + esc(msg) + '</p><div class="mbtns"><button class="btn danger" data-y>' + (yesText || 'أيوه') + '</button><button class="btn ghost" data-n>إلغاء</button></div>', w => {
       w.querySelector('[data-y]').onclick = () => { closeModal(); onYes(); }; w.querySelector('[data-n]').onclick = closeModal;
@@ -792,7 +818,7 @@
   }
   function jobPriceTab(j, c) {
     let h = '<div class="card"><table class="tbl price">' + c.costRows.map(r => '<tr><td>' + esc(r.name) + '<small>' + esc(r.qtyText) + '</small></td><td>' + (toNum((db.materials[r.mat] || {}).price) ? fmt(r.cost) : '<a href="#/mat/' + r.mat + '" class="neg">حط السعر</a>') + '</td></tr>').join('') +
-      '<tr class="sub"><td>إجمالي الخامات</td><td>' + fmt(c.matCost) + '</td></tr><tr><td>المصنعية</td><td>' + fmt(c.labor) + '</td></tr>' +
+      '<tr class="sub"><td>إجمالي الخامات</td><td>' + fmt(c.matCost) + '</td></tr><tr><td>المصنعية <a class="noprint lrlink" href="#/settings/labor">✏️ سعرك</a></td><td>' + fmt(c.labor) + '</td></tr>' +
       (j.extras || []).map((e, i) => '<tr><td>' + esc(e.name) + ' <button class="x" data-xdel="' + i + '">✕</button></td><td>' + fmt(e.amount) + '</td></tr>').join('') +
       '<tr><td>ربح على الخامات ' + fmt(j.profitPct || 0) + '%</td><td>' + fmt(c.profit) + '</td></tr>' + (c.discount ? '<tr><td>خصم</td><td>-' + fmt(c.discount) + '</td></tr>' : '') +
       '<tr class="tot"><td>الإجمالي</td><td>' + money(c.total) + '</td></tr></table></div>';
@@ -1539,8 +1565,8 @@
   // ================= KITCHENS (مطابخ ألوميتال) =================
   const KSTR = { t25: { STR: 1, TS: 2.5, tube: 'k_tube25', t: 'علبة ألومنيوم 2.5×2.5' }, t30: { STR: 1, TS: 3, tube: 'k_tube30', t: 'علبة ألومنيوم 3×3' }, t40: { STR: 1, TS: 4, tube: 'k_tube40', t: 'علبة ألومنيوم 4×4' }, flat: { STR: 2, TS: 0, tube: '', t: 'مسطحات 18 مم (بدون علب)' } };
   const KCAT = { base: 'سفلي', wall: 'علوي', tall: 'دولاب', corner: 'ركنة', fixed: 'ثابت' };
-  const KPTAB = [['base', 'سفلي', '▤'], ['wall', 'علوي', '▭'], ['tall', 'دولاب', '▯'], ['corner', 'ركنة', '◣'], ['fixed', 'ثابت', '▮'], ['open', 'شباك وباب', '⊞']];
-  const kPalTpls = tab => myT().filter(t => isK(t) && (tab === 'corner' || tab === 'fixed' ? (t.smart.k || {}).grp === tab : (t.smart.k || {}).cat === tab && !(t.smart.k || {}).grp));
+  const KPTAB = [['base', 'سفلي', '▤'], ['wall', 'علوي', '▭'], ['tall', 'دولاب', '▯'], ['corner', 'ركنة', '◣'], ['fixed', 'ثابت', '▮'], ['appl', 'أجهزة', '⚡'], ['open', 'شباك وباب', '⊞']];
+  const kPalTpls = tab => myT().filter(t => isK(t) && (tab === 'corner' || tab === 'fixed' || tab === 'appl' ? (t.smart.k || {}).grp === tab : (t.smart.k || {}).cat === tab && !(t.smart.k || {}).grp));
   const KDEF = { str: 't30', door: 'k_door_flat', infill: 'k_hpl', panel: 'k_hpl', back: 'k_back', T: 1.8, DG: 0.3, DPF: 2, DPI: 0.8, DRH: 18, wallLen: 300, wallLen2: 0, slabMax: 300, over: 2, sinkD: 45, hobW: 56, hobD: 49, baseH: 72, wallH: 70, tallH: 210, baseD: 56, wallD: 33, legs: 10, top: 3, gapWall: 60, wallLen2: 0, JA: 90, DJ: 45, BM: 1, HB: 0, HBV: 3 };
   const kTpls = cat => myT().filter(t => t.smart && t.smart.type === 'kitchen' && (!cat || (t.smart.k || {}).cat === cat));
   const isKTpl = t => t && t.smart && t.smart.type === 'kitchen';
@@ -1555,9 +1581,12 @@
 
   // front drawing of one unit (SVG fragment); x,y top-left of body, s = px per cm
   // ---------- finishes & colours ----------
-  const KCOLDEF = { front: 'fb_white', front2: '', body: 'fb_white', frame: 'al_silver', handle: 'hd_steel', top: 'tp_black', wall: 'wl_cream', splash: 'wl_tile', floor: 'fl_beige' };
-  const KCG = { fiber: 'فايبر', clad: 'كلادينج', uv: 'UV', wood: 'خشابي', frame: 'قطاع', top: 'رخامة', handle: 'مقبض', wall: 'حيطة', floor: 'أرضية' };
-  function kColors() { const c = (cat().config || {}).colors; return Array.isArray(c) && c.length ? c : D.KCOLORS; }
+  const KCOLDEF = { front: 'fb_white', front2: '', body: 'fb_white', frame: 'al_silver', glass: 'gl_clear', handle: 'hd_steel', top: 'tp_black', wall: 'wl_cream', splash: 'wl_tile', floor: 'fl_beige' };
+  const KCG = { fiber: 'فايبر', clad: 'كلادينج', uv: 'UV', wood: 'خشابي', frame: 'قطاع', top: 'رخامة', handle: 'مقبض', wall: 'حيطة', floor: 'أرضية', glass: 'زجاج', appl: 'أجهزة' };
+  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_)/;
+  const isAppl = t => !!(t && t.smart && (t.smart.k || {}).shape === 'appl');
+  const kHasGlass = t => { const k = (t && t.smart && t.smart.k) || {}; return !!k.glass || (k.secs || []).some(sc => sc.cells.some(c => c.g)); };
+  function kColors() { const c = (cat().config || {}).colors; if (!(Array.isArray(c) && c.length)) return D.KCOLORS; const have = new Set(c.map(x => x.id)); return c.concat(D.KCOLORS.filter(x => KC_NEW.test(x.id) && !have.has(x.id))); }
   function kCol(id) { return id ? kColors().find(c => c.id === id) || null : null; }
   function kColCfg(k) { k.col = Object.assign({}, KCOLDEF, k.col || {}); return k.col; }
   function shade(hex, a) { hex = (hex || '#888888').replace('#', ''); if (hex.length === 3) hex = hex.split('').map(x => x + x).join(''); const n = parseInt(hex, 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
@@ -1566,6 +1595,8 @@
     if (c.t === 'wood') { let l = ''; for (let i = 0; i < 9; i++) { const x = 3 + i * 4.3 + (i % 3); l += '<path d="M' + x + ' 0 C' + (x + 2) + ' 30 ' + (x - 2) + ' 60 ' + (x + 1) + ' 90 S' + (x - 1) + ' 120 ' + x + ' 120" stroke="' + (i % 2 ? dk : lt) + '" stroke-width="' + (i % 3 ? 0.7 : 1.3) + '" fill="none" opacity=".75"/>'; } return '<pattern id="' + id + '" width="40" height="120" patternUnits="userSpaceOnUse"><rect width="40" height="120" fill="' + h + '"/>' + l + '<ellipse cx="22" cy="70" rx="3" ry="8" fill="none" stroke="' + dk + '" stroke-width=".7" opacity=".6"/></pattern>'; }
     if (c.t === 'marble') { const dark = lum < 300; const vein = dark ? shade(h, 0.35) : shade(h, -0.25); let sp = ''; if (dark) for (let i = 0; i < 26; i++) sp += '<circle cx="' + ((i * 37) % 120) + '" cy="' + ((i * 53) % 120) + '" r="' + (0.6 + (i % 3) * 0.4) + '" fill="' + (i % 2 ? shade(h, 0.45) : shade(h, 0.2)) + '"/>'; return '<pattern id="' + id + '" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="' + h + '"/>' + sp + '<path d="M0 30 C30 20 40 60 70 50 S110 80 120 70" stroke="' + vein + '" stroke-width="1.1" fill="none" opacity=".55"/><path d="M10 120 C30 90 60 100 80 70 S100 30 120 20" stroke="' + vein + '" stroke-width=".6" fill="none" opacity=".45"/></pattern>'; }
     if (c.t === 'tile') return '<pattern id="' + id + '" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="' + h + '"/><path d="M0 0.5 H30 M0.5 0 V30" stroke="' + dk + '" stroke-width="1" opacity=".55"/><rect x="2" y="2" width="12" height="10" fill="' + lt + '" opacity=".35"/></pattern>';
+    if (c.t === 'glass') return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(h, 0.25) + '" stop-opacity=".92"/><stop offset=".42" stop-color="' + h + '" stop-opacity=".88"/><stop offset=".47" stop-color="' + shade(h, 0.55) + '" stop-opacity=".95"/><stop offset=".54" stop-color="' + h + '" stop-opacity=".88"/><stop offset="1" stop-color="' + shade(h, -0.12) + '" stop-opacity=".92"/></linearGradient>';
+    if (c.t === 'frost') return '<pattern id="' + id + '" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="' + h + '"/><circle cx="1.5" cy="1.5" r=".8" fill="' + dk + '" opacity=".5"/><circle cx="4.5" cy="4" r=".7" fill="' + lt + '"/></pattern>';
     if (c.t === 'metal') return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(h, 0.3) + '"/><stop offset=".45" stop-color="' + h + '"/><stop offset=".55" stop-color="' + shade(h, 0.18) + '"/><stop offset="1" stop-color="' + shade(h, -0.15) + '"/></linearGradient>';
     if (c.t === 'gloss') return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(h, 0.16) + '"/><stop offset=".35" stop-color="' + h + '"/><stop offset=".42" stop-color="' + shade(h, 0.22) + '"/><stop offset=".5" stop-color="' + h + '"/><stop offset="1" stop-color="' + shade(h, -0.08) + '"/></linearGradient>';
     return '';
@@ -1579,23 +1610,24 @@
     };
   }
   // palette passed to kFront for one unit
-  function kUnitPal(j, it, cat, PA) {
-    const k = kcfg(j); if (k.showCol === false) return null; const C = kColCfg(k);
-    const fid = it.col || (cat === 'wall' && C.front2) || C.front;
-    return { front: PA.fill(fid), frame: PA.fill(C.frame, '#c3c8ce'), handle: PA.hex(C.handle, '#1f2937'), body: PA.fill(C.body), bodyHex: PA.hex(C.body, '#e2e8f0'), frontHex: PA.hex(fid, '#f4f6f9') };
+  function kUnitPal(j, it, cat, PA, t) {
+    const k = kcfg(j); if (k.showCol === false) return null; const C = kColCfg(k); const ap = isAppl(t);
+    const fid = ap ? (it.col || 'ap_steel') : (it.col || (cat === 'wall' && C.front2) || C.front), gid = it.gc || (t && (t.smart.k || {}).gc) || C.glass || 'gl_clear';
+    return { front: PA.fill(fid), frame: PA.fill(C.frame, '#c3c8ce'), handle: PA.hex(C.handle, '#1f2937'), body: PA.fill(C.body), bodyHex: PA.hex(C.body, '#e2e8f0'), frontHex: PA.hex(fid, '#f4f6f9'), glass: PA.fill(gid, '#cfe6f5'), glassHex: PA.hex(gid, '#cfe6f5'), appl: PA.fill(ap ? fid : 'ap_steel', '#c2c7cc'), applHex: PA.hex(ap ? fid : 'ap_steel', '#c2c7cc') };
   }
   function kSwatch(c, sz) { sz = sz || 34; return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 34 34"><defs>' + kPat(c).replace('id="kc_', 'id="sw_') + '</defs><rect x="1" y="1" width="32" height="32" rx="8" fill="' + (c.t && c.t !== 'solid' && c.t !== 'matte' ? 'url(#sw_' + c.id + ')' : c.hex) + '" stroke="#94a3b8"/></svg>'; }
-  const KCSEC = [['front', 'واجهة السفلي (درف وأدراج)', ['fiber', 'clad', 'uv', 'wood']], ['front2', 'واجهة العلوي', ['fiber', 'clad', 'uv', 'wood'], 'زي السفلي'], ['body', 'الدواخل والهيكل', ['fiber', 'clad', 'uv', 'wood']], ['frame', 'لون قطاع الدرفة', ['frame']], ['handle', 'المقابض', ['handle']], ['top', 'الرخامة', ['top']], ['splash', 'ضهر الرخامة', ['wall']], ['wall', 'الحيطة', ['wall']], ['floor', 'الأرضية', ['floor']]];
+  const KCSEC = [['front', 'واجهة السفلي (درف وأدراج)', ['fiber', 'clad', 'uv', 'wood']], ['front2', 'واجهة العلوي', ['fiber', 'clad', 'uv', 'wood'], 'زي السفلي'], ['body', 'الدواخل والهيكل', ['fiber', 'clad', 'uv', 'wood']], ['frame', 'لون قطاع الدرفة', ['frame']], ['glass', 'لون الزجاج', ['glass']], ['handle', 'المقابض', ['handle']], ['top', 'الرخامة', ['top']], ['splash', 'ضهر الرخامة', ['wall']], ['wall', 'الحيطة', ['wall']], ['floor', 'الأرضية', ['floor']]];
   const kCS = { sec: 'front', g: '' };
   function kColorSheet(j, unitIdx, done) {
     const k = kcfg(j); const C = kColCfg(k); const it = unitIdx >= 0 ? j.items[unitIdx] : null;
-    const secs = it ? [['unit', 'لون واجهة الوحدة دي', ['fiber', 'clad', 'uv', 'wood'], 'زي باقي المطبخ']] : KCSEC;
-    let sec = secs.find(x => x[0] === kCS.sec) || secs[0]; const groups = sec[2]; const cur = it ? it.col || '' : C[sec[0]] || ''; const cc = kCol(cur);
+    const t0 = it ? db.templates[it.tplId] : null; const uv = key => key === 'ugl' ? it.gc || '' : it.col || '';
+    const secs = it ? [isAppl(t0) ? ['unit', 'لون الجهاز', ['appl'], 'ستانلس'] : ['unit', 'لون واجهة الوحدة دي', ['fiber', 'clad', 'uv', 'wood'], 'زي باقي المطبخ']].concat(t0 && kHasGlass(t0) ? [['ugl', 'لون الزجاج', ['glass'], 'زي المطبخ']] : []) : KCSEC;
+    let sec = secs.find(x => x[0] === kCS.sec) || secs[0]; const groups = sec[2]; const cur = it ? uv(sec[0]) : C[sec[0]] || ''; const cc = kCol(cur);
     let g = groups.includes(kCS.g) ? kCS.g : (cc && groups.includes(cc.g) ? cc.g : groups[0]);
     const list = kColors().filter(c => c.g === g);
     const nm = id => { const c = kCol(id); return c ? c.name + (c.code ? ' ' + c.code : '') : '—'; };
     modal('<h3>🎨 ' + (it ? 'لون الوحدة' : 'الألوان والتشطيب') + '</h3>' +
-      (it ? '' : '<label class="fchk"><input type="checkbox" data-kshow' + (k.showCol !== false ? ' checked' : '') + '> اعرض التصميم بالألوان</label><div class="chips kcsec">' + secs.map(x => '<button class="chip' + (x === sec ? ' on' : '') + '" data-ksec="' + x[0] + '">' + (C[x[0]] && kCol(C[x[0]]) ? kSwatch(kCol(C[x[0]]), 16) + ' ' : '') + x[1] + '</button>').join('') + '</div>') +
+      (it ? (secs.length > 1 ? '<div class="chips kcsec">' + secs.map(x => '<button class="chip' + (x === sec ? ' on' : '') + '" data-ksec="' + x[0] + '">' + (uv(x[0]) && kCol(uv(x[0])) ? kSwatch(kCol(uv(x[0])), 16) + ' ' : '') + x[1] + '</button>').join('') + '</div>' : '') : '<label class="fchk"><input type="checkbox" data-kshow' + (k.showCol !== false ? ' checked' : '') + '> اعرض التصميم بالألوان</label><div class="chips kcsec">' + secs.map(x => '<button class="chip' + (x === sec ? ' on' : '') + '" data-ksec="' + x[0] + '">' + (C[x[0]] && kCol(C[x[0]]) ? kSwatch(kCol(C[x[0]]), 16) + ' ' : '') + x[1] + '</button>').join('') + '</div>') +
       '<div class="kcnow"><b>' + sec[1] + ':</b> ' + (cur ? kSwatch(kCol(cur) || { hex: '#fff' }, 20) + ' ' + esc(nm(cur)) : (sec[3] || '—')) + '</div>' +
       (groups.length > 1 ? '<div class="seg">' + groups.map(x => '<button class="' + (x === g ? 'on' : '') + '" data-kg="' + x + '">' + KCG[x] + '</button>').join('') + '</div>' : '') +
       '<div class="kswg">' + (sec[3] ? '<button class="ksw' + (!cur ? ' on' : '') + '" data-kc=""><span class="ksn">↺</span><small>' + sec[3] + '</small></button>' : '') + list.map(c => '<button class="ksw' + (cur === c.id ? ' on' : '') + '" data-kc="' + c.id + '">' + kSwatch(c, 40) + '<small>' + esc(c.name) + (c.code ? '<i dir="ltr">' + esc(c.code) + '</i>' : '') + '</small></button>').join('') + '</div>' +
@@ -1604,7 +1636,7 @@
       w.querySelectorAll('[data-ksec]').forEach(b => b.onclick = () => { kCS.sec = b.dataset.ksec; kCS.g = ''; kColorSheet(j, unitIdx, done); });
       w.querySelectorAll('[data-kg]').forEach(b => b.onclick = () => { kCS.g = b.dataset.kg; kColorSheet(j, unitIdx, done); });
       const sh = w.querySelector('[data-kshow]'); if (sh) sh.onchange = () => { k.showCol = sh.checked; save(); done(); };
-      w.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { const v = b.dataset.kc; if (it) { if (v) it.col = v; else delete it.col; } else C[sec[0]] = v; save(); done(); kColorSheet(j, unitIdx, done); });
+      w.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { const v = b.dataset.kc; if (it) { const key = sec[0] === 'ugl' ? 'gc' : 'col'; if (v) it[key] = v; else delete it[key]; } else C[sec[0]] = v; save(); done(); kColorSheet(j, unitIdx, done); });
     });
   }
   function kColSummary(j) {
@@ -1612,10 +1644,42 @@
     const rows = [['الواجهة', n(C.front) + (C.front2 ? ' / العلوي: ' + n(C.front2) : '')], ['الدواخل', n(C.body)], ['القطاع', n(C.frame)], ['المقابض', n(C.handle)], ['الرخامة', n(C.top)]].filter(r => r[1]);
     return '<div class="kcsum">' + rows.map(r => '<span><b>' + r[0] + ':</b> ' + r[1] + '</span>').join('') + '</div>';
   }
+  // free-standing appliance fronts (cooker / fridge / washer / dishwasher / chest freezer)
+  function kApplFront(k, v, x, y, s, P) {
+    const W = toNum(v.W) * s, H = toNum(v.H) * s, A = P ? P.appl : '#d7dbe0', AH = P ? P.applHex : '#d7dbe0', dk = shade(AH, -0.35), ln = shade(AH, -0.5), dark = parseInt(AH.slice(1, 3), 16) < 90;
+    const R = (rx, ry, rw, rh, f, st, rr) => '<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + Math.max(0, rw).toFixed(1) + '" height="' + Math.max(0, rh).toFixed(1) + '" fill="' + f + '" stroke="' + (st || ln) + '" stroke-width=".8"' + (rr ? ' rx="' + rr + '"' : '') + '/>';
+    const bar = (bx, by, len, vert) => vert ? R(bx - 1.2, by, 2.4 + s * 0.4, len, dark ? '#9aa1a9' : '#55595f', 'none', 1.2) : R(bx, by - 1.2, len, 2.4 + s * 0.4, dark ? '#9aa1a9' : '#55595f', 'none', 1.2);
+    const knob = (cx, cy, r) => '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (dark ? '#4b5057' : '#2f3237') + '" stroke="' + shade(AH, 0.3) + '" stroke-width=".6"/>';
+    let g = R(x, y, W, H, A, ln, 2);
+    if (k.appl === 'cooker') {
+      const ph = H * 0.12, br = Math.max(4, toNum(v.BR) || 4); g += R(x, y, W, ph, dk, ln, 2);
+      for (let i = 0; i < br; i++) g += knob(x + W * (i + 0.7) / (br + 0.4), y + ph / 2, Math.min(ph * 0.3, W / (br * 3.4)));
+      const dy = y + ph + H * 0.03, dh = H * 0.66; g += R(x + W * 0.04, dy, W * 0.92, dh, A, ln, 1.5) + bar(x + W * 0.15, dy + dh * 0.08, W * 0.7);
+      if (toNum(v.OV) !== 2) g += R(x + W * 0.16, dy + dh * 0.22, W * 0.68, dh * 0.6, '#1b1e22', '#0b0c0e', 2) + '<path d="M' + (x + W * 0.2) + ' ' + (dy + dh * 0.7) + ' L' + (x + W * 0.42) + ' ' + (dy + dh * 0.28) + '" stroke="#fff" stroke-opacity=".18" stroke-width="' + Math.max(1, W * 0.04) + '"/>';
+      g += R(x + W * 0.04, dy + dh + H * 0.03, W * 0.92, H - ph - dh - H * 0.09, dk, ln, 1) + bar(x + W * 0.35, dy + dh + H * 0.07, W * 0.3);
+    } else if (k.appl === 'fridge') {
+      const ft = toNum(v.FT) || 2, gp = Math.max(1, s * 0.6), hb = H * 0.14;
+      const door = (dx, dy, dw, dh, hx, hy, hl, vert) => R(dx, dy, dw, dh, A, ln, 1.5) + bar(hx, hy, hl, vert);
+      if (ft === 1) g += door(x + gp, y + gp, W - 2 * gp, H - 2 * gp, x + W * 0.1, y + H * 0.3, H * 0.25, true);
+      else if (ft === 2 || ft === 3) { const fz = ft === 2 ? H * 0.3 : H * 0.36; if (ft === 2) g += door(x + gp, y + gp, W - 2 * gp, fz - gp, x + W * 0.1, y + fz * 0.55, fz * 0.35, true) + door(x + gp, y + fz + gp, W - 2 * gp, H - fz - 2 * gp, x + W * 0.1, y + fz + H * 0.05, H * 0.22, true); else g += door(x + gp, y + gp, W - 2 * gp, H - fz - gp, x + W * 0.1, y + H * 0.35, H * 0.22, true) + door(x + gp, y + H - fz + gp, W - 2 * gp, fz - 2 * gp, x + W * 0.25, y + H - fz + fz * 0.15, W * 0.5, false); }
+      else if (ft === 4) { const sx = x + W * 0.47; g += door(x + gp, y + gp, sx - x - 1.5 * gp, H - 2 * gp, sx - W * 0.06, y + H * 0.3, H * 0.3, true) + door(sx + gp / 2, y + gp, x + W - sx - 1.5 * gp, H - 2 * gp, sx + W * 0.06, y + H * 0.3, H * 0.3, true); }
+      else { const th = H * 0.6, mx = x + W / 2; g += door(x + gp, y + gp, W / 2 - 1.5 * gp, th - gp, mx - W * 0.06, y + th * 0.3, th * 0.4, true) + door(mx + gp / 2, y + gp, W / 2 - 1.5 * gp, th - gp, mx + W * 0.06, y + th * 0.3, th * 0.4, true) + door(x + gp, y + th + gp, W - 2 * gp, (H - th) / 2 - 1.5 * gp, x + W * 0.3, y + th + (H - th) * 0.08, W * 0.4, false) + door(x + gp, y + th + (H - th) / 2 + gp / 2, W - 2 * gp, (H - th) / 2 - 1.5 * gp, x + W * 0.3, y + th + (H - th) * 0.58, W * 0.4, false); }
+      if (toNum(v.WD)) g += R(x + W * (ft === 4 ? 0.12 : 0.58), y + H * 0.12, W * 0.22, hb, '#2f3338', '#111', 2);
+    } else if (k.appl === 'washer') {
+      const ph = H * 0.16; g += R(x, y, W, ph, dk, ln, 2) + knob(x + W * 0.78, y + ph / 2, ph * 0.3) + R(x + W * 0.32, y + ph * 0.3, W * 0.28, ph * 0.4, '#1f2937', '#111', 1.5) + R(x + W * 0.08, y + ph * 0.3, W * 0.18, ph * 0.4, shade(AH, -0.15), ln, 1);
+      const r = Math.min(W, H - ph) * 0.34, cx = x + W / 2, cy = y + ph + (H - ph) * 0.5; g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.15) + '" fill="' + shade(AH, -0.12) + '" stroke="' + ln + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#1d2a36" stroke="#0b0c0e"/><path d="M' + (cx - r * 0.6) + ' ' + (cy + r * 0.2) + ' Q' + cx + ' ' + (cy - r * 0.7) + ' ' + (cx + r * 0.6) + ' ' + (cy - r * 0.1) + '" stroke="#fff" stroke-opacity=".25" stroke-width="' + Math.max(1, r * 0.12) + '" fill="none"/>';
+    } else if (k.appl === 'dw') {
+      const ph = H * 0.1; g += R(x, y, W, ph, dk, ln, 2) + R(x + W * 0.6, y + ph * 0.3, W * 0.3, ph * 0.4, '#1f2937', '#111', 1.5) + bar(x + W * 0.25, y + ph + H * 0.05, W * 0.5) + R(x + W * 0.04, y + H * 0.92, W * 0.92, H * 0.07, dk, ln, 1);
+    } else {
+      const lid = H * 0.12; g += R(x, y, W, lid, shade(AH, -0.06), ln, 2) + bar(x + W * 0.3, y + lid + H * 0.04, W * 0.4) + knob(x + W * 0.9, y + lid + H * 0.12, Math.min(W, H) * 0.03);
+    }
+    return g;
+  }
   function kFront(t, v, x, y, s, opt) {
-    const k = (t.smart || {}).k || {}; const W = toNum(v.W) * s, H = toNum(v.H) * s, DGc = toNum(v.DG || 0.3), dg = Math.max(1, DGc * s);
+    const k = (t.smart || {}).k || {};
+    if (k.shape === 'appl') return kApplFront(k, v, x, y, s, opt && opt.pal); const W = toNum(v.W) * s, H = toNum(v.H) * s, DGc = toNum(v.DG || 0.3), dg = Math.max(1, DGc * s);
     const P = opt && opt.pal; const col = P ? P.front : '#f4f6f9', st = P ? shade(P.frontHex, -0.45) : '#475569';
-    const hc = P ? P.handle : '#1f2937', hw = Math.max(1.6, s * 0.9); const HB = toNum(v.HB) === 1; const glass = k.glass;
+    const hc = P ? P.handle : '#1f2937', hw = Math.max(1.6, s * 0.9); const HB = toNum(v.HB) === 1; const glass = k.glass; const gF = P && P.glass ? P.glass : '#cfe6f5';
     const bodyIn = P ? shade(P.bodyHex, -0.2) : '#e2e8f0', shelf = P ? shade(P.bodyHex, -0.45) : '#64748b';
     let g = '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="' + (P ? P.body : '#cbd5e1') + '" stroke="' + st + '" stroke-width="1"/>' + (P ? '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="#000" opacity=".12"/>' : '');
     const panel = (dx, dy, dw, dh, inner, hand) => {
@@ -1625,7 +1689,10 @@
     };
     const hv = (hx, hy, len) => HB ? '' : '<line x1="' + hx + '" y1="' + hy + '" x2="' + hx + '" y2="' + (hy + len) + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
     const hh = (hx, hy, len) => HB ? '' : '<line x1="' + hx + '" y1="' + hy + '" x2="' + (hx + len) + '" y2="' + hy + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
-    const groove = (dx, dy, dw) => HB ? '<rect x="' + dx + '" y="' + (dy - Math.max(1, 1.2 * s)) + '" width="' + dw + '" height="' + Math.max(1, 1.2 * s) + '" fill="#111827" opacity=".55"/>' : '';
+    // built-in (J / gola) handle: a clear metal lip + dark finger groove along the opening edge (top for base/tall, bottom for wall units)
+    const hbH = Math.max(2.6, Math.min(5 * s, toNum(v.HBV || 3) * s)), hcol = P ? P.handle : '#9aa1a9';
+    const groove = (dx, dy, dw, dh) => { if (!HB) return ''; const atBottom = k.cat === 'wall' && dh; const gy = atBottom ? dy + dh - hbH : dy; return '<rect x="' + dx + '" y="' + gy + '" width="' + dw + '" height="' + hbH + '" fill="' + hcol + '" stroke="#111827" stroke-opacity=".45" stroke-width=".6"/><rect x="' + (dx + 0.6) + '" y="' + (atBottom ? gy + hbH * 0.55 : gy + hbH * 0.12) + '" width="' + Math.max(0, dw - 1.2) + '" height="' + (hbH * 0.33) + '" fill="#0b0c0e" opacity=".7"/><line x1="' + dx + '" y1="' + (atBottom ? gy + hbH * 0.15 : gy + hbH * 0.85) + '" x2="' + (dx + dw) + '" y2="' + (atBottom ? gy + hbH * 0.15 : gy + hbH * 0.85) + '" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>'; };
+    const shine = (dx, dy, dw, dh) => '<path d="M' + (dx + 4) + ' ' + (dy + dh * 0.6) + ' L' + (dx + dw * 0.55) + ' ' + (dy + 4) + '" stroke="#fff" stroke-width="' + Math.max(1, dw * 0.04) + '" opacity=".55"/>';
     const wicker = (dx, dy, dw, dh) => { let r = '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="#b89a6e" stroke="#7c6545" stroke-width=".6"/>'; const st2 = Math.max(3, 3 * s); for (let yy = dy + st2; yy < dy + dh; yy += st2) r += '<line x1="' + dx + '" y1="' + yy + '" x2="' + (dx + dw) + '" y2="' + yy + '" stroke="#8a7150" stroke-width=".6"/>'; for (let xx = dx + st2 * 1.5; xx < dx + dw; xx += st2 * 1.5) r += '<line x1="' + xx + '" y1="' + dy + '" x2="' + xx + '" y2="' + (dy + dh) + '" stroke="#d2b98f" stroke-width=".5"/>'; return r; };
     const D_ = window.OstaData; const secs = (D_ && D_.kLay) ? D_.kLay(k) : [{ f: 1, cells: [{ t: 'door', n: k.nd || 1, w: 1 }] }];
     const Hc = toNum(v.H), DRH = toNum(v.DRH || 18);
@@ -1642,10 +1709,10 @@
         const cw = (sw - dg * (n + 1)) / n;
         for (let i = 0; i < n; i++) {
           const dx = sx + dg + i * (cw + dg), dy = cy;
-          if (c.t === 'door') { const left = n === 1 ? (secs.length > 1 ? !rightHalf : true) : i % 2 === 1; const hx = left ? dx + Math.min(5, cw * 0.12) : dx + cw - Math.min(5, cw * 0.12); const hy = k.cat === 'wall' ? dy + ch - Math.min(22, ch * 0.4) : k.cat === 'tall' ? dy + ch * 0.45 : dy + Math.min(6, ch * 0.1); g += panel(dx, dy, cw, ch, glass ? '#cfe6f5' : null, hv(hx, hy, Math.min(16, ch * 0.3)) + (glass ? '<path d="M' + (dx + 4) + ' ' + (dy + ch * 0.6) + ' L' + (dx + cw * 0.55) + ' ' + (dy + 4) + '" stroke="#fff" stroke-width="' + Math.max(1, cw * 0.04) + '" opacity=".7"/>' : '')) + groove(dx, dy, cw); }
-          else if (c.t === 'hdoor' || c.t === 'drawer') g += panel(dx, dy, cw, ch, null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), dy + Math.min(6, ch * 0.18), Math.min(24, cw * 0.4))) + groove(dx, dy, cw);
-          else if (c.t === 'flap') g += panel(dx, dy, cw, ch, null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), k.cat === 'wall' ? dy + ch - Math.min(6, ch * 0.15) : dy + Math.min(6, ch * 0.15), Math.min(24, cw * 0.4))) + groove(dx, dy, cw);
-          else if (c.t === 'fixed') g += panel(dx, dy, cw, ch);
+          if (c.t === 'door') { const left = n === 1 ? (secs.length > 1 ? !rightHalf : true) : i % 2 === 1; const hx = left ? dx + Math.min(5, cw * 0.12) : dx + cw - Math.min(5, cw * 0.12); const hy = k.cat === 'wall' ? dy + ch - Math.min(22, ch * 0.4) : k.cat === 'tall' ? dy + ch * 0.45 : dy + Math.min(6, ch * 0.1); const gl = glass || c.g; g += panel(dx, dy, cw, ch, gl ? gF : null, hv(hx, hy, Math.min(16, ch * 0.3)) + (gl ? shine(dx, dy, cw, ch) : '')) + groove(dx, dy, cw, ch); }
+          else if (c.t === 'hdoor' || c.t === 'drawer') g += panel(dx, dy, cw, ch, c.g ? gF : null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), dy + Math.min(6, ch * 0.18), Math.min(24, cw * 0.4)) + (c.g ? shine(dx, dy, cw, ch) : '')) + groove(dx, dy, cw);
+          else if (c.t === 'flap') g += panel(dx, dy, cw, ch, (glass || c.g) ? gF : null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), k.cat === 'wall' ? dy + ch - Math.min(6, ch * 0.15) : dy + Math.min(6, ch * 0.15), Math.min(24, cw * 0.4)) + ((glass || c.g) ? shine(dx, dy, cw, ch) : '')) + groove(dx, dy, cw, ch);
+          else if (c.t === 'fixed') g += panel(dx, dy, cw, ch, c.g ? gF : null, c.g ? shine(dx, dy, cw, ch) : '');
           else if (c.t === 'bdrawer') { const fh = Math.max(10 * s, ch * 0.35); g += wicker(dx + 1, dy, cw - 2, ch) + panel(dx, dy, cw, fh, null, hh(dx + cw / 2 - Math.min(12, cw * 0.2), dy + fh / 2, Math.min(24, cw * 0.4))); }
           else if (c.t === 'basket') g += '<rect x="' + dx + '" y="' + dy + '" width="' + cw + '" height="' + ch + '" fill="' + bodyIn + '"/>' + wicker(dx + 2, dy + ch * 0.12, cw - 4, ch * 0.86);
           else if (c.t === 'slide') { const w1 = cw * 0.52; g += panel(dx, dy, w1, ch, null, hv(dx + Math.min(5, w1 * 0.1), dy + Math.min(8, ch * 0.15), Math.min(16, ch * 0.3))) + '<g opacity=".95">' + panel(dx + cw - w1, dy, w1, ch, null, hv(dx + cw - Math.min(5, w1 * 0.1), dy + Math.min(8, ch * 0.15), Math.min(16, ch * 0.3))) + '</g><line x1="' + dx + '" y1="' + (dy - 1) + '" x2="' + (dx + cw) + '" y2="' + (dy - 1) + '" stroke="#6b7280" stroke-width="1.5"/>'; }
@@ -1749,7 +1816,7 @@
     const units = all.filter(u => u.wall === wall).sort((a, b) => a.x - b.x);
     const low = units.filter(u => u.cat !== 'wall');
     const total = units.reduce((m, u) => Math.max(m, u.x + u.w), 0);
-    const segs = []; let cur = null; low.filter(u => u.cat === 'base').forEach(u => { if (cur && Math.abs(cur.x + cur.w - u.x) < 0.6) { cur.w = u.x + u.w - cur.x; cur.units.push(u); } else { cur = { x: u.x, w: u.w, units: [u] }; segs.push(cur); } });
+    const segs = []; let cur = null; low.filter(u => u.cat === 'base' && !(u.t.smart.k || {}).noTop).forEach(u => { if (cur && Math.abs(cur.x + cur.w - u.x) < 0.6) { cur.w = u.x + u.w - cur.x; cur.units.push(u); } else { cur = { x: u.x, w: u.w, units: [u] }; segs.push(cur); } });
     return { units, total, segs, top: segs.reduce((a, s) => a + s.w, 0), plinth: low.reduce((a, u) => a + u.w, 0), isL, all, lowStart: 0, upStart: 0 };
   }
   // one wall drawn as an elevation; interactive=true adds drag handles
@@ -1771,16 +1838,16 @@
       g += '<g' + (inter ? ' data-op="' + oi + '" class="kdrag"' : '') + '><rect x="' + ox + '" y="' + oy + '" width="' + ow + '" height="' + oh + '" fill="' + T.c + '" stroke="' + (sel === 'o' + oi ? '#f59e0b' : '#64748b') + '" stroke-width="' + (sel === 'o' + oi ? 3 : 1) + '"/>' + (o.type === 'window' ? '<line x1="' + (ox + ow / 2) + '" y1="' + oy + '" x2="' + (ox + ow / 2) + '" y2="' + (oy + oh) + '" stroke="#64748b"/>' : o.type === 'door' ? '<circle cx="' + (ox + ow * 0.85) + '" cy="' + (oy + oh * 0.55) + '" r="' + Math.max(2, s * 2) + '" fill="#475569"/>' : '') + '<text x="' + (ox + ow / 2) + '" y="' + (oy + Math.min(oh / 2, 16)) + '" font-size="11" text-anchor="middle" fill="#334155">' + T.t + '</text></g>'; });
     // units
     L.units.forEach(u => {
-      const hcm = toNum(u.v.H); const yb = u.cat === 'wall' ? toNum(u.it.y !== undefined ? u.it.y : wallBottom) + hcm : legs + hcm;
+      const hcm = toNum(u.v.H), ap = isAppl(u.t), lg = ap ? 0 : legs; const yb = u.cat === 'wall' ? toNum(u.it.y !== undefined ? u.it.y : wallBottom) + hcm : lg + hcm;
       const isSel = sel === 'u' + u.i; const ux = X(u.x), uy = Y(yb);
-      const upal = kUnitPal(j, u.it, u.cat, PA); let ug = kElevUnit(u.t, u.v, s, upal, wall);
-      if (u.cat !== 'wall' && !['panel', 'filler'].includes((u.t.smart.k || {}).shape)) ug += '<rect x="2" y="' + (hcm * s) + '" width="' + (u.w * s - 4) + '" height="' + (legs * s) + '" fill="' + (upal ? '#3f444b' : '#94a3b8') + '"/>';
+      const upal = kUnitPal(j, u.it, u.cat, PA, u.t); let ug = kElevUnit(u.t, u.v, s, upal, wall);
+      if (u.cat !== 'wall' && !ap && !['panel', 'filler'].includes((u.t.smart.k || {}).shape)) ug += '<rect x="2" y="' + (hcm * s) + '" width="' + (u.w * s - 4) + '" height="' + (legs * s) + '" fill="' + (upal ? '#3f444b' : '#94a3b8') + '"/>';
       if (u.it.hob) ug += [0.3, 0.7].map(f => '<ellipse cx="' + (u.w * s * f) + '" cy="-' + (top * s + 2) + '" rx="' + (u.w * s * 0.14) + '" ry="2" fill="#111827"/>').join('');
       if (u.it.sink || u.t.id === 'kb_sink' || (u.t.smart.k || {}).appl === 'sink') ug += '<path d="M' + (u.w * s * 0.5) + ' -' + (top * s + 1) + ' v-' + (12 * s) + ' h' + (6 * s) + '" stroke="#64748b" stroke-width="2" fill="none"/>';
-      if (isSel) ug += '<rect x="-2" y="-2" width="' + (u.w * s + 4) + '" height="' + (hcm * s + 4 + (u.cat !== 'wall' ? legs * s : 0)) + '" fill="none" stroke="#f59e0b" stroke-width="3" rx="3"/>';
+      if (isSel) ug += '<rect x="-2" y="-2" width="' + (u.w * s + 4) + '" height="' + (hcm * s + 4 + (u.cat !== 'wall' ? lg * s : 0)) + '" fill="none" stroke="#f59e0b" stroke-width="3" rx="3"/>';
       const bad = !kFits(j, wall, u.cat, u.x, u.w, u.it) || u.x + u.w > wl + 0.5;
       if (bad) ug += '<rect x="0" y="0" width="' + (u.w * s) + '" height="' + (hcm * s) + '" fill="#ef4444" opacity=".25"/>';
-      g += '<g' + (inter ? ' data-u="' + u.i + '" class="kdrag"' : '') + ' transform="translate(' + ux + ',' + uy + ')">' + ug + '<text x="' + (u.w * s / 2) + '" y="' + (u.cat === 'wall' ? -4 : hcm * s + legs * s + 13) + '" font-size="' + Math.max(8, Math.min(11, u.w * s / 4)) + '" text-anchor="middle" fill="#334155">' + fmt(u.w) + '</text></g>';
+      g += '<g' + (inter ? ' data-u="' + u.i + '" class="kdrag"' : '') + ' transform="translate(' + ux + ',' + uy + ')">' + ug + '<text x="' + (u.w * s / 2) + '" y="' + (u.cat === 'wall' ? -4 : hcm * s + lg * s + 13) + '" font-size="' + Math.max(8, Math.min(11, u.w * s / 4)) + '" text-anchor="middle" fill="#334155">' + fmt(u.w) + '</text></g>';
     });
     L.segs.forEach(sg => { g += '<rect x="' + (X(sg.x) - 1) + '" y="' + Y(baseTop) + '" width="' + (sg.w * s + 2) + '" height="' + Math.max(2, top * s) + '" fill="' + (show ? PA.fill(C.top, '#57534e') : '#57534e') + '" stroke="#292524" stroke-width=".6" pointer-events="none"/>'; });
     g += '<line x1="0" y1="' + floorY + '" x2="' + Wpx + '" y2="' + floorY + '" stroke="#475569" stroke-width="2"/>';
@@ -1805,7 +1872,7 @@
   function kUnitParts3D(u, wall, C3) {
     const { P, s, kx, ky, Zb } = C3; const k = u.t.smart.k || {}; const sh = k.shape || 'box';
     const map = wall === 2 ? (a, b) => [b, u.x + a] : (a, b) => [u.x + a, Zb - b];
-    const y0 = C3.yOf(u), H = toNum(u.v.H), y1 = y0 + H; const legs = u.cat !== 'wall' && !['panel', 'filler'].includes(sh) ? C3.legs : 0;
+    const y0 = sh === 'appl' ? 0 : C3.yOf(u), H = toNum(u.v.H), y1 = y0 + H; const legs = u.cat !== 'wall' && !['panel', 'filler', 'appl'].includes(sh) ? C3.legs : 0;
     const pal = C3.pal(u); const frontF = pal ? pal.front : '#f4f6f9', bodyF = pal ? pal.body : '#e8ecf1', sideF = pal ? pal.front : '#e2e8f0';
     const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
     const poly = (a, fill, ex) => '<polygon points="' + pts(a) + '" fill="' + fill + '" stroke="rgba(30,41,59,.55)" stroke-width=".7" stroke-linejoin="round"' + (ex || '') + '/>';
@@ -1832,7 +1899,9 @@
               r += '<g transform="translate(' + tt[0].toFixed(1) + ',' + tt[1].toFixed(1) + ') matrix(' + (tx + tz * kx).toFixed(4) + ',' + (-tz * ky).toFixed(4) + ',0,1,0,0)">' + kFront({ smart: { k: kk } }, vv, 0, 0, s, { pal }) + '</g>';
             }
           });
-          const top = W.map(p => P(p[0], yB, p[1])); r += poly(top, isPl ? '#2f3339' : (C3.topF || '#f8fafc')) + shadeP(top, -0.12);
+          const top = W.map(p => P(p[0], yB, p[1])); r += poly(top, isPl ? '#2f3339' : sh === 'appl' ? (k.appl === 'cooker' ? '#1c1f23' : (pal ? pal.appl : '#d7dbe0')) : (C3.topF || '#f8fafc')) + shadeP(top, -0.12);
+          if (!isPl && sh === 'appl' && k.appl === 'cooker') { const Dd = toNum(u.v.D), Wd = u.w, br = toNum(u.v.BR) || 4; const spots = br === 5 ? [[0.2, 0.28, 0.1], [0.2, 0.72, 0.1], [0.5, 0.5, 0.14], [0.8, 0.28, 0.1], [0.8, 0.72, 0.1]] : [[0.27, 0.3, 0.12], [0.27, 0.72, 0.1], [0.73, 0.3, 0.1], [0.73, 0.72, 0.12]];
+            spots.forEach(sp => { const ring = rr => { const a = []; for (let i = 0; i < 16; i++) { const tt = i / 16 * Math.PI * 2; const q = map(Wd * sp[0] + Math.cos(tt) * rr, Dd * sp[1] + Math.sin(tt) * rr); a.push(P(q[0], yB + 0.2, q[1])); } return a; }; const rad = Math.min(Wd, Dd) * sp[2]; r += poly(ring(rad), '#3a3f45') + poly(ring(rad * 0.55), '#15171a'); }); }
           return r;
         };
         if (legs) { const cxl = cx, czl = cz; const Wl = W.map(p => [p[0] + (cxl - p[0]) * 0.06, p[1] + (czl - p[1]) * 0.06]); const save = W.slice(); W.splice(0, W.length, ...Wl); g += prism(0, legs, null, true); W.splice(0, W.length, ...save); }
@@ -1852,12 +1921,12 @@
     const k = t.smart.k || {}; const PA = kPaint(); const jk = j ? kcfg(j) : null; const show = jk ? jk.showCol !== false : true;
     const key = t.id + '|' + size + '|' + (jk ? JSON.stringify(jk.col || {}) + jk.showCol + jk.DPF : '') ; if (kThumbCache[key]) return kThumbCache[key];
     const v = E.buildVars(t, {}); const u = { t, v, it: {}, cat: k.cat, x: 0, w: toNum(v.W) };
-    const D = toNum(v.D), W2 = toNum(v.W2) || 0, Zb = Math.max(D, W2), H = toNum(v.H); const legs = k.cat !== 'wall' && !['panel', 'filler'].includes(k.shape) ? 8 : 0;
+    const D = toNum(v.D), W2 = toNum(v.W2) || 0, Zb = Math.max(D, W2), H = toNum(v.H); const legs = k.cat !== 'wall' && !['panel', 'filler', 'appl'].includes(k.shape) ? 8 : 0;
     const kx = 0.55, ky = 0.32; const ext = { w: u.w + Zb * kx, h: H + legs + Zb * ky };
     const s = Math.min((size - 10) / ext.w, (size - 10) / ext.h); const ox = (size - ext.w * s) / 2, oy = size - (size - ext.h * s) / 2;
     const P = (x, y, z) => [ox + (x + z * kx) * s, oy - (y + z * ky) * s];
     const C = jk ? kColCfg(jk) : KCOLDEF;
-    const pal = show ? { front: PA.fill(C.front), frame: PA.fill(C.frame, '#c3c8ce'), handle: PA.hex(C.handle, '#1f2937'), body: PA.fill(C.body), bodyHex: PA.hex(C.body, '#e2e8f0'), frontHex: PA.hex(C.front, '#f4f6f9') } : null;
+    const pal = show ? { front: PA.fill(C.front), frame: PA.fill(C.frame, '#c3c8ce'), handle: PA.hex(C.handle, '#1f2937'), body: PA.fill(C.body), bodyHex: PA.hex(C.body, '#e2e8f0'), frontHex: PA.hex(C.front, '#f4f6f9'), glass: PA.fill(k.gc || 'gl_clear', '#cfe6f5'), appl: PA.fill('ap_steel', '#c2c7cc'), applHex: '#c2c7cc' } : null;
     const C3 = { P, s, kx, ky, Zb, legs, yOf: () => legs, pal: () => pal, topF: pal ? shade(PA.hex(C.body, '#f1f5f9'), 0.05) : '#f8fafc' };
     const g = kSortDraw(kUnitParts3D(u, 1, C3));
     return (kThumbCache[key] = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="100%" style="max-width:' + size + 'px"><defs>' + PA.defs() + '<linearGradient id="k3steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset=".5" stop-color="#b8bec5"/><stop offset="1" stop-color="#dfe3e7"/></linearGradient></defs><ellipse cx="' + (size / 2) + '" cy="' + (size - 6) + '" rx="' + (size * 0.38) + '" ry="4" fill="#000" opacity=".08"/>' + g + '</svg>');
@@ -1879,8 +1948,8 @@
     const faces = (x, y, z, w, h, d) => ({ f: [P(x, y, z), P(x + w, y, z), P(x + w, y + h, z), P(x, y + h, z)], t: [P(x, y + h, z), P(x + w, y + h, z), P(x + w, y + h, z + d), P(x, y + h, z + d)], r: [P(x + w, y, z), P(x + w, y, z + d), P(x + w, y + h, z + d), P(x + w, y + h, z)] });
     const box = (x, y, z, w, h, d, cf, ct, cr, st) => { const F = faces(x, y, z, w, h, d); st = st || 'rgba(30,41,59,.55)'; return poly(F.r, cr) + dim(F.r, 0.2) + poly(F.t, ct) + dim(F.t, -0.12) + poly(F.f, cf, st); };
     const disc = (cx, y, cz, r, n) => { const a = []; n = n || 18; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push(P(cx + Math.cos(t) * r, y, cz + Math.sin(t) * r)); } return a; };
-    const yOf = u => u.cat === 'wall' ? toNum(u.it.y !== undefined ? u.it.y : wallBottom) : legs;
-    const pal = u => kUnitPal(j, u.it, u.cat, PA);
+    const yOf = u => u.cat === 'wall' ? toNum(u.it.y !== undefined ? u.it.y : wallBottom) : isAppl(u.t) ? 0 : legs;
+    const pal = u => kUnitPal(j, u.it, u.cat, PA, u.t);
     const frontZ = (u, z) => { const p = P(u.x, yOf(u) + toNum(u.v.H), z); return '<g transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')">' + kFront(u.t, u.v, 0, 0, s, { pal: pal(u) }) + '</g>'; };
     const frontX = (u, d) => { const p = P(d, yOf(u) + toNum(u.v.H), u.x); return '<g transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ') matrix(' + kx + ',' + (-ky) + ',0,1,0,0)">' + kFront(u.t, u.v, 0, 0, s, { pal: pal(u) }) + '</g>'; };
     const steel = 'url(#k3steel)';
@@ -2022,12 +2091,12 @@
           '<div class="kwr"><button class="ib sm" data-kwd="-5">−5</button><input id="kwv" inputmode="decimal" value="' + fmt(v.W) + '"><button class="ib sm" data-kwd="5">+5</button><span>عرض</span></div>' +
           '<div class="kdims">' + (v.W2 !== undefined ? '<label>الحيطة 2<input data-kv="W2" inputmode="decimal" value="' + fmt(v.W2) + '"></label>' : '') + '<label>الارتفاع<input data-kv="H" inputmode="decimal" value="' + fmt(v.H) + '"></label><label>العمق<input data-kv="D" inputmode="decimal" value="' + fmt(v.D) + '"></label></div>' +
           '<div class="kwr"><button class="ib sm" data-kmv="-5">◀ 5</button><button class="ib sm" data-kmv="-1">◀ 1</button><button class="ib sm" data-kmv="1">1 ▶</button><button class="ib sm" data-kmv="5">5 ▶</button><span>تحريك</span></div>' +
-          '<div class="ibtns wrap"><button class="btn sm ghost" data-ked="' + sel.slice(1) + '">✏️ تعديل</button><button class="btn sm ghost" data-kswapt>🔁 تغيير النوع</button><button class="btn sm ghost" data-kucol>🎨 لونها</button>' + (cat !== 'tall' ? '<button class="btn sm ghost" data-kconv>' + (cat === 'base' ? '⬆️ خليها علوي' : '⬇️ خليها سفلي') + '</button>' : '') + (cat === 'base' ? '<button class="btn sm ghost" data-kflag="hob">' + (it.hob ? '✅' : '') + '🔥 بوتاجاز</button><button class="btn sm ghost" data-kflag="sink">' + (it.sink || t.id === 'kb_sink' ? '✅' : '') + '🚰 حوض</button>' : '') + (isL ? '<button class="btn sm ghost" data-kflag="wall">↔️ الحيطة التانية</button>' : '') + '<button class="btn sm ghost" data-kdupx>⧉ تكرار</button><button class="btn sm danger ghost" data-kdelx>🗑️</button></div></div>';
+          '<div class="ibtns wrap"><button class="btn sm ghost" data-ked="' + sel.slice(1) + '">✏️ تعديل</button><button class="btn sm ghost" data-kswapt>🔁 تغيير النوع</button><button class="btn sm ghost" data-kucol>🎨 لونها</button>' + (['box', undefined].includes((t.smart.k || {}).shape) ? '<button class="btn sm ghost" data-kdesign>🧩 صمّم شكلها</button>' : '') + (cat !== 'tall' ? '<button class="btn sm ghost" data-kconv>' + (cat === 'base' ? '⬆️ خليها علوي' : '⬇️ خليها سفلي') + '</button>' : '') + (cat === 'base' ? '<button class="btn sm ghost" data-kflag="hob">' + (it.hob ? '✅' : '') + '🔥 بوتاجاز</button><button class="btn sm ghost" data-kflag="sink">' + (it.sink || t.id === 'kb_sink' ? '✅' : '') + '🚰 حوض</button>' : '') + (isL ? '<button class="btn sm ghost" data-kflag="wall">↔️ الحيطة التانية</button>' : '') + '<button class="btn sm ghost" data-kdupx>⧉ تكرار</button><button class="btn sm danger ghost" data-kdelx>🗑️</button></div></div>';
       } else if (sel[0] === 'o' && k.openings[+sel.slice(1)]) {
         const o = k.openings[+sel.slice(1)];
         tool = '<div class="ktool"><div class="kth"><div><b>' + (OPEN_T[o.type] || {}).t + '</b><small>من الشمال ' + fmt(o.x) + ' سم</small></div><button class="btn sm pri" data-kdone>✔ تمام</button></div><div class="fgrid">' + [['w', 'العرض'], ['h', 'الارتفاع'], ['y', 'من الأرض'], ['x', 'من الشمال']].map(f => '<label class="field half"><span>' + f[1] + '</span><input data-ko="' + f[0] + '" inputmode="decimal" value="' + fmt(o[f[0]]) + '"></label>').join('') + '</div><button class="btn sm danger ghost" data-kodel>🗑️ حذف</button></div>';
       } else tool = '';
-      const palT = pal === 'open' ? Object.keys(OPEN_T).map(x => '<button class="kcard" data-kaddo="' + x + '"><span class="kth3 kpo" style="background:' + OPEN_T[x].c + '"></span><b>' + OPEN_T[x].t + '</b></button>').join('') : kPalTpls(pal).map(t => '<button class="kcard" data-kaddu="' + t.id + '"><span class="kth3">' + kThumb(t, 90, j) + '</span><b>' + esc(t.name) + '</b><small dir="ltr">' + fmt(E.buildVars(t, {}).W) + (E.buildVars(t, {}).W2 ? '×' + fmt(E.buildVars(t, {}).W2) : '') + '</small></button>').join('') + (['base', 'wall', 'tall'].includes(pal) ? '<button class="kcard" data-kcustom="' + pal + '"><span class="kth3 kpo plus">＋</span><b>بمقاس خاص</b></button>' : '');
+      const palT = pal === 'open' ? Object.keys(OPEN_T).map(x => '<button class="kcard" data-kaddo="' + x + '"><span class="kth3 kpo" style="background:' + OPEN_T[x].c + '"></span><b>' + OPEN_T[x].t + '</b></button>').join('') : kPalTpls(pal).map(t => '<button class="kcard" data-kaddu="' + t.id + '"><span class="kth3">' + kThumb(t, 90, j) + '</span><b>' + esc(t.name) + '</b><small dir="ltr">' + fmt(E.buildVars(t, {}).W) + (E.buildVars(t, {}).W2 ? '×' + fmt(E.buildVars(t, {}).W2) : '') + '</small></button>').join('') + (['base', 'wall', 'tall'].includes(pal) ? '<button class="kcard" data-kcustom="' + pal + '"><span class="kth3 kpo plus">🧩</span><b>صمّم بنفسك</b></button>' : '');
       body = wallSeg + '<div class="kbar noprint"><button class="ib" data-kundo' + (hs.stack.length ? '' : ' disabled') + ' title="تراجع">↶</button><button class="btn sm ghost" data-kcol>🎨 الألوان</button><button class="btn sm ghost" data-kshowt>' + (k.showCol !== false ? '⬜ بدون ألوان' : '🎨 بالألوان') + '</button><span class="sp"></span><button class="ib" data-kz="-1">−</button><span class="kzv">' + Math.round((kZoom[jobId] || 1) * 100) + '%</span><button class="ib" data-kz="1">+</button></div>' +
         '<div class="kdh" id="kdh"></div><div class="kcanvas" id="kcv">' + kWallSvg(j, wall, Math.min(760, window.innerWidth - 24), true, sel, kZoom[jobId] || 1) + '</div>' +
         '<div class="kdock' + (tool && kEdit[jobId] ? ' ked' : '') + '">' + (tool && kEdit[jobId] ? tool : ('<div class="kdtabs">' + KPTAB.map(c => '<button class="' + (pal === c[0] ? 'on' : '') + '" data-kpt="' + c[0] + '"><i>' + c[2] + '</i>' + c[1] + '<em>' + (c[0] === 'open' ? Object.keys(OPEN_T).length : kPalTpls(c[0]).length) + '</em></button>').join('') + '</div><div class="kstrip" id="kstrip">' + palT + '</div>')) + '</div>';
@@ -2078,6 +2147,7 @@
       on('[data-kdelx]', 'click', () => confirmBox('حذف الوحدة؟', () => { j.items.splice(si, 1); kSel[jobId] = ''; kEdit[jobId] = false; save(); re(); }));
       on('[data-kconv]', 'click', () => kConvert(j, si) && re());
       on('[data-kucol]', 'click', () => kColorSheet(j, si, re));
+      on('[data-kdesign]', 'click', () => kDesigner(j, st.smart.k.cat, sit.wall || 1, re, si));
       on('[data-kswapt]', 'click', () => { const cat = st.smart.k.cat, gp = st.smart.k.grp; modal('<h3>تغيير نوع الوحدة</h3><div class="kgrid kgm">' + (gp ? kPalTpls(gp).filter(t => t.smart.k.cat === cat) : kPalTpls(cat)).map(t => '<button class="kcard" data-sw="' + t.id + '"><span class="kth3">' + kThumb(t, 100, j) + '</span><b>' + esc(t.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => { w.querySelector('[data-c]').onclick = closeModal; w.querySelectorAll('[data-sw]').forEach(b => { b.onclick = () => { const W0 = E.buildVars(st, sit.vals).W; sit.tplId = b.dataset.sw; sit.vals.W = W0; const nv = E.buildVars(db.templates[b.dataset.sw], {}); if (nv.W2 !== undefined && sit.vals.W2 === undefined) sit.vals.W2 = nv.W2; save(); closeModal(); re(); }; }); }); });
     }
     const oi = (kSel[jobId] || '')[0] === 'o' ? +(kSel[jobId].slice(1)) : -1;
@@ -2091,7 +2161,7 @@
   function kWallSvgEl(j, wall) { const d = document.createElement('div'); d.innerHTML = kWallSvg(j, wall, 900, false); return d.firstChild; }
   function kNewItem(j, t, wall) {
     const k = kcfg(j); const cat = t.smart.k.cat; const d = { base: [k.baseH, k.baseD], wall: [k.wallH, k.wallD], tall: [k.tallH, k.baseD] }[cat];
-    const tv = E.buildVars(t, {}), tk = t.smart.k || {}; const it = { tplId: t.id, vals: { W: tv.W, H: t.src === 'user' || tk.h ? tv.H : d[0], D: t.src === 'user' || tk.d ? tv.D : (tk.shape === 'filler' ? d[1] - 2 : d[1]) }, qty: 1, label: '', wall: wall || 1 }; if (tv.W2 !== undefined) it.vals.W2 = tv.W2; kApplyTo(j, it);
+    const tv = E.buildVars(t, {}), tk = t.smart.k || {}; const own = t.src === 'user' || tk.shape === 'appl'; const it = { tplId: t.id, vals: { W: tv.W, H: own || tk.h ? tv.H : d[0], D: own || tk.d ? tv.D : (tk.shape === 'filler' ? d[1] - 2 : d[1]) }, qty: 1, label: '', wall: wall || 1 }; (t.inputs || []).forEach(i => { if (i.t && tv[i.k] !== undefined) it.vals[i.k] = tv[i.k]; }); if (tv.W2 !== undefined) it.vals.W2 = tv.W2; kApplyTo(j, it);
     kPlace(j, it, cat, toNum(it.vals.W)); return it;
   }
   function kConvert(j, i) {
@@ -2139,7 +2209,7 @@
     const feedback = (dxc, dyc) => {
       if (!st.isU || !st.tg) return; const pn = kPlan(j, st.obj, st, dxc, dyc); const t = db.templates[st.obj.tplId];
       const hcm = pn.H;
-      const yb = pn.cat === 'wall' ? toNum(pn.y !== undefined ? pn.y : wallBottom) + hcm : toNum(k.legs) + hcm;
+      const yb = pn.cat === 'wall' ? toNum(pn.y !== undefined ? pn.y : wallBottom) + hcm : (isAppl(t) ? 0 : toNum(k.legs)) + hcm;
       st.tg.setAttribute('x', pl + pn.x * s); st.tg.setAttribute('y', fy - yb * s); st.tg.setAttribute('width', pn.uw * s); st.tg.setAttribute('height', hcm * s);
       st.tg.setAttribute('class', 'kdt ' + (pn.ok ? 'ok' : 'bad')); st.g.classList.toggle('kbad', !pn.ok);
       if (hint) hint.textContent = pn.ok ? '📍 ' + fmt(pn.x) + ' سم من الشمال' + (pn.conv ? ' — هتبقى ' + KCAT[pn.cat] : '') : '⛔ المكان ده مش فاضي';
@@ -2174,27 +2244,75 @@
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', () => { clearTimeout(timer); const a = st && st.armed; st = null; if (hint) hint.className = 'kdh'; if (a) re(); });
   }
-  function kCustomUnit(j, cat, wall, done) {
-    cat = cat === 'open' ? 'base' : cat; const k = kcfg(j); const d = { base: [60, k.baseH, k.baseD], wall: [60, k.wallH, k.wallD], tall: [60, k.tallH, k.baseD] }[cat];
-    form('وحدة بمقاس وشكل خاص', [
-      { k: 'name', label: 'اسم الوحدة', value: 'وحدة خاصة', req: true },
-      { k: 'cat', label: 'النوع', type: 'select', options: [{ v: 'base', t: 'سفلي' }, { v: 'wall', t: 'علوي' }, { v: 'tall', t: 'دولاب' }], value: cat },
-      { k: 'W', label: 'العرض', type: 'num', value: d[0], half: true }, { k: 'H', label: 'الارتفاع', type: 'num', value: d[1], half: true }, { k: 'D', label: 'العمق', type: 'num', value: d[2], half: true },
-      { type: 'sep', label: 'الشكل' },
-      { k: 'nd', label: 'عدد الدرف جنب بعض', type: 'select', options: [0, 1, 2, 3, 4].map(n => ({ v: n, t: n ? n + '' : 'بدون درف' })), value: 1, half: true },
-      { k: 'rw', label: 'صفوف الدرف فوق بعض', type: 'select', options: [1, 2, 3].map(n => ({ v: n, t: n + '' })), value: 1, half: true },
-      { k: 'drn', label: 'عدد الأدراج', type: 'select', options: [0, 1, 2, 3, 4, 5].map(n => ({ v: n, t: n + '' })), value: 0, half: true },
-      { k: 'niche', label: 'فراغ مفتوح تحت (سم، 0 = بدون)', type: 'num', value: 0, half: true },
-      { k: 'flap', label: 'الدرف قلاب (بتفتح لفوق)', type: 'check' },
-      { k: 'drFull', label: 'الأدراج تملا الوحدة كلها (من غير درف)', type: 'check' },
-      { k: 'open', label: 'أرفف مفتوحة بدون درف', type: 'check' }
-    ], v => {
-      const c = v.cat; if (c !== cat) { const nd0 = { base: [k.baseH, k.baseD], wall: [k.wallH, k.wallD], tall: [k.tallH, k.baseD] }[c]; if (toNum(v.H) === toNum(d[1])) v.H = nd0[0]; if (toNum(v.D) === toNum(d[2])) v.D = nd0[1]; } const id = 'ku_' + uid(); const kk = { cat: c, nd: v.open || v.drFull ? 0 : toNum(v.nd), rw: toNum(v.rw), drn: toNum(v.drn), drFull: !!v.drFull && toNum(v.drn) > 0, flap: !!v.flap, open: !!v.open, niche: toNum(v.niche), w: toNum(v.W), h: toNum(v.H), d: toNum(v.D) };
-      if (!kk.nd && !kk.drn && !kk.open) kk.open = true;
-      const t = D.kUnit(id, v.name, kk); t.src = 'user'; t.ind = (db.spec || {}).id; db.templates[id] = t;
-      const it = kNewItem(j, t, wall); j.items.push(it); kSel[j.id] = 'u' + (j.items.length - 1); kPal[j.id] = c; save(); closeModal(); done(); toast('اتعملت الوحدة واتضافت للقايمة'); return false;
-    }, { saveText: 'اعمل الوحدة' });
+  // ---------- box designer: the user builds any unit from columns × parts (doors, flap, drawers, glass…) ----------
+  const KCELL = [['door', 'درف'], ['flap', 'قلاب'], ['hdoor', 'درفة أفقي'], ['drawer', 'درج'], ['fixed', 'ثابت'], ['slide', 'درفتين جرار'], ['open', 'أرفف مفتوحة'], ['niche', 'فراغ'], ['basket', 'سبت بامبو'], ['oven', 'مكان فرن'], ['mw', 'مكان ميكرويف']];
+  const KC_N = { door: 1, fixed: 1, drawer: 1 }, KC_G = { door: 1, flap: 1, hdoor: 1, fixed: 1 };
+  function kDesigner(j, cat, wall, done, idx) {
+    const k = kcfg(j); const it0 = idx !== undefined ? j.items[idx] : null; const t0 = it0 ? db.templates[it0.tplId] : null;
+    const DIM = { base: [60, k.baseH, k.baseD], wall: [60, k.wallH, k.wallD], tall: [60, k.tallH, k.baseD] };
+    let ds;
+    if (t0) { const v = E.buildVars(t0, it0.vals), kk = t0.smart.k || {}; ds = { name: it0.label || t0.name, cat: kk.cat, W: v.W, H: v.H, D: v.D, gc: it0.gc || kk.gc || '', secs: JSON.parse(JSON.stringify(D.kLay(kk))) }; }
+    else { cat = ['base', 'wall', 'tall'].includes(cat) ? cat : 'base'; const d = DIM[cat]; ds = { name: 'وحدة خاصة', cat, W: d[0], H: d[1], D: d[2], gc: '', secs: [{ f: 1, cells: [{ t: cat === 'wall' ? 'flap' : 'door', n: 1, w: 1 }] }] }; }
+    ds.secs.forEach(sc => { sc.p = Math.round(sc.f * 100); sc.cells.forEach(c => { if (c.h === 'DRH') c.h = toNum(k.DRH) || 18; if (c.h !== undefined) c.h = toNum(c.h); }); });
+    const norm = () => { const tot = ds.secs.reduce((a, sc) => a + Math.max(5, toNum(sc.p) || 0), 0) || 1; ds.secs.forEach(sc => { sc.f = Math.round(Math.max(5, toNum(sc.p) || 0) / tot * 1000) / 1000; }); };
+    const build = id => { norm(); const kk = { cat: ds.cat, w: toNum(ds.W), h: toNum(ds.H), d: toNum(ds.D), gc: ds.gc || undefined, secs: ds.secs.map(sc => ({ f: sc.f, cells: sc.cells.map(c => { const o = { t: c.t }; if (KC_N[c.t]) o.n = Math.max(1, toNum(c.n) || 1); if (toNum(c.h) > 0) o.h = toNum(c.h); else o.w = 1; if (c.g && KC_G[c.t]) o.g = true; return o; }) })) };
+      if (!kk.secs.some(sc => sc.cells.some(c => c.t !== 'open' && c.t !== 'niche'))) kk.open = true; return D.kUnit(id || 'ku_tmp', ds.name || 'وحدة خاصة', kk); };
+    const valsOf = t => { const fit = { tplId: t.id, vals: { W: toNum(ds.W), H: toNum(ds.H), D: toNum(ds.D) } }; kApplyTo(j, fit); return fit.vals; };
+    const preview = () => {
+      const t = build(); const vals = valsOf(t), v = E.buildVars(t, vals); const PA = kPaint(); const pal = kUnitPal(j, { gc: ds.gc }, ds.cat, PA, t);
+      const s = Math.min(250 / Math.max(1, toNum(ds.W)), 190 / Math.max(1, toNum(ds.H))); const w = toNum(ds.W) * s, h = toNum(ds.H) * s, ox = (270 - w) / 2;
+      const g = kFront(t, v, ox, 8, s, { pal });
+      const ex = E.expandItem(t, { vals, qty: 1 }, db.materials); const bad = ex.errors.slice(); ex.pieces.forEach(p => { if ((p.len !== undefined && p.len <= 0) || (p.w !== undefined && (p.w <= 0 || p.h <= 0))) bad.push(p.name); });
+      return '<svg viewBox="0 0 270 ' + (h + 30) + '" width="100%" style="max-width:300px" direction="ltr"><defs>' + PA.defs() + '</defs>' + g + '<text x="135" y="' + (h + 24) + '" font-size="12" font-weight="800" text-anchor="middle" fill="#334155">' + fmt(ds.W) + ' × ' + fmt(ds.H) + ' × ' + fmt(ds.D) + '</text></svg>' + (bad.length ? '<div class="neg">⚠️ المقاسات دي ضيقة على الشكل ده: ' + esc([...new Set(bad)].slice(0, 3).join('، ')) + '</div>' : '');
+    };
+    const anyGlass = () => ds.secs.some(sc => sc.cells.some(c => c.g && KC_G[c.t]));
+    const render = () => {
+      const opt = (arr, v) => arr.map(a => '<option value="' + a[0] + '"' + (String(a[0]) === String(v) ? ' selected' : '') + '>' + a[1] + '</option>').join('');
+      const cellRow = (sc, si, c, ci) => '<div class="kdcell"><select data-ct="' + si + '.' + ci + '">' + opt(KCELL, c.t) + '</select>' +
+        (KC_N[c.t] ? '<select data-cn="' + si + '.' + ci + '" title="العدد جنب بعض">' + opt([[1, '×1'], [2, '×2'], [3, '×3'], [4, '×4']], c.n || 1) + '</select>' : '') +
+        '<input data-ch="' + si + '.' + ci + '" inputmode="decimal" placeholder="تلقائي" value="' + (toNum(c.h) > 0 ? fmt(c.h) : '') + '" title="الارتفاع سم">' +
+        (KC_G[c.t] ? '<label class="kdg"><input type="checkbox" data-cg="' + si + '.' + ci + '"' + (c.g ? ' checked' : '') + '>زجاج</label>' : '<span class="kdg"></span>') +
+        '<button class="ib sm" data-cup="' + si + '.' + ci + '"' + (ci ? '' : ' disabled') + ' title="لفوق">↑</button><button class="ib sm" data-cdel="' + si + '.' + ci + '"' + (sc.cells.length > 1 ? '' : ' disabled') + ' title="حذف">✕</button></div>';
+      const glassList = kColors().filter(c => c.g === 'glass');
+      modal('<h3>🧩 ' + (it0 ? 'صمّم شكل الوحدة' : 'صمّم وحدة بنفسك') + '</h3>' +
+        '<div class="kdprev">' + preview() + '</div>' +
+        '<div class="fgrid"><label class="field"><span>اسم الوحدة</span><input id="kd_name" value="' + esc(ds.name) + '"></label>' +
+        '<div class="seg">' + [['base', 'سفلي'], ['wall', 'علوي'], ['tall', 'دولاب']].map(c => '<button class="' + (ds.cat === c[0] ? 'on' : '') + '" data-kdcat="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
+        [['W', 'العرض'], ['H', 'الارتفاع'], ['D', 'العمق']].map(f => '<label class="field third"><span>' + f[1] + '</span><input data-kdd="' + f[0] + '" inputmode="decimal" value="' + fmt(ds[f[0]]) + '"></label>').join('') + '</div>' +
+        '<p class="hint">الوحدة بتتقسم <b>أعمدة</b> جنب بعض، وكل عمود فيه <b>أجزاء</b> من فوق لتحت. سيب الارتفاع «تلقائي» عشان يتقسم بالتساوي، أو اكتب رقم بالسنتي.</p>' +
+        ds.secs.map((sc, si) => '<div class="card kdsec"><div class="kdsh"><b>عمود ' + (si + 1) + '</b>' + (ds.secs.length > 1 ? '<label>العرض %<input data-sp="' + si + '" inputmode="numeric" value="' + Math.round(toNum(sc.p)) + '"></label><button class="ib sm" data-sdel="' + si + '" title="حذف العمود">✕</button>' : '') + '</div>' +
+          sc.cells.map((c, ci) => cellRow(sc, si, c, ci)).join('') + '<button class="btn sm ghost" data-cadd="' + si + '">＋ جزء في العمود ده</button></div>').join('') +
+        (ds.secs.length < 4 ? '<button class="btn ghost" data-sadd>＋ عمود جديد جنبه</button>' : '') +
+        (anyGlass() ? '<div class="card"><div class="ch"><b>🪟 لون الزجاج</b></div><div class="kswg">' + glassList.map(c => '<button class="ksw' + ((ds.gc || 'gl_clear') === c.id ? ' on' : '') + '" data-kdgc="' + c.id + '">' + kSwatch(c, 36) + '<small>' + esc(c.name) + '</small></button>').join('') + '</div></div>' : '') +
+        '<div class="mbtns"><button class="btn pri" data-kdsave>' + (it0 ? '✔ حفظ الشكل' : '✔ اعمل الوحدة') + '</button><button class="btn ghost" data-kdx>إلغاء</button></div>', w => {
+        const at = x => x.split('.').map(Number); const cell = x => { const [a, b] = at(x); return ds.secs[a].cells[b]; };
+        const on2 = (sel, ev, fn) => w.querySelectorAll(sel).forEach(el => el.addEventListener(ev, () => { const m = w.closest('#modal,#modal-x'); if (!m || m.dataset.closing) return; fn(el); render(); }));
+        w.querySelector('#kd_name').onchange = e => { ds.name = e.target.value.trim(); };
+        on2('[data-kdcat]', 'click', el => { const c = el.dataset.kdcat; if (c === ds.cat) return; const d0 = DIM[ds.cat], d1 = DIM[c]; if (toNum(ds.H) === toNum(d0[1])) ds.H = d1[1]; if (toNum(ds.D) === toNum(d0[2])) ds.D = d1[2]; ds.cat = c; });
+        on2('[data-kdd]', 'change', el => { const n = toNum(el.value); if (n > 0) ds[el.dataset.kdd] = n; });
+        on2('[data-ct]', 'change', el => { const c = cell(el.dataset.ct); c.t = el.value; if (!KC_G[c.t]) delete c.g; if (c.t === 'drawer' && !c.h) c.h = toNum(k.DRH) || 18; if (c.t === 'oven' && !c.h) c.h = 60; if (c.t === 'mw' && !c.h) c.h = 40; });
+        on2('[data-cn]', 'change', el => { cell(el.dataset.cn).n = toNum(el.value); });
+        on2('[data-ch]', 'change', el => { const c = cell(el.dataset.ch), n = toNum(el.value); if (n > 0) c.h = n; else delete c.h; });
+        on2('[data-cg]', 'change', el => { cell(el.dataset.cg).g = el.checked; });
+        on2('[data-cup]', 'click', el => { const [a, b] = at(el.dataset.cup); const cs = ds.secs[a].cells; if (b > 0) [cs[b - 1], cs[b]] = [cs[b], cs[b - 1]]; });
+        on2('[data-cdel]', 'click', el => { const [a, b] = at(el.dataset.cdel); if (ds.secs[a].cells.length > 1) ds.secs[a].cells.splice(b, 1); });
+        on2('[data-cadd]', 'click', el => { ds.secs[+el.dataset.cadd].cells.push({ t: 'door', n: 1, w: 1 }); });
+        on2('[data-sp]', 'change', el => { ds.secs[+el.dataset.sp].p = Math.max(5, toNum(el.value)); });
+        on2('[data-sdel]', 'click', el => { ds.secs.splice(+el.dataset.sdel, 1); });
+        on2('[data-sadd]', 'click', () => { const p = Math.round(100 / (ds.secs.length + 1)); ds.secs.forEach(sc => { sc.p = Math.round(toNum(sc.p) * (100 - p) / 100); }); ds.secs.push({ p, cells: [{ t: 'door', n: 1, w: 1 }] }); });
+        on2('[data-kdgc]', 'click', el => { ds.gc = el.dataset.kdgc === 'gl_clear' ? '' : el.dataset.kdgc; });
+        w.querySelector('[data-kdx]').onclick = () => closeModal();
+        w.querySelector('[data-kdsave]').onclick = () => {
+          ds.name = (w.querySelector('#kd_name').value || '').trim() || 'وحدة خاصة'; const id = 'ku_' + uid(); const t = build(id); t.src = 'user'; t.ind = (db.spec || {}).id; db.templates[id] = t;
+          if (it0) { it0.tplId = id; Object.assign(it0.vals, { W: toNum(ds.W), H: toNum(ds.H), D: toNum(ds.D) }); it0.label = ds.name; if (ds.gc) it0.gc = ds.gc; else delete it0.gc; kApplyTo(j, it0); }
+          else { const it = kNewItem(j, t, wall); if (ds.gc) it.gc = ds.gc; j.items.push(it); kSel[j.id] = 'u' + (j.items.length - 1); kPal[j.id] = ds.cat; }
+          save(); closeModal(); done(); toast(it0 ? 'اتحفظ شكل الوحدة' : 'اتعملت الوحدة واتضافت');
+        };
+      });
+    };
+    render();
   }
+  function kCustomUnit(j, cat, wall, done) { kDesigner(j, cat, wall, done); }
   function kChooseProject() {
     if (smartCtx.jobId && db.jobs[smartCtx.jobId]) return go('/kitchen/' + smartCtx.jobId);
     const act = Object.values(db.jobs).filter(j => !['done', 'cancel'].includes(j.stage)).sort((a, b) => b.no - a.no).slice(0, 8);
@@ -2317,7 +2435,15 @@
     for (let i = items.length - 1; i >= 0; i--) { const k = items[i][0].slice(1); if (hid(k)) items.splice(i, 1); }
     page('المزيد', '<div class="list">' + items.map(i => '<a class="card crow2" href="#' + i[0] + '"><div><b>' + i[1] + ' ' + i[2] + '</b></div><span>‹</span></a>').join('') + '</div><p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix</p>');
   };
-  routes.settings = function () {
+  function lrCard() {
+    const have = new Set(Object.values(db.templates || {}).map(lrKey).filter(Boolean)); const r = db.settings.laborRates || {}; const cur = db.settings.currency || 'ج.م';
+    const rows = LR_GROUPS.filter(g => have.has(g[0])); if (!rows.length) return '';
+    return '<div class="card" id="lrcard"><div class="ch"><b>💵 سعر المصنعية بتاعك</b><small>البرنامج بيحسب الباقي</small></div><div class="fgrid">' +
+      rows.map(g => '<label class="field half"><span>' + g[1] + ' <small>(' + cur + ' / ' + g[2] + ')</small></span><input data-lr="' + g[0] + '" inputmode="decimal" placeholder="' + fmt(lrDefault(g[0])) + '" value="' + (toNum(r[g[0]]) > 0 ? fmt(r[g[0]]) : '') + '"></label>').join('') +
+      '</div><p class="hint">اكتب سعرك للمتر، والمصنعية بتتحسب لوحدها في كل شغلانة على حسب المقاس. الرقم الباهت هو السعر الافتراضي — سيب الخانة فاضية عشان تشتغل بيه.</p></div>';
+  }
+  routes.settings = function (sub) {
+    setTimeout(() => { if (sub === 'labor') { const c = document.getElementById('lrcard'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('flash'); } } }, 60);
     const S = db.settings; const st = licStatus();
     page('الإعدادات', '<div class="card"><div class="ch"><b>بيانات الورشة</b><small>بتظهر في عرض السعر</small></div><div class="fgrid">' +
       '<label class="field"><span>اسمك</span><input data-pf="name" value="' + esc(db.profile.name) + '"></label>' +
@@ -2325,6 +2451,7 @@
       '<div class="card"><div class="ch"><b>التقطيع والتسعير</b></div><div class="fgrid">' +
       [['kerfMm', 'سُمك السلاح (مم)'], ['minRemnant', 'أقل باقي يتشال (سم)'], ['wasteAllowPct', 'نسبة هالك للتسعير بالمتر %'], ['defaultProfit', 'نسبة الربح الافتراضية %']].map(f => '<label class="field half"><span>' + f[1] + '</span><input inputmode="decimal" data-s="' + f[0] + '" data-num value="' + esc(S[f[0]]) + '"></label>').join('') +
       '<label class="field"><span>ملاحظة عرض السعر</span><textarea data-s="quoteNote" rows="2">' + esc(S.quoteNote) + '</textarea></label></div></div>' +
+      lrCard() +
       '<div class="card"><div class="ch"><b>النسخ الاحتياطي</b><small>البيانات محفوظة على الموبايل ده بس</small></div><p class="hint">اعمل نسخة كل أسبوع وابعتها لنفسك على واتساب أو درايف. لو الموبايل ضاع أو اتمسح، النسخة دي هي اللي هترجّع شغلك.</p><div class="row2"><button class="btn pri" data-exp>⬇️ حفظ نسخة</button><button class="btn ghost" data-imp>⬆️ استرجاع نسخة</button></div><input type="file" accept=".json,application/json" id="impf" hidden>' + (S.lastBackup ? '<small>آخر نسخة: ' + fdate(S.lastBackup) + '</small>' : '') + '</div>' +
       '<div class="card"><div class="ch"><b>🏷️ لوجو الورشة</b><small>بيظهر في عرض السعر والفاتورة</small></div>' + (proOK('brand') ? (S.shopLogo ? '<img class="slogo big" src="' + esc(S.shopLogo) + '" alt="">' : '') + '<div class="row2"><button class="btn ghost" data-logo>📷 ' + (S.shopLogo ? 'غيّر اللوجو' : 'ارفع اللوجو') + '</button>' + (S.shopLogo ? '<button class="btn ghost" data-logodel>🗑️ شيل اللوجو</button>' : '') + '</div><input type="file" accept="image/*" id="logof" hidden>' : '<button class="btn ghost" data-pro="brand">📷 ارفع لوجو ورشتك ' + lockTag + '</button>') + '</div>' +
       '<div class="card"><div class="ch"><b>📊 تصدير وحماية البيانات</b></div>' + (proOK('xls') ? '<button class="btn ghost" data-xls>📊 تصدير إكسل (الشغل • العملاء • المخزن • الخزنة)</button>' : '<button class="btn ghost" data-pro="xls">📊 تصدير إكسل ' + lockTag + '</button>') + (proOK('snap') ? '<div id="snaps"><p class="hint">🛟 النسخ التلقائية: البرنامج بيحفظ نسخة كل يوم ويخلّي آخر 7 أيام.</p></div>' : '<button class="btn ghost" data-pro="snap">🛟 نسخة احتياطية تلقائية كل يوم ' + lockTag + '</button>') + '</div>' +
@@ -2337,6 +2464,7 @@
     on('[data-updchk]', 'click', checkUpdate);
     on('[data-updnow]', 'click', () => { updShown = false; offerUpdate(updWaiting, true); });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
+    on('[data-lr]', 'change', (e, el) => { S.laborRates = Object.assign({}, S.laborRates || {}); const n = toNum(el.value); if (n > 0) S.laborRates[el.dataset.lr] = n; else delete S.laborRates[el.dataset.lr]; save(); toast(n > 0 ? 'اتحفظ سعر المصنعية' : 'رجع للسعر الافتراضي'); });
     on('[data-exp]', 'click', exportBackup);
     on('[data-pin]', 'click', pinSettings);
     on('[data-xls]', 'click', exportExcel);

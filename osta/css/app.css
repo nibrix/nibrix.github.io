@@ -443,3 +443,16 @@ body.onb .nav{display:none}
 .bhero b{display:block;font-size:22px;font-weight:900}.bhero .en{display:block;font-size:14px;opacity:.9}.bhero small{display:block;opacity:.85;font-size:12.5px;margin-top:4px;line-height:1.5}
 .card.sys .sx .code{display:inline-block;font-family:system-ui,'Segoe UI',Roboto,sans-serif;font-weight:900;direction:ltr;background:var(--navy);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;margin-bottom:4px}
 .card.sys .sx b{display:block}.card.sys .sx .ar{display:block;color:var(--acc2);font-weight:700;font-size:13.5px}
+/* v2.14 box designer */
+.kdprev{display:flex;flex-direction:column;align-items:center;background:var(--bg,#eef2f6);border-radius:14px;padding:8px;margin-bottom:10px}
+.kdprev .neg{font-size:12px;margin-top:4px;text-align:center}
+.field.third{width:calc(33.3% - 7px)}
+.kdsec{padding:10px;margin:8px 0}
+.kdsh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.kdsh b{flex:1}
+.kdsh label{display:flex;align-items:center;gap:4px;font-size:12px}.kdsh input{width:56px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:8px;text-align:center}
+.kdcell{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(52px,.7fr) auto auto auto;gap:5px;align-items:center;margin-bottom:6px}
+.kdcell select,.kdcell input:not([type=checkbox]){min-width:0;padding:7px 6px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:13px;background:#fff}
+.kdcell input[data-ch]{text-align:center}
+.kdg{display:flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}
+.lrlink{font-size:12px;margin-inline-start:6px;text-decoration:none}
+#lrcard.flash{box-shadow:0 0 0 3px #f59e0b;transition:box-shadow .6s}

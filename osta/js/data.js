@@ -1743,6 +1743,15 @@
     KC('tp_quartz', 'top', 'كوارتز أبيض', '#f3f2ef', 'gloss'), KC('tp_concrete', 'top', 'كونكريت', '#9c9a94', 'solid'), KC('tp_wood', 'top', 'خشب', '#b98d5e', 'wood'),
     KC('hd_steel', 'handle', 'ستانلس', '#aeb5bd', 'metal'), KC('hd_black', 'handle', 'أسود', '#16171a', 'solid'), KC('hd_gold', 'handle', 'ذهبي', '#c8a24f', 'metal'), KC('hd_bronze', 'handle', 'برونز', '#7a5636', 'metal'),
     KC('wl_white', 'wall', 'أبيض', '#f5f4f0', 'solid'), KC('wl_cream', 'wall', 'كريمي', '#f1e9da', 'solid'), KC('wl_grey', 'wall', 'رمادي فاتح', '#dfe2e5', 'solid'), KC('wl_sage', 'wall', 'أخضر هادي', '#dde5d8', 'solid'), KC('wl_tile', 'wall', 'سيراميك أبيض', '#f2f2ef', 'tile'),
+    // v2.14 — RAL aluminium colours, glass tints, appliance finishes
+    KC('al_1013', 'frame', 'بيج 1013', '#e3d9c6', 'solid', 'RAL', 'RAL 1013'), KC('al_1015', 'frame', 'بيج فاتح 1015', '#e6d2b5', 'solid', 'RAL', 'RAL 1015'), KC('al_7001', 'frame', 'رصاصي 7001', '#8a9597', 'solid', 'RAL', 'RAL 7001'),
+    KC('al_9010', 'frame', 'أبيض 9010', '#f1ede1', 'solid', 'RAL', 'RAL 9010'), KC('al_9016', 'frame', 'أبيض 9016', '#f6f6f3', 'solid', 'RAL', 'RAL 9016'), KC('al_9005', 'frame', 'أسود 9005', '#0e0e10', 'solid', 'RAL', 'RAL 9005'),
+    KC('al_9011', 'frame', 'أسود جرافيت 9011', '#23272a', 'matte', 'RAL', 'RAL 9011'), KC('al_cafe', 'frame', 'كافيه', '#5a3e2e', 'solid'), KC('al_woak', 'frame', 'خشابي أوك', '#b0814f', 'wood'), KC('al_wwal', 'frame', 'خشابي جوز', '#6b4630', 'wood'),
+    KC('gl_clear', 'glass', 'شفاف', '#d4ecfa', 'glass'), KC('gl_frost', 'glass', 'فاميه / مصنفر', '#e6ebef', 'frost'), KC('gl_bronze', 'glass', 'عسلي (برونز)', '#b0844f', 'glass'),
+    KC('gl_smoke', 'glass', 'فيميه رمادي', '#7d8790', 'glass'), KC('gl_black', 'glass', 'فيميه أسود', '#2b2f33', 'glass'), KC('gl_blue', 'glass', 'أزرق', '#7fb2d9', 'glass'),
+    KC('gl_green', 'glass', 'أخضر', '#9fcab0', 'glass'), KC('gl_mirror', 'glass', 'مرايا', '#c9d1d8', 'metal'), KC('gl_lacw', 'glass', 'لاكوبل أبيض', '#f3f3f0', 'gloss'), KC('gl_lacb', 'glass', 'لاكوبل أسود', '#141416', 'gloss'),
+    KC('ap_steel', 'appl', 'ستانلس', '#c2c7cc', 'metal'), KC('ap_white', 'appl', 'أبيض', '#f4f5f4', 'gloss'), KC('ap_black', 'appl', 'أسود', '#1b1c1f', 'gloss'), KC('ap_silver', 'appl', 'فضي', '#aeb3b8', 'metal'),
+    KC('ap_dsteel', 'appl', 'ستانلس أسود', '#45484d', 'metal'), KC('ap_beige', 'appl', 'بيج', '#e2d6bf', 'gloss'), KC('ap_red', 'appl', 'أحمر', '#a4232b', 'gloss'),
     KC('fl_beige', 'floor', 'سيراميك بيج', '#ddd0bb', 'tile'), KC('fl_grey', 'floor', 'سيراميك رمادي', '#b9bcc0', 'tile'), KC('fl_white', 'floor', 'بورسلين أبيض', '#ecebe7', 'tile'), KC('fl_wood', 'floor', 'باركيه', '#b78c5f', 'wood')
   ];
   function kUnitShape(id, name, k) {
@@ -1872,9 +1881,9 @@
         const n = c.n || 1; const hv = c.h !== undefined ? 'round((' + c.h + ')-DG,1)' : 'round(' + A + '*' + (c.w || 1) + ',1)';
         const wv = 'round((' + SW + '-DG*' + (n + 1) + ')/' + n, cw = wv + ',1)'; const tag = secs.length > 1 || sc.cells.length > 1 ? ' [' + (si + 1) + '.' + (ci + 1) + ']' : '';
         const hb = (x) => x + '-HB*HBV';
-        if (c.t === 'door' || c.t === 'hdoor' || c.t === 'flap') { parts.push(...doorSet('درفة', n, cw, hb(hv), tag, k.glass)); handles += n; rub.push(n + '*(' + cw + '+' + hv + ')'); if (c.t === 'flap') { flaps += n; hinge.push(String(2 * n)); } else hinge.push(n + '*if(' + hv + '>160,4,if(' + hv + '>90,3,2))'); }
-        else if (c.t === 'fixed') parts.push(...doorSet('ثابت', n, cw, hv, tag, false));
-        else if (c.t === 'slide') { const sw = 'round((' + SW + '+4)/2,1)'; parts.push(...doorSet('درفة جرار', 2, sw, hv, tag, false)); handles += 2; slides++; }
+        if (c.t === 'door' || c.t === 'hdoor' || c.t === 'flap') { parts.push(...doorSet('درفة', n, cw, hb(hv), tag, k.glass || c.g)); handles += n; rub.push(n + '*(' + cw + '+' + hv + ')'); if (c.t === 'flap') { flaps += n; hinge.push(String(2 * n)); } else hinge.push(n + '*if(' + hv + '>160,4,if(' + hv + '>90,3,2))'); }
+        else if (c.t === 'fixed') parts.push(...doorSet('ثابت', n, cw, hv, tag, !!c.g));
+        else if (c.t === 'slide') { const sw = 'round((' + SW + '+4)/2,1)'; parts.push(...doorSet('درفة جرار', 2, sw, hv, tag, !!c.g)); handles += 2; slides++; }
         else if (c.t === 'drawer' || c.t === 'bdrawer') {
           const fh = c.t === 'bdrawer' ? 'max(10,round(' + hv + '*0.35,1))' : hb(hv);
           parts.push(
@@ -1919,7 +1928,16 @@
   const Dr = (n, w) => C_('door', { n: n || 1, w: w || 1 }), Hd = (w) => C_('hdoor', { w: w || 1 }), Fl = (w) => C_('flap', { w: w || 1 }), Fx = (n, w) => C_('fixed', { n: n || 1, w: w || 1 });
   const Dw = () => C_('drawer', { h: 'DRH' }), DwB = (w) => C_('drawer', { w: w || 1 }), Op = (w) => C_('open', { w: w || 1 }), Ni = (h) => C_('niche', { h }), Ov = (h) => C_('oven', { h: h || 60 }), Mw = (h) => C_('mw', { h: h || 40 });
   const S1 = (...cells) => [{ f: 1, cells }], S2 = (f, a, b) => [{ f, cells: a }, { f: Math.round((1 - f) * 1000) / 1000, cells: b }];
-  function kUnit(id, name, k) { return (k.shape || 'box') === 'box' ? kUnitBox(id, name, k) : kUnitShape(id, name, k); }
+  // ---- free-standing appliances (cooker, fridge, washer): drawn in 2D/3D, nothing to cut ----
+  function kApplUnit(id, name, k) {
+    const d = { cooker: [60, 85, 60], fridge: [70, 180, 68], washer: [60, 85, 60], dw: [60, 85, 60], freezer: [60, 85, 65] }[k.appl] || [60, 85, 60];
+    const inputs = [{ k: 'W', label: 'العرض', def: k.w || d[0] }, { k: 'H', label: 'الارتفاع', def: k.h || d[1] }, { k: 'D', label: 'العمق', def: k.d || d[2] }];
+    if (k.appl === 'cooker') inputs.push({ k: 'BR', label: 'عدد العيون', t: 'choice', def: (k.w || 60) >= 80 ? 5 : 4, ch: [[4, '4 عيون'], [5, '5 عيون']] }, { k: 'OV', label: 'باب الفرن', t: 'choice', def: 1, ch: [[1, 'بشباك زجاج'], [2, 'من غير شباك']] });
+    if (k.appl === 'fridge') inputs.push({ k: 'FT', label: 'شكل التلاجة', t: 'choice', def: k.ft || 2, ch: [[1, 'باب واحد'], [2, 'بابين — فريزر فوق'], [3, 'بابين — فريزر تحت'], [4, 'سايد باي سايد'], [5, '4 أبواب (فرنساوي)']] }, { k: 'WD', label: 'موزّع مية في الباب', t: 'bool', def: 0 });
+    return T(id, { ind: 'alu', name, icon: { cooker: '🔥', fridge: '🧊', washer: '🫧', dw: '🍽️', freezer: '❄️' }[k.appl] || '⚡', inputs, derived: [], parts: [], accs: [], labor: '0',
+      smart: { type: 'kitchen', brandId: 'std', brand: 'أجهزة كهربائية', k: Object.assign({ cat: k.appl === 'fridge' ? 'tall' : 'base', grp: 'appl', shape: 'appl', noTop: true }, k, { secs: [{ f: 1, cells: [{ t: 'ap_' + k.appl, w: 1 }] }] }) } });
+  }
+  function kUnit(id, name, k) { return k.shape === 'appl' || k.grp === 'appl' || (k.appl && !k.cat) ? kApplUnit(id, name, k) : (k.shape || 'box') === 'box' ? kUnitBox(id, name, k) : kUnitShape(id, name, k); }
   TEMPLATES.push(
     // ===== base (with legs) =====
     kUnit('kb_1d', 'درفة واحدة', { cat: 'base', w: 45, secs: S1(Dr(1)) }),
@@ -2008,7 +2026,15 @@
     kUnit('kt_side', 'جنب ثابت دولاب', { cat: 'tall', grp: 'fixed', shape: 'panel', w: 2 }),
     kUnit('kb_fill', 'فلر سفلي', { cat: 'base', grp: 'fixed', shape: 'filler', w: 8, pair: 'kw_fill' }),
     kUnit('kw_fill', 'فلر علوي', { cat: 'wall', grp: 'fixed', shape: 'filler', w: 8, pair: 'kb_fill' }),
-    kUnit('kw_shelf', 'رف حائط', { cat: 'wall', grp: 'fixed', shape: 'shelf', w: 80, h: 4, d: 25 })
+    kUnit('kw_shelf', 'رف حائط', { cat: 'wall', grp: 'fixed', shape: 'shelf', w: 80, h: 4, d: 25 }),
+    // appliances
+    kUnit('ka_cook60', 'بوتاجاز 60 سم', { appl: 'cooker', w: 60 }),
+    kUnit('ka_cook90', 'بوتاجاز 90 سم', { appl: 'cooker', w: 90 }),
+    kUnit('ka_fridge', 'تلاجة', { appl: 'fridge', w: 70, ft: 2 }),
+    kUnit('ka_fridge_sbs', 'تلاجة سايد باي سايد', { appl: 'fridge', w: 90, h: 178, d: 70, ft: 4 }),
+    kUnit('ka_washer', 'غسالة', { appl: 'washer' }),
+    kUnit('ka_dw', 'غسالة أطباق', { appl: 'dw' }),
+    kUnit('ka_freezer', 'ديب فريزر', { appl: 'freezer', w: 90, h: 85 })
   );
 
   const SETTINGS = {
