@@ -54,7 +54,7 @@
     "<span>" + esc(S.name) + (S.nameAr ? ' <small class="en">' + esc(S.nameAr) + "</small>" : "") + "</span></a>" +
     '<nav><a href="#products">' + esc(S.productsTitle || "منتجاتنا") + "</a>" +
     (hasServices ? '<a class="hide-sm" href="#services">' + esc(S.servicesTitle || "خدماتنا") + "</a>" : "") +
-    '<a href="#contact">تواصل</a></nav></div></header>';
+    '<a class="hide-sm" href="about.html">من نحن</a><a href="#contact">تواصل</a></nav></div></header>';
 
   // hero
   html += '<main id="top"><div class="hero wrap"><h1><span>' + esc(S.name) + "</span>" +
@@ -127,7 +127,7 @@
     (S.email ? '<a class="btn btn-ghost" href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a>" : "") +
     "</div></div></div></section></main>";
 
-  html += '<footer><div class="wrap">© ' + new Date().getFullYear() + " " + esc(S.name) + (S.nameAr ? " | " + esc(S.nameAr) : "") + " — " + esc(S.footer) + "</div></footer>";
+  html += '<footer><div class="wrap"><div class="foot-links"><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a></div>© ' + new Date().getFullYear() + " " + esc(S.name) + (S.nameAr ? " | " + esc(S.nameAr) : "") + " — " + esc(S.footer) + "</div></footer>";
   if (wa) html += '<a class="fab" target="_blank" rel="noopener" href="' + wa + '" aria-label="واتساب"' + ev("واتساب", "الزرار العائم") + '>' + waSvg + "</a>";
 
   document.getElementById("app").innerHTML = html;
