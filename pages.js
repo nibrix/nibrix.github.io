@@ -20,7 +20,7 @@
   if (list) {
     var cats = {}; (D.categories || []).forEach(function (c) { cats[c.id] = c.name; });
     list.innerHTML = (D.programs || []).filter(function (p) { return p.visible !== false; }).map(function (p) {
-      return '<li><b><a href="/#p-' + esc(p.id) + '">' + esc(p.name) + "</a></b>" + (p.nameEn ? " (" + esc(p.nameEn) + ")" : "") +
+      return '<li><b><a href="product.html?id=' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a></b>" + (p.nameEn ? " (" + esc(p.nameEn) + ")" : "") +
         (cats[p.category] ? " — " + esc(cats[p.category]) : "") + "<br>" + esc(p.short || "") + "</li>";
     }).join("");
   }

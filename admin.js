@@ -267,6 +267,8 @@
     }).join("");
     $("#editor").innerHTML =
       '<div class="card"><h2>تعديل: ' + esc(p.name) + "</h2>" +
+      '<div class="btns" style="margin:0 0 6px"><a class="btn sm" target="_blank" href="product.html?id=' + encodeURIComponent(p.id) + '&preview=1">معاينة صفحة المنتج</a>' +
+      '<a class="btn sm" target="_blank" href="product.html?id=' + encodeURIComponent(p.id) + '">فتح صفحة المنتج المنشورة</a></div>' +
       '<div class="row"><div><label>الاسم بالعربي</label><input data-p="name" value="' + esc(p.name) + '"></div>' +
       '<div><label>الاسم بالإنجليزي</label><input data-p="nameEn" dir="ltr" value="' + esc(p.nameEn) + '"></div></div>' +
       '<div class="row"><div><label>القسم</label><select data-p="category">' +
@@ -281,6 +283,12 @@
       '<label>وصف قصير (بيظهر في الكارت)</label><input data-p="short" value="' + esc(p.short) + '">' +
       '<label>الوصف الكامل</label><textarea data-p="description">' + esc(p.description) + "</textarea>" +
       '<label>المميزات (كل ميزة في سطر)</label><textarea data-feat style="min-height:140px">' + esc((p.features || []).join("\n")) + "</textarea>" +
+      '<label>فيديو يوتيوب (اختياري)</label><input data-p="video" dir="ltr" placeholder="https://youtu.be/..." value="' + esc(p.video) + '">' +
+      '<div class="hint">ارفع فيديو قصير للمنتج على يوتيوب والصق رابطه هنا، وهيظهر في صفحة المنتج.</div>' +
+      '<label>متطلبات التشغيل (اختياري، كل سطر لوحده)</label><textarea data-p="requirements" style="min-height:80px" placeholder="ويندوز 7 أو أحدث\nرام 2 جيجا">' + esc(p.requirements) + "</textarea>" +
+      '<label>أسئلة شائعة (اختياري): كل سؤال في سطر، والسؤال والإجابة بينهم علامة |</label><textarea data-faq style="min-height:110px" placeholder="البرنامج محتاج إنترنت؟ | لأ، بيشتغل من غير إنترنت.">' +
+      esc((p.faq || []).map(function (f) { return f.q + " | " + f.a; }).join("\n")) + "</textarea>" +
+      '<div class="hint">الصفحة بتضيف لوحدها أسئلة عامة (أنهي نسخة أحمّل، إزاي أفعّل، لو قابلتني مشكلة).</div>' +
       '<label>المعرّف (بيتستخدم في الرابط، إنجليزي من غير مسافات)</label><input data-p="id" dir="ltr" value="' + esc(p.id) + '">' +
       '<label class="check"><input type="checkbox" data-vis ' + (p.visible !== false ? "checked" : "") + "> يظهر في الموقع</label>" +
       '<label class="check"><input type="checkbox" data-cta ' + (p.showCta !== false ? "checked" : "") + "> يظهر زرار واتساب للمنتج ده</label>" +
@@ -309,6 +317,12 @@
       p[k] = v;
       if (k === "icon") el.parentNode.querySelector(".pv").style.backgroundImage = v ? "url('" + src(v) + "')" : "none";
       if (k === "name" || k === "color" || k === "icon") renderList();
+    } else if (el.dataset.faq != null) {
+      p.faq = el.value.split("\n").map(function (l) {
+        var i = l.indexOf("|"); if (i < 0) return null;
+        var q = l.slice(0, i).trim(), a = l.slice(i + 1).trim();
+        return q && a ? { q: q, a: a } : null;
+      }).filter(Boolean);
     } else if (el.dataset.feat != null) {
       p.features = el.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
     } else if (el.dataset.dl != null) {
@@ -426,11 +440,30 @@
     renderSite(); renderPrograms();
   }
 
+  // ---------- خريطة الموقع ----------
+  function buildSitemap(d) {
+    var base = "https://nibrix.github.io/", day = new Date().toISOString().slice(0, 10);
+    var urls = ["", "about.html", "contact.html", "privacy.html", "terms.html"];
+    (d.programs || []).forEach(function (p) {
+      if (p.visible === false) return;
+      urls.push("product.html?id=" + encodeURIComponent(p.id));
+      (p.downloads || []).forEach(function (x) {
+        var u = String(x.url || "");
+        if (u.indexOf(base) === 0 && !/\.(exe|msi|zip|apk)$/i.test(u)) { var r = u.slice(base.length); if (urls.indexOf(r) < 0) urls.push(r); }
+      });
+    });
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map(function (u) { return "  <url><loc>" + base + u.replace(/&/g, "&amp;") + "</loc><lastmod>" + day + "</lastmod></url>"; }).join("\n") + "\n</urlset>\n";
+  }
+
   // ---------- نشر ----------
   $("#publish").addEventListener("click", function () {
     if (!ghReady()) { toast("اربط GitHub الأول عشان تنشر، أو نزّل data.js وارفعه بنفسك", true); switchTab("gh"); return; }
     var btn = this; btn.disabled = true; $("#barMsg").textContent = "جاري النشر...";
     putFile("data.js", b64utf8(serialize(data)), "تحديث بيانات الموقع").then(function () {
+      // خريطة الموقع بتتحدّث لوحدها بكل المنتجات (لو فشلت مش بتوقف النشر)
+      return putFile("sitemap.xml", b64utf8(buildSitemap(data)), "تحديث خريطة الموقع").catch(function () {});
+    }).then(function () {
       published = clone(data); clearDraft();
       $("#barMsg").textContent = "اتنشر ✓ التعديل هيظهر على الموقع خلال دقيقة أو اتنين (اعمل تحديث للصفحة).";
       toast("اتنشر بنجاح");

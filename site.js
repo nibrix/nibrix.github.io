@@ -4,6 +4,9 @@
   if (isPreview) {
     try { var dr = localStorage.getItem("site_draft"); if (dr) D = JSON.parse(dr); } catch (e) {}
   }
+  // الروابط القديمة (#p-khoms) تتحوّل لصفحة المنتج الجديدة
+  var hm = location.hash.match(/^#p-(.+)$/);
+  if (hm) { location.replace("product.html?id=" + hm[1] + (isPreview ? "&preview=1" : "")); return; }
   var S = D.site || {};
   var C = (D.categories || []).slice();
   var P = (D.programs || []).filter(function (p) { return p.visible !== false; });
@@ -62,10 +65,13 @@
     "<p>" + esc(S.about) + "</p>" +
     '<div class="actions"><a class="btn btn-main" href="#products">' + esc(S.productsTitle || "منتجاتنا") + "</a>" +
     (wa ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa + '"' + ev("واتساب", "الرئيسية") + '>كلمنا واتساب</a>' : "") + "</div>" +
-    '<div class="chips">' + (S.highlights || []).map(function (h) { return '<span class="chip">' + esc(h) + "</span>"; }).join("") + "</div></div>";
+    '<div class="chips">' + (S.highlights || []).map(function (h) { return '<span class="chip">' + esc(h) + "</span>"; }).join("") + "</div>" +
+    '<div class="hstats"><div><b>' + P.length + "</b><span>منتج</span></div><div><b>" + C.filter(function (c) { return inCat(c).length; }).length +
+    "</b><span>أقسام</span></div><div><b>" + P.filter(function (p) { return /مجان/.test(p.price || ""); }).length + "</b><span>مجاني</span></div><div><b>واتساب</b><span>دعم مباشر</span></div></div></div>";
 
   // products by category
   html += '<section id="products"><div class="wrap"><h2 class="sec-title">' + esc(S.productsTitle || "منتجاتنا") + '</h2><p class="sec-sub">' + esc(S.productsSub) + "</p>";
+  html += '<div class="psearch"><input id="pSearch" type="search" placeholder="دوّر على برنامج أو لعبة…" aria-label="بحث في المنتجات"><span id="pNone" hidden>مفيش نتايج</span></div>';
   if (C.length > 1) {
     html += '<div class="cat-tabs">' + C.map(function (c) {
       return '<a class="cat-tab" href="#cat-' + esc(c.id) + '">' + esc(c.name) + ' <b>' + inCat(c).length + "</b></a>";
@@ -76,33 +82,11 @@
     return '<div class="cat" id="cat-' + esc(c.id) + '"><div class="cat-head"><h3>' + esc(c.name) + "</h3>" +
       (c.desc ? "<p>" + esc(c.desc) + "</p>" : "") + '</div><div class="grid">' +
       (list.length ? list.map(function (p) {
-        return '<a class="glass pcard" style="--c:' + esc(p.color || "#34d399") + '" href="#p-' + esc(p.id) + '"' + ev("فتح منتج", p.name) + '>' +
+        return '<a class="glass pcard" style="--c:' + esc(p.color || "#34d399") + '" href="product.html?id=' + encodeURIComponent(p.id) + (isPreview ? "&preview=1" : "") + '"' + ev("فتح منتج", p.name) +
+          ' data-q="' + esc((p.name + " " + (p.nameEn || "") + " " + (p.short || "") + " " + c.name).toLowerCase()) + '">' +
           '<div class="top">' + icon(p) + "<div><h3>" + esc(p.name) + '</h3><div class="en">' + esc(p.nameEn) + "</div></div></div>" +
-          "<p>" + esc(p.short) + "</p>" + tags(p) + "</a>";
+          "<p>" + esc(p.short) + "</p>" + tags(p) + '<span class="more">التفاصيل ←</span></a>';
       }).join("") : '<div class="glass soon">قريباً… حاجات جديدة في الطريق</div>') + "</div></div>";
-  }).join("") + "</div></section>";
-
-  // details
-  if (P.length) html += '<section class="details"><div class="wrap">' + P.map(function (p) {
-    var dls = (p.downloads || []).map(function (d) {
-      var ok = !!d.url;
-      return '<div class="dl-item"><div><b>' + esc(d.label) + "</b><small>" + esc(d.note) + "</small></div>" +
-        '<a class="btn btn-sm ' + (ok ? "btn-main" : "btn-ghost") + '" ' + (ok ? 'href="' + esc(d.url) + '"' + ev("تحميل", p.name, d.label) : 'aria-disabled="true"') + ">" + (ok ? "تحميل" : "قريباً") + "</a></div>";
-    }).join("");
-    var act = p.showCta !== false ? waLink((p.ctaText || "استفسار") + " — " + p.name + (p.nameEn ? " (" + p.nameEn + ")" : "")) : "";
-    var shots = (p.screenshots || []).length
-      ? '<div class="shots">' + p.screenshots.map(function (s) { return '<img loading="lazy" src="' + esc(s) + '" alt="' + esc(p.name) + '">'; }).join("") + "</div>"
-      : "";
-    var feats = (p.features || []).length
-      ? '<div><div class="box-title">المميزات</div><ul class="feats">' + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>"
-      : "<div></div>";
-    return '<article class="glass pdetail" id="p-' + esc(p.id) + '" style="--c:' + esc(p.color || "#34d399") + '">' +
-      '<div class="head">' + icon(p) + "<div><h2>" + esc(p.name) + ' <span class="en">' + esc(p.nameEn) + "</span></h2>" + tags(p) + "</div></div>" +
-      '<p class="desc">' + esc(p.description) + "</p>" +
-      '<div class="cols">' + feats +
-      "<div>" + (dls ? '<div class="box-title">التحميل</div><div class="dl">' + dls + "</div>" : "") +
-      (act ? '<a class="btn btn-wa activate" target="_blank" rel="noopener" href="' + act + '"' + ev("طلب تفعيل", p.name) + '>' + esc(p.ctaText || "استفسار على واتساب") + "</a>" : "") +
-      "</div></div>" + shots + "</article>";
   }).join("") + "</div></section>";
 
   // services
@@ -133,14 +117,37 @@
   document.getElementById("app").innerHTML = html;
 
   // تشغيل Umami لو فيه Website ID في بيانات الموقع (ومش في وضع المعاينة)
-  var uid = String(S.umamiId || "").trim();
-  if (uid && !isPreview && /^[0-9a-f-]{36}$/i.test(uid)) {
+  var um = String(S.umamiId || "").match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  var uid = um ? um[0] : "";
+  if (uid && !isPreview) {
     var us = document.createElement("script");
     us.defer = true; us.src = "https://cloud.umami.is/script.js"; us.setAttribute("data-website-id", uid);
     document.head.appendChild(us);
   }
   document.title = (S.name || "") + (S.nameAr ? " | " + S.nameAr : "") + (S.tagline ? " — " + S.tagline : "");
   var md = document.querySelector('meta[name="description"]'); if (md) md.content = S.about || "";
+
+  // بحث في المنتجات (بيتجاهل التشكيل والفرق بين أ/إ/آ/ا و ة/ه و ى/ي)
+  function norm(t) {
+    return String(t || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+  }
+  document.querySelectorAll(".pcard[data-q]").forEach(function (c) { c.setAttribute("data-q", norm(c.getAttribute("data-q"))); });
+  var sIn = document.getElementById("pSearch");
+  if (sIn) sIn.addEventListener("input", function () {
+    var q = norm(sIn.value.trim()), any = false;
+    document.querySelectorAll(".cat").forEach(function (cat) {
+      var vis = 0;
+      cat.querySelectorAll(".pcard").forEach(function (card) {
+        var ok = !q || card.getAttribute("data-q").indexOf(q) > -1;
+        card.style.display = ok ? "" : "none"; if (ok) vis++;
+      });
+      var soon = cat.querySelector(".soon");
+      cat.style.display = (vis || (!q && soon)) ? "" : "none";
+      if (vis) any = true;
+    });
+    document.getElementById("pNone").hidden = any || !q;
+  });
 
   var lb = document.getElementById("lb");
   document.addEventListener("click", function (e) {
