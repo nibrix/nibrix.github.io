@@ -46,7 +46,9 @@ window.SITE_DATA = {
       }
     ],
     "whichNote": "تعرف نوع جهازك من: الإعدادات ← النظام ← حول (System type). ولو مش متأكد ابعتلنا على واتساب.",
-    "umamiId": "3443f3dc-d9a7-4da1-a567-4fd9bacfd003"
+    "umamiId": "3443f3dc-d9a7-4da1-a567-4fd9bacfd003",
+    "testimonials": [],
+    "socials": {}
   },
   "categories": [
     {
@@ -101,7 +103,8 @@ window.SITE_DATA = {
         }
       ],
       "showCta": true,
-      "ctaText": "اطلب مفتاح التفعيل"
+      "ctaText": "اطلب مفتاح التفعيل",
+      "featured": false
     },
     {
       "id": "makhzoni",
@@ -137,7 +140,8 @@ window.SITE_DATA = {
         }
       ],
       "showCta": true,
-      "ctaText": "اطلب مفتاح التفعيل"
+      "ctaText": "اطلب مفتاح التفعيل",
+      "featured": false
     },
     {
       "id": "osta",
@@ -162,7 +166,9 @@ window.SITE_DATA = {
           "note": "كل الاجزة",
           "url": "https://nibrix.github.io/osta/"
         }
-      ]
+      ],
+      "featured": true,
+      "badge": "تحديث جديد"
     },
     {
       "id": "file-zero",
@@ -206,7 +212,8 @@ window.SITE_DATA = {
           "note": "كل الاجهزة",
           "url": "https://nibrix.github.io/file-zero/"
         }
-      ]
+      ],
+      "featured": false
     },
     {
       "id": "meen-fina",
@@ -258,7 +265,8 @@ window.SITE_DATA = {
           "note": "كل الاجهزة",
           "url": "https://nibrix.github.io/meen-fina/"
         }
-      ]
+      ],
+      "featured": false
     },
     {
       "id": "mirra",
@@ -301,7 +309,8 @@ window.SITE_DATA = {
           "note": "كل الاجهزة",
           "url": "https://nibrix.github.io/mirra/"
         }
-      ]
+      ],
+      "featured": false
     },
     {
       "id": "blink",
@@ -340,7 +349,8 @@ window.SITE_DATA = {
           "note": "كل الاجهزة",
           "url": "https://nibrix.github.io/blink/"
         }
-      ]
+      ],
+      "featured": false
     }
   ]
 };
