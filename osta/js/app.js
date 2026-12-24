@@ -30,7 +30,7 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.19.0';
+  const APP_VERSION = '2.19.1';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -619,8 +619,9 @@
     for (let i = tiles.length - 1; i >= 0; i--) if (TSEC[tiles[i][0]] && hid(TSEC[tiles[i][0]])) tiles.splice(i, 1);
     page(db.settings.shopName || 'الأسطى', annBox() + proHint() + (st.trial ? '<a class="banner" href="#/license">⏳ فترة تجربة: باقي ' + st.daysLeft + ' يوم — اضغط للتفعيل</a>' : (st.licensed && !st.life && st.daysLeft <= 7 ? '<a class="banner" href="#/license">⚠️ الترخيص باقي عليه ' + st.daysLeft + ' يوم</a>' : '')) +
       '<section class="hero"><div><button class="hk hkb" data-crafts>' + esc(db.spec.icon || '') + ' ' + esc(db.spec.name) + (multi() || craftGate() || cfg().allowSpecChange ? ' <span class="hkd">' + (multi() ? '⇄' : '▾') + '</span>' : '') + '</button><div class="hs">أهلاً ' + esc((db.profile.name || '').split(' ')[0]) + ' • مقاسات • تقطيع • تسعير • متابعة</div></div>' + logoSvg(54) + '</section>' +
+      (hisnFirst() ? hisnHomeCard() : '') +
       (smartTpls().length ? '<a class="smartbtn" href="#/smart"><span class="sbi">' + aiIcon(46) + '</span><span><b>الأسطى الذكي</b><small>اختار الشغل واكتب المقاس… والبرنامج يطلّعلك القطع والخامات والتقطيع</small></span><span class="sba">‹</span></a>' : '') +
-      hisnHomeCard() +
+      (hisnFirst() ? '' : hisnHomeCard()) +
       '<div class="stats"><a class="stat" href="#/jobs"><b>' + active.length + '</b><span>شغل جاري</span></a><a class="stat" href="#/customers"><b>' + fmt(due) + '</b><span>مستحق عند العملاء</span></a><a class="stat" href="#/cash"><b class="' + (inc - out < 0 ? 'neg' : '') + '">' + fmt(inc - out) + '</b><span>صافي الشهر</span></a></div>' +
       '<div class="tiles">' + tiles.map(t => '<a class="tile t-' + t[3] + '" href="#' + t[0] + '"><i>' + t[1] + '</i><span>' + t[2] + '</span></a>').join('') + '</div>' +
       '<h2 class="sec">مواعيد التسليم القريبة</h2>' + (soon.length ? '<div class="list">' + soon.map(jobCard).join('') + '</div>' : '<div class="empty">مفيش مواعيد تسليم مسجلة</div>'),
@@ -1373,10 +1374,12 @@
   const hisnNow = () => { const h = new Date().getHours(); return h >= 3 && h < 15 ? 'm' : 'e'; };
   function hisnProg(s, k) { const L = OSTA_HISN.list(k); const dn = L.filter(x => (s[k][x.id] || 0) >= x.n).length; return { dn, tot: L.length }; }
   function hisnStreak(s) { let n = 0; const d = new Date(); for (let i = 0; i < 400; i++) { const k = d.toISOString().slice(0, 10); const v = s.days[k]; if (v && v.m && v.e) n++; else if (i > 0) break; d.setDate(d.getDate() - 1); } return n; }
+  // قبل الشغل: الأذكار فوق «الأسطى الذكي» لحد ما تخلص، وبعدها تنزل تحته
+  function hisnFirst() { if (!hisnOn()) return false; const s = hisnSt(), p = hisnProg(s, hisnNow()); return p.dn < p.tot; }
   function hisnHomeCard() {
     if (!hisnOn()) return ''; const s = hisnSt(), k = hisnNow(), p = hisnProg(s, k);
     const done = p.dn >= p.tot;
-    return '<a class="hisnbtn' + (done ? ' ok' : '') + '" href="#/hisn/' + k + '"><span class="hsi">' + hisnIcon(44) + '</span><span><b>حصن الأسطى</b><small>' + (k === 'm' ? '☀️ أذكار الصباح' : '🌙 أذكار المساء') + ' — ' + (done ? 'خلصتها ✅ تقبّل الله' : p.dn ? 'خلصت ' + p.dn + ' من ' + p.tot : 'ابدأ يومك بذكر الله') + '</small></span><i class="hsb"><i style="width:' + Math.round(p.dn / p.tot * 100) + '%"></i></i></a>';
+    return '<a class="hisnbtn' + (done ? ' ok' : '') + '" href="#/hisn/' + k + '"><span class="hsi">' + hisnIcon(44) + '</span><span><b>حصن الأسطى</b><small>' + (k === 'm' ? '☀️ أذكار الصباح' : '🌙 أذكار المساء') + ' — ' + (done ? 'خلصتها ✅ تقبّل الله' : p.dn ? 'خلصت ' + p.dn + ' من ' + p.tot : (k === 'm' ? 'ابدأ يومك بذكر الله' : 'اختم يومك بذكر الله')) + '</small></span><i class="hsb"><i style="width:' + Math.round(p.dn / p.tot * 100) + '%"></i></i></a>';
   }
   routes.hisn = function (k) {
     if (!window.OSTA_HISN) return go('/home');
