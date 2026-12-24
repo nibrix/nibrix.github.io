@@ -38,7 +38,7 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.28.0';
+  const APP_VERSION = '2.29.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -66,6 +66,7 @@
     ['attendance', 'workerTx', 'cash', 'remnants', 'works'].forEach(k => { db[k] = db[k] || []; });
     db.counters = db.counters || { job: 0 };
     db.settings = Object.assign({}, D.SETTINGS, db.settings || {});
+    if (db.spec) wsMigrate();
   }
   // ---------- catalog (specialties, managed by owner on the website) ----------
   let CAT = null;
@@ -90,9 +91,29 @@
   const crafts = () => (db && db.crafts && db.crafts.length ? db.crafts : (db && db.spec ? [db.spec.id] : []));
   function usedRefs() {
     const tpl = new Set(), mat = new Set();
-    Object.values(db.jobs).forEach(j => { (j.items || []).forEach(i => tpl.add(i.tplId)); (j.manual || []).forEach(m => mat.add(m.mat)); });
-    db.remnants.forEach(r => mat.add(r.mat));
+    const scan = (jobs, rems) => { Object.values(jobs || {}).forEach(j => { (j.items || []).forEach(i => tpl.add(i.tplId)); (j.manual || []).forEach(m => mat.add(m.mat)); }); (rems || []).forEach(r => mat.add(r.mat)); };
+    scan(db.jobs, db.remnants); Object.values(db.ws || {}).forEach(w => scan(w.jobs, w.remnants));
     return { tpl, mat };
+  }
+  // ---------- each craft has its own workspace: jobs, customers, cash, workers, remnants, works ----------
+  // the active craft's data sits at the top of db (so every screen works as before); the others wait in db.ws[craftId]
+  const WS_KEYS = ['jobs', 'customers', 'remnants', 'cash', 'counters', 'works', 'workers', 'attendance', 'workerTx'];
+  const wsEmpty = () => ({ jobs: {}, customers: {}, remnants: [], cash: [], counters: { job: 0 }, works: [], workers: {}, attendance: [], workerTx: [] });
+  function wsSwitch(newId) {
+    const old = (db.spec || {}).id; if (!old || !newId || old === newId) return;
+    db.ws = db.ws || {}; const cur = {}; WS_KEYS.forEach(k => { cur[k] = db[k]; }); db.ws[old] = cur;
+    const nx = Object.assign(wsEmpty(), db.ws[newId] || {}); WS_KEYS.forEach(k => { db[k] = nx[k]; }); delete db.ws[newId];
+    try { smartCtx.jobId = ''; } catch (e) { /* not ready yet */ }
+  }
+  // one-time split of data saved before workspaces existed: each job goes to the craft of its templates
+  function wsMigrate() {
+    if (!db.spec || db.wsV === 1) return; db.wsV = 1; db.ws = db.ws || {}; const cur = db.spec.id;
+    const craftOfJob = j => { for (const it of (j.items || [])) { const t = db.templates[it.tplId]; if (t && t.ind) return t.ind; } return cur; };
+    Object.values(db.jobs).forEach(j => { const c = craftOfJob(j); if (c === cur) return; const w = db.ws[c] = db.ws[c] || wsEmpty();
+      w.jobs[j.id] = j; delete db.jobs[j.id]; w.counters.job = Math.max(w.counters.job || 0, Number(j.no) || 0);
+      if (j.customerId && db.customers[j.customerId]) w.customers[j.customerId] = JSON.parse(JSON.stringify(db.customers[j.customerId]));
+      db.cash = db.cash.filter(t => { if (t.jobId === j.id) { w.cash.push(t); return false; } return true; }); });
+    db.remnants = db.remnants.filter(r => { const m = db.materials[r.mat]; if (m && m.ind && m.ind !== cur && db.ws[m.ind]) { db.ws[m.ind].remnants.push(r); return false; } return true; });
   }
   // put a specialty's materials/templates into the user's data; drop old catalog ones that nothing uses
   // replaceId: الصنعة اللي بتتشال (تغيير الصنعة). أي صنعة تانية مفتوحة بتفضل زي ما هي
@@ -109,7 +130,7 @@
     Object.keys(keepM).forEach(id => { if (db.materials[id] && keepM[id] !== db.materials[id]) { keepM[id].price = db.materials[id].price; keepM[id].stock = db.materials[id].stock; } });
     db.templates = keepT; db.materials = keepM;
     db.crafts = own.concat(spec.id);
-    db.spec = { id: spec.id, name: spec.name, icon: spec.icon, color: spec.color };
+    wsSwitch(spec.id); db.spec = { id: spec.id, name: spec.name, icon: spec.icon, color: spec.color };
     db.catVersion = Number(cat().version) || 0;
     db.builtinVer = ''; syncBuiltins();
   }
@@ -455,17 +476,17 @@
   const allSpecs = () => cat().specialties.filter(x => x.active !== false);
   // اللي بيظهر في القوايم = بتاع الصنعة اللي شغال عليها دلوقتي بس (لو عنده أكتر من صنعة)
   const multi = () => crafts().length > 1;
-  const myT = () => { const a = Object.values(db.templates); if (!multi()) return a; const id = db.spec.id; return a.filter(t => !t.ind || t.ind === id); };
+  const myT = () => { const a = Object.values(db.templates); if (!db.spec) return a; const id = db.spec.id; return a.filter(t => !t.ind || t.ind === id); };
   let _mm = { k: '', s: null };
   function myM() {
-    const a = Object.values(db.materials); if (!multi()) return a; const id = db.spec.id; const key = stamp + '|' + id;
+    const a = Object.values(db.materials); if (!db.spec) return a; const id = db.spec.id; const key = stamp + '|' + id;
     if (_mm.k !== key) { const s = new Set(((specOf(id) || {}).materials || []).map(m => m.id)); myT().forEach(t => (t.parts || []).concat(t.accs || []).forEach(p => s.add(p.mat))); const other = new Set(); crafts().filter(x => x !== id).forEach(x => ((specOf(x) || {}).materials || []).forEach(m => other.add(m.id))); a.forEach(m => { if (m.src === 'user' && (m.ind ? m.ind === id : !other.has(m.id))) s.add(m.id); }); _mm = { k: key, s }; }
     return a.filter(m => _mm.s.has(m.id));
   }
-  function switchCraft(id) { const sp = specOf(id); if (!sp || !craftOpen(id)) return; db.spec = { id: sp.id, name: sp.name, icon: sp.icon, color: sp.color }; save(); closeModal(); toast(sp.icon + ' شغال دلوقتي على ' + sp.name); go('/home'); }
+  function switchCraft(id) { const sp = specOf(id); if (!sp || !craftOpen(id)) return; wsSwitch(sp.id); db.spec = { id: sp.id, name: sp.name, icon: sp.icon, color: sp.color }; save(); closeModal(); toast(sp.icon + ' شغال دلوقتي على ' + sp.name); go('/home'); }
   function addCraft(id) { const sp = specOf(id); if (!sp) return; if (crafts().length >= craftLimit()) return go('/crafts'); applySpec(sp, ''); save(); toast('✅ اتضافت صنعة ' + sp.name); go('/home'); }
   function changeLeft() { const c = craftCfg(); if (!db.craftChangedAt) return 0; return Math.max(0, Math.ceil(c.changeDays - (Date.now() - db.craftChangedAt) / 864e5)); }
-  function enforceCrafts() { if (!onboarded()) return; let ch = false; if (!db.crafts || !db.crafts.length) { db.crafts = [db.spec.id]; ch = true; } if (!craftOpen(db.spec.id)) { const sp = specOf(crafts()[0]); if (sp) { db.spec = { id: sp.id, name: sp.name, icon: sp.icon, color: sp.color }; ch = true; } } if (ch) save(); }
+  function enforceCrafts() { if (!onboarded()) return; let ch = false; if (!db.crafts || !db.crafts.length) { db.crafts = [db.spec.id]; ch = true; } if (!craftOpen(db.spec.id)) { const sp = specOf(crafts()[0]); if (sp) { wsSwitch(sp.id); db.spec = { id: sp.id, name: sp.name, icon: sp.icon, color: sp.color }; ch = true; } } if (ch) save(); }
   function craftSheet() {
     const lim = craftLimit();
     modal('<h3>🧰 صنايعك</h3><div class="sgrid">' + crafts().map(id => { const sp = specOf(id) || { id, name: id }; const open = craftOpen(id); return '<button class="scard' + (id === db.spec.id ? ' on' : '') + '" data-sw="' + esc(id) + '" style="--c:' + esc(sp.color || '#1d3557') + '"><i>' + esc(sp.icon || '🧰') + '</i><b>' + esc(sp.name) + '</b><small>' + (id === db.spec.id ? '✅ شغال عليها' : open ? 'اضغط للتحويل' : '🔒 محتاجة تفعيل') + '</small></button>'; }).join('') + '</div>' +
@@ -483,7 +504,7 @@
     const offers = !craftGate() || unl ? '' : '<h2 class="sec">🎁 عروض الصنايع</h2>' + (c.offer ? '<p class="hint">' + esc(c.offer) + '</p>' : '') + '<div class="pplans three">' + offer('x1', 1, 'صنعة زيادة', 'دفعة واحدة') + offer('x2', 2, 'صنعتين زيادة', 'عرض — أوفر', 'عرض') + offer('all', 99, 'كل الصنايع', 'كل اللي موجود واللي جاي', 'الأوفر') + '</div>' +
       (PLAY ? '<button class="btn ghost" data-crest>🔄 استرجاع مشترياتي</button>' : '<div class="card"><div class="ch"><b>🔑 عندك مفتاح صنايع؟</b><small>كود جهازك: <b dir="ltr">' + esc(lic().device) + '</b></small></div><textarea id="ckey" dir="ltr" rows="3" class="keyin" placeholder="الصق المفتاح هنا زي ما وصلك" autocapitalize="characters" spellcheck="false"></textarea><button class="btn pri" data-ckey>🔓 تفعيل</button><p class="hint">أو اضغط على رابط التفعيل اللي وصلك على واتساب وهيتفعّل لوحده.</p></div>');
     const swapOK = cfg().allowSpecChange && avail.length; const left = changeLeft();
-    page('🧰 صنايعي', '<div class="card"><div class="ch"><b>صنايعك المفتوحة</b><small>' + (unl ? 'تقدر تضيف أي عدد' : own.length + ' من ' + lim) + '</small></div><p class="hint">الشغل والعملاء والخزنة والعمال واحدين لكل الصنايع — اللي بيتغير بس القوالب والخامات بتاعة كل صنعة.</p></div>' +
+    page('🧰 صنايعي', '<div class="card"><div class="ch"><b>صنايعك المفتوحة</b><small>' + (unl ? 'تقدر تضيف أي عدد' : own.length + ' من ' + lim) + '</small></div><p class="hint">كل صنعة ليها شغلها وعملاءها وخزنتها وعمالها ومخزنها لوحدها — لما تبدّل الصنعة بيظهر بتاعها هي بس، وبتاع التانية بيستناك لما ترجعلها.</p></div>' +
       own.map(id => { const x = specOf(id) || { id, name: id }; const open = craftOpen(id); return card(x, id === db.spec.id ? '<span class="tagok">✅ شغال</span>' : open ? '<button class="btn sm pri" data-csw="' + esc(id) + '">استخدم</button>' : '<span class="plock">🔒</span>'); }).join('') +
       (avail.length ? '<h2 class="sec">➕ ضيف صنعة</h2>' + avail.map(x => card(x, '<button class="btn sm ' + (free ? 'pri' : 'ghost') + '" data-cadd="' + esc(x.id) + '">' + (free ? 'أضف' : '🔒 أضف') + '</button>')).join('') : '') +
       offers +
@@ -494,7 +515,7 @@
     on('[data-ckey]', 'click', async () => { const k = ($('#ckey') || {}).value || ''; const r = await activateKey(k); if (!r.ok) return toast(r.msg); if (r.kind === 'L') { toast('✅ ده مفتاح ترخيص — البرنامج اتفعّل'); return routes.crafts(); } enforceCrafts(); toast(r.n >= 99 ? '✅ اتفتحت كل الصنايع' : '✅ اتفتح لك ' + r.n + ' صنعة زيادة'); routes.crafts(); });
     on('[data-crest]', 'click', async () => { await refreshEnt(true); toast(ENT.crafts ? '✅ رجعت ' + (ENT.crafts >= 99 ? 'كل الصنايع' : ENT.crafts + ' صنعة') : 'مفيش مشتريات صنايع على الحساب ده'); routes.crafts(); });
     on('[data-cswap]', 'click', () => {
-      modal('<h3>🔁 تغيير ' + esc(db.spec.name) + '</h3><p class="hint">قوالب وخامات ' + esc(db.spec.name) + ' الأصلية هتتشال (اللي مستخدم في شغل قديم بيفضل). شغلك وعملاءك وحساباتك زي ما هما.</p><div class="sgrid">' + avail.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
+      modal('<h3>🔁 تغيير ' + esc(db.spec.name) + '</h3><p class="hint">قوالب وخامات ' + esc(db.spec.name) + ' هتتشال، ومعاها شغلها وعملاءها وخزنتها وعمالها (بيتحفظوا ويرجعولك لو رجعتلها). الصنعة الجديدة بتبدأ بشغلها هي بس.</p><div class="sgrid">' + avail.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
         w.querySelector('[data-c]').onclick = closeModal;
         w.querySelectorAll('[data-ns]').forEach(b => { b.onclick = () => { const sp = specOf(b.dataset.ns); confirmBox('تبدّل ' + db.spec.name + ' بـ ' + sp.name + '؟' + (c.changeDays ? ' مش هتقدر تغيّر تاني قبل ' + c.changeDays + ' يوم.' : ''), () => { applySpec(sp, db.spec.id); db.craftChangedAt = Date.now(); save(); toast('بقيت على ' + sp.name); go('/home'); }, 'غيّر'); }; });
       });
@@ -2909,7 +2930,7 @@
     });
     on('[data-chspec]', 'click', () => {
       const specs = cat().specialties.filter(x => x.active !== false && x.id !== db.spec.id);
-      modal('<h3>تغيير التخصص</h3><p class="hint">شغلك القديم وعملاءك وحساباتك هيفضلوا زي ما هما. القوالب والخامات هتتغير للتخصص الجديد.</p><div class="sgrid">' + specs.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
+      modal('<h3>تغيير التخصص</h3><p class="hint">كل حاجة هتتغير للتخصص الجديد: القوالب والخامات والشغل والعملاء والخزنة والعمال. بتاع التخصص الحالي بيتحفظ ويرجعلك لو رجعتله.</p><div class="sgrid">' + specs.map(x => '<button class="scard" data-ns="' + esc(x.id) + '" style="--c:' + esc(x.color || '#1d3557') + '"><i>' + esc(x.icon || '🧰') + '</i><b>' + esc(x.name) + '</b></button>').join('') + '</div><div class="mbtns"><button class="btn ghost" data-c>إلغاء</button></div>', w => {
         w.querySelector('[data-c]').onclick = closeModal;
         w.querySelectorAll('[data-ns]').forEach(b => { b.onclick = () => { const sp = specOf(b.dataset.ns); confirmBox('تحويل البرنامج لتخصص ' + sp.name + '؟', () => { applySpec(sp, db.spec.id); save(); toast('بقيت على تخصص ' + sp.name); go('/home'); }, 'حوّل'); }; });
       });
