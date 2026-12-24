@@ -1,5 +1,5 @@
 /* الملف صفر — عامل الخدمة: بيجيب أحدث نسخة من النت دايماً، والكاش للأوفلاين بس */
-const V='file0-v7',F=['./','index.html','cases.js','season.js','plus.js','gen.js','levels3d.js','scene3d.js','snd/steps.mp3','snd/door.mp3','snd/amb.mp3','snd/click.mp3','snd/paper.mp3','snd/find.mp3','snd/wrong.mp3','snd/stamp.mp3','snd/reveal.mp3','snd/heart.mp3','snd/drawer.mp3','snd/unlock.mp3','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='file0-v9',F=['./','index.html','cases.js','season.js','plus.js','gen.js','levels3d.js','scene3d.js','snd/ring.mp3','snd/steps.mp3','snd/door.mp3','snd/amb.mp3','snd/click.mp3','snd/paper.mp3','snd/find.mp3','snd/wrong.mp3','snd/stamp.mp3','snd/reveal.mp3','snd/heart.mp3','snd/drawer.mp3','snd/unlock.mp3','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
