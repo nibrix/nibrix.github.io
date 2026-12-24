@@ -45,12 +45,9 @@
   }
 
   var wa = waLink();
-  var foot = '<footer><div class="wrap"><div class="foot-links"><a href="/">الرئيسية</a><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a></div>© ' +
-    new Date().getFullYear() + " " + esc(S.name || "Nibrix") + (S.nameAr ? " | " + esc(S.nameAr) : "") + " — " + esc(S.footer || "كل الحقوق محفوظة") + "</div></footer>";
-  var nav = '<header class="nav"><div class="wrap"><a class="brand" href="/">' +
-    (S.logo ? '<img src="' + esc(S.logo) + '" alt="">' : '<span class="dot">N</span>') +
-    "<span>" + esc(S.name || "Nibrix") + (S.nameAr ? ' <small class="en">' + esc(S.nameAr) + "</small>" : "") + "</span></a>" +
-    '<nav><a href="/#products">' + esc(S.productsTitle || "منتجاتنا") + '</a><a class="hide-sm" href="about.html">من نحن</a><a href="contact.html">تواصل</a></nav></div></header>';
+  var N = window.NBX;
+  var foot = N.footer();
+  var nav = N.nav(false);
 
   var html = isPreview ? '<div class="preview-bar">ده وضع معاينة للتعديلات اللي لسه ما اتنشرتش</div>' : "";
 
@@ -58,6 +55,7 @@
     html += nav + '<main class="page" style="text-align:center"><h1>المنتج ده مش موجود</h1><p>يمكن الرابط اتغيّر أو المنتج اتشال.</p>' +
       '<p><a class="btn btn-main" href="/#products" style="text-decoration:none">شوف كل منتجاتنا</a></p></main>' + foot;
     document.getElementById("app").innerHTML = html;
+    N.after();
     document.title = "المنتج مش موجود | Nibrix نيبركس";
     setMeta('meta[name="robots"]', "content", "noindex");
     return;
@@ -134,7 +132,7 @@
   html += '<section class="phero"><div class="wrap phero-in">' + icon(P, "xl") +
     '<div class="phero-txt"><h1>' + esc(P.name) + (P.nameEn ? ' <span class="en">' + esc(P.nameEn.replace(/^\|\s*/, "")) + "</span>" : "") + "</h1>" +
     (P.short ? '<p class="lead">' + esc(P.short) + "</p>" : "") +
-    '<div class="tags">' + (cat ? '<span class="tag">' + esc(cat.name) + "</span>" : "") +
+    '<div class="tags">' + (P.badge ? '<span class="tag hbadge">' + esc(P.badge) + "</span>" : "") + (cat ? '<span class="tag">' + esc(cat.name) + "</span>" : "") +
     (P.platform ? '<span class="tag">' + esc(P.platform) + "</span>" : "") +
     (P.version ? '<span class="ver">الإصدار ' + esc(P.version) + "</span>" : "") +
     (P.price ? '<span class="tag price">' + esc(P.price) + "</span>" : "") + "</div>" +
@@ -169,8 +167,11 @@
       '<div class="top">' + icon(r) + "<div><h3>" + esc(r.name) + '</h3><div class="en">' + esc(r.nameEn || "") + "</div></div></div><p>" + esc(r.short || "") + "</p></a>";
   }).join("") + "</div></section>";
   html += "</main>" + foot;
-  if (wa) html += '<a class="fab" target="_blank" rel="noopener" href="' + wa + '" aria-label="واتساب"' + ev("واتساب", "الزرار العائم") + '><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>';
-
+  var first = webs[0] || exes[0];
+  var mbar = first ? '<div class="mbar"><div class="mbar-in">' + icon(P) + '<div class="mbar-t"><b>' + esc(P.name) + "</b><small>" + esc(P.price || P.platform || "") + "</small></div>" +
+    '<a class="btn btn-main" href="' + esc(first.url) + '"' + ev(isWeb(first) ? (isGame ? "العب" : "فتح التطبيق") : "تحميل", P.name, first.label) + ">" +
+    (isWeb(first) ? (isGame ? "العب دلوقتي" : "افتح") : "تحميل") + "</a></div></div>" : "";
+  html += mbar + N.floating();
   document.getElementById("app").innerHTML = html;
 
   // ---------- مشاركة ----------
@@ -203,11 +204,11 @@
     if (Math.abs(dx) > 40) { show(cur + (dx > 0 ? 1 : -1)); }
   });
 
-  // ---------- Umami ----------
-  var uid = String(S.umamiId || "").match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-  if (uid && !isPreview) {
-    var us = document.createElement("script");
-    us.defer = true; us.src = "https://cloud.umami.is/script.js"; us.setAttribute("data-website-id", uid[0]);
-    document.head.appendChild(us);
+  // الشريط اللي تحت في الموبايل بيظهر بعد ما الزراير اللي فوق تختفي
+  var mb = document.querySelector(".mbar"), pa = document.querySelector(".pacts");
+  if (mb && pa && "IntersectionObserver" in window) {
+    document.body.classList.add("has-mbar");
+    new IntersectionObserver(function (es) { mb.classList.toggle("show", !es[0].isIntersecting); }).observe(pa);
   }
+  N.after();
 })();

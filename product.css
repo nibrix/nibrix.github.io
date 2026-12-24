@@ -60,3 +60,19 @@
 .lb-prev{right:16px;top:50%;transform:translateY(-50%)}
 .lb-next{left:16px;top:50%;transform:translateY(-50%)}
 .lb-x:hover,.lb-nav:hover{background:rgba(255,255,255,.22)}
+.hbadge{background:var(--c);color:#06101f;border-color:transparent;font-weight:800}
+.mbar{display:none}
+@media(max-width:720px){
+  .mbar{display:block;position:fixed;inset-inline:0;bottom:0;z-index:28;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(10,18,34,.96);border-top:1px solid var(--line);backdrop-filter:blur(12px);transform:translateY(110%);transition:transform .3s}
+  .mbar.show{transform:none}
+  .mbar-in{display:flex;align-items:center;gap:10px}
+  .mbar .picon{width:42px;height:42px;border-radius:12px;font-size:1.1rem;flex:none;overflow:hidden;background:var(--c)}
+  .mbar .picon img{width:100%;height:100%;object-fit:cover}
+  .mbar-t{flex:1;min-width:0}
+  .mbar-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar-t small{color:var(--muted)}
+  .mbar .btn{padding:11px 22px}
+  body.has-mbar .fab,body.has-mbar .totop{bottom:86px}
+  body.has-mbar footer{padding-bottom:90px}
+}

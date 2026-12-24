@@ -184,6 +184,9 @@
     var st = data.site;
     st.services = st.services || []; st.whichItems = st.whichItems || [];
     $("#showWhich").checked = st.showWhich !== false;
+    st.testimonials = st.testimonials || []; st.socials = st.socials || {};
+    listEditor($("#testiEd"), st.testimonials, [{ k: "name", label: "اسم العميل (أو اسم المحل)" }, { k: "product", label: "المنتج اللي استخدمه" }, { k: "text", label: "رأيه", area: true }], { addText: "+ رأي جديد" });
+    $$("[data-soc]").forEach(function (el) { el.value = st.socials[el.dataset.soc] || ""; });
     listEditor($("#servicesEd"), st.services, [{ k: "title", label: "اسم الخدمة" }, { k: "desc", label: "وصف", area: true }], { addText: "+ خدمة جديدة" });
     listEditor($("#whichEd"), st.whichItems, [{ k: "title", label: "العنوان" }, { k: "desc", label: "الوصف", area: true }], { addText: "+ كارت" });
     renderCats();
@@ -200,6 +203,9 @@
   });
   $("#highlights").addEventListener("input", function () {
     data.site.highlights = this.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean); saveDraft();
+  });
+  $$("[data-soc]").forEach(function (el) {
+    el.addEventListener("input", function () { data.site.socials = data.site.socials || {}; data.site.socials[el.dataset.soc] = el.value.trim(); saveDraft(); });
   });
   $("#showWhich").addEventListener("change", function () { data.site.showWhich = this.checked; saveDraft(); });
   $('[data-upload="logo"]').addEventListener("click", function () { pickImage({ kind: "logo" }); });
@@ -291,6 +297,9 @@
       '<div class="hint">الصفحة بتضيف لوحدها أسئلة عامة (أنهي نسخة أحمّل، إزاي أفعّل، لو قابلتني مشكلة).</div>' +
       '<label>المعرّف (بيتستخدم في الرابط، إنجليزي من غير مسافات)</label><input data-p="id" dir="ltr" value="' + esc(p.id) + '">' +
       '<label class="check"><input type="checkbox" data-vis ' + (p.visible !== false ? "checked" : "") + "> يظهر في الموقع</label>" +
+      '<label class="check"><input type="checkbox" data-featured ' + (p.featured ? "checked" : "") + "> المنتج المميز (بيظهر في مساحة كبيرة في الصفحة الرئيسية)</label>" +
+      '<label>شارة على الكارت (اختياري)</label><input data-p="badge" list="badgeList" placeholder="جديد / الأكثر تحميلاً / تحديث جديد" value="' + esc(p.badge) + '">' +
+      '<datalist id="badgeList"><option value="جديد"><option value="الأكثر تحميلاً"><option value="تحديث جديد"><option value="مجاني"><option value="قريباً"></datalist>' +
       '<label class="check"><input type="checkbox" data-cta ' + (p.showCta !== false ? "checked" : "") + "> يظهر زرار واتساب للمنتج ده</label>" +
       '<label>نص زرار الواتساب</label><input data-p="ctaText" placeholder="اطلب مفتاح التفعيل / اشتري اللعبة / استفسار" value="' + esc(p.ctaText) + '"></div>' +
 
@@ -337,6 +346,12 @@
   $("#editor").addEventListener("change", function (e) {
     if (e.target.dataset.vis != null) { data.programs[current].visible = e.target.checked; renderList(); saveDraft(); }
     if (e.target.dataset.cta != null) { data.programs[current].showCta = e.target.checked; saveDraft(); }
+    if (e.target.dataset.featured != null) {
+      // منتج مميز واحد بس في المرة
+      var on = e.target.checked;
+      data.programs.forEach(function (x) { x.featured = false; });
+      data.programs[current].featured = on; saveDraft();
+    }
     if (e.target.dataset.p === "category") { data.programs[current].category = e.target.value; saveDraft(); }
     if (e.target.dataset.pick != null && e.target.value) {
       data.programs[current].downloads[+e.target.dataset.pick].url = e.target.value; saveDraft(); renderEditor();
