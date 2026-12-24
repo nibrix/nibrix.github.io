@@ -180,7 +180,7 @@ window.SITE_DATA = {
       "name": "الملف صفر",
       "nameEn": "File Zero",
       "visible": true,
-      "version": "1.1.1",
+      "version": "2.2.0",
       "color": "#e33842",
       "icon": "images/1797106163522-icon-512.png",
       "short": "لعبة تحقيق نفسية غامضة. كل يوم قضية جديدة، أربع مشتبهين، وواحد بس بيكدب. اكشفه من وشه وكلامه ونبضه.",
