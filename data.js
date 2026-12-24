@@ -74,7 +74,7 @@ window.SITE_DATA = {
       "name": "خمس",
       "nameEn": "Khoms",
       "visible": true,
-      "version": "2.8.0",
+      "version": "2.8.1",
       "platform": "ويندوز",
       "price": "",
       "color": "#4dd5bf",
@@ -94,12 +94,12 @@ window.SITE_DATA = {
         {
           "label": "نسخة 64 بت",
           "note": "ويندوز 10 / 11 (64 بت)",
-          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/khoms-2.8.0/Khoms_Setup_64bit_Win10_11.exe"
+          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/khoms-2.8.1/Khoms_Setup_64bit_Win10_11.exe"
         },
         {
           "label": "نسخة 32 بت",
           "note": "ويندوز 7 أو الأجهزة الضعيفة",
-          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/khoms-2.8.0/Khoms_Setup_32bit.exe"
+          "url": "https://github.com/nibrix/nibrix.github.io/releases/download/khoms-2.8.1/Khoms_Setup_32bit.exe"
         }
       ],
       "showCta": true,
