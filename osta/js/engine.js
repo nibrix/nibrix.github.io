@@ -263,18 +263,22 @@
         const r = cut1D(ps, { stock: m.length, kerf, remnants: rem, minKeep: set.minRemnant || 50 });
         cuts[mid] = Object.assign({ kind: 'bar' }, r);
         let c;
+        const kg = round2(r.newBars * (Number(m.length) || 0) / 100 * (Number(m.weight) || 0)); r.kg = kg;
         if (m.priceMode === 'm') { c = (r.totalLen / 100) * (Number(m.price) || 0) * (1 + (Number(set.wasteAllowPct) || 0) / 100); }
+        else if (m.priceMode === 'kg') c = kg * (Number(m.price) || 0);
         else c = r.newBars * (Number(m.price) || 0);
         c = round2(c); matCost += c;
-        costRows.push({ mat: mid, name: m.name, qtyText: m.priceMode === 'm' ? round2(r.totalLen / 100) + ' م' : r.newBars + ' عود' + (r.usedRemnants.length ? ' + ' + r.usedRemnants.length + ' بواقي' : ''), cost: c });
+        costRows.push({ mat: mid, name: m.name, qtyText: m.priceMode === 'm' ? round2(r.totalLen / 100) + ' م' : r.newBars + ' عود' + (r.usedRemnants.length ? ' + ' + r.usedRemnants.length + ' بواقي' : '') + (kg ? ' (' + kg + ' كجم)' : ''), cost: c });
       } else if (m.kind === 'sheet') {
         const r = cut2D(ps, { W: m.w, H: m.h, kerf, rotate: !m.grain });
         cuts[mid] = Object.assign({ kind: 'sheet' }, r);
         let c;
+        const kg = round2(r.count * (Number(m.w) || 0) * (Number(m.h) || 0) / 10000 * (Number(m.weight) || 0)); r.kg = kg;
         if (m.priceMode === 'm2') c = r.usedM2 * (Number(m.price) || 0) * (1 + (Number(set.wasteAllowPct) || 0) / 100);
+        else if (m.priceMode === 'kg') c = kg * (Number(m.price) || 0);
         else c = r.count * (Number(m.price) || 0);
         c = round2(c); matCost += c;
-        costRows.push({ mat: mid, name: m.name, qtyText: m.priceMode === 'm2' ? r.usedM2 + ' م²' : r.count + ' لوح', cost: c });
+        costRows.push({ mat: mid, name: m.name, qtyText: (m.priceMode === 'm2' ? r.usedM2 + ' م²' : r.count + ' لوح') + (kg ? ' (' + kg + ' كجم)' : ''), cost: c });
       }
     });
     Object.keys(accs).forEach(mid => {

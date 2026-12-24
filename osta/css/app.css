@@ -487,3 +487,7 @@ body.onb .nav{display:none}
 .zkc.pop{animation:zpop .25s}@keyframes zpop{50%{transform:scale(1.15)}}
 .zk.done{opacity:.6;background:#f3faf6;border-color:#bfe3cf}.zk.done .zkc{background:#bfe3cf;color:#145c3d;box-shadow:none}.zk.done .zkt{font-size:calc(15px * var(--zfs,1));max-height:3.9em;overflow:hidden}
 .hsrc{text-align:center;margin-top:12px}
+
+.dbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.v3dw{perspective:900px;touch-action:none;padding:10px 0;cursor:grab}
+.v3d{transform-style:preserve-3d;transition:transform .05s;filter:drop-shadow(1px 1px 0 #475569) drop-shadow(1px 1px 0 #475569) drop-shadow(1px 1px 0 #64748b) drop-shadow(1px 1px 0 #64748b) drop-shadow(2px 2px 0 #94a3b8) drop-shadow(6px 8px 6px #0003)}
+.v3d text{display:none}

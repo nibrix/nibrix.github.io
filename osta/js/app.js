@@ -9,14 +9,22 @@
   const LR_GROUPS = [
     ['kb', 'وحدات المطبخ السفلي', 'م.ط', 'kb_2d'], ['kw', 'وحدات المطبخ العلوي', 'م.ط', 'kw_2d'], ['kt', 'دواليب المطبخ', 'م.ط', 'kt_2d'], ['kp', 'جنب ثابت وفلر ورفوف', 'م.ط', 'kb_side'],
     ['w_slide', 'شبابيك جرار', 'م²', 'smx_slide'], ['w_hinged', 'شبابيك مفصلي', 'م²', 'smx_hinged'], ['w_door', 'أبواب', 'م²', 'smx_door'], ['w_tilt', 'قلاب وشفاط', 'م²', 'smx_tilt'],
-    ['w_shutter', 'شيش حصيرة', 'م²', 'smx_shutter'], ['w_shower', 'كابينة شاور', 'م²', 'smx_shower'], ['w_fixed', 'ثابت وواجهات', 'م²', 'smx_fixed'],
+    ['w_shutter', 'شيش حصيرة', 'م²', 'smx_shutter'], ['w_cwall', 'كرتن وول', 'م²', 'smx_cwall'], ['w_apergola', 'برجولات ألومنيوم', 'م²', 'smx_pergola'], ['w_ascreen', 'سواتر ألومنيوم', 'م²', 'smx_screen'],
+    ['w_arail', 'درابزين ألوميتال', 'م.ط', 'smx_rail'], ['w_apart', 'قواطيع مكاتب ألوميتال', 'م²', 'smx_part'], ['w_shower', 'كابينة شاور', 'م²', 'smx_shower'], ['w_fixed', 'ثابت وواجهات', 'م²', 'smx_fixed'],
     ['pkb', 'مطبخ PVC — سفلي', 'م.ط', 'pkb_2d'], ['pkw', 'مطبخ PVC — علوي', 'م.ط', 'pkw_2d'], ['pkt', 'مطبخ PVC — دواليب', 'م.ط', 'pkt_2d'], ['pkp', 'مطبخ PVC — جنب ثابت ورفوف', 'م.ط', 'pkb_side'],
-    ['p_hinged', 'PVC — شبابيك مفصلي', 'م²', 'pv_case'], ['p_slide', 'PVC — شبابيك جرار', 'م²', 'pv_slide'], ['p_tilt', 'PVC — قلاب', 'م²', 'pv_tilt'], ['p_door', 'PVC — أبواب', 'م²', 'pv_door'], ['p_fixed', 'PVC — ثابت', 'م²', 'pv_fixed']];
+    ['wkb', 'مطبخ خشب — سفلي', 'م.ط', 'wkb_2d'], ['wkw', 'مطبخ خشب — علوي', 'م.ط', 'wkw_2d'], ['wkt', 'مطبخ خشب — دواليب', 'م.ط', 'wkt_2d'], ['wkp', 'مطبخ خشب — جنب ثابت ورفوف', 'م.ط', 'wkb_side'],
+    ['i_door', 'حدادة — أبواب', 'م²', 'is_door'], ['i_gate', 'حدادة — بوابات', 'م²', 'is_gate'], ['i_guard', 'حدادة — حمايات', 'م²', 'is_guard'], ['i_rail', 'حدادة — درابزين', 'م.ط', 'is_rail'],
+    ['i_fence', 'حدادة — أسوار', 'م.ط', 'is_fence'], ['i_carport', 'حدادة — مظلات', 'م²', 'is_carport'], ['i_shed', 'حدادة — هناجر', 'م²', 'is_shed'],
+    ['d_wardrobe', 'نجارة — دواليب (وش)', 'م²', 'wblum_ward'], ['d_wdoor', 'نجارة — أبواب', 'باب', 'wf_door'], ['d_clad', 'نجارة — تجاليد', 'م²', 'wf_clad'],
+    ['g_gdoor', 'زجاج — أبواب سيكوريت', 'م²', 'gdorma_door'], ['g_gfront', 'زجاج — واجهات', 'م²', 'gdorma_front'], ['g_gpart', 'زجاج — فواصل مكاتب', 'م²', 'gdorma_part'], ['g_grail', 'زجاج — درابزين', 'م.ط', 'gdorma_rail'],
+    ['g_shower', 'زجاج — كبائن شاور', 'م²', 'gdorma_shfd'], ['g_mirror', 'زجاج — مرايات', 'م²', 'gm_mirror'], ['g_gshelf', 'زجاج — نيش وأرفف', 'م²', 'gn_niche'], ['g_gsheet', 'زجاج — ألواح عادية', 'م²', 'gp_pane'],
+    ['p_hinged', 'PVC — شبابيك مفصلي', 'م²', 'pv_case'], ['p_fold', 'PVC — أكورديون', 'م²', 'pv_fold'], ['p_shutter', 'PVC — شيش حصيرة', 'م²', 'pv_shutter'], ['p_slide', 'PVC — شبابيك جرار', 'م²', 'pv_slide'], ['p_tilt', 'PVC — قلاب', 'م²', 'pv_tilt'], ['p_door', 'PVC — أبواب', 'م²', 'pv_door'], ['p_fixed', 'PVC — ثابت', 'م²', 'pv_fixed']];
   const lrSplit = f => { const m = String(f || '').replace(/\s+/g, '').match(/^(.+)\*(\d+(?:\.\d+)?)$/); return m ? { u: m[1], n: Number(m[2]) } : null; };
   function lrKey(t) {
     const sm = t && t.smart; if (!sm) return '';
-    if (sm.type === 'kitchen') { const k = sm.k || {}; if (k.shape === 'appl') return ''; const px = k.board ? 'p' : ''; if (['panel', 'filler', 'shelf'].includes(k.shape)) return px + 'kp'; return px + ({ base: 'kb', wall: 'kw', tall: 'kt' }[k.cat] || ''); }
-    const pre = (t.ind === 'pvc' || /^pv/.test(t.id || '')) ? 'p_' : 'w_'; return LR_GROUPS.some(g => g[0] === pre + sm.type) ? pre + sm.type : '';
+    if (sm.type === 'kitchen') { const k = sm.k || {}; if (k.shape === 'appl') return ''; const px = k.board ? (t.ind === 'wood' || /^w/.test(t.id || '') ? 'w' : 'p') : ''; if (['panel', 'filler', 'shelf'].includes(k.shape)) return px + 'kp'; return px + ({ base: 'kb', wall: 'kw', tall: 'kt' }[k.cat] || ''); }
+    if (isIronT(t)) { const ik = 'i_' + String(t.id).replace(/^is_/, ''); return LR_GROUPS.some(g => g[0] === ik) ? ik : ''; }
+    const pre = isWoodT(t) ? 'd_' : isGlassT(t) ? 'g_' : (t.ind === 'pvc' || /^pv/.test(t.id || '')) ? 'p_' : 'w_'; return LR_GROUPS.some(g => g[0] === pre + sm.type) ? pre + sm.type : '';
   }
   function lrDefault(key) {
     const g = LR_GROUPS.find(x => x[0] === key); if (!g) return 0; let t = db && db.templates && db.templates[g[3]];
@@ -26,11 +34,11 @@
   function lrApply(t) {
     if (!t || !db || !db.settings) return t; const r = db.settings.laborRates || {}; const key = lrKey(t); const mine = toNum(r[key]);
     if (!key || !(mine > 0)) return t; const sp = lrSplit(t.labor); if (!sp) return t;
-    const def = /^p?k/.test(key) ? lrDefault(key) : 0; const nr = def > 0 ? sp.n * mine / def : mine; // kitchens keep their size multipliers (e.g. ×1.1 for split units)
+    const def = /^[pw]?k/.test(key) ? lrDefault(key) : 0; const nr = def > 0 ? sp.n * mine / def : mine; // kitchens keep their size multipliers (e.g. ×1.1 for split units)
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.19.1';
+  const APP_VERSION = '2.24.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -136,11 +144,13 @@
     ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && (t.smart.brandId || 'std') === 'std').forEach(t => { if (!db.templates[t.id]) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
     db.builtinVer = APP_VERSION; save(); return n > 0;
   }
-  function syncPvc() {
-    if (!db.spec || !(db.spec.id === 'pvc' || (db.crafts || []).includes('pvc'))) return 0;
-    const ds = D.defaultCatalog().specialties.find(x => x.id === 'pvc'); if (!ds) return 0; let n = 0; const own = new Set(((specOf('pvc') || {}).templates || []).filter(t => !ds.templates.some(d => d.id === t.id && JSON.stringify(d) === JSON.stringify(t))).map(t => t.id));
-    ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat', ind: 'pvc' }); n++; } });
-    ds.templates.forEach(t => { const cur = db.templates[t.id]; if (!cur || (cur.src !== 'user' && !own.has(t.id))) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'pvc' }); n++; } });
+  function syncPvc() { return syncSpec('pvc') + syncSpec('glass', t => !!t.smart) + syncSpec('wood', t => !!t.smart) + syncSpec('iron', t => !!t.smart); }
+  function syncSpec(sid, only) {
+    if (!db.spec || !(db.spec.id === sid || (db.crafts || []).includes(sid))) return 0;
+    const ds = D.defaultCatalog().specialties.find(x => x.id === sid); if (!ds) return 0; let n = 0; const own = new Set(((specOf(sid) || {}).templates || []).filter(t => !ds.templates.some(d => d.id === t.id && JSON.stringify(d) === JSON.stringify(t))).map(t => t.id));
+    const tpls = ds.templates.filter(t => !only || only(t)); const need = new Set(); tpls.forEach(t => (t.parts || []).concat(t.accs || []).forEach(p => need.add(p.mat)));
+    ds.materials.forEach(m => { if (!db.materials[m.id] && (!only || need.has(m.id))) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat', ind: sid }); n++; } });
+    tpls.forEach(t => { const cur = db.templates[t.id]; if (!cur || (cur.src !== 'user' && !own.has(t.id))) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: sid }); n++; } });
     return n;
   }
   function save() {
@@ -403,7 +413,7 @@
     let tl = 0, tw = 0, tc = 0;
     const rows = ids.map(mid => {
       const m = db.materials[mid] || { name: mid, length: 600 }; const r = c.cuts[mid]; const stock = r.bins.reduce((a, b) => a + (b.stock || m.length || 0), 0);
-      const kept = (r.keptRemnants || []).reduce((a, b) => a + b, 0); const w = Math.max(0, stock - r.totalLen - kept); const cost = (toNum(m.price) || 0) * (m.priceMode === 'm' ? w / 100 : (m.length ? w / m.length : 0));
+      const kept = (r.keptRemnants || []).reduce((a, b) => a + b, 0); const w = Math.max(0, stock - r.totalLen - kept); const cost = (toNum(m.price) || 0) * (m.priceMode === 'm' ? w / 100 : m.priceMode === 'kg' ? w / 100 * (toNum(m.weight) || 0) : (m.length ? w / m.length : 0));
       tl += stock; tw += w; tc += cost; return '<tr><td>' + esc(m.name) + '</td><td>' + fmt(w / 100) + ' م</td><td>' + r.wastePct + '%</td><td>' + (cost ? fmt(cost) : '—') + '</td></tr>';
     }).join('');
     return '<div class="card cut"><div class="ch"><b>📉 تقرير الهالك</b><span>' + (tl ? Math.round(tw / tl * 1000) / 10 : 0) + '%</span></div><table class="tbl"><tr><th>القطاع</th><th>الهالك</th><th>النسبة</th><th>التكلفة</th></tr>' + rows + '<tr><td><b>الإجمالي</b></td><td><b>' + fmt(tw / 100) + ' م</b></td><td></td><td><b>' + (tc ? fmt(tc) : '—') + '</b></td></tr></table><p class="hint">البواقي اللي تتشال (أطول من ' + (db.settings.minRemnant || 0) + ' سم) مش محسوبة هالك.</p></div>';
@@ -789,7 +799,7 @@
       const m = db.materials[mid] || { name: mid }; const r = c.cuts[mid];
       if (r.kind === 'bar') {
         const k = (m.kerfMm !== undefined && m.kerfMm !== '' ? toNum(m.kerfMm) : toNum(db.settings.kerfMm)) / 10;
-        h += '<div class="card cut"><div class="ch"><b>' + esc(m.name) + '</b><span>' + r.newBars + ' عود ' + m.length + ' سم' + (r.usedRemnants.length ? ' + ' + r.usedRemnants.length + ' بواقي' : '') + '</span></div><div class="cm">إجمالي الأطوال ' + fmt(r.totalLen / 100) + ' م • الهالك ' + r.wastePct + '%' + (r.keptRemnants.length ? ' • بواقي تتشال: ' + r.keptRemnants.map(fmt).join('، ') : '') + '</div>';
+        h += '<div class="card cut"><div class="ch"><b>' + esc(m.name) + '</b><span>' + r.newBars + ' عود ' + m.length + ' سم' + (r.usedRemnants.length ? ' + ' + r.usedRemnants.length + ' بواقي' : '') + (r.kg ? ' • ' + fmt(r.kg) + ' كجم' : '') + '</span></div><div class="cm">إجمالي الأطوال ' + fmt(r.totalLen / 100) + ' م • الهالك ' + r.wastePct + '%' + (r.keptRemnants.length ? ' • بواقي تتشال: ' + r.keptRemnants.map(fmt).join('، ') : '') + '</div>';
         if (r.tooLong.length) h += '<div class="warn">قطع أطول من العود: ' + r.tooLong.map(p => fmt(p.len)).join('، ') + ' (محتاجة وصلة)</div>';
         r.bins.forEach((b, i) => {
           b._k = k;
@@ -993,6 +1003,31 @@
 
   // ----- stock -----
   let stockKind = 'bar', stockQ = '', stockBr = '';
+  // ---------- price list as CSV (opens in Excel): export, edit prices, import back ----------
+  function csvParse(txt) {
+    txt = String(txt || '').replace(/^\uFEFF/, ''); const first = txt.split(/\r?\n/)[0] || ''; const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.indexOf('\t') >= 0 ? '\t' : ',');
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+      if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch; }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); } return rows.filter(r => r.some(x => String(x).trim() !== ''));
+  }
+  const csvCell = v => { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  function pricesExport(list, name) {
+    const unit = m => m.priceMode === 'kg' ? 'كجم' : m.kind === 'bar' ? (m.priceMode === 'm' ? 'متر' : 'عود') : m.kind === 'sheet' ? (m.priceMode === 'm2' ? 'م²' : 'لوح') : (m.unit || 'قطعة');
+    const txt = '\uFEFF' + [['id', 'الخامة', 'الكود', 'السعر لكل', 'السعر']].concat(list.map(m => [m.id, m.name, m.code || '', unit(m), toNum(m.price) || ''])).map(r => r.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([txt], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('اتحفظ ملف الأسعار — افتحه في Excel وعدّل عمود السعر');
+  }
+  function pricesImport(apply) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.csv,text/csv,.txt';
+    inp.onchange = () => { const f = inp.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const rows = csvParse(rd.result); if (!rows.length) return toast('الملف فاضي');
+      const head = rows[0].map(x => String(x).trim()); const iId = head.indexOf('id'), iName = head.findIndex(x => /الخامة|name/i.test(x)), iPrice = head.findIndex(x => /^السعر$|price/i.test(x));
+      if (iPrice < 0 || (iId < 0 && iName < 0)) return toast('لازم يكون في الملف عمود «السعر» وعمود «id» أو «الخامة»');
+      const n = apply(rows.slice(1).map(r => ({ id: iId >= 0 ? String(r[iId] || '').trim() : '', name: iName >= 0 ? String(r[iName] || '').trim() : '', price: toNum(String(r[iPrice] || '').replace(/[^\d.\-]/g, '')) })).filter(r => r.price > 0));
+      toast('اتحدّث سعر ' + n + ' خامة'); }; rd.readAsText(f, 'utf-8'); };
+    inp.click();
+  }
   routes.stock = function () {
     const kinds = [['bar', '📏 عيدان'], ['sheet', '▭ ألواح'], ['acc', '🔩 إكسسوارات'], ['rem', '♻️ البواقي']];
     let h = '<div class="tabs">' + kinds.map(k => '<button class="tab' + (stockKind === k[0] ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + '</button>').join('') + '</div>';
@@ -1013,16 +1048,19 @@
       if (all.length > 20) h += '<div class="sbar noprint"><input id="stq" type="search" placeholder="🔎 دوّر بالاسم أو الكود (مثلاً 4110 أو جامبو)" value="' + esc(stockQ) + '"></div>' + (brs.length > 1 ? '<div class="chips">' + [''].concat(brs.filter(Boolean)).map(b => '<button class="chip' + (stockBr === b ? ' on' : '') + '" data-sb="' + esc(b) + '">' + (b ? esc(BRN[b] || b) + ' (' + all.filter(m => (m.brand || '') === b).length + ')' : 'الكل') + '</button>').join('') + (brs.includes('') ? '<button class="chip' + (stockBr === '_' ? ' on' : '') + '" data-sb="_">' + BRN[''] + '</button>' : '') + '</div>' : '');
       h += shown.length ? '<div class="list">' + shown.map(m => '<a class="card mrow" href="#/mat/' + m.id + '"><div><b>' + esc(m.name) + '</b><small>' + (m.kind === 'bar' ? m.length + ' سم' : m.kind === 'sheet' ? sz(m.w, m.h) + ' سم' : esc(m.unit || '')) + ' • ' + (toNum(m.price) ? fmt(m.price) + ' ' + priceUnit(m) : '<span class="neg">بدون سعر</span>') + '</small></div><span class="stk' + (toNum(m.stock) <= 0 ? ' low' : '') + '">' + fmt(m.stock) + '<small>' + stockUnit(m) + '</small></span></a>').join('') + '</div>' + (more ? '<p class="hint">ظاهر أول 80 من ' + ms.length + ' — اكتب في البحث أو اختار الشركة عشان توصل للباقي</p>' : '') : '<div class="empty">' + (q || stockBr ? 'مفيش نتايج للبحث ده' : 'مفيش خامات هنا') + '</div>';
       h += '<button class="btn pri big" data-madd>➕ خامة جديدة</button>';
+      h += '<div class="card noprint"><div class="ch"><b>📊 الأسعار في Excel</b><small>صدّر الأسعار، عدّلها في Excel، ورجّعها مرة واحدة</small></div><div class="fgrid"><button class="btn ghost half" data-pexp>⬇️ تصدير الأسعار</button><button class="btn ghost half" data-pimp>⬆️ استيراد الأسعار</button></div></div>';
     }
     page('المخزن والخامات', h);
     on('[data-k]', 'click', (e, el) => { stockKind = el.dataset.k; routes.stock(); });
     on('[data-madd]', 'click', () => matForm({ kind: stockKind }));
+    on('[data-pexp]', 'click', () => pricesExport(myM().sort((a, b) => (a.kind > b.kind ? 1 : -1)), 'أسعار-الأسطى-' + today() + '.csv'));
+    on('[data-pimp]', 'click', () => pricesImport(rows => { let n = 0; const byName = {}; Object.values(db.materials).forEach(m => { byName[m.name] = m; }); rows.forEach(r => { const m = (r.id && db.materials[r.id]) || byName[r.name]; if (m) { m.price = r.price; m.priceSet = 1; n++; } }); save(); routes.stock(); return n; }));
     on('[data-sb]', 'click', (e, el) => { stockBr = el.dataset.sb; routes.stock(); });
     const sq = document.getElementById('stq'); if (sq) { let tmo; sq.addEventListener('input', () => { clearTimeout(tmo); tmo = setTimeout(() => { stockQ = sq.value; routes.stock(); const n = document.getElementById('stq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); }); }
     on('[data-rdel]', 'click', (e, el) => confirmBox('حذف الباقي ده؟', () => { db.remnants = db.remnants.filter(r => r.id !== el.dataset.rdel); save(); routes.stock(); }));
     on('[data-radd]', 'click', () => form('إضافة باقي', [{ k: 'mat', label: 'الخامة', type: 'select', options: matOptions(['bar']) }, { k: 'len', label: 'الطول (سم)', type: 'num', req: true }, { k: 'qty', label: 'العدد', type: 'num', value: 1 }], v => { for (let i = 0; i < Math.max(1, v.qty || 1); i++) db.remnants.push({ id: uid(), mat: v.mat, len: v.len }); save(); closeModal(); routes.stock(); return false; }));
   };
-  const priceUnit = m => m.kind === 'bar' ? (m.priceMode === 'm' ? 'للمتر' : 'للعود') : m.kind === 'sheet' ? (m.priceMode === 'm2' ? 'للمتر²' : 'للوح') : 'لل' + esc(m.unit || 'وحدة');
+  const priceUnit = m => m.priceMode === 'kg' ? 'للكيلو' : m.kind === 'bar' ? (m.priceMode === 'm' ? 'للمتر' : 'للعود') : m.kind === 'sheet' ? (m.priceMode === 'm2' ? 'للمتر²' : 'للوح') : 'لل' + esc(m.unit || 'وحدة');
   const stockUnit = m => m.kind === 'bar' ? 'عود' : m.kind === 'sheet' ? 'لوح' : esc(m.unit || '');
   function matForm(m) {
     const isNew = !m.id; const k = m.kind;
@@ -1032,16 +1070,17 @@
       { k: 'w', label: 'عرض اللوح (سم)', type: 'num', value: m.w || 244, half: true, x: 'sheet' }, { k: 'h', label: 'طول اللوح (سم)', type: 'num', value: m.h || 122, half: true, x: 'sheet' },
       { k: 'unit', label: 'الوحدة', value: m.unit || 'قطعة', half: true, x: 'acc' },
       { k: 'price', label: 'السعر', type: 'num', value: m.price, half: true },
-      { k: 'pmBar', label: 'التسعير', type: 'select', options: [{ v: 'bar', t: 'بالعود الكامل' }, { v: 'm', t: 'بالمتر المستخدم' }], value: m.priceMode || 'bar', half: true, x: 'bar' },
-      { k: 'pmSheet', label: 'التسعير', type: 'select', options: [{ v: 'sheet', t: 'باللوح الكامل' }, { v: 'm2', t: 'بالمتر المربع' }], value: m.priceMode || 'sheet', half: true, x: 'sheet' },
+      { k: 'pmBar', label: 'التسعير', type: 'select', options: [{ v: 'bar', t: 'بالعود الكامل' }, { v: 'm', t: 'بالمتر المستخدم' }, { v: 'kg', t: 'بالكيلو (الوزن)' }], value: m.priceMode || 'bar', half: true, x: 'bar' },
+      { k: 'pmSheet', label: 'التسعير', type: 'select', options: [{ v: 'sheet', t: 'باللوح الكامل' }, { v: 'm2', t: 'بالمتر المربع' }, { v: 'kg', t: 'بالكيلو (الوزن)' }], value: m.priceMode || 'sheet', half: true, x: 'sheet' },
+      { k: 'weight', label: 'الوزن (كجم للمتر / للمتر²)', type: 'num', value: m.weight || '', half: true, x: 'barsheet' },
       { k: 'stock', label: 'الرصيد الحالي', type: 'num', value: m.stock || 0, half: true },
       { k: 'kerfMm', label: 'سُمك السلاح مم (فاضي = الافتراضي)', type: 'num', value: m.kerfMm, half: true, x: 'barsheet' },
       { k: 'grain', label: 'ممنوع لف القطعة (اتجاه العرق / النقشة)', type: 'check', value: m.grain, x: 'sheet' });
     form(isNew ? 'خامة جديدة' : 'تعديل خامة', f, v => {
       const kind = isNew ? v.kind : k; const id = m.id || uid();
       const o = Object.assign({}, m, { id, name: v.name, kind, src: m.src || 'user', price: toNum(v.price), stock: toNum(v.stock) }); if (isNew) o.ind = db.spec.id; if (toNum(v.price) !== toNum(m.price)) o.priceSet = true;
-      if (kind === 'bar') { if (!(v.length > 0)) return 'اكتب طول العود'; o.length = v.length; o.priceMode = v.pmBar; o.kerfMm = v.kerfMm; }
-      if (kind === 'sheet') { if (!(v.w > 0 && v.h > 0)) return 'اكتب مقاس اللوح'; o.w = v.w; o.h = v.h; o.priceMode = v.pmSheet; o.kerfMm = v.kerfMm; o.grain = v.grain; }
+      if (kind === 'bar') { if (!(v.length > 0)) return 'اكتب طول العود'; o.length = v.length; o.priceMode = v.pmBar; o.kerfMm = v.kerfMm; o.weight = toNum(v.weight); }
+      if (kind === 'sheet') { if (!(v.w > 0 && v.h > 0)) return 'اكتب مقاس اللوح'; o.w = v.w; o.h = v.h; o.priceMode = v.pmSheet; o.kerfMm = v.kerfMm; o.grain = v.grain; o.weight = toNum(v.weight); }
       if (kind === 'acc') o.unit = v.unit;
       db.materials[id] = o; save(); closeModal(); render(); toast('اتحفظت'); return false;
     }, {
@@ -1181,15 +1220,54 @@
     { id: 'tilt', name: 'قلاب وشفاط', sub: 'شبابيك الحمامات والمطابخ' },
     { id: 'door', name: 'أبواب', sub: 'أبواب بلكونة وحمامات ومطابخ' },
     { id: 'shutter', name: 'شيش حصيرة', sub: 'شيش بالصندوق والمجرى' },
-    { id: 'shower', name: 'كابينة شاور', sub: 'كابينة ألوميتال جرار' },
+    { id: 'fold', name: 'أكورديون (بي فولد)', sub: 'أبواب بتتطبق على بعض' },
+    { id: 'cwall', name: 'كرتن وول', sub: 'واجهات زجاج ستيك وستراكشر' },
+    { id: 'apergola', name: 'برجولات ألومنيوم', sub: 'ثابتة وبيوكلايمتك بموتور' },
+    { id: 'ascreen', name: 'سواتر ألومنيوم', sub: 'شرائح Z وبيضاوي وديكور' },
+    { id: 'arail', name: 'درابزين ألوميتال', sub: 'أسياخ وزجاج ومخرم' },
+    { id: 'apart', name: 'قواطيع مكاتب', sub: 'سنجل ودبل بستارة' },
+    { id: 'gdoor', name: 'أبواب سيكوريت', sub: 'ضلفة وضلفتين ببتش وسوستة' },
+    { id: 'gfront', name: 'واجهات سيكوريت', sub: 'واجهات محلات وسبايدر' },
+    { id: 'gpart', name: 'فواصل مكاتب', sub: 'فواصل زجاج بأبواب' },
+    { id: 'grail', name: 'درابزين زجاج', sub: 'بلكونات وسلالم' },
+    { id: 'shower', name: 'كابينة شاور', sub: 'كبائن شاور' },
+    { id: 'mirror', name: 'مرايات', sub: 'مرايات وحيطان مرايات' },
+    { id: 'gshelf', name: 'نيش وأرفف', sub: 'رفوف ونيش وضلف زجاج' },
+    { id: 'gsheet', name: 'زجاج عادي', sub: 'ألواح وترابيزات وزجاج دبل' },
+    { id: 'wardrobe', name: 'دواليب ودريسنج', sub: 'مفصلي وجرار ووحدات دريسنج' },
+    { id: 'bedroom', name: 'غرف نوم', sub: 'سراير وكومودينو وتسريحة' },
+    { id: 'wdoor', name: 'أبواب خشب', sub: 'أبواب داخلية بالحلق والبرواز' },
+    { id: 'office', name: 'مكاتب ومكتبات', sub: 'مكاتب ومكتبات' },
+    { id: 'units', name: 'وحدات ونيش', sub: 'تلفزيون وجزامة ودولاب حمام' },
+    { id: 'clad', name: 'تجاليد وديكور', sub: 'بانوهات وشرائح WPC' },
+    { id: 'wpanel', name: 'ألواح وترابيزات', sub: 'لوح بالمقاس وترابيزات' },
+    { id: 'idoor', name: 'أبواب وبوابات', sub: 'أبواب حديد وبوابات وجراجات' },
+    { id: 'iwin', name: 'حمايات', sub: 'حمايات شبابيك وبلكونات' },
+    { id: 'irail', name: 'درابزين وسلالم', sub: 'درابزين وسلم مستقيم وحلزوني' },
+    { id: 'ifence', name: 'أسوار وسواتر', sub: 'أسوار وسواتر أسطح' },
+    { id: 'ishade', name: 'مظلات وبرجولات', sub: 'مظلات سيارات وبرجولات' },
+    { id: 'istruct', name: 'هناجر وميزانين', sub: 'هناجر وأسقف وميزانين' },
+    { id: 'iroll', name: 'أبواب رول', sub: 'صاج سحاب للمحلات والجراجات' },
+    { id: 'ifurn', name: 'رفوف وأثاث حديد', sub: 'رفوف مخازن وقواعد ترابيزات' },
     { id: 'fixed', name: 'ثابت', sub: 'واجهات وزجاج ثابت' }
   ];
   const smartCtx = { jobId: '' };
   const smartTpls = type => myT().filter(t => t.smart && (!type || t.smart.type === type));
   const optText = (inp, v) => { if (inp.t === 'choice') { const c = (inp.ch || []).find(x => Number(x[0]) === Number(v)); return c ? c[1] : fmt(v); } if (inp.t === 'bool') return v ? 'نعم' : 'لا'; return fmt(v); };
+  // send a wrong-deduction report to the owner on WhatsApp (system, sizes, choices and the pieces it gave)
+  function reportWrong(c) {
+    const rows = c.itemRows.filter(r => r.tpl && r.tpl.smart).map(r => Object.assign({ vars: r.ex.vars || E.buildVars(r.tpl, (r.it || {}).vals || {}) }, r)); if (!rows.length) return;
+    form('🛠️ بلّغ عن تخصيم غلط', [{ k: 'i', label: 'الوحدة', type: 'select', value: 0, options: rows.map((r, i) => ({ v: i, t: (i + 1) + ') ' + r.tpl.name + ' — ' + fmt(r.vars.W) + ' × ' + fmt(r.vars.H) })) },
+      { k: 'n', label: 'إيه الغلط؟ (مثلاً: الضلفة طلعت أطول 1 سم)', type: 'textarea', value: '' }], v => {
+      const r = rows[toNum(v.i)] || rows[0]; const t = r.tpl; const ps = (r.ex.pieces || []).slice(0, 14).map(p => '- ' + p.name + ': ' + (p.len !== undefined ? fmt(p.len) : sz(p.w, p.h)) + ' ×' + p.qty).join('\n');
+      const msg = '🛠️ بلاغ تخصيم — الأسطى ' + APP_VERSION + '\nالصنعة: ' + ((db.spec || {}).name || '') + '\nالسيستم: ' + t.name + ' (' + t.id + ')' + (t.smart.brand ? ' — ' + t.smart.brand : '') +
+        '\nالمقاس: ' + fmt(r.vars.W) + ' × ' + fmt(r.vars.H) + '\nالاختيارات: ' + valText(t, r.vars) + '\nاللي طلع:\n' + ps + '\n\nالملاحظة: ' + (v.n || '—');
+      window.open('https://wa.me/' + cfg().whatsapp + '?text=' + encodeURIComponent(msg), '_blank'); toast('شكراً! هنراجع التخصيم ونعدّله');
+    }, { saveText: '📤 ابعت على واتساب' });
+  }
   function valText(tpl, vars) {
     return tpl.inputs.map(i => {
-      if (i.k === 'W' || i.k === 'H' || i.hide) return null;
+      if (i.k === 'W' || i.k === 'H' || i.hide || i.adv) return null;
       const v = vars[i.k];
       if (i.t === 'bool') return v ? i.label : null;
       if (i.t === 'choice') return optText(i, v);
@@ -1199,7 +1277,169 @@
   }
 
   // ---- unit drawing (SVG) ----
+  // ---------- glass drawings (simple: panels, doors, mirrors, shelves) ----------
+  const GLASS_TYPES = ['gdoor', 'gfront', 'gpart', 'grail', 'mirror', 'gshelf', 'gsheet'];
+  const isGlassT = t => !!t && (t.ind === 'glass' || /^g(m|n|p)_|^g(dorma|geze|hafele|kinlong|china)_/.test(t.id || ''));
+  function glassDraw(tpl, V0, maxW, maxH, dims) {
+    const V = k => toNum(V0[k]); const id = String(tpl.id || '').replace(/^g(dorma|geze|hafele|kinlong|china)_/, 'g_');
+    const W = Math.max(1, V('W')), H = Math.max(1, V('H')); const R = [], P = []; let CW = W, CH = H, extra = '';
+    const add = (x, y, w, h, k) => { if (w > 0 && h > 0) R.push({ x, y, w, h, k }); };
+    const GC = V('GC'), tint = GC === 3 ? ['#d8b48a', '#f1dcc4'] : GC === 4 ? ['#9aa7b4', '#cfd6de'] : GC === 5 ? ['#e6f7ff', '#ffffff'] : ['#cfe8f7', '#eef8fe'];
+    if (id === 'g__door' || id === 'g_door') { for (let i = 0; i < V('N'); i++) add(V('SG') + i * (V('LW') + V('MG')), V('BG'), V('LW'), V('LH'), 'door'); if (V('TR')) add(V('SG'), V('DHH'), W - 2 * V('SG'), H - V('DHH'), 'fix'); }
+    else if (id === 'g_front' || id === 'g_part') {
+      const nd = V('ND'), ns = Math.max(1, V('NS')), nl = nd ? Math.floor(ns / 2) : ns; let x = 0;
+      for (let i = 0; i < nl; i++) { add(x, 0, V('PW'), V('PH'), 'fix'); x += V('PW') + V('JG'); }
+      if (nd) { const x0 = x; for (let i = 0; i < nd; i++) add(x0 + V('SG') + i * (V('LW') + V('MG')), V('BG'), V('LW'), V('LH'), 'door'); if (V('TR')) add(x0, V('DH'), V('DO'), H - V('DH'), 'fix'); x = x0 + V('DO'); }
+      for (let i = nl; i < ns; i++) { add(x, 0, V('PW'), V('PH'), 'fix'); x += V('PW') + V('JG'); }
+      if (id === 'g_part' && V('SB')) extra = 'sb';
+    } else if (id === 'g_spider') { for (let c = 0; c < V('C'); c++) for (let r = 0; r < V('R'); r++) add(c * (V('PW') + V('JG')), r * (V('PH') + V('JG')), V('PW'), V('PH'), 'spider'); }
+    else if (id === 'g_rail') { const y0 = V('FX') === 1 ? V('SPH') : 0; for (let i = 0; i < V('NP'); i++) add(i * (V('PWd') + V('RG')), y0, V('PWd'), V('GH'), 'fix'); extra = 'rail'; }
+    else if (id === 'g_stair') { CH = H + V('R'); const n = Math.max(1, V('NP')), dx = W / n, dy = V('R') / n, y0 = V('FX') === 1 ? V('SPH') : 0, gh = V('GH'); for (let i = 0; i < n; i++) P.push([[i * dx + 1, i * dy + y0], [(i + 1) * dx - 1, (i + 1) * dy + y0], [(i + 1) * dx - 1, (i + 1) * dy + y0 + gh], [i * dx + 1, i * dy + y0 + gh]]); extra = 'stair'; }
+    else if (id === 'g_shd') add(V('WG'), V('BG'), V('DWl'), V('DHh'), 'door');
+    else if (id === 'g_shfd') { const fl = V('HS') === 2; add(fl ? 0 : V('DW'), 0, V('FPw'), H, 'fix'); add(fl ? V('FPw') + V('JG') : V('WG'), V('BG'), V('DWl'), V('DHh'), 'door'); }
+    else if (id === 'g_shc') { CW = W + V('D') * 0.45; if (V('CT') === 1) { add(0, 0, V('FPw'), H, 'fix'); add(V('FPw') + V('JG'), V('BG'), V('DWl'), V('DHh'), 'door'); } else add(V('WG'), V('BG'), V('DWl'), V('DHh'), 'door'); add(W, 0, V('D') * 0.45, H, 'side'); }
+    else if (id === 'g_shs') { const n = V('N'), pw = V('PW'); if (n === 2) { add(0, 0, pw, H, 'fix'); add(W - pw, 0, pw, H, 'fix'); add(pw - V('OVL'), 0, pw, V('SHh'), 'slide'); add(W - 2 * pw + V('OVL'), 0, pw, V('SHh'), 'slide'); } else { add(0, 0, pw, H, 'fix'); add(W - pw, 0, pw, V('SHh'), 'slide'); } extra = 'tube'; }
+    else if (id === 'g_shw' || id === 'g_shb') add(0, 0, V('PWd') || W, H, id === 'g_shb' && V('BT') === 2 ? 'door' : 'fix');
+    else if (id === 'gm_mirror') add(0, 0, W, H, 'mirror' + (V('SH') || 1));
+    else if (id === 'gm_wall') { for (let c = 0; c < V('NC'); c++) for (let r = 0; r < V('NR'); r++) add(c * W / V('NC'), r * H / V('NR'), V('PWt'), V('PHt'), 'mirror1'); }
+    else if (id === 'gn_shelf') { const n = Math.max(1, V('N')); CH = n * 32; for (let i = 0; i < n; i++) add(0, i * 32 + 12, W, 3, 'shelf'); }
+    else if (id === 'gn_niche') { add(0, 0, W, H, 'box'); const n = Math.max(0, V('NSH')); for (let i = 1; i <= n; i++) add(0.2, i * H / (n + 1), W - 0.4, 1.5, 'shelf'); if (V('MB')) R.unshift({ x: 0.2, y: 0.2, w: W - 0.4, h: H - 0.4, k: 'mirror1' }); const nl = V('NL'); for (let i = 0; i < nl; i++) add(V('DR') === 3 ? i * (W - V('LW')) : 0.3 + i * (V('LW') + 0.3), 0.3, V('LW'), V('LH'), V('DR') === 3 ? 'slide' : 'door'); }
+    else if (id === 'gp_table') add(0, 0, W, V('H2') || H, 'tbl' + (V('SH') || 1));
+    else add(0, 0, W, H, V('GC') === 2 || V('GC') === 9 ? 'fix' : 'fix');
+    const padL = dims ? 40 : 4, padT = dims ? 26 : 4, s = Math.min((maxW - padL - 6) / CW, (maxH - padT - 6) / CH), x0 = padL + ((maxW - padL - 6) - CW * s) / 2, y0 = padT + CH * s;
+    const gid = 'gl' + Math.random().toString(36).slice(2, 7); const X = x => (x0 + x * s).toFixed(1), Y = y => (y0 - y * s).toFixed(1);
+    let g = '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + tint[0] + '"/><stop offset=".6" stop-color="' + tint[1] + '"/><stop offset="1" stop-color="' + tint[0] + '"/></linearGradient>' +
+      '<linearGradient id="' + gid + 'm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8eef4"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c6d3"/></linearGradient>' +
+      '<pattern id="' + gid + 'f" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#e3e8ee"/><circle cx="1.5" cy="1.5" r=".7" fill="#c3ccd6"/></pattern></defs>';
+    const fill = k => /^mirror/.test(k) ? 'url(#' + gid + 'm)' : (GC === 2 && k !== 'box' ? 'url(#' + gid + 'f)' : 'url(#' + gid + ')');
+    if (extra === 'tube') g += '<line x1="' + X(0) + '" y1="' + Y(H + 4) + '" x2="' + X(W) + '" y2="' + Y(H + 4) + '" stroke="#8a97a6" stroke-width="2.5"/>';
+    R.forEach(r => {
+      const x = +X(r.x), y = +Y(r.y + r.h), w = r.w * s, h = r.h * s;
+      if (r.k === 'mirror2' || r.k === 'tbl2' || r.k === 'tbl3') g += '<ellipse cx="' + (x + w / 2).toFixed(1) + '" cy="' + (y + h / 2).toFixed(1) + '" rx="' + (w / 2).toFixed(1) + '" ry="' + (h / 2).toFixed(1) + '" fill="' + fill(r.k) + '" stroke="#5b6b7c" stroke-width="1.2"/>';
+      else if (r.k === 'mirror3') { const rr = w / 2; g += '<path d="M' + x.toFixed(1) + ' ' + (y + h).toFixed(1) + 'V' + (y + Math.min(rr, h)).toFixed(1) + 'A' + rr.toFixed(1) + ' ' + rr.toFixed(1) + ' 0 0 1 ' + (x + w).toFixed(1) + ' ' + (y + Math.min(rr, h)).toFixed(1) + 'V' + (y + h).toFixed(1) + 'Z" fill="' + fill(r.k) + '" stroke="#5b6b7c" stroke-width="1.2"/>'; }
+      else if (r.k === 'box') g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>';
+      else if (r.k === 'shelf') g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(2, h).toFixed(1) + '" fill="' + fill('fix') + '" stroke="#5b8fb3" stroke-width="1"/>';
+      else g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (r.k === 'tbl4' ? ' rx="' + Math.min(8, w / 6).toFixed(1) + '"' : '') + ' fill="' + (r.k === 'side' ? '#dbe7f0' : fill(r.k)) + '" stroke="' + (r.k === 'slide' ? '#3b6b8f' : '#5b6b7c') + '" stroke-width="' + (r.k === 'door' || r.k === 'slide' ? 1.6 : 1.1) + '"' + (r.k === 'slide' ? ' fill-opacity=".85"' : '') + '/>';
+      if (/^mirror|^tbl/.test(r.k) && w > 20) g += '<path d="M' + (x + w * 0.2).toFixed(1) + ' ' + (y + h * 0.75).toFixed(1) + 'L' + (x + w * 0.45).toFixed(1) + ' ' + (y + h * 0.3).toFixed(1) + '" stroke="#fff" stroke-width="2" opacity=".8"/>';
+      if (r.k === 'door' && w > 8) { const hx = x + w * 0.86; g += '<line x1="' + hx.toFixed(1) + '" y1="' + (y + h * 0.38).toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + (y + h * 0.62).toFixed(1) + '" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<rect x="' + (x + 1).toFixed(1) + '" y="' + (y + h - 5).toFixed(1) + '" width="7" height="4" fill="#94a3b8"/><rect x="' + (x + 1).toFixed(1) + '" y="' + (y + 1).toFixed(1) + '" width="7" height="4" fill="#94a3b8"/>'; }
+      if (r.k === 'spider') [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(c => { g += '<circle cx="' + (x + c[0] * w).toFixed(1) + '" cy="' + (y + c[1] * h).toFixed(1) + '" r="2.4" fill="#64748b"/>'; });
+      if (r.k === 'fix' && w > 14 && h > 14 && !/^tbl/.test(r.k)) g += '<path d="M' + (x + w * 0.18).toFixed(1) + ' ' + (y + h * 0.3).toFixed(1) + 'L' + (x + w * 0.32).toFixed(1) + ' ' + (y + h * 0.16).toFixed(1) + '" stroke="#fff" stroke-width="1.6" opacity=".9"/>';
+    });
+    P.forEach(pg => { g += '<polygon points="' + pg.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + fill('fix') + '" stroke="#5b6b7c" stroke-width="1.1"/>'; });
+    if (extra === 'rail' || extra === 'stair') { if (V('HR') === 1) g += extra === 'rail' ? '<line x1="' + X(0) + '" y1="' + Y(H) + '" x2="' + X(W) + '" y2="' + Y(H) + '" stroke="#8a97a6" stroke-width="3" stroke-linecap="round"/>' : '<line x1="' + X(0) + '" y1="' + Y(H) + '" x2="' + X(W) + '" y2="' + Y(H + V('R')) + '" stroke="#8a97a6" stroke-width="3" stroke-linecap="round"/>';
+      g += extra === 'rail' ? '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(W) + '" y2="' + Y(0) + '" stroke="#475569" stroke-width="1.5"/>' : '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(W) + '" y2="' + Y(V('R')) + '" stroke="#475569" stroke-width="1.5"/>'; }
+    if (extra === 'sb' && V('SBH') > 0) R.filter(r => r.k === 'fix' || r.k === 'door').forEach(r => { g += '<rect x="' + X(r.x) + '" y="' + Y(Math.min(r.y + r.h, 130 + V('SBH') / 2)) + '" width="' + (r.w * s).toFixed(1) + '" height="' + (V('SBH') * s).toFixed(1) + '" fill="url(#' + gid + 'f)" opacity=".9"/>'; });
+    if (dims) g += '<text x="' + ((+X(0) + +X(W)) / 2).toFixed(1) + '" y="' + (padT - 10) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">' + fmt(W) + '</text>' +
+      '<text x="' + (padL - 8) + '" y="' + ((+Y(0) + +Y(H)) / 2).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 ' + (padL - 8) + ' ' + ((+Y(0) + +Y(H)) / 2).toFixed(1) + ')">' + fmt(H) + '</text>';
+    return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px">' + g + '</svg>';
+  }
+  // ---------- wood drawings (simple fronts: doors, drawers, shelves) ----------
+  const WOOD_TYPES = ['wardrobe', 'bedroom', 'wdoor', 'office', 'units', 'clad', 'wpanel'];
+  const isWoodT = t => !!t && !!t.smart && t.smart.type !== 'kitchen' && (t.ind === 'wood' || /^wf_|^w(blum|hettich|hafele|samet|china)_/.test(t.id || ''));
+  function woodDraw(tpl, V0, maxW, maxH, dims) {
+    const V = k => toNum(V0[k]); const id = String(tpl.id || '').replace(/^w(blum|hettich|hafele|samet|china)_/, 'w_');
+    const W = Math.max(1, V('W')), H = Math.max(1, V('H')); const R = []; let CW = W, CH = H;
+    const add = (x, y, w, h, k) => { if (w > 0 && h > 0) R.push({ x, y, w, h, k }); };
+    const cols = (n, x0, y0, w, h, k) => { const lw = (w - (n + 1) * 0.4) / n; for (let i = 0; i < n; i++) add(x0 + 0.4 + i * (lw + 0.4), y0, lw, h, k); };
+    const rows = (n, x0, y0, w, h, k) => { const lh = (h - (n + 1) * 0.4) / n; for (let i = 0; i < n; i++) add(x0, y0 + 0.4 + i * (lh + 0.4), w, lh, k); };
+    if (id === 'w_ward') { add(0, 0, W, H, 'box'); const kb = V('KB'), tu = V('TU'); cols(V('N'), 0, kb, W, H - kb - tu, 'door'); if (tu) cols(V('N'), 0, H - tu, W, tu, 'door'); }
+    else if (id === 'w_slide') { add(0, 0, W, H, 'box'); const n = V('N'), lw = V('LW'), df = V('DF'); for (let i = 0; i < n; i++) add(i * (W - lw) / Math.max(n - 1, 1), 2, lw, H - 4, df === 2 ? 'mirror' : df === 3 ? 'glass' : 'door'); }
+    else if (id === 'w_dress') { add(0, 0, W, H, 'open'); const nd = V('NDR'), dh = V('DRH'); rows(nd, 2, V('KB'), W - 4, nd * dh, 'drawer'); const top = V('KB') + nd * dh; const ns = V('NSH'); for (let i = 1; i <= ns; i++) add(1.8, top + i * (H - top) / (ns + 1), W - 3.6, 1.8, 'shelf'); if (V('NR')) add(4, H - 30, W - 8, 1.2, 'rod'); }
+    else if (id === 'w_drawers') { add(0, 0, W, H, 'box'); const c = V('COL'); for (let j = 0; j < c; j++) rows(V('NDR'), j * W / c + 0.3, 0, W / c - 0.6, H, 'drawer'); }
+    else if (id === 'w_desk') { add(0, H - 3, W, 3, 'top'); add(0, 0, 2, H - 3, 'box'); add(W - 2, 0, 2, H - 3, 'box'); if (V('NDR')) rows(V('NDR'), W - V('PW'), 0, V('PW') - 2, H - 3, 'drawer'); if (V('MOD')) add(2, H - 38, W - 4 - (V('NDR') ? V('PW') : 0), 35, 'open'); }
+    else if (id === 'w_tv') { const ph = V('PNL') ? V('PH') : 0; CH = H + (ph ? ph + 20 : 0); add(0, 0, W, H, 'box'); cols(V('N'), 0, 0, W, H, V('FT') === 2 ? 'drawer' : V('FT') === 3 ? 'open' : 'door'); if (ph) { add(W * 0.15, H + 10, W * 0.7, ph, 'panel'); add(W * 0.3, H + 10 + ph * 0.3, W * 0.4, ph * 0.45, 'tv'); } }
+    else if (id === 'w_shoe') { add(0, 0, W, H, 'box'); const nc = V('NC'); for (let j = 0; j < nc; j++) { if (V('TY') === 1) rows(V('NF'), j * W / nc + 0.3, 0, W / nc - 0.6, H, 'flap'); else add(j * W / nc + 0.3, 0.3, W / nc - 0.6, H - 0.6, 'door'); } }
+    else if (id === 'w_vanity') { const mh = V('MIR') ? 90 : 0; CH = H + mh; add(0, 0, W, H, 'box'); if (V('FT') === 2) rows(2, 0.3, 0, W - 0.6, H, 'drawer'); else cols(V('FT') === 3 ? 1 : 2, 0, 0, W, H, 'door'); if (mh) add(0, H + 20, W, 70, 'mirror'); }
+    else if (id === 'w_book') { add(0, 0, W, H, 'open'); const nc = V('NC'), ld = V('LD') ? V('LDH') : 0; if (ld) cols(nc, 0, 0, W, ld, 'door'); for (let j = 0; j < nc; j++) for (let i = 1; i <= V('NSH'); i++) add(j * W / nc + 1.8, ld + i * (H - ld) / (V('NSH') + 1), W / nc - 3.6, 1.8, 'shelf'); for (let j = 1; j < nc; j++) add(j * W / nc - 0.9, 0, 1.8, H, 'shelf'); }
+    else if (id === 'w_dresser') { CH = H + V('MH') + 15; add(0, H - 2, W, 2, 'top'); add(0, 0, W, H - 2, 'box'); if (V('NDR') > 3) { rows(V('NDR') / 2, 0.3, 0, W / 2 - 0.6, H - 2, 'drawer'); rows(V('NDR') / 2, W / 2 + 0.3, 0, W / 2 - 0.6, H - 2, 'drawer'); } else rows(V('NDR'), 0.3, 0, W - 0.6, H - 2, 'drawer'); const mw = V('MW'); if (V('MF')) add((W - mw) / 2 - 5, H + 5, mw + 10, V('MH') + 10, 'box'); add((W - mw) / 2, H + 10, mw, V('MH'), 'mirror'); }
+    else if (id === 'wf_bed') { CW = W + 4; CH = V('HB') + 10; add(0, 0, W + 4, V('HB'), 'panel'); add(4, V('SH'), W - 4, 18, 'mattress'); add(0, 0, W + 4, V('SH'), 'top'); }
+    else if (id === 'wf_door') { const ft = V('FT'); add(0, 0, W, H, 'frame'); add(ft, 0, W - 2 * ft, H - ft, 'open'); add(ft + 0.3, 1, V('LW'), V('LH'), 'wdoor'); if (V('GLS')) add(W / 2 - (V('LW') - 16) / 2, H * 0.55, V('LW') - 16, 60, 'glass'); }
+    else if (id === 'wf_clad') { if (V('TY') === 1) cols(Math.max(1, V('PN')), 0, 0, W, H, 'panel'); else { const n = Math.min(80, Math.ceil(W / Math.max(1, V('SW') + V('SG')))); for (let i = 0; i < n; i++) add(i * (V('SW') + V('SG')), 0, Math.min(V('SW'), W - i * (V('SW') + V('SG'))), H, 'slat'); } }
+    else if (id === 'wf_table') { CH = V('TH'); add(0, V('TH') - 3, W, 3, 'top'); add(4, 0, 5, V('TH') - 3, 'box'); add(W - 9, 0, 5, V('TH') - 3, 'box'); add(9, V('TH') - 13, W - 18, 10, 'open'); }
+    else add(0, 0, W, H, 'panel');
+    const padL = dims ? 40 : 4, padT = dims ? 26 : 4, s = Math.min((maxW - padL - 6) / CW, (maxH - padT - 6) / CH), x0 = padL + ((maxW - padL - 6) - CW * s) / 2, y0 = padT + CH * s;
+    const X = x => x0 + x * s, Y = y => y0 - y * s; const gid = 'wd' + Math.random().toString(36).slice(2, 7);
+    let g = '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d3b4"/><stop offset="1" stop-color="#d4b48c"/></linearGradient>' +
+      '<linearGradient id="' + gid + 'm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8eef4"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c6d3"/></linearGradient></defs>';
+    const F = { box: '#f3e8d8', open: '#efe4d3', door: 'url(#' + gid + ')', drawer: 'url(#' + gid + ')', flap: 'url(#' + gid + ')', wdoor: 'url(#' + gid + ')', panel: 'url(#' + gid + ')', top: '#b98a5a', shelf: '#c9a77c',
+      rod: '#94a3b8', mirror: 'url(#' + gid + 'm)', glass: '#d4ecfa', frame: '#a47148', slat: '#b07d4f', tv: '#1f2937', mattress: '#f8fafc' };
+    R.forEach(r => {
+      const x = X(r.x), y = Y(r.y + r.h), w = r.w * s, h = r.h * s;
+      g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (r.k === 'mattress' ? ' rx="' + Math.min(6, h / 3).toFixed(1) + '"' : '') + ' fill="' + (F[r.k] || '#e5e7eb') + '" stroke="' + (r.k === 'slat' ? '#8a5a2f' : '#7c5a3a') + '" stroke-width="' + (r.k === 'box' || r.k === 'open' ? 1.4 : 1) + '"/>';
+      if ((r.k === 'door' || r.k === 'wdoor') && w > 8 && h > 20) { const hx = x + w * (r.k === 'wdoor' ? 0.85 : 0.82); g += '<line x1="' + hx.toFixed(1) + '" y1="' + (y + h * (r.k === 'wdoor' ? 0.5 : 0.42)).toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + (y + h * (r.k === 'wdoor' ? 0.56 : 0.58)).toFixed(1) + '" stroke="#475569" stroke-width="2" stroke-linecap="round"/>'; }
+      if ((r.k === 'drawer' || r.k === 'flap') && w > 10 && h > 5) g += '<line x1="' + (x + w * 0.38).toFixed(1) + '" y1="' + (y + h * (r.k === 'flap' ? 0.25 : 0.5)).toFixed(1) + '" x2="' + (x + w * 0.62).toFixed(1) + '" y2="' + (y + h * (r.k === 'flap' ? 0.25 : 0.5)).toFixed(1) + '" stroke="#475569" stroke-width="2" stroke-linecap="round"/>';
+      if (r.k === 'mirror' && w > 20) g += '<path d="M' + (x + w * 0.2).toFixed(1) + ' ' + (y + h * 0.7).toFixed(1) + 'L' + (x + w * 0.42).toFixed(1) + ' ' + (y + h * 0.3).toFixed(1) + '" stroke="#fff" stroke-width="2" opacity=".85"/>';
+    });
+    if (dims) g += '<text x="' + ((X(0) + X(W)) / 2).toFixed(1) + '" y="' + (padT - 10) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">' + fmt(W) + '</text>' +
+      '<text x="' + (padL - 8) + '" y="' + ((Y(0) + Y(H)) / 2).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 ' + (padL - 8) + ' ' + ((Y(0) + Y(H)) / 2).toFixed(1) + ')">' + fmt(H) + '</text>';
+    return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px">' + g + '</svg>';
+  }
+  // ---------- iron drawings (simple frames, bars and sheets) ----------
+  const IRON_TYPES = ['idoor', 'iwin', 'irail', 'ifence', 'ishade', 'istruct', 'iroll', 'ifurn'];
+  const isIronT = t => !!t && !!t.smart && (t.ind === 'iron' || /^is_/.test(t.id || ''));
+  function ironDraw(tpl, V0, maxW, maxH, dims) {
+    const V = k => toNum(V0[k]); const id = String(tpl.id || ''); const W = Math.max(1, V('W')), H = Math.max(1, V('H')); let CW = W, CH = H;
+    const R = [], L = []; const add = (x, y, w, h, k) => { if (w > 0 && h > 0) R.push({ x, y, w, h, k }); }; const ln = (x1, y1, x2, y2, k) => L.push([x1, y1, x2, y2, k || 'bar']);
+    const bars = (x, y, w, h, s, horiz) => { const n = Math.min(60, Math.max(0, Math.ceil((horiz ? h : w) / Math.max(s, 3)) - 1)); for (let i = 1; i <= n; i++) { if (horiz) { const yy = y + i * h / (n + 1); ln(x, yy, x + w, yy); } else { const xx = x + i * w / (n + 1); ln(xx, y, xx, y + h); } } };
+    if (id === 'is_door') { const ff = V('FF') || 4; add(0, 0, W, H, 'frame'); const dh = V('DHH'); const nl = V('NL') || 1, w1 = V('LW1'), w2 = V('LW2'); const lh = V('LH');
+      const leaf = (x, w) => { add(x, V('BG'), w, lh, V('CV') <= 2 ? 'sheet' : 'leaf'); if (V('CV') === 3) bars(x + 3, V('BG') + 3, w - 6, lh - 6, V('S')); if (V('CV') === 4) { add(x, V('BG') + lh / 2, w, lh / 2, 'sheet'); bars(x + 3, V('BG') + 3, w - 6, lh / 2 - 3, V('S')); } };
+      leaf(ff + 0.5, w1); if (nl === 2) leaf(ff + 1 + w1, w2); if (V('TOPL')) add(ff, dh, W - 2 * ff, H - dh - ff, 'sheet'); }
+    else if (id === 'is_gate') { const nl = V('NL') || 1, lw = V('LW'), lh = V('LH'); CW = V('TY') === 2 ? lw + 10 : W; for (let i = 0; i < nl; i++) { const x = i * (lw + 1); add(x, V('BG'), lw, lh, V('CV') === 1 ? 'sheet' : 'leaf');
+        if (V('CV') === 2 || V('CV') === 4) bars(x + 3, V('BG') + 3 + (V('CV') === 4 ? lh / 2 : 0), lw - 6, (V('CV') === 4 ? lh / 2 : lh) - 6, V('S')); if (V('CV') === 3) bars(x + 3, V('BG') + 3, lw - 6, lh - 6, V('S'), true); if (V('CV') === 4) add(x, V('BG'), lw, lh / 2, 'sheet'); }
+      if (V('TY') === 2) ln(0, 0, CW, 0, 'track'); }
+    else if (id === 'is_guard') { add(0, 0, V('GW') || W, V('GH') || H, 'leaf'); bars(3, 3, (V('GW') || W) - 6, (V('GH') || H) - 6, V('S')); if (V('DS') === 2) bars(3, 3, (V('GW') || W) - 6, (V('GH') || H) - 6, V('S'), true); }
+    else if (id === 'is_rail' || id === 'is_fence' || id === 'is_screen') { const np = Math.min(40, V('NP') || 2); for (let i = 0; i < np; i++) add(i * (W - 4) / Math.max(np - 1, 1), 0, 4, H, 'post'); ln(0, H, W, H, 'rail'); if (id !== 'is_screen') ln(0, 10, W, 10, 'bar');
+      if (id === 'is_screen') add(0, 5, W, H - 5, V('TY') === 3 ? 'poly' : 'sheet'); else if (V('INF') === 3 || V('INF') === 4) add(4, 10, W - 8, H - 20, V('INF') === 4 && id === 'is_rail' ? 'poly' : 'sheet'); else if (V('INF') === 2 && id === 'is_rail') bars(0, 10, W, H - 10, (H - 10) / 4, true); else if (V('INF') === 2) add(4, 10, W - 8, H - 15, 'mesh'); else bars(0, 10, W, H - 10, Math.max(V('S'), W / 60)); }
+    else if (id === 'is_stair' || id === 'is_spiral') { if (id === 'is_spiral') { add(W / 2 - 4, 0, 8, H, 'post'); const n = Math.min(30, V('NS') || 10); for (let i = 0; i < n; i++) { const y = (i + 1) * H / n; const a = i * 2 * Math.PI / Math.max(V('SPT'), 6); ln(W / 2, y, W / 2 + Math.cos(a) * W / 2, y, 'rail'); } }
+      else { const n = Math.min(30, V('NS') || 10), run = V('RUN') || W; CW = run + 30; for (let i = 0; i < n; i++) add(i * run / n, (i + 1) * H / n - 3, run / n + 2, 3, 'sheet'); ln(0, 0, run, H, 'rail'); if (V('RL')) ln(0, 90, run, H + 90, 'bar'); CH = H + 95; } }
+    else if (id === 'is_carport' || id === 'is_pergola' || id === 'is_shed') { const n = Math.min(12, (V('NPL') || V('NF') || 3)); const h = id === 'is_shed' ? H : H; for (let i = 0; i < Math.max(n, 2); i++) add(i * (W - 8) / Math.max(n - 1, 1), 0, 8, h, 'post');
+      if (id === 'is_shed') { CH = H + V('RISE') + 5; ln(0, H, W / 2, H + V('RISE'), 'beam'); ln(W / 2, H + V('RISE'), W, H, 'beam'); } else { add(0, H, W, 10, id === 'is_pergola' ? 'beam' : 'sheet'); CH = H + 12; if (id === 'is_pergola') for (let i = 0; i <= Math.min(30, V('NR')); i++) ln(i * W / Math.max(V('NR'), 1), H + 10, i * W / Math.max(V('NR'), 1), H + 14, 'beam'); } }
+    else if (id === 'is_mezz') { const nx = Math.min(10, V('NX') || 2); for (let i = 0; i < nx; i++) add(i * (W - 10) / Math.max(nx - 1, 1), 0, 10, H, 'post'); add(0, H, W, 20, 'beam'); CH = H + 22; }
+    else if (id === 'is_roll') { add(0, H, W, 30, 'sheet'); add(0, 0, 6, H, 'post'); add(W - 6, 0, 6, H, 'post'); add(6, 0, W - 12, H, 'slat'); CH = H + 32; }
+    else if (id === 'is_rack') { const nb = Math.min(10, V('NB') || 1), ns = Math.min(10, V('NS') || 1); CW = W * nb; for (let i = 0; i <= nb; i++) add(i * W - (i ? 4 : 0), 0, 4, H, 'post'); for (let j = 0; j < ns; j++) add(0, 10 + j * (H - 15) / Math.max(ns - 1, 1), CW, 3, 'sheet'); }
+    else if (id === 'is_tbase') { add(0, H - 4, W, 4, 'board'); add(3, 0, 5, H - 4, 'post'); add(W - 8, 0, 5, H - 4, 'post'); ln(8, H - 8, W - 8, H - 8, 'bar'); if (V('LR')) ln(8, 15, W - 8, 15, 'bar'); }
+    else add(0, 0, W, H, 'sheet');
+    const padL = dims ? 40 : 4, padT = dims ? 26 : 4, s = Math.min((maxW - padL - 6) / CW, (maxH - padT - 6) / CH), x0 = padL + ((maxW - padL - 6) - CW * s) / 2, y0 = padT + CH * s;
+    const X = x => x0 + x * s, Y = y => y0 - y * s;
+    const F = { frame: 'none', leaf: '#f8fafc', sheet: '#94a3b8', post: '#334155', beam: '#475569', poly: '#cfe8f7', mesh: '#e2e8f0', slat: '#cbd5e1', board: '#b98a5a' };
+    let g = '';
+    R.forEach(r => { const x = X(r.x), y = Y(r.y + r.h), w = r.w * s, h = r.h * s; g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (F[r.k] || '#e2e8f0') + '" stroke="#1e293b" stroke-width="' + (r.k === 'frame' ? 2.4 : 1.3) + '"/>';
+      if (r.k === 'slat' && h > 10) for (let yy = y + 4; yy < y + h; yy += 4) g += '<line x1="' + x.toFixed(1) + '" y1="' + yy.toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="#64748b" stroke-width=".6"/>';
+      if (r.k === 'mesh' && w > 10) for (let xx = x; xx < x + w; xx += 5) g += '<line x1="' + xx.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + Math.min(x + w, xx + h).toFixed(1) + '" y2="' + (y + Math.min(h, x + w - xx)).toFixed(1) + '" stroke="#94a3b8" stroke-width=".5"/>'; });
+    L.forEach(l => { g += '<line x1="' + X(l[0]).toFixed(1) + '" y1="' + Y(l[1]).toFixed(1) + '" x2="' + X(l[2]).toFixed(1) + '" y2="' + Y(l[3]).toFixed(1) + '" stroke="' + (l[4] === 'track' ? '#64748b' : '#1e293b') + '" stroke-width="' + ({ rail: 3, beam: 3.4, track: 2.5 }[l[4]] || 1.3) + '" stroke-linecap="round"/>'; });
+    if (dims) g += '<text x="' + ((X(0) + X(W)) / 2).toFixed(1) + '" y="' + (padT - 10) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">' + fmt(W) + '</text>' +
+      '<text x="' + (padL - 8) + '" y="' + ((Y(0) + Y(H)) / 2).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 ' + (padL - 8) + ' ' + ((Y(0) + Y(H)) / 2).toFixed(1) + ')">' + fmt(H) + '</text>';
+    return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px">' + g + '</svg>';
+  }
+  // ---------- drawings for curtain wall / pergola / screens / railing / partitions ----------
+  function aluXDraw(tpl, V0, maxW, maxH, dims) {
+    const V = k => toNum(V0[k]); const id = tpl.id; const W = Math.max(1, V('W')), H = Math.max(1, V('H')); let CH = H; const R = [], L = [];
+    const add = (x, y, w, h, k) => { if (w > 0 && h > 0) R.push({ x, y, w, h, k }); }; const ln = (a, b, c, d, k) => L.push([a, b, c, d, k || 'bar']);
+    if (id === 'smx_cwall') { const c = Math.max(1, V('C')), r = Math.max(1, V('R')); add(0, 0, W, H, 'glass'); for (let i = 0; i <= c; i++) ln(i * W / c, 0, i * W / c, H, 'mull'); for (let j = 0; j <= r; j++) ln(0, j * H / r, W, j * H / r, 'mull'); }
+    else if (id === 'smx_pergola') { const np = V('NP') > 4 ? 3 : 2; for (let i = 0; i < np; i++) add(i * (W - 10) / (np - 1), 0, 10, H, 'post'); add(0, H, W, 15, 'post'); CH = H + 20; const n = Math.min(40, V('NL')); for (let i = 0; i <= n; i++) ln(i * W / Math.max(n, 1), H + 15, i * W / Math.max(n, 1), H + 19, 'mull'); }
+    else if (id === 'smx_screen') { add(0, 0, W, H, V('FR') ? 'frame' : 'none'); const n = Math.min(80, V('NL')); for (let i = 1; i <= n; i++) { if (V('OR') === 1) ln(4, i * H / (n + 1), W - 4, i * H / (n + 1), 'louv'); else ln(i * W / (n + 1), 4, i * W / (n + 1), H - 4, 'louv'); } }
+    else if (id === 'smx_rail') { const np = Math.min(40, V('NP') || 2); for (let i = 0; i < np; i++) add(i * (W - 4) / Math.max(np - 1, 1), 0, 4, H, 'post'); ln(0, H, W, H, 'mull'); ln(0, 10, W, 10, 'bar');
+      if (V('INF') === 2) add(4, 10, W - 8, H - 14, 'glass'); else if (V('INF') === 3) add(4, 10, W - 8, H - 14, 'perf'); else { const n = Math.min(80, Math.ceil(W / Math.max(V('S'), 3))); for (let i = 1; i < n; i++) ln(i * W / n, 10, i * W / n, H, 'bar'); } }
+    else if (id === 'pv_lift' || id === 'pv_fold') { add(0, 0, W, H, 'frame'); const n = Math.max(2, V('N')), sw = (W - 8) / n; for (let i = 0; i < n; i++) { add(4 + i * sw, 4, sw, H - 8, 'glass');
+        if (id === 'pv_fold') { ln(4 + i * sw, H - 4, 4 + (i + 0.5) * sw, H / 2, 'bar'); ln(4 + (i + 0.5) * sw, H / 2, 4 + (i + 1) * sw, H - 4, 'bar'); } }
+      if (id === 'pv_lift') { const mv = V('N') === 2 ? [1] : V('N') === 3 ? [1, 2] : [1, 2]; mv.forEach(i => { const cx = 4 + (i + 0.5) * sw; ln(cx - sw * 0.25, H / 2, cx + sw * 0.25, H / 2, 'mull'); ln(cx + sw * 0.25, H / 2, cx + sw * 0.15, H / 2 + 6, 'mull'); ln(cx + sw * 0.25, H / 2, cx + sw * 0.15, H / 2 - 6, 'mull'); }); } }
+    else if (id === 'smx_part') { add(0, 0, W, H, 'glass'); const ns = Math.max(1, V('NS')), dr = V('DR'), dw = V('DW'), pw = (W - dr * dw) / ns; let x = 0; for (let i = 0; i < ns; i++) { x += pw; if (i < ns - 1) ln(x, 0, x, H, 'mull'); }
+      if (dr) { add(W - dw, 0, dw, V('DH'), 'door'); ln(W - dw, 0, W - dw, H, 'mull'); } if (V('TR')) ln(0, H / 2, W - dr * dw, H / 2, 'mull'); }
+    const padL = dims ? 40 : 4, padT = dims ? 26 : 4, s = Math.min((maxW - padL - 6) / W, (maxH - padT - 6) / CH), x0 = padL + ((maxW - padL - 6) - W * s) / 2, y0 = padT + CH * s;
+    const X = x => x0 + x * s, Y = y => y0 - y * s; const F = { glass: '#d8eefb', post: '#64748b', frame: 'none', none: 'none', perf: '#cbd5e1', door: '#c7e3f6' };
+    let g = '';
+    R.forEach(r => { g += '<rect x="' + X(r.x).toFixed(1) + '" y="' + Y(r.y + r.h).toFixed(1) + '" width="' + (r.w * s).toFixed(1) + '" height="' + (r.h * s).toFixed(1) + '" fill="' + (F[r.k] || '#e2e8f0') + '" stroke="' + (r.k === 'none' ? 'none' : '#334155') + '" stroke-width="' + (r.k === 'frame' || r.k === 'door' ? 2.2 : 1.3) + '"/>'; });
+    L.forEach(l => { g += '<line x1="' + X(l[0]).toFixed(1) + '" y1="' + Y(l[1]).toFixed(1) + '" x2="' + X(l[2]).toFixed(1) + '" y2="' + Y(l[3]).toFixed(1) + '" stroke="#334155" stroke-width="' + ({ mull: 3, louv: 2 }[l[4]] || 1.2) + '" stroke-linecap="round"/>'; });
+    if (dims) g += '<text x="' + ((X(0) + X(W)) / 2).toFixed(1) + '" y="' + (padT - 10) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">' + fmt(W) + '</text>' +
+      '<text x="' + (padL - 8) + '" y="' + ((Y(0) + Y(H)) / 2).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 ' + (padL - 8) + ' ' + ((Y(0) + Y(H)) / 2).toFixed(1) + ')">' + fmt(H) + '</text>';
+    return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px">' + g + '</svg>';
+  }
   function drawUnit(tpl, vars, maxW, maxH, dims) {
+    if (/^(smx_(cwall|pergola|screen|rail|part)|pv_(lift|fold))$/.test((tpl || {}).id || '')) return aluXDraw(tpl, vars, maxW, maxH, dims);
+    if (isIronT(tpl)) return ironDraw(tpl, vars, maxW, maxH, dims);
+    if (isGlassT(tpl)) return glassDraw(tpl, vars, maxW, maxH, dims);
+    if (isWoodT(tpl)) return woodDraw(tpl, vars, maxW, maxH, dims);
     const type = (tpl.smart || {}).type || 'fixed';
     if (type === 'kitchen') { const s = Math.min((maxW - 10) / toNum(vars.W), (maxH - 10) / toNum(vars.H)); const w = toNum(vars.W) * s, h = toNum(vars.H) * s; return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px" direction="ltr">' + kFront(tpl, vars, (maxW - w) / 2, (maxH - h) / 2, s) + (dims ? '<text x="' + maxW / 2 + '" y="12" font-size="12" font-weight="800" text-anchor="middle">' + fmt(vars.W) + ' × ' + fmt(vars.H) + '</text>' : '') + '</svg>'; }
     const V = k => toNum(vars[k]);
@@ -1445,6 +1685,10 @@
       '</svg>';
   }
   function typeIcon(type, size) {
+    const t0 = smartTpls(type).find(isGlassT); if (t0 && (GLASS_TYPES.includes(type) || !smartTpls(type).some(t => !isGlassT(t)))) return glassDraw(t0, E.buildVars(t0, {}), size, size, false);
+    const a0 = smartTpls(type).find(t => /^(smx_(cwall|pergola|screen|rail|part)|pv_fold)$/.test(t.id)); if (a0 && (type !== 'slide')) return aluXDraw(a0, E.buildVars(a0, {}), size, size, false);
+    const i0 = smartTpls(type).find(isIronT); if (i0 && IRON_TYPES.includes(type)) return ironDraw(i0, E.buildVars(i0, {}), size, size, false);
+    const w0 = smartTpls(type).find(isWoodT); if (w0 && WOOD_TYPES.includes(type)) return woodDraw(w0, E.buildVars(w0, {}), size, size, false);
     const tpl = { smart: { type }, inputs: [] }; const v = { W: type === 'shower' ? 120 : 100, H: type === 'door' ? 200 : type === 'shower' ? 190 : 100, N: type === 'door' ? 1 : 2, PN: 80, DV: 2, FP: 1, FS: 32, BX: 16, SLH: 6, GW: 3, JW: 3, OV: 6 };
     return drawUnit(tpl, v, size, size, false);
   }
@@ -1458,7 +1702,7 @@
     page('الأسطى الذكي', (job ? '<div class="banner ok">📌 بتضيف على: #' + job.no + ' ' + esc(job.title) + ' <button class="x" data-clr>✕</button></div>' : '') +
       '<section class="shero"><div><b>اختار، اكتب المقاس، واستلم كل حاجة</b><span>القطع والتجميع والزجاج والخامات والإكسسوارات وتقسيم الأعواد</span></div></section>' +
       (types.length ? '<div class="sgrid2">' + types.map(t => '<a class="smcard" href="#/smart/type/' + t.id + '"><div class="smi">' + typeIcon(t.id, 96) + '</div><b>' + t.name + '</b><small>' + t.sub + ' • ' + smartTpls(t.id).length + ' سيستم</small></a>').join('') + '</div>' : '<div class="empty">الأسطى الذكي متاحة لتخصص الألوميتال حالياً. لو إنت ألوميتال ومش ظاهرلك حاجة، ادخل الإعدادات ← رجّع قوالب التخصص الأصلية.</div>') +
-      (kTpls().length && !hid('kitchen') ? '<div class="sgrid2"><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi">' + kIcon(kTpls('base')[1] || kTpls()[0], 96) + '</div><b>' + (kPV() ? 'مطابخ PVC' : 'مطابخ ألوميتال') + '</b><small>وحدات سفلي وعلوي ودواليب • ' + kTpls().length + ' وحدة</small></a><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi big">🧊</div><b>صمّم مطبخك 2D / 3D</b><small>واجهة بالمقاسات وعرض مجسّم</small></a></div>' : '') +
+      (kTpls().length && !hid('kitchen') ? '<div class="sgrid2"><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi">' + kIcon(kTpls('base')[1] || kTpls()[0], 96) + '</div><b>' + ({ pvc: 'مطابخ PVC', wood: 'مطابخ خشب' }[(db.spec || {}).id] || 'مطابخ ألوميتال') + '</b><small>وحدات سفلي وعلوي ودواليب • ' + kTpls().length + ' وحدة</small></a><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi big">🧊</div><b>صمّم مطبخك 2D / 3D</b><small>واجهة بالمقاسات وعرض مجسّم</small></a></div>' : '') +
       '<div class="row2"><a class="btn ghost" href="#/catalogs">📚 الكتالوجات</a><a class="btn ghost" href="#/works">🖼️ أعمالنا</a></div>', { back: '/home' });
     on('[data-clr]', 'click', () => { smartCtx.jobId = ''; routes.smart(); });
   };
@@ -1469,7 +1713,7 @@
     list.forEach((b, i) => { const d0 = defB.find(x => x.id === b.id); if (d0) list[i] = Object.assign({}, b, { mark: b.mark || d0.mark, en: b.en || d0.en, color2: b.color2 || d0.color2 }); });
     ids.forEach(id => { const db0 = defB.find(b => b.id === id); if (!list.some(b => b.id === id) && db0) list.push(JSON.parse(JSON.stringify(db0))); });
     ids.forEach(id => { if (!list.some(b => b.id === id)) list.push({ id, name: id === 'std' ? 'سيستم قياسي' : (smartTpls(type).find(t => (t.smart.brandId || 'std') === id) || { smart: {} }).smart.brand || id, color: '#64748b', catalogs: [] }); });
-    const ORD = ['ps', 'mac', 'saad', 'valve', 'arab']; const rk = b => b.id === 'std' ? 99 : (ORD.indexOf(b.id) + 1 || 50);
+    const ORD = ['ps', 'mac', 'saad', 'valve', 'arab', 'dorma', 'geze', 'hafele', 'kinlong', 'blum', 'hettich', 'samet', 'china']; const rk = b => b.id === 'std' ? 99 : (ORD.indexOf(b.id) + 1 || 50);
     return list.filter(b => ids.has(b.id)).sort((a, b) => rk(a) - rk(b));
   }
   const brandBadge = (b, sz) => { if (b.logo) return '<img class="blogo" style="width:' + sz + 'px;height:' + sz + 'px" src="' + esc(b.logo) + '" alt="">'; const mk = String(b.mark || (b.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join(' ')); const fs = Math.round(sz * (mk.length <= 2 ? 0.44 : mk.length <= 3 ? 0.34 : 0.24)); return '<span class="blogo l mk" style="width:' + sz + 'px;height:' + sz + 'px;background:linear-gradient(135deg,' + esc(b.color || '#1d3557') + ',' + esc(b.color2 || b.color || '#0f1b2d') + ');font-size:' + fs + 'px">' + esc(mk) + '</span>'; };
@@ -1494,7 +1738,7 @@
       w.querySelector('[data-c]').onclick = closeModal;
       w.querySelectorAll('[data-jp]').forEach(b => { b.onclick = () => { smartCtx.jobId = b.dataset.jp; closeModal(); go('/smart/p/' + b.dataset.jp + '/' + tplId); }; });
       w.querySelector('[data-newp]').onclick = () => form('مشروع جديد', [
-        { k: 'title', label: 'اسم المشروع', value: 'شبابيك ' + fdate(today()), req: true },
+        { k: 'title', label: 'اسم المشروع', value: ({ glass: 'زجاج ', pvc: 'شبابيك PVC ', wood: 'نجارة ', iron: 'حدادة ' }[(db.spec || {}).id] || 'شبابيك ') + fdate(today()), req: true },
         { k: 'cust', label: 'العميل', type: 'select', options: custSelectOptions() },
         { k: 'cname', label: 'اسم العميل الجديد', half: true }, { k: 'cphone', label: 'موبايل', type: 'tel', half: true }
       ], v => {
@@ -1517,7 +1761,7 @@
     const tot = units.reduce((a, u) => a + (Number(u.it.qty) || 1), 0);
     page(tpl.name, '<div class="card ptop"><b>#' + j.no + ' ' + esc(j.title) + '</b><small>' + esc(tpl.smart.brand || '') + ' • ' + tot + ' وحدة</small></div>' +
       (units.length ? '<div class="ustrip">' + units.map(u => { const v = E.buildVars(u.t, u.it.vals); return '<div class="ucard' + (u.i === sel ? ' on' : '') + '" data-sel="' + u.i + '">' + drawUnit(u.t, v, 110, 92, false) + '<b dir="ltr">' + fmt(v.W) + ' × ' + fmt(v.H) + '</b><small>' + esc(u.it.label || u.t.name) + '</small><span class="qb">' + (u.it.qty || 1) + '</span></div>'; }).join('') + '</div>' : '<div class="empty">لسه مفيش مقاسات — اضغط «إضافة مقاس جديد»</div>') +
-      '<div class="card dwrap">' + drawUnit(curT, curVars, 340, 300, true) + (cur ? '<button class="btn sm ghost" data-shimg>📤 مشاركة الرسمة</button>' : '') + (cur ? '<div class="uinfo">' + esc(curT.name) + ' • ' + esc(valText(curT, curVars)) + '</div><div class="ibtns c"><button class="btn sm ghost" data-ued="' + sel + '">✏️ تعديل</button><button class="btn sm ghost" data-udup="' + sel + '">⧉ تكرار</button><button class="btn sm ghost danger" data-udel="' + sel + '">🗑️ حذف</button></div>' : '<div class="uinfo">معاينة: ' + esc(tpl.name) + '</div>') + '</div>' +
+      '<div class="card dwrap">' + drawUnit(curT, curVars, 340, 300, true) + (cur ? '<div class="dbtns"><button class="btn sm ghost" data-shimg>📤 مشاركة الرسمة</button><button class="btn sm ghost" data-v3d>🧊 عرض 3D</button></div>' : '') + (cur ? '<div class="uinfo">' + esc(curT.name) + ' • ' + esc(valText(curT, curVars)) + '</div><div class="ibtns c"><button class="btn sm ghost" data-ued="' + sel + '">✏️ تعديل</button><button class="btn sm ghost" data-udup="' + sel + '">⧉ تكرار</button><button class="btn sm ghost danger" data-udel="' + sel + '">🗑️ حذف</button></div>' : '<div class="uinfo">معاينة: ' + esc(tpl.name) + '</div>') + '</div>' +
       '<button class="btn pri big" data-uadd>➕ إضافة مقاس جديد</button>' +
       '<div class="row2"><a class="btn ' + (units.length ? 'dark' : 'ghost') + '" href="#/smartrep/' + jobId + '">📊 أظهر النتائج</a><a class="btn ghost" href="#/smart">🔁 نوع / سيستم تاني</a></div>' +
       '<a class="btn ghost" href="#/job/' + jobId + '">📋 فتح أمر الشغل (التسعير والفلوس)</a>', { back: '/smart/type/' + tpl.smart.type + '/' + (tpl.smart.brandId || 'std') });
@@ -1525,7 +1769,7 @@
     on('[data-uadd]', 'click', () => smartUnitForm(j, tpl, undefined, () => smartProject(jobId, tplId)));
     on('[data-ued]', 'click', (e, el) => { const i = +el.dataset.ued; smartUnitForm(j, db.templates[j.items[i].tplId], i, () => smartProject(jobId, tplId)); });
     on('[data-udup]', 'click', (e, el) => { const i = +el.dataset.udup; j.items.splice(i + 1, 0, JSON.parse(JSON.stringify(j.items[i]))); smartSel[jobId] = i + 1; save(); smartProject(jobId, tplId); });
-    bindShare('unit');
+    bindV3d(); bindShare('unit');
     on('[data-udel]', 'click', (e, el) => confirmBox('حذف المقاس ده؟', () => { j.items.splice(+el.dataset.udel, 1); smartSel[jobId] = undefined; save(); smartProject(jobId, tplId); }));
   }
   function smartUnitForm(j, tpl, idx, done) {
@@ -1545,7 +1789,8 @@
       '<div class="ferr" id="uerr"></div><div class="mbtns"><button class="btn pri" data-us>' + (idx !== undefined ? 'حفظ' : 'إضافة') + '</button><button class="btn ghost" data-uc>إلغاء</button></div>';
     modal(body, w => {
       const read = () => { v.W = w.querySelector('#u_W').value === '' ? undefined : toNum(w.querySelector('#u_W').value); v.H = w.querySelector('#u_H').value === '' ? undefined : toNum(w.querySelector('#u_H').value); w.querySelectorAll('[data-un]').forEach(x => { v[x.dataset.un] = toNum(x.value); }); };
-      const upd = () => { read(); const pv = Object.assign({}, v, { W: v.W || 100, H: v.H || 100 }); const vars = E.buildVars(tpl, pv); const ex = E.expandItem(tpl, { vals: pv, qty: 1 }, db.materials); w.querySelector('#upv').innerHTML = drawUnit(tpl, vars, 300, 200, true) + (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : ''); };
+      const upd = () => { read(); const pv = Object.assign({}, v, { W: v.W || 100, H: v.H || 100 }); const vars = E.buildVars(tpl, pv); const ex = E.expandItem(tpl, { vals: pv, qty: 1 }, db.materials); const big = ex.pieces.filter(p => { const m = db.materials[p.mat]; if (!m) return false; if (p.len !== undefined) return m.kind === 'bar' && toNum(m.length) > 0 && p.len > toNum(m.length); return m.kind === 'sheet' && toNum(m.w) > 0 && !((p.w <= m.w && p.h <= m.h) || (p.w <= m.h && p.h <= m.w)); });
+        w.querySelector('#upv').innerHTML = drawUnit(tpl, vars, 300, 200, true) + (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : '') + (big.length ? '<div class="warn">⚠️ ' + esc(big[0].name) + ' (' + (big[0].len !== undefined ? fmt(big[0].len) : sz(big[0].w, big[0].h)) + ') أكبر من مقاس الخامة — زوّد التقسيم (الأعمدة / الصفوف / الضلف) أو غيّر الخامة.</div>' : ''); };
       w.querySelectorAll('input').forEach(x => x.addEventListener('input', upd));
       w.querySelectorAll('[data-uos]').forEach(sl => { sl.onchange = () => { v[sl.dataset.uos] = toNum(sl.value); upd(); }; });
       w.querySelectorAll('[data-uo]').forEach(b => { b.onclick = () => { v[b.dataset.uo] = toNum(b.dataset.v); w.querySelectorAll('[data-uo="' + b.dataset.uo + '"]').forEach(x => x.classList.toggle('on', x === b)); upd(); }; });
@@ -1566,10 +1811,12 @@
   const smartRepTab = {};
   routes.smartrep = function (jobId, tab) {
     const j = db.jobs[jobId]; if (!j) return go('/smart');
-    tab = tab || smartRepTab[jobId] || 'cut'; smartRepTab[jobId] = tab;
     const c = jobCalc(j); const M = db.materials;
+    const hasCut = c.itemRows.some(r => r.ex.pieces.some(p => p.len !== undefined || (p.w !== undefined && p.group !== 'glass')));
+    tab = tab || smartRepTab[jobId] || (hasCut ? 'cut' : 'glass'); if (!hasCut && (tab === 'cut' || tab === 'opt')) tab = 'glass'; smartRepTab[jobId] = tab;
     j.done = j.done || { cut: {}, asm: {} }; j.done.cut = j.done.cut || {}; j.done.asm = j.done.asm || {};
     const tabs = [['cut', '✂️ القطع'], ['asm', '🔧 التجميع'], ['draw', '📐 الرسومات'], ['glass', '🔷 الزجاج'], ['mat', '📦 الخامات'], ['acc', '🔩 الإكسسوارات'], ['opt', '📏 تقسيم الأعواد'], ['sheets', '🪵 تقسيم الألواح']];
+    if (!hasCut) for (let i = tabs.length - 1; i >= 0; i--) if (tabs[i][0] === 'cut' || tabs[i][0] === 'opt') tabs.splice(i, 1);
     let h = '';
     const head = (t) => '<div class="rhead"><b>' + t + '</b><span>#' + j.no + ' ' + esc(j.title) + (custName(j.customerId) ? ' — ' + esc(custName(j.customerId)) : '') + ' • ' + fdate(today()) + '</span></div>';
     if (tab === 'cut') {
@@ -1595,7 +1842,7 @@
       h = head('الرسومات التفصيلية') + c.itemRows.filter(r => r.tpl.smart).map((r, n) => {
         const one = E.expandItem(r.tpl, { vals: r.it.vals, acc: r.it.acc, qty: 1 }, M); const v = one.vars; const chips = [];
         if (isK(r.tpl)) { chips.push(['المقاس', fmt(v.W) + ' × ' + fmt(v.H) + ' × ' + fmt(v.D)]); if (v.DW) chips.push(['الدرفة', fmt(v.DW) + ' × ' + fmt(v.DH)]); if (toNum(v.DFH)) chips.push(['وش الدرج', fmt(toNum(r.it.vals.W) - 2 * toNum(v.DG)) + ' × ' + fmt(E.round1(v.DFH))]); }
-        else { chips.push(['الحلق', fmt(v.W) + ' × ' + fmt(v.H)]); if (v.SW) chips.push(['الضلفة', fmt(v.SW) + ' × ' + fmt(v.SH)]); }
+        else { chips.push([isGlassT(r.tpl) || isWoodT(r.tpl) || isIronT(r.tpl) || /^(smx_(cwall|pergola|screen|rail|part)|pv_fold)$/.test(r.tpl.id) ? 'المقاس' : 'الحلق', fmt(v.W) + ' × ' + fmt(v.H)]); if (v.SW && !isGlassT(r.tpl) && !isWoodT(r.tpl) && !isIronT(r.tpl)) chips.push(['الضلفة', fmt(v.SW) + ' × ' + fmt(v.SH)]); }
         one.pieces.filter(p => p.w !== undefined && p.group === 'glass').forEach(p => chips.push([p.name, fmt(p.w) + ' × ' + fmt(p.h) + ' (' + p.qty + ')']));
         return '<div class="card rep shwrap"><div class="ch"><b>' + (n + 1) + ') ' + esc(r.it.label ? r.it.label + ' — ' : '') + esc(r.tpl.name) + '</b><span>× ' + (r.it.qty || 1) + '</span></div>' + drawUnit(r.tpl, v, 340, 260, true) + '<div class="chips2">' + chips.map(c => '<span><small>' + esc(c[0]) + '</small><b dir="ltr">' + c[1] + '</b></span>').join('') + '</div><button class="btn sm ghost noprint" data-shimg>📤 مشاركة كصورة</button></div>';
       }).join('');
@@ -1617,14 +1864,15 @@
       h = tab === 'sheets' ? head('تقسيم الألواح') + cutBlocks(c, true, 'sheet') : head('تقسيم الأعواد') + rem + cutBlocks(c, true, 'bar');
     }
     page('النتائج', '<div class="rtabs noprint">' + tabs.map(t => '<button class="' + (tab === t[0] ? 'on' : '') + '" data-rt="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-      (c.errors.length ? '<div class="warn">' + c.errors.map(esc).join('<br>') + '</div>' : '') + (c.itemRows.some(r => r.tpl.smart && !r.tpl.smart.verified) && ['cut', 'asm', 'glass', 'opt', 'sheets'].includes(tab) ? '<div class="warn">⚠️ في سيستم تخصيمه مبدئي — راجع أول وحدة على الطبيعة قبل ما تقص الباقي</div>' : '') + (c.itemRows.length ? h : '<div class="empty">مفيش مقاسات في المشروع ده</div>') +
+      (c.errors.length ? '<div class="warn">' + c.errors.map(esc).join('<br>') + '</div>' : '') + (c.itemRows.some(r => r.tpl.smart && !r.tpl.smart.verified) && ['cut', 'asm', 'glass', 'opt', 'sheets'].includes(tab) ? '<div class="warn">⚠️ في سيستم تخصيمه مبدئي — راجع أول وحدة على الطبيعة قبل ما تقص الباقي' + (cfg().whatsapp ? '<button class="btn sm ghost noprint" data-rwrong style="margin-top:6px">🛠️ لقيت تخصيم غلط؟ بلّغنا</button>' : '') + '</div>' : '') + (c.itemRows.length ? h : '<div class="empty">مفيش مقاسات في المشروع ده</div>') +
       '<div class="row3 noprint"><button class="btn pri" data-rp>🖨️ طباعة / PDF</button><button class="btn wa" data-rw>💬 واتساب</button><button class="btn ghost" data-rc>📋 نسخ</button></div>', { back: true });
     on('[data-rt]', 'click', (e, el) => { routes.smartrep(jobId, el.dataset.rt); });
+    on('[data-rwrong]', 'click', () => reportWrong(c));
     on('[data-rem]', 'change', (e, el) => { j.useRemnants = el.checked; save(); routes.smartrep(jobId, tab); });
     on('[data-ck]', 'click', (e, el) => { const k = el.dataset.ck; if (j.done.cut[k]) delete j.done.cut[k]; else j.done.cut[k] = 1; save(); const y = window.scrollY; routes.smartrep(jobId, 'cut'); window.scrollTo(0, y); });
     on('[data-ckclr]', 'click', () => confirmBox('مسح كل علامات القص؟', () => { j.done.cut = {}; save(); routes.smartrep(jobId, 'cut'); }, 'امسح'));
     on('[data-ack]', 'click', (e, el) => { const k = el.dataset.ack; if (j.done.asm[k]) delete j.done.asm[k]; else j.done.asm[k] = 1; save(); const y = window.scrollY; routes.smartrep(jobId, 'asm'); window.scrollTo(0, y); });
-    bindShare('osta-' + j.no);
+    bindV3d(); bindShare('osta-' + j.no);
     on('[data-rp]', 'click', () => window.print());
     const txt = () => { const el = app().querySelector('.page'); const clone = el.cloneNode(true); clone.querySelectorAll('.noprint,svg,.rtabs').forEach(x => x.remove()); clone.querySelectorAll('tr').forEach(tr => { tr.insertAdjacentText('beforeend', '\n'); tr.querySelectorAll('td,th').forEach(td => td.insertAdjacentText('beforeend', ' | ')); }); clone.querySelectorAll('.card,.rhead,.ag,.rtot,.stat').forEach(x => x.insertAdjacentText('beforeend', '\n')); return clone.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };
     on('[data-rw]', 'click', () => { const cu = db.customers[j.customerId]; window.open('https://wa.me/?text=' + encodeURIComponent('*' + (db.settings.shopName || '') + '*\n' + txt()), '_blank'); });
@@ -1694,13 +1942,15 @@
   const isKTpl = t => t && t.smart && t.smart.type === 'kitchen';
   const isK = t => t && t.smart && t.smart.type === 'kitchen';
   function kcfg(j) { j.kitchen = Object.assign({}, KDEF, j.kitchen || {}); return j.kitchen; }
-  const kPV = () => (db.spec || {}).id === 'pvc';
+  const kPV = () => ['pvc', 'wood'].includes((db.spec || {}).id);
+  const KBD = () => (db.spec || {}).id === 'wood' ? { panel: 'wd_mel18', back: 'wd_hdf3', front: 'wd_acr18', re: /^(wd_(mel|mdf|hpl|acr|ver|chip|green|hdf)|wd_ply)/ } : { panel: 'kp_pvc18', back: 'kp_back5', front: 'kp_hg18', re: /^(kp_|k_back)/ };
   const isPvT = t => !!(t && t.smart && (t.smart.k || {}).board);
   function kApplyTo(j, it) {
     const k = kcfg(j), S = KSTR[k.str] || KSTR.t30;
     if (isPvT(db.templates[it.tplId])) {
       Object.assign(it.vals, { STR: 2, TS: 0, T: toNum(k.T) || 1.8, DG: toNum(k.DG), DPF: toNum(k.DPF), DPI: toNum(k.DPI), DRH: toNum(k.DRH) || 18, JA: 90, DJ: toNum(k.DJ) || 45, BM: toNum(k.BM) || 1, HB: toNum(k.HB) ? 1 : 0, HBV: toNum(k.HBV) || 3 });
-      it.acc = Object.assign({}, it.acc || {}, { panel: k.ppanel || 'kp_pvc18', back: k.pback || 'kp_back5', infill: k.pfront || 'kp_hg18', door: k.door });
+      const bd = db.templates[it.tplId].ind === 'wood' ? { panel: 'wd_mel18', back: 'wd_hdf3', front: 'wd_acr18' } : { panel: 'kp_pvc18', back: 'kp_back5', front: 'kp_hg18' }; const okM = (id, d) => (id && db.materials[id] && (db.materials[id].ind || '') === (db.materials[d] || {}).ind ? id : d);
+      it.acc = Object.assign({}, it.acc || {}, { panel: okM(k.ppanel, bd.panel), back: okM(k.pback, bd.back), infill: okM(k.pfront, bd.front), door: k.door });
       return;
     }
     Object.assign(it.vals, { STR: S.STR, TS: S.TS || 3, T: toNum(k.T) || 1.8, DG: toNum(k.DG), DPF: toNum(k.DPF), DPI: toNum(k.DPI), DRH: toNum(k.DRH) || 18, JA: toNum(k.JA) || 90, DJ: toNum(k.DJ) || 45, BM: toNum(k.BM) || 1, HB: toNum(k.HB) ? 1 : 0, HBV: toNum(k.HBV) || 3 });
@@ -2203,6 +2453,14 @@
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); toast('اتحفظت الصورة'); }
     } catch (e) { if (!e || e.name !== 'AbortError') toast('مقدرتش أعمل الصورة'); }
   }
+  // pseudo-3D view of a unit drawing: the SVG gets thickness (stacked shadows) and turns with the finger
+  function bindV3d() { on('[data-v3d]', 'click', (e, el) => { const card = el.closest('.card'); const svg = card && card.querySelector('svg'); if (!svg) return;
+    const box = card.querySelector('.v3dw'); if (box) { box.replaceWith(svg); svg.classList.remove('v3d'); el.textContent = '🧊 عرض 3D'; return; }
+    const w = document.createElement('div'); w.className = 'v3dw'; svg.replaceWith(w); w.appendChild(svg); svg.classList.add('v3d'); el.textContent = '↩️ رجوع للرسمة';
+    let ry = -28, rx = 10, sx = 0, sy = 0, drag = false; const set = () => { svg.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; }; set();
+    w.addEventListener('pointerdown', ev => { drag = true; sx = ev.clientX; sy = ev.clientY; w.setPointerCapture(ev.pointerId); });
+    w.addEventListener('pointermove', ev => { if (!drag) return; ry = Math.max(-70, Math.min(70, ry + (ev.clientX - sx) * 0.5)); rx = Math.max(-35, Math.min(35, rx - (ev.clientY - sy) * 0.4)); sx = ev.clientX; sy = ev.clientY; set(); });
+    w.addEventListener('pointerup', () => { drag = false; }); }); }
   function bindShare(name) { on('[data-shimg]', 'click', (e, el) => { const svg = el.closest('.card,.shwrap').querySelector('svg'); if (svg) shareSvg(svg, name); }); }
 
   const kTab = {}, kWall = {}, kSel = {}, kZoom = {}, kPal = {}; let kStripX = 0; const kHist = {}, kEdit = {};
@@ -2261,7 +2519,7 @@
     on('[data-kundo]', 'click', () => { const h = kHist[jobId]; if (!h || !h.stack.length) return; const prev = h.stack.pop(); const o = JSON.parse(prev); j.items = o.items; j.kitchen = o.kitchen; h.last = prev; kSel[jobId] = ''; save(); re(); toast('↶ رجعت خطوة'); });
     on('[data-kshowt]', 'click', () => { k.showCol = k.showCol === false; save(); re(); });
     on('[data-kshw]', 'click', () => { const svg = kWallSvgEl(j, wall); shareSvg(svg, 'kitchen-' + j.no); });
-    bindShare('kitchen-' + j.no);
+    bindV3d(); bindShare('kitchen-' + j.no);
     on('[data-ked]', 'click', (e, el) => { const i = +el.dataset.ked; smartUnitForm(j, db.templates[j.items[i].tplId], i, re); });
     // palette: add unit / opening at first free spot
     on('[data-kaddu]', 'click', (e, el) => { const t = db.templates[el.dataset.kaddu]; const it = kNewItem(j, t, wall); if (!kFits(j, wall, t.smart.k.cat, toNum(it.x), toNum(it.vals.W), it)) { toast('⛔ مفيش مكان فاضي يساع «' + t.name + '» على الحيطة دي'); return; } j.items.push(it); kSel[jobId] = 'u' + (j.items.length - 1); save(); re(); toast('✔ اتضافت ' + t.name); });
@@ -2390,7 +2648,7 @@
     ds.secs.forEach(sc => { sc.p = Math.round(sc.f * 100); sc.cells.forEach(c => { if (c.h === 'DRH') c.h = toNum(k.DRH) || 18; if (c.h !== undefined) c.h = toNum(c.h); }); });
     const norm = () => { const tot = ds.secs.reduce((a, sc) => a + Math.max(5, toNum(sc.p) || 0), 0) || 1; ds.secs.forEach(sc => { sc.f = Math.round(Math.max(5, toNum(sc.p) || 0) / tot * 1000) / 1000; }); };
     const build = id => { norm(); const kk = { cat: ds.cat, w: toNum(ds.W), h: toNum(ds.H), d: toNum(ds.D), gc: ds.gc || undefined, secs: ds.secs.map(sc => ({ f: sc.f, cells: sc.cells.map(c => { const o = { t: c.t }; if (KC_N[c.t]) o.n = Math.max(1, toNum(c.n) || 1); if (toNum(c.h) > 0) o.h = toNum(c.h); else o.w = 1; if (c.g && KC_G[c.t]) o.g = true; return o; }) })) };
-      if (!kk.secs.some(sc => sc.cells.some(c => c.t !== 'open' && c.t !== 'niche'))) kk.open = true; const u = D.kUnit(id || 'ku_tmp', ds.name || 'وحدة خاصة', kk); if (!kPV()) return u; const b = D.kBoard(u); b.id = u.id; return b; };
+      if (!kk.secs.some(sc => sc.cells.some(c => c.t !== 'open' && c.t !== 'niche'))) kk.open = true; const u = D.kUnit(id || 'ku_tmp', ds.name || 'وحدة خاصة', kk); if (!kPV()) return u; const b = D.kBoard(u, db.spec.id); b.id = u.id; return b; };
     const valsOf = t => { const fit = { tplId: t.id, vals: { W: toNum(ds.W), H: toNum(ds.H), D: toNum(ds.D) } }; kApplyTo(j, fit); return fit.vals; };
     const preview = () => {
       const t = build(); const vals = valsOf(t), v = E.buildVars(t, vals); const PA = kPaint(); const pal = kUnitPal(j, { gc: ds.gc }, ds.cat, PA, t);
@@ -2463,10 +2721,10 @@
   function kProfSvg(path, sz) { return '<svg viewBox="0 0 120 50" width="' + (sz || 110) + '"><path d="' + path + '" fill="#fff" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/></svg>'; }
   function kSettings(j, done, first) {
     const k = kcfg(j); const w = JSON.parse(JSON.stringify(k)); kSetSt.step = 0;
-    const PV = kPV(); const sheets = Object.values(db.materials).filter(m => m.kind === 'sheet' && (PV ? /^(kp_|k_back)/ : /^k_/).test(m.id) && m.id !== 'k_glass4');
+    const PV = kPV(); const sheets = Object.values(db.materials).filter(m => m.kind === 'sheet' && (PV ? KBD().re : /^k_/).test(m.id) && m.id !== 'k_glass4');
     const doors = (D.KDOORS || []).filter(d => db.materials[d[0]]);
     const STEPS = PV ? [['psheets', '📐', 'الألواح'], ['pdoors', '🚪', 'الدرف والأدراج'], ['dims', '📏', 'مقاسات الوحدات'], ['room', '🏠', 'الحيطة والرخامة']] : [['struct', '🧱', 'الهيكل والتجميع'], ['doors', '🚪', 'الضلف'], ['sheets', '📐', 'الألواح'], ['dims', '📏', 'مقاسات الوحدات'], ['room', '🏠', 'الحيطة والرخامة']];
-    if (PV) { w.ppanel = w.ppanel || 'kp_pvc18'; w.pback = w.pback || 'kp_back5'; w.pfront = w.pfront || 'kp_hg18'; }
+    if (PV) { const B = KBD(); w.ppanel = sheets.some(m => m.id === w.ppanel) ? w.ppanel : B.panel; w.pback = sheets.some(m => m.id === w.pback) ? w.pback : B.back; w.pfront = sheets.some(m => m.id === w.pfront) ? w.pfront : B.front; }
     const opt = (key, list) => '<div class="kopts">' + list.map(o => '<button class="kopt' + (String(w[key]) === String(o[0]) ? ' on' : '') + '" data-ko="' + key + '" data-v="' + o[0] + '"><i>' + (String(w[key]) === String(o[0]) ? '✔' : '') + '</i><b>' + o[1] + '</b>' + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>').join('') + '</div>';
     const sec = (ico, t, body, hint) => '<div class="ksbox"><div class="ksh"><span>' + ico + '</span><b>' + t + '</b></div>' + body + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
     const rng = (key, t, min, max, step, unit) => '<div class="ksr"><div class="ksrh"><b>' + t + '</b><span class="kpill"><em id="rv_' + key + '">' + fmt(w[key]) + '</em> ' + unit + '</span></div><input type="range" data-nofocus data-kr="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + toNum(w[key]) + '"></div>';
