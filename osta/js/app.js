@@ -9,12 +9,14 @@
   const LR_GROUPS = [
     ['kb', 'وحدات المطبخ السفلي', 'م.ط', 'kb_2d'], ['kw', 'وحدات المطبخ العلوي', 'م.ط', 'kw_2d'], ['kt', 'دواليب المطبخ', 'م.ط', 'kt_2d'], ['kp', 'جنب ثابت وفلر ورفوف', 'م.ط', 'kb_side'],
     ['w_slide', 'شبابيك جرار', 'م²', 'smx_slide'], ['w_hinged', 'شبابيك مفصلي', 'م²', 'smx_hinged'], ['w_door', 'أبواب', 'م²', 'smx_door'], ['w_tilt', 'قلاب وشفاط', 'م²', 'smx_tilt'],
-    ['w_shutter', 'شيش حصيرة', 'م²', 'smx_shutter'], ['w_shower', 'كابينة شاور', 'م²', 'smx_shower'], ['w_fixed', 'ثابت وواجهات', 'م²', 'smx_fixed']];
+    ['w_shutter', 'شيش حصيرة', 'م²', 'smx_shutter'], ['w_shower', 'كابينة شاور', 'م²', 'smx_shower'], ['w_fixed', 'ثابت وواجهات', 'م²', 'smx_fixed'],
+    ['pkb', 'مطبخ PVC — سفلي', 'م.ط', 'pkb_2d'], ['pkw', 'مطبخ PVC — علوي', 'م.ط', 'pkw_2d'], ['pkt', 'مطبخ PVC — دواليب', 'م.ط', 'pkt_2d'], ['pkp', 'مطبخ PVC — جنب ثابت ورفوف', 'م.ط', 'pkb_side'],
+    ['p_hinged', 'PVC — شبابيك مفصلي', 'م²', 'pv_case'], ['p_slide', 'PVC — شبابيك جرار', 'م²', 'pv_slide'], ['p_tilt', 'PVC — قلاب', 'م²', 'pv_tilt'], ['p_door', 'PVC — أبواب', 'م²', 'pv_door'], ['p_fixed', 'PVC — ثابت', 'م²', 'pv_fixed']];
   const lrSplit = f => { const m = String(f || '').replace(/\s+/g, '').match(/^(.+)\*(\d+(?:\.\d+)?)$/); return m ? { u: m[1], n: Number(m[2]) } : null; };
   function lrKey(t) {
     const sm = t && t.smart; if (!sm) return '';
-    if (sm.type === 'kitchen') { const k = sm.k || {}; if (k.shape === 'appl') return ''; if (['panel', 'filler', 'shelf'].includes(k.shape)) return 'kp'; return { base: 'kb', wall: 'kw', tall: 'kt' }[k.cat] || ''; }
-    return LR_GROUPS.some(g => g[0] === 'w_' + sm.type) ? 'w_' + sm.type : '';
+    if (sm.type === 'kitchen') { const k = sm.k || {}; if (k.shape === 'appl') return ''; const px = k.board ? 'p' : ''; if (['panel', 'filler', 'shelf'].includes(k.shape)) return px + 'kp'; return px + ({ base: 'kb', wall: 'kw', tall: 'kt' }[k.cat] || ''); }
+    const pre = (t.ind === 'pvc' || /^pv/.test(t.id || '')) ? 'p_' : 'w_'; return LR_GROUPS.some(g => g[0] === pre + sm.type) ? pre + sm.type : '';
   }
   function lrDefault(key) {
     const g = LR_GROUPS.find(x => x[0] === key); if (!g) return 0; let t = db && db.templates && db.templates[g[3]];
@@ -24,11 +26,11 @@
   function lrApply(t) {
     if (!t || !db || !db.settings) return t; const r = db.settings.laborRates || {}; const key = lrKey(t); const mine = toNum(r[key]);
     if (!key || !(mine > 0)) return t; const sp = lrSplit(t.labor); if (!sp) return t;
-    const def = key[0] === 'k' ? lrDefault(key) : 0; const nr = def > 0 ? sp.n * mine / def : mine; // kitchens keep their size multipliers (e.g. ×1.1 for split units)
+    const def = /^p?k/.test(key) ? lrDefault(key) : 0; const nr = def > 0 ? sp.n * mine / def : mine; // kitchens keep their size multipliers (e.g. ×1.1 for split units)
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.15.0';
+  const APP_VERSION = '2.19.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -63,12 +65,14 @@
   const SID = v => String(v == null ? '' : v).replace(/[^\w.\-:@]/g, '');
   function cleanTpl(t) { t.id = SID(t.id); if (t.ind) t.ind = SID(t.ind); (t.inputs || []).forEach(i => { i.k = SID(i.k); }); (t.derived || []).forEach(d => { d.k = SID(d.k); }); (t.parts || []).concat(t.accs || []).forEach(p => { if (p.mat) p.mat = SID(p.mat); }); (t.slots || []).forEach(x => { x.k = SID(x.k); if (x.def) x.def = SID(x.def); if (Array.isArray(x.opts)) x.opts = x.opts.map(SID); }); if (t.smart && t.smart.brandId) t.smart.brandId = SID(t.smart.brandId); }
   function cleanCat(c) { (c.specialties || []).forEach(x => { x.id = SID(x.id); (x.templates || []).forEach(cleanTpl); (x.materials || []).forEach(m => { m.id = SID(m.id); if (m.brand) m.brand = SID(m.brand); }); (x.brands || []).forEach(b => { b.id = SID(b.id); }); }); const g = c.config || {}; [g.skus, (g.crafts || {}).skus].forEach(k => { if (k) Object.keys(k).forEach(x => { k[x] = SID(k[x]); }); }); return c; }
-  function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return cleanCat(CAT); }
+  const NEW_SPECS = ['pvc'];
+  function addNewSpecs(c) { const del = new Set(((c.config || {}).specsDel) || []); const d0 = D.defaultCatalog(); NEW_SPECS.forEach(id => { if (!c.specialties.some(x => x.id === id) && !del.has(id)) { const ds = d0.specialties.find(x => x.id === id); if (ds) c.specialties.push(ds); } }); return c; }
+  function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return addNewSpecs(cleanCat(CAT)); }
   function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0, hidden: Array.isArray(c.hidden) ? c.hidden : [], defaults: c.defaults || {}, proFree: Array.isArray(c.proFree) ? c.proFree : [], adRoutes: Array.isArray(c.adRoutes) && c.adRoutes.length ? c.adRoutes : ['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'], ann: c.ann || {}, pushPrices: !!c.pushPrices, crafts: c.crafts || {} }; }
   async function fetchCat() {
     try {
       const r = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
-      const c = await r.json(); if (!c || !Array.isArray(c.specialties)) throw 0; cleanCat(c);
+      const c = await r.json(); if (!c || !Array.isArray(c.specialties)) throw 0; cleanCat(c); addNewSpecs(c);
       CAT = c; try { localStorage.setItem(CAT_KEY, JSON.stringify(c)); } catch (e) {}
       return c;
     } catch (e) { return null; }
@@ -119,7 +123,8 @@
 
   // kitchen units are drawn & cut by this app version: keep them (and their materials) in step with the code, whatever catalog is published
   function syncBuiltins() {
-    if (!db.spec || !(db.spec.id === 'alu' || (db.crafts || []).includes('alu')) || db.builtinVer === APP_VERSION) return false;
+    if (!db.spec || db.builtinVer === APP_VERSION) return false; const np = syncPvc();
+    if (!(db.spec.id === 'alu' || (db.crafts || []).includes('alu'))) { db.builtinVer = APP_VERSION; save(); return np > 0; }
     const ds = D.defaultCatalog().specialties.find(x => x.id === 'alu'); if (!ds) return false; let n = 0;
     ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat' }); n++; } });
     const ownK = {}; ((specOf('alu') || {}).templates || []).forEach(t => { if (t.smart && t.smart.type === 'kitchen') ownK[t.id] = t; });
@@ -130,6 +135,13 @@
     // new standard systems (قلاب، شيش، كابينة…) get added once; an existing one is never overwritten
     ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && (t.smart.brandId || 'std') === 'std').forEach(t => { if (!db.templates[t.id]) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
     db.builtinVer = APP_VERSION; save(); return n > 0;
+  }
+  function syncPvc() {
+    if (!db.spec || !(db.spec.id === 'pvc' || (db.crafts || []).includes('pvc'))) return 0;
+    const ds = D.defaultCatalog().specialties.find(x => x.id === 'pvc'); if (!ds) return 0; let n = 0; const own = new Set(((specOf('pvc') || {}).templates || []).filter(t => !ds.templates.some(d => d.id === t.id && JSON.stringify(d) === JSON.stringify(t))).map(t => t.id));
+    ds.materials.forEach(m => { if (!db.materials[m.id]) { db.materials[m.id] = Object.assign({ stock: 0 }, JSON.parse(JSON.stringify(m)), { src: 'cat', ind: 'pvc' }); n++; } });
+    ds.templates.forEach(t => { const cur = db.templates[t.id]; if (!cur || (cur.src !== 'user' && !own.has(t.id))) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'pvc' }); n++; } });
+    return n;
   }
   function save() {
     stamp++;
@@ -264,7 +276,7 @@
   function page(title, body, opt) {
     opt = opt || {};
     app().innerHTML = '<header class="top"><div class="topin">' + (opt.back ? '<button class="ib" data-back>➜</button>' : '<div class="logo">' + logoSvg(30) + '</div>') +
-      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (cfg().adRoutes.includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
+      '<h1>' + esc(title) + '</h1>' + (opt.action ? '<button class="ib act" data-topact>' + opt.action + '</button>' : '<span class="ib0"></span>') + '</div></header><main class="page">' + body + (((current || '').split('/').filter(Boolean)[0]) !== 'hisn' && cfg().adRoutes.includes(((current || '').split('/').filter(Boolean)[0]) || 'home') ? adBox(((current || '').split('/').filter(Boolean)[0]) || 'home') : '') + '</main>';
     const b = $('[data-back]'); if (b) b.onclick = () => { if (opt.back === true) history.length > 1 ? history.back() : go('/home'); else go(opt.back); };
     const a = $('[data-topact]'); if (a && opt.onAction) a.onclick = opt.onAction;
   }
@@ -607,7 +619,8 @@
     for (let i = tiles.length - 1; i >= 0; i--) if (TSEC[tiles[i][0]] && hid(TSEC[tiles[i][0]])) tiles.splice(i, 1);
     page(db.settings.shopName || 'الأسطى', annBox() + proHint() + (st.trial ? '<a class="banner" href="#/license">⏳ فترة تجربة: باقي ' + st.daysLeft + ' يوم — اضغط للتفعيل</a>' : (st.licensed && !st.life && st.daysLeft <= 7 ? '<a class="banner" href="#/license">⚠️ الترخيص باقي عليه ' + st.daysLeft + ' يوم</a>' : '')) +
       '<section class="hero"><div><button class="hk hkb" data-crafts>' + esc(db.spec.icon || '') + ' ' + esc(db.spec.name) + (multi() || craftGate() || cfg().allowSpecChange ? ' <span class="hkd">' + (multi() ? '⇄' : '▾') + '</span>' : '') + '</button><div class="hs">أهلاً ' + esc((db.profile.name || '').split(' ')[0]) + ' • مقاسات • تقطيع • تسعير • متابعة</div></div>' + logoSvg(54) + '</section>' +
-      (smartTpls().length ? '<a class="smartbtn" href="#/smart"><span class="sbi">🧠</span><span><b>الورشة الذكية</b><small>اختار الشغل واكتب المقاس… والبرنامج يطلّعلك القطع والخامات والتقطيع</small></span><span class="sba">‹</span></a>' : '') +
+      (smartTpls().length ? '<a class="smartbtn" href="#/smart"><span class="sbi">' + aiIcon(46) + '</span><span><b>الأسطى الذكي</b><small>اختار الشغل واكتب المقاس… والبرنامج يطلّعلك القطع والخامات والتقطيع</small></span><span class="sba">‹</span></a>' : '') +
+      hisnHomeCard() +
       '<div class="stats"><a class="stat" href="#/jobs"><b>' + active.length + '</b><span>شغل جاري</span></a><a class="stat" href="#/customers"><b>' + fmt(due) + '</b><span>مستحق عند العملاء</span></a><a class="stat" href="#/cash"><b class="' + (inc - out < 0 ? 'neg' : '') + '">' + fmt(inc - out) + '</b><span>صافي الشهر</span></a></div>' +
       '<div class="tiles">' + tiles.map(t => '<a class="tile t-' + t[3] + '" href="#' + t[0] + '"><i>' + t[1] + '</i><span>' + t[2] + '</span></a>').join('') + '</div>' +
       '<h2 class="sec">مواعيد التسليم القريبة</h2>' + (soon.length ? '<div class="list">' + soon.map(jobCard).join('') + '</div>' : '<div class="empty">مفيش مواعيد تسليم مسجلة</div>'),
@@ -705,7 +718,7 @@
       const m = db.materials[p.mat] || {};
       h += '<div class="card item"><div class="ih"><span class="iic">✋</span><div class="it"><b>' + esc(p.name || 'قطعة يدوية') + '</b><small>' + esc(m.name || '') + ' — ' + (m.kind === 'bar' ? fmt(p.len) + ' سم' : m.kind === 'sheet' ? sz(p.w, p.h) : 'كمية') + '</small></div><span class="qty">×' + (p.qty || 1) + '</span></div><div class="ibtns"><button class="btn sm ghost" data-med="' + i + '">✏️ تعديل</button><button class="btn sm ghost danger" data-mdel="' + i + '">🗑️</button></div></div>';
     });
-    h += '</div>' + (j.items.some(i => isK(db.templates[i.tplId])) ? '<a class="btn dark big" href="#/kitchen/' + j.id + '">🍳 مصمم المطبخ</a>' : '') + (smartTpls().length ? '<button class="btn dark big" data-smart>🧠 الورشة الذكية</button>' + (j.items.some(i => (db.templates[i.tplId] || {}).smart) ? '<a class="btn ghost" href="#/smartrep/' + j.id + '">📊 تقارير الورشة الذكية</a>' : '') : '') + '<div class="row2"><button class="btn pri big" data-add>➕ إضافة بند بالمقاس</button><button class="btn ghost" data-man>✋ قطعة يدوية</button></div>';
+    h += '</div>' + (j.items.some(i => isK(db.templates[i.tplId])) ? '<a class="btn dark big" href="#/kitchen/' + j.id + '">🍳 مصمم المطبخ</a>' : '') + (smartTpls().length ? '<button class="btn dark big" data-smart>' + aiIcon(22) + ' الأسطى الذكي</button>' + (j.items.some(i => (db.templates[i.tplId] || {}).smart) ? '<a class="btn ghost" href="#/smartrep/' + j.id + '">📊 تقارير الأسطى الذكي</a>' : '') : '') + '<div class="row2"><button class="btn pri big" data-add>➕ إضافة بند بالمقاس</button><button class="btn ghost" data-man>✋ قطعة يدوية</button></div>';
     return h;
   }
   function manualForm(j, idx) {
@@ -1160,7 +1173,7 @@
     preview();
   };
 
-  // ================= SMART WORKSHOP (الورشة الذكية) =================
+  // ================= SMART WORKSHOP (الأسطى الذكي) =================
   const SMART_TYPES = [
     { id: 'slide', name: 'منزلق (جرار)', sub: 'شبابيك وأبواب جرار' },
     { id: 'hinged', name: 'مفصلي / قلاب', sub: 'شبابيك مفصلي وقلاب' },
@@ -1271,6 +1284,7 @@
         g += type === 'door' ? doorLeaf(px, ay, pw, ah) : sash(px, ay, pw, ah);
         const hingeLeft = N === 1 ? true : i === 0, oxn = hingeLeft ? px : px + pw, ox = hingeLeft ? px + pw : px;
         g += L(oxn, ay, ox, ay + ah / 2, '#64748b', 0.8, '5 4') + L(oxn, ay + ah, ox, ay + ah / 2, '#64748b', 0.8, '5 4');
+        if (type === 'hinged' && V('OPN') === 2) g += L(px, ay, px + pw / 2, ay + ah, '#b45309', 0.8, '3 3') + L(px + pw, ay, px + pw / 2, ay + ah, '#b45309', 0.8, '3 3');
         const hx = hingeLeft ? px + pw - 6 : px + 6, hy = ay + ah / 2;
         g += L(hx, hy - 8, hx, hy + 8, '#1f2937', 2.6);
         const hgx = hingeLeft ? px - 1 : px + pw + 1; [0.12, 0.5, 0.88].slice(0, type === 'door' ? 3 : 2).forEach((f, k) => { const yy = type === 'door' ? ay + ah * f : ay + ah * (k ? 0.85 : 0.15); g += R(hgx - 1.5, yy - 4, 3, 8, '#334155', '#334155', 0.5); });
@@ -1327,6 +1341,106 @@
     }
     return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px" xmlns="http://www.w3.org/2000/svg" direction="ltr">' + g + '</svg>';
   }
+  // ================= حصن الأسطى (أذكار الصباح والمساء) =================
+  function hisnIcon(s) {
+    s = s || 28; const u = 'hs' + (hisnIcon.n = (hisnIcon.n || 0) + 1);
+    return '<svg class="aiic" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + u + 'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f8a5b"/><stop offset="1" stop-color="#0b3d2a"/></linearGradient>' +
+      '<linearGradient id="' + u + 'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e9c46a"/></linearGradient>' +
+      '<radialGradient id="' + u + 'g" cx=".5" cy=".3" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect x="1" y="1" width="62" height="62" rx="15" fill="url(#' + u + 'b)"/><circle cx="32" cy="20" r="24" fill="url(#' + u + 'g)"/>' +
+      // crescent + star
+      '<path d="M35.5 7.5a8 8 0 1 0 6 13.5a6.4 6.4 0 1 1-6-13.5z" fill="#ffd166"/>' +
+      '<path d="M44.5 9l1 2.6 2.7.2-2.1 1.7.7 2.7-2.3-1.5-2.3 1.5.7-2.7-2.1-1.7 2.7-.2z" fill="#ffd166"/>' +
+      // fortress
+      '<path d="M10 56V33h5v-4h4v4h4v-4h4v4h2V27h12v6h2v-4h4v4h4v-4h4v4h5v23z" fill="url(#' + u + 'w)"/>' +
+      '<path d="M29 27v-3h3v3M32 27v-3h3v3" fill="none"/>' +
+      '<rect x="29" y="22.5" width="3" height="4.5" fill="url(#' + u + 'w)"/><rect x="35" y="22.5" width="3" height="4.5" fill="url(#' + u + 'w)"/>' +
+      '<path d="M26.5 56V45a5.5 5.5 0 0 1 11 0v11z" fill="#0b3d2a"/>' +
+      '<rect x="14.5" y="40" width="4" height="6" rx="2" fill="#0b3d2a"/><rect x="45.5" y="40" width="4" height="6" rx="2" fill="#0b3d2a"/>' +
+      '<rect x="30.5" y="31" width="3" height="5" rx="1.5" fill="#0b3d2a"/>' +
+      '<path d="M8 56h48" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+  const HISN_KEY = 'osta_hisn';
+  function hisnOn() { return !!window.OSTA_HISN && !hid('hisn') && !db.settings.hisnOff; }
+  function hisnSt() {
+    let s; try { s = JSON.parse(localStorage.getItem(HISN_KEY) || '{}'); } catch (x) { s = {}; }
+    const d = today(); if (s.d !== d) { s.prev = s.d; s.d = d; s.m = {}; s.e = {}; }
+    s.m = s.m || {}; s.e = s.e || {}; s.fs = s.fs || 1; s.days = s.days || {}; return s;
+  }
+  function hisnSave(s) { try { localStorage.setItem(HISN_KEY, JSON.stringify(s)); } catch (x) {} }
+  const hisnNow = () => { const h = new Date().getHours(); return h >= 3 && h < 15 ? 'm' : 'e'; };
+  function hisnProg(s, k) { const L = OSTA_HISN.list(k); const dn = L.filter(x => (s[k][x.id] || 0) >= x.n).length; return { dn, tot: L.length }; }
+  function hisnStreak(s) { let n = 0; const d = new Date(); for (let i = 0; i < 400; i++) { const k = d.toISOString().slice(0, 10); const v = s.days[k]; if (v && v.m && v.e) n++; else if (i > 0) break; d.setDate(d.getDate() - 1); } return n; }
+  function hisnHomeCard() {
+    if (!hisnOn()) return ''; const s = hisnSt(), k = hisnNow(), p = hisnProg(s, k);
+    const done = p.dn >= p.tot;
+    return '<a class="hisnbtn' + (done ? ' ok' : '') + '" href="#/hisn/' + k + '"><span class="hsi">' + hisnIcon(44) + '</span><span><b>حصن الأسطى</b><small>' + (k === 'm' ? '☀️ أذكار الصباح' : '🌙 أذكار المساء') + ' — ' + (done ? 'خلصتها ✅ تقبّل الله' : p.dn ? 'خلصت ' + p.dn + ' من ' + p.tot : 'ابدأ يومك بذكر الله') + '</small></span><i class="hsb"><i style="width:' + Math.round(p.dn / p.tot * 100) + '%"></i></i></a>';
+  }
+  routes.hisn = function (k) {
+    if (!window.OSTA_HISN) return go('/home');
+    k = k === 'm' || k === 'e' ? k : hisnNow();
+    const s = hisnSt(); const L = OSTA_HISN.list(k); const p = hisnProg(s, k); const po = hisnProg(s, k === 'm' ? 'e' : 'm');
+    const card = (x, i) => { const c = s[k][x.id] || 0, left = Math.max(0, x.n - c), dn = left === 0;
+      return '<div class="zk' + (x.q ? ' q' : '') + (dn ? ' done' : '') + '" data-zk="' + x.id + '" id="zk_' + x.id + '"><div class="zkh"><span class="zkn">' + (i + 1) + '</span>' + (x.t ? '<b>' + x.t + '</b>' : '') + '<span class="zkr">' + (x.n > 1 ? 'التكرار: ' + x.n : 'مرة واحدة') + '</span></div>' +
+        (x.pre ? '<p class="zkp">' + x.pre + '</p>' : '') + '<p class="zkt">' + x.text + '</p>' + (x.note ? '<p class="zkno">' + x.note + '</p>' : '') +
+        '<div class="zkf"><small>' + x.src + '</small><button class="zkc" data-zc="' + x.id + '" aria-label="عدّ">' + (dn ? '✓' : '<b>' + left + '</b>') + '</button></div></div>'; };
+    const all = p.dn >= p.tot;
+    page('حصن الأسطى', '<div class="hisnhd">' + hisnIcon(54) + '<div><b>حصن الأسطى</b><small>«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ»</small></div></div>' +
+      '<div class="hstabs"><button class="' + (k === 'm' ? 'on' : '') + '" data-ht="m">☀️ أذكار الصباح<small>' + (k === 'm' ? p.dn + '/' + p.tot : po.dn + '/' + po.tot) + '</small></button><button class="' + (k === 'e' ? 'on' : '') + '" data-ht="e">🌙 أذكار المساء<small>' + (k === 'e' ? p.dn + '/' + p.tot : po.dn + '/' + po.tot) + '</small></button></div>' +
+      '<div class="hsbar"><div class="pbar"><i style="width:' + Math.round(p.dn / p.tot * 100) + '%"></i></div><div class="hstools"><span>' + (all ? '✅ خلصت الأذكار' : 'خلصت ' + p.dn + ' من ' + p.tot) + (hisnStreak(s) > 1 ? ' • 🔥 ' + hisnStreak(s) + ' يوم' : '') + '</span><span><button class="x" data-hf="-1">ا−</button><button class="x" data-hf="1">ا+</button><button class="x" data-hr>↺</button></span></div></div>' +
+      (all ? '<div class="card hsdone">🤲 تقبّل الله منك — ' + (k === 'm' ? 'ربنا يبارك في شغلك ورزقك النهارده' : 'تصبح على خير وفي حفظ الله') + '</div>' : '') +
+      '<div class="zks" style="--zfs:' + s.fs + '">' + L.map(card).join('') + '</div>' +
+      '<p class="hint hsrc">المصدر: ' + OSTA_HISN.src + '. اضغط على الذكر أو الدايرة عشان تعدّ.</p>', { back: '/home' });
+    on('[data-ht]', 'click', (e, el) => go('/hisn/' + el.dataset.ht));
+    on('[data-hf]', 'click', (e, el) => { s.fs = Math.min(1.6, Math.max(0.8, Math.round((s.fs + 0.1 * el.dataset.hf) * 10) / 10)); hisnSave(s); $('.zks').style.setProperty('--zfs', s.fs); });
+    on('[data-hr]', 'click', () => confirmBox('تبدأ ' + (k === 'm' ? 'أذكار الصباح' : 'أذكار المساء') + ' من الأول؟', () => { s[k] = {}; hisnSave(s); routes.hisn(k); }, 'ابدأ من الأول'));
+    on('[data-zk]', 'click', (e, el) => {
+      const id = el.dataset.zk, x = L.find(z => z.id === id); if (!x) return; const c = s[k][id] || 0; if (c >= x.n) return;
+      s[k][id] = c + 1; const left = x.n - c - 1;
+      try { navigator.vibrate && navigator.vibrate(left ? 15 : [30, 40, 30]); } catch (z) {}
+      const pp = hisnProg(s, k); if (pp.dn >= pp.tot) { s.days[s.d] = Object.assign({}, s.days[s.d], { [k]: 1 }); const ks = Object.keys(s.days).sort(); while (ks.length > 60) delete s.days[ks.shift()]; }
+      hisnSave(s);
+      if (pp.dn >= pp.tot) { routes.hisn(k); window.scrollTo(0, 0); return; }
+      const b = el.querySelector('.zkc'); if (left) { b.innerHTML = '<b>' + left + '</b>'; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      else { b.textContent = '✓'; el.classList.add('done'); const t = document.querySelectorAll('.hstools span')[0]; if (t) t.firstChild.textContent = 'خلصت ' + pp.dn + ' من ' + pp.tot; $('.hsbar .pbar i').style.width = Math.round(pp.dn / pp.tot * 100) + '%';
+        const nx = [...document.querySelectorAll('.zk:not(.done)')][0]; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); }
+    });
+  };
+
+  // أيقونة «الأسطى الذكي»: روبوت صنايعي بخوذة، شاشة عيون مضيئة، ودراع ماسك متر — بيشتغل لوحده
+  function aiIcon(s) {
+    s = s || 28; const u = 'ai' + (aiIcon.n = (aiIcon.n || 0) + 1);
+    return '<svg class="aiic" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + u + 'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d5f95"/><stop offset="1" stop-color="#101f36"/></linearGradient>' +
+      '<radialGradient id="' + u + 'g" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#4fd6ff" stop-opacity=".45"/><stop offset="1" stop-color="#4fd6ff" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + u + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6e6"/></linearGradient>' +
+      '<linearGradient id="' + u + 'h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc861"/><stop offset="1" stop-color="#ea8a10"/></linearGradient></defs>' +
+      '<rect x="1" y="1" width="62" height="62" rx="15" fill="url(#' + u + 'b)"/>' +
+      '<circle cx="32" cy="37" r="26" fill="url(#' + u + 'g)"/>' +
+      // gear behind
+      '<g transform="translate(50 50)" fill="#9fc3ea" opacity=".35"><circle r="7"/><g>' + [0, 45, 90, 135].map(a => '<rect x="-1.8" y="-10" width="3.6" height="20" rx="1" transform="rotate(' + a + ')"/>').join('') + '</g><circle r="3" fill="#14263f"/></g>' +
+      // ears
+      '<rect x="10.5" y="31" width="4" height="10" rx="2" fill="#f4a134"/><rect x="49.5" y="31" width="4" height="10" rx="2" fill="#f4a134"/>' +
+      // head
+      '<rect x="13.5" y="23" width="37" height="27" rx="9" fill="url(#' + u + 'f)"/>' +
+      // visor
+      '<rect x="17.5" y="28" width="29" height="15" rx="6" fill="#0d1b2e"/>' +
+      // eyes (happy, glowing)
+      '<path d="M22.5 37.5q3.5-5 7 0M34.5 37.5q3.5-5 7 0" stroke="#5ee3ff" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      '<rect x="27" y="45" width="10" height="2" rx="1" fill="#9db1c9"/>' +
+      // hard hat
+      '<path d="M16 24a16 13.5 0 0 1 32 0z" fill="url(#' + u + 'h)"/>' +
+      '<path d="M29.5 11.2h5v12.8h-5z" fill="#fff" opacity=".3"/>' +
+      '<rect x="12" y="22.6" width="40" height="4.2" rx="2.1" fill="#f4a134" stroke="#b9650a" stroke-width=".8"/>' +
+      // antenna + light
+      '<path d="M32 10.5V6" stroke="#c9d6e6" stroke-width="1.8" stroke-linecap="round"/><circle cx="32" cy="5" r="2.6" fill="#5ee3ff"/><circle cx="32" cy="5" r="4.6" fill="#5ee3ff" opacity=".25"/>' +
+      // sparkles = automatic
+      '<path d="M53 8l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff"/>' +
+      '<path d="M10 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffd98a"/>' +
+      '</svg>';
+  }
   function typeIcon(type, size) {
     const tpl = { smart: { type }, inputs: [] }; const v = { W: type === 'shower' ? 120 : 100, H: type === 'door' ? 200 : type === 'shower' ? 190 : 100, N: type === 'door' ? 1 : 2, PN: 80, DV: 2, FP: 1, FS: 32, BX: 16, SLH: 6, GW: 3, JW: 3, OV: 6 };
     return drawUnit(tpl, v, size, size, false);
@@ -1338,10 +1452,10 @@
     if (sub === 'p') return smartProject(a, b);
     const types = SMART_TYPES.filter(t => smartTpls(t.id).length);
     const job = smartCtx.jobId && db.jobs[smartCtx.jobId];
-    page('الورشة الذكية', (job ? '<div class="banner ok">📌 بتضيف على: #' + job.no + ' ' + esc(job.title) + ' <button class="x" data-clr>✕</button></div>' : '') +
+    page('الأسطى الذكي', (job ? '<div class="banner ok">📌 بتضيف على: #' + job.no + ' ' + esc(job.title) + ' <button class="x" data-clr>✕</button></div>' : '') +
       '<section class="shero"><div><b>اختار، اكتب المقاس، واستلم كل حاجة</b><span>القطع والتجميع والزجاج والخامات والإكسسوارات وتقسيم الأعواد</span></div></section>' +
-      (types.length ? '<div class="sgrid2">' + types.map(t => '<a class="smcard" href="#/smart/type/' + t.id + '"><div class="smi">' + typeIcon(t.id, 96) + '</div><b>' + t.name + '</b><small>' + t.sub + ' • ' + smartTpls(t.id).length + ' سيستم</small></a>').join('') + '</div>' : '<div class="empty">الورشة الذكية متاحة لتخصص الألوميتال حالياً. لو إنت ألوميتال ومش ظاهرلك حاجة، ادخل الإعدادات ← رجّع قوالب التخصص الأصلية.</div>') +
-      (kTpls().length && !hid('kitchen') ? '<div class="sgrid2"><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi">' + kIcon(kTpls('base')[1] || kTpls()[0], 96) + '</div><b>مطابخ ألوميتال</b><small>وحدات سفلي وعلوي ودواليب • ' + kTpls().length + ' وحدة</small></a><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi big">🧊</div><b>صمّم مطبخك 2D / 3D</b><small>واجهة بالمقاسات وعرض مجسّم</small></a></div>' : '') +
+      (types.length ? '<div class="sgrid2">' + types.map(t => '<a class="smcard" href="#/smart/type/' + t.id + '"><div class="smi">' + typeIcon(t.id, 96) + '</div><b>' + t.name + '</b><small>' + t.sub + ' • ' + smartTpls(t.id).length + ' سيستم</small></a>').join('') + '</div>' : '<div class="empty">الأسطى الذكي متاحة لتخصص الألوميتال حالياً. لو إنت ألوميتال ومش ظاهرلك حاجة، ادخل الإعدادات ← رجّع قوالب التخصص الأصلية.</div>') +
+      (kTpls().length && !hid('kitchen') ? '<div class="sgrid2"><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi">' + kIcon(kTpls('base')[1] || kTpls()[0], 96) + '</div><b>' + (kPV() ? 'مطابخ PVC' : 'مطابخ ألوميتال') + '</b><small>وحدات سفلي وعلوي ودواليب • ' + kTpls().length + ' وحدة</small></a><a class="smcard" href="#/kitchen' + (job ? '/' + job.id : '') + '"><div class="smi big">🧊</div><b>صمّم مطبخك 2D / 3D</b><small>واجهة بالمقاسات وعرض مجسّم</small></a></div>' : '') +
       '<div class="row2"><a class="btn ghost" href="#/catalogs">📚 الكتالوجات</a><a class="btn ghost" href="#/works">🖼️ أعمالنا</a></div>', { back: '/home' });
     on('[data-clr]', 'click', () => { smartCtx.jobId = ''; routes.smart(); });
   };
@@ -1417,12 +1531,13 @@
     const acc = Object.assign({}, idx === undefined ? lastAcc : {}, it.acc || {});
     const slotsHtml = (tpl.slots || []).filter(sl => sl.role !== 'mat').map(sl => { const cur = acc[sl.k] !== undefined ? acc[sl.k] : sl.def; return '<label class="field"><span>' + esc(sl.label) + '</span><select data-sl="' + esc(sl.k) + '">' + (sl.opts || []).map(id => '<option value="' + esc(id) + '"' + (id === cur ? ' selected' : '') + '>' + (id ? esc((db.materials[id] || { name: id }).name) + ((db.materials[id] || {}).code ? ' — ' + esc(db.materials[id].code) : '') : '— بدون —') + '</option>').join('') + '</select></label>'; }).join('');
     const v = Object.assign({}, it.vals); tpl.inputs.forEach(i => { if (v[i.k] === undefined && i.k !== 'W' && i.k !== 'H') v[i.k] = i.def; });
-    const nums = tpl.inputs.filter(i => !i.t && !i.hide && i.k !== 'W' && i.k !== 'H'), opts = tpl.inputs.filter(i => i.t && !i.hide);
+    const nums = tpl.inputs.filter(i => !i.t && !i.hide && !i.adv && i.k !== 'W' && i.k !== 'H'), opts = tpl.inputs.filter(i => i.t && !i.hide), advs = tpl.inputs.filter(i => i.adv && !i.hide);
     const body = '<h3>' + (idx !== undefined ? 'تعديل مقاس — ' : 'مقاس جديد — ') + esc(tpl.name) + '</h3><div class="upv" id="upv"></div>' +
       '<div class="fgrid"><label class="field half"><span>' + esc(((tpl.inputs.find(i => i.k === 'W') || {}).label || 'العرض') + ' (سم)') + ' *</span><input id="u_W" inputmode="decimal" value="' + esc(v.W === undefined ? '' : v.W) + '" placeholder="مثال 120"></label><label class="field half"><span>' + esc(((tpl.inputs.find(i => i.k === 'H') || {}).label || 'الارتفاع') + ' (سم)') + ' *</span><input id="u_H" inputmode="decimal" value="' + esc(v.H === undefined ? '' : v.H) + '" placeholder="مثال 120"></label>' +
       '<label class="field half"><span>العدد</span><input id="u_qty" inputmode="numeric" value="' + esc(it.qty || 1) + '"></label><label class="field half"><span>المكان</span><input id="u_label" value="' + esc(it.label || '') + '" placeholder="الصالة / المطبخ"></label>' +
       nums.map(i => '<label class="field half"><span>' + esc(i.label) + '</span><input data-un="' + i.k + '" inputmode="decimal" value="' + esc(v[i.k]) + '"></label>').join('') + '</div>' +
       opts.map(i => i.t === 'choice' && i.ch.length > 6 ? '<label class="optg"><span>' + esc(i.label) + '</span><select class="osel" data-uos="' + i.k + '">' + i.ch.map(c => '<option value="' + c[0] + '"' + (Number(v[i.k]) === Number(c[0]) ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select></label>' : '<div class="optg"><span>' + esc(i.label) + '</span><div class="seg">' + (i.t === 'bool' ? [[0, 'لا'], [1, 'نعم']] : i.ch).map(c => '<button data-uo="' + i.k + '" data-v="' + c[0] + '" class="' + (Number(v[i.k]) === Number(c[0]) ? 'on' : '') + '">' + esc(c[1]) + '</button>').join('') + '</div></div>').join('') +
+      (advs.length ? '<details class="advd"><summary>📏 مقاسات القطاع (قيسها مرة واحدة من القطاع)</summary><div class="fgrid">' + advs.map(i => '<label class="field half"><span>' + esc(i.label) + '</span><input data-un="' + i.k + '" inputmode="decimal" value="' + esc(v[i.k]) + '"></label>').join('') + '</div></details>' : '') +
       (slotsHtml ? '<div class="fsep">الإكسسوارات</div><div class="fgrid">' + slotsHtml + '</div>' : '') + (tpl.smart && !tpl.smart.verified ? '<div class="warn sm">⚠️ تخصيم السيستم ده مبدئي — راجع المقاسات قبل القص</div>' : '') +
       '<div class="ferr" id="uerr"></div><div class="mbtns"><button class="btn pri" data-us>' + (idx !== undefined ? 'حفظ' : 'إضافة') + '</button><button class="btn ghost" data-uc>إلغاء</button></div>';
     modal(body, w => {
@@ -1460,6 +1575,10 @@
       let tot = 0, dn = 0; Object.keys(byMat).forEach(mid => Object.values(byMat[mid]).forEach(r => { tot += r.n; if (j.done.cut[mid + '|' + r.name + '|' + r.len + '|' + r.angle]) dn += r.n; }));
       h = head('تقرير التقطيع') + '<div class="card wsm noprint"><div class="ch"><b>🛠️ وضع الورشة</b><span>اتقص ' + dn + ' من ' + tot + ' قطعة</span></div><div class="pbar"><i style="width:' + (tot ? Math.round(dn / tot * 100) : 0) + '%"></i></div><small class="mut">اضغط على أي سطر لما تخلّص قصه</small>' + (dn ? ' <button class="x" data-ckclr>مسح العلامات</button>' : '') + '</div>' +
         Object.keys(byMat).map(mid => { const m = M[mid] || {}; const rows = Object.values(byMat[mid]).sort((a, b) => b.len - a.len); return '<div class="card rep"><div class="ch"><b>' + esc(m.name || mid) + '</b>' + (m.code ? '<span class="code big">' + esc(m.code) + '</span>' : '') + '</div><table class="rtbl ck"><thead><tr><th>القطعة</th><th>الطول</th><th>الزاوية</th><th>العدد</th></tr></thead><tbody>' + rows.map(r => { const key = mid + '|' + r.name + '|' + r.len + '|' + r.angle; return '<tr data-ck="' + esc(key) + '" class="' + (j.done.cut[key] ? 'done' : '') + '"><td>' + (j.done.cut[key] ? '✅ ' : '') + esc(r.name) + '</td><td><b>' + fmt(r.len) + '</b></td><td>' + esc(r.angle) + '</td><td>' + r.n + '</td></tr>'; }).join('') + '</tbody></table></div>'; }).join('');
+      { // board / sheet pieces (PVC & panel kitchens): one table per board, each piece w × h
+        const bs = {}; c.itemRows.forEach(r => r.ex.pieces.filter(p => p.w !== undefined && p.group !== 'glass' && (M[p.mat] || {}).kind === 'sheet' && p.mat !== 'k_glass4').forEach(p => { const k = p.name.replace(/ \[.*\]$/, '') + '|' + p.w + '|' + p.h; const g = (bs[p.mat] = bs[p.mat] || {}); g[k] = g[k] || { name: p.name.replace(/ \[.*\]$/, ''), w: p.w, h: p.h, n: 0 }; g[k].n += p.qty; }));
+        if (Object.keys(bs).length) h += '<div class="fsep">🪵 قطع الألواح (بالمقاس)</div>' + Object.keys(bs).map(mid => { const m = M[mid] || {}; const rows = Object.values(bs[mid]).sort((a, b) => b.w * b.h - a.w * a.h); return '<div class="card rep"><div class="ch"><b>' + esc(m.name || mid) + '</b><span>' + rows.reduce((a, r) => a + r.n, 0) + ' قطعة</span></div><table class="rtbl ck"><thead><tr><th>القطعة</th><th>المقاس</th><th>العدد</th></tr></thead><tbody>' + rows.map(r => { const key = 'S|' + mid + '|' + r.name + '|' + r.w + '|' + r.h; return '<tr data-ck="' + esc(key) + '" class="' + (j.done.cut[key] ? 'done' : '') + '"><td>' + esc(r.name) + '</td><td dir="ltr"><b>' + fmt(r.w) + ' × ' + fmt(r.h) + '</b></td><td>' + r.n + '</td></tr>'; }).join('') + '</tbody></table></div>'; }).join('') + '<p class="hint">تقسيم الألواح على اللوح الكامل في تبويب «🪵 تقسيم الألواح».</p>';
+      }
     } else if (tab === 'asm') {
       const GN = { frame: 'الحلق', sash: 'الضلف', net: 'السلك', bead: 'الكلبس', glass: 'الزجاج', panel: 'الحشو', '': 'أخرى' };
       h = head('تقرير التجميع') + c.itemRows.map((r, n) => {
@@ -1572,8 +1691,15 @@
   const isKTpl = t => t && t.smart && t.smart.type === 'kitchen';
   const isK = t => t && t.smart && t.smart.type === 'kitchen';
   function kcfg(j) { j.kitchen = Object.assign({}, KDEF, j.kitchen || {}); return j.kitchen; }
+  const kPV = () => (db.spec || {}).id === 'pvc';
+  const isPvT = t => !!(t && t.smart && (t.smart.k || {}).board);
   function kApplyTo(j, it) {
     const k = kcfg(j), S = KSTR[k.str] || KSTR.t30;
+    if (isPvT(db.templates[it.tplId])) {
+      Object.assign(it.vals, { STR: 2, TS: 0, T: toNum(k.T) || 1.8, DG: toNum(k.DG), DPF: toNum(k.DPF), DPI: toNum(k.DPI), DRH: toNum(k.DRH) || 18, JA: 90, DJ: toNum(k.DJ) || 45, BM: toNum(k.BM) || 1, HB: toNum(k.HB) ? 1 : 0, HBV: toNum(k.HBV) || 3 });
+      it.acc = Object.assign({}, it.acc || {}, { panel: k.ppanel || 'kp_pvc18', back: k.pback || 'kp_back5', infill: k.pfront || 'kp_hg18', door: k.door });
+      return;
+    }
     Object.assign(it.vals, { STR: S.STR, TS: S.TS || 3, T: toNum(k.T) || 1.8, DG: toNum(k.DG), DPF: toNum(k.DPF), DPI: toNum(k.DPI), DRH: toNum(k.DRH) || 18, JA: toNum(k.JA) || 90, DJ: toNum(k.DJ) || 45, BM: toNum(k.BM) || 1, HB: toNum(k.HB) ? 1 : 0, HBV: toNum(k.HBV) || 3 });
     it.acc = Object.assign({}, it.acc || {}, { tube: S.tube || 'k_tube30', panel: S.STR === 2 && k.panel !== 'k_flat18' ? k.panel : k.panel, back: k.back, door: k.door, infill: k.infill });
   }
@@ -1583,10 +1709,10 @@
   // ---------- finishes & colours ----------
   const KCOLDEF = { front: 'fb_white', front2: '', body: 'fb_white', frame: 'al_silver', glass: 'gl_clear', handle: 'hd_steel', top: 'tp_black', wall: 'wl_cream', splash: 'wl_tile', floor: 'fl_beige' };
   const KCG = { fiber: 'فايبر', clad: 'كلادينج', uv: 'UV', wood: 'خشابي', frame: 'قطاع', top: 'رخامة', handle: 'مقبض', wall: 'حيطة', floor: 'أرضية', glass: 'زجاج', appl: 'أجهزة' };
-  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_)/;
+  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_|fg_|ca_|cw_|uv_ec)/;
   const isAppl = t => !!(t && t.smart && (t.smart.k || {}).shape === 'appl');
   const kHasGlass = t => { const k = (t && t.smart && t.smart.k) || {}; return !!k.glass || (k.secs || []).some(sc => sc.cells.some(c => c.g)); };
-  function kColors() { const c = (cat().config || {}).colors; if (!(Array.isArray(c) && c.length)) return D.KCOLORS; const have = new Set(c.map(x => x.id)); return c.concat(D.KCOLORS.filter(x => KC_NEW.test(x.id) && !have.has(x.id))); }
+  function kColors() { const cf = cat().config || {}, c = cf.colors; if (!(Array.isArray(c) && c.length)) return D.KCOLORS; const have = new Set(c.map(x => x.id)), del = new Set(Array.isArray(cf.colorsDel) ? cf.colorsDel : []); return c.concat(D.KCOLORS.filter(x => KC_NEW.test(x.id) && !have.has(x.id) && !del.has(x.id))); }
   function kCol(id) { return id ? kColors().find(c => c.id === id) || null : null; }
   function kColCfg(k) { k.col = Object.assign({}, KCOLDEF, k.col || {}); return k.col; }
   function shade(hex, a) { hex = (hex || '#888888').replace('#', ''); if (hex.length === 3) hex = hex.split('').map(x => x + x).join(''); const n = parseInt(hex, 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
@@ -1617,24 +1743,29 @@
   }
   function kSwatch(c, sz) { sz = sz || 34; return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 34 34"><defs>' + kPat(c).replace('id="kc_', 'id="sw_') + '</defs><rect x="1" y="1" width="32" height="32" rx="8" fill="' + (c.t && c.t !== 'solid' && c.t !== 'matte' ? 'url(#sw_' + c.id + ')' : c.hex) + '" stroke="#94a3b8"/></svg>'; }
   const KCSEC = [['front', 'واجهة السفلي (درف وأدراج)', ['fiber', 'clad', 'uv', 'wood']], ['front2', 'واجهة العلوي', ['fiber', 'clad', 'uv', 'wood'], 'زي السفلي'], ['body', 'الدواخل والهيكل', ['fiber', 'clad', 'uv', 'wood']], ['frame', 'لون قطاع الدرفة', ['frame']], ['glass', 'لون الزجاج', ['glass']], ['handle', 'المقابض', ['handle']], ['top', 'الرخامة', ['top']], ['splash', 'ضهر الرخامة', ['wall']], ['wall', 'الحيطة', ['wall']], ['floor', 'الأرضية', ['floor']]];
-  const kCS = { sec: 'front', g: '' };
+  const kCS = { sec: 'front', g: '', b: '' };
   function kColorSheet(j, unitIdx, done) {
     const k = kcfg(j); const C = kColCfg(k); const it = unitIdx >= 0 ? j.items[unitIdx] : null;
     const t0 = it ? db.templates[it.tplId] : null; const uv = key => key === 'ugl' ? it.gc || '' : it.col || '';
     const secs = it ? [isAppl(t0) ? ['unit', 'لون الجهاز', ['appl'], 'ستانلس'] : ['unit', 'لون واجهة الوحدة دي', ['fiber', 'clad', 'uv', 'wood'], 'زي باقي المطبخ']].concat(t0 && kHasGlass(t0) ? [['ugl', 'لون الزجاج', ['glass'], 'زي المطبخ']] : []) : KCSEC;
     let sec = secs.find(x => x[0] === kCS.sec) || secs[0]; const groups = sec[2]; const cur = it ? uv(sec[0]) : C[sec[0]] || ''; const cc = kCol(cur);
     let g = groups.includes(kCS.g) ? kCS.g : (cc && groups.includes(cc.g) ? cc.g : groups[0]);
-    const list = kColors().filter(c => c.g === g);
+    const all = kColors().filter(c => c.g === g); const brands = [...new Set(all.map(c => c.brand || '').filter(Boolean))]; if (kCS.b && !brands.includes(kCS.b)) kCS.b = '';
+    const list = kCS.b ? all.filter(c => (c.brand || '') === kCS.b) : all;
     const nm = id => { const c = kCol(id); return c ? c.name + (c.code ? ' ' + c.code : '') : '—'; };
     modal('<h3>🎨 ' + (it ? 'لون الوحدة' : 'الألوان والتشطيب') + '</h3>' +
       (it ? (secs.length > 1 ? '<div class="chips kcsec">' + secs.map(x => '<button class="chip' + (x === sec ? ' on' : '') + '" data-ksec="' + x[0] + '">' + (uv(x[0]) && kCol(uv(x[0])) ? kSwatch(kCol(uv(x[0])), 16) + ' ' : '') + x[1] + '</button>').join('') + '</div>' : '') : '<label class="fchk"><input type="checkbox" data-kshow' + (k.showCol !== false ? ' checked' : '') + '> اعرض التصميم بالألوان</label><div class="chips kcsec">' + secs.map(x => '<button class="chip' + (x === sec ? ' on' : '') + '" data-ksec="' + x[0] + '">' + (C[x[0]] && kCol(C[x[0]]) ? kSwatch(kCol(C[x[0]]), 16) + ' ' : '') + x[1] + '</button>').join('') + '</div>') +
       '<div class="kcnow"><b>' + sec[1] + ':</b> ' + (cur ? kSwatch(kCol(cur) || { hex: '#fff' }, 20) + ' ' + esc(nm(cur)) : (sec[3] || '—')) + '</div>' +
       (groups.length > 1 ? '<div class="seg">' + groups.map(x => '<button class="' + (x === g ? 'on' : '') + '" data-kg="' + x + '">' + KCG[x] + '</button>').join('') + '</div>' : '') +
-      '<div class="kswg">' + (sec[3] ? '<button class="ksw' + (!cur ? ' on' : '') + '" data-kc=""><span class="ksn">↺</span><small>' + sec[3] + '</small></button>' : '') + list.map(c => '<button class="ksw' + (cur === c.id ? ' on' : '') + '" data-kc="' + c.id + '">' + kSwatch(c, 40) + '<small>' + esc(c.name) + (c.code ? '<i dir="ltr">' + esc(c.code) + '</i>' : '') + '</small></button>').join('') + '</div>' +
+      (brands.length > 1 ? '<div class="chips kcbr"><button class="chip' + (!kCS.b ? ' on' : '') + '" data-kb="">الكل (' + all.length + ')</button>' + brands.map(b => '<button class="chip' + (kCS.b === b ? ' on' : '') + '" data-kb="' + esc(b) + '">' + esc(b) + ' (' + all.filter(c => c.brand === b).length + ')</button>').join('') + '</div>' : '') +
+      (all.length > 24 ? '<input class="search kcq" placeholder="🔍 دوّر بالكود أو الاسم (مثلاً 1013 أو جوز)">' : '') +
+      '<div class="kswg">' + (sec[3] ? '<button class="ksw' + (!cur ? ' on' : '') + '" data-kc=""><span class="ksn">↺</span><small>' + sec[3] + '</small></button>' : '') + list.map(c => '<button class="ksw' + (cur === c.id ? ' on' : '') + '" data-kc="' + c.id + '" data-q="' + esc((c.name + ' ' + (c.code || '') + ' ' + (c.brand || '')).toLowerCase()) + '">' + kSwatch(c, 40) + '<small>' + esc(c.name) + (c.code ? '<i dir="ltr">' + esc(c.code) + '</i>' : '') + '</small></button>').join('') + '</div>' +
       '<p class="hint">' + (it ? 'الألوان دي للعرض والتصميم.' : 'الألوان دي بتظهر في التصميم والـ 3D وفي عرض السعر. أكواد الشركات بيعدّلها صاحب البرنامج من لوحة المالك.') + '</p><div class="mbtns"><button class="btn pri" data-c>تمام</button></div>', w => {
       w.querySelector('[data-c]').onclick = () => { closeModal(); done(); };
       w.querySelectorAll('[data-ksec]').forEach(b => b.onclick = () => { kCS.sec = b.dataset.ksec; kCS.g = ''; kColorSheet(j, unitIdx, done); });
-      w.querySelectorAll('[data-kg]').forEach(b => b.onclick = () => { kCS.g = b.dataset.kg; kColorSheet(j, unitIdx, done); });
+      w.querySelectorAll('[data-kg]').forEach(b => b.onclick = () => { kCS.g = b.dataset.kg; kCS.b = ''; kColorSheet(j, unitIdx, done); });
+      w.querySelectorAll('[data-kb]').forEach(b => b.onclick = () => { kCS.b = b.dataset.kb; kColorSheet(j, unitIdx, done); });
+      const q = w.querySelector('.kcq'); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); w.querySelectorAll('.ksw[data-q]').forEach(x => { x.style.display = !v || x.dataset.q.includes(v) ? '' : 'none'; }); };
       const sh = w.querySelector('[data-kshow]'); if (sh) sh.onchange = () => { k.showCol = sh.checked; save(); done(); };
       w.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { const v = b.dataset.kc; if (it) { const key = sec[0] === 'ugl' ? 'gc' : 'col'; if (v) it[key] = v; else delete it[key]; } else C[sec[0]] = v; save(); done(); kColorSheet(j, unitIdx, done); });
     });
@@ -2256,7 +2387,7 @@
     ds.secs.forEach(sc => { sc.p = Math.round(sc.f * 100); sc.cells.forEach(c => { if (c.h === 'DRH') c.h = toNum(k.DRH) || 18; if (c.h !== undefined) c.h = toNum(c.h); }); });
     const norm = () => { const tot = ds.secs.reduce((a, sc) => a + Math.max(5, toNum(sc.p) || 0), 0) || 1; ds.secs.forEach(sc => { sc.f = Math.round(Math.max(5, toNum(sc.p) || 0) / tot * 1000) / 1000; }); };
     const build = id => { norm(); const kk = { cat: ds.cat, w: toNum(ds.W), h: toNum(ds.H), d: toNum(ds.D), gc: ds.gc || undefined, secs: ds.secs.map(sc => ({ f: sc.f, cells: sc.cells.map(c => { const o = { t: c.t }; if (KC_N[c.t]) o.n = Math.max(1, toNum(c.n) || 1); if (toNum(c.h) > 0) o.h = toNum(c.h); else o.w = 1; if (c.g && KC_G[c.t]) o.g = true; return o; }) })) };
-      if (!kk.secs.some(sc => sc.cells.some(c => c.t !== 'open' && c.t !== 'niche'))) kk.open = true; return D.kUnit(id || 'ku_tmp', ds.name || 'وحدة خاصة', kk); };
+      if (!kk.secs.some(sc => sc.cells.some(c => c.t !== 'open' && c.t !== 'niche'))) kk.open = true; const u = D.kUnit(id || 'ku_tmp', ds.name || 'وحدة خاصة', kk); if (!kPV()) return u; const b = D.kBoard(u); b.id = u.id; return b; };
     const valsOf = t => { const fit = { tplId: t.id, vals: { W: toNum(ds.W), H: toNum(ds.H), D: toNum(ds.D) } }; kApplyTo(j, fit); return fit.vals; };
     const preview = () => {
       const t = build(); const vals = valsOf(t), v = E.buildVars(t, vals); const PA = kPaint(); const pal = kUnitPal(j, { gc: ds.gc }, ds.cat, PA, t);
@@ -2329,9 +2460,10 @@
   function kProfSvg(path, sz) { return '<svg viewBox="0 0 120 50" width="' + (sz || 110) + '"><path d="' + path + '" fill="#fff" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/></svg>'; }
   function kSettings(j, done, first) {
     const k = kcfg(j); const w = JSON.parse(JSON.stringify(k)); kSetSt.step = 0;
-    const sheets = Object.values(db.materials).filter(m => m.kind === 'sheet' && /^k_/.test(m.id) && m.id !== 'k_glass4');
+    const PV = kPV(); const sheets = Object.values(db.materials).filter(m => m.kind === 'sheet' && (PV ? /^(kp_|k_back)/ : /^k_/).test(m.id) && m.id !== 'k_glass4');
     const doors = (D.KDOORS || []).filter(d => db.materials[d[0]]);
-    const STEPS = [['struct', '🧱', 'الهيكل والتجميع'], ['doors', '🚪', 'الضلف'], ['sheets', '📐', 'الألواح'], ['dims', '📏', 'مقاسات الوحدات'], ['room', '🏠', 'الحيطة والرخامة']];
+    const STEPS = PV ? [['psheets', '📐', 'الألواح'], ['pdoors', '🚪', 'الدرف والأدراج'], ['dims', '📏', 'مقاسات الوحدات'], ['room', '🏠', 'الحيطة والرخامة']] : [['struct', '🧱', 'الهيكل والتجميع'], ['doors', '🚪', 'الضلف'], ['sheets', '📐', 'الألواح'], ['dims', '📏', 'مقاسات الوحدات'], ['room', '🏠', 'الحيطة والرخامة']];
+    if (PV) { w.ppanel = w.ppanel || 'kp_pvc18'; w.pback = w.pback || 'kp_back5'; w.pfront = w.pfront || 'kp_hg18'; }
     const opt = (key, list) => '<div class="kopts">' + list.map(o => '<button class="kopt' + (String(w[key]) === String(o[0]) ? ' on' : '') + '" data-ko="' + key + '" data-v="' + o[0] + '"><i>' + (String(w[key]) === String(o[0]) ? '✔' : '') + '</i><b>' + o[1] + '</b>' + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>').join('') + '</div>';
     const sec = (ico, t, body, hint) => '<div class="ksbox"><div class="ksh"><span>' + ico + '</span><b>' + t + '</b></div>' + body + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
     const rng = (key, t, min, max, step, unit) => '<div class="ksr"><div class="ksrh"><b>' + t + '</b><span class="kpill"><em id="rv_' + key + '">' + fmt(w[key]) + '</em> ' + unit + '</span></div><input type="range" data-nofocus data-kr="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + toNum(w[key]) + '"></div>';
@@ -2339,6 +2471,11 @@
     const sel = (key, t, list) => '<label class="field"><span>' + t + '</span><select data-ks="' + key + '" data-nofocus>' + list.map(m => '<option value="' + m.id + '"' + (w[key] === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select></label>';
     const body = () => {
       const st = STEPS[kSetSt.step][0];
+      if (st === 'psheets') return sec('🎨', 'ألواح الدرف (الوش)', sel('pfront', 'لوح الدرف', sheets), 'الدرفة بتتقص لوح واحد بمقاسها، وعليها شريط حرف من الأربع نواحي. اللون بتختاره من 🎨 الألوان.') +
+        sec('🧱', 'ألواح الهيكل والرفوف', sel('ppanel', 'لوح الهيكل', sheets) + '<div class="fgrid">' + num('T', 'تخانة اللوح (سم)') + '</div>') + sec('🔙', 'الضهر', sel('pback', 'لوح الضهر', sheets) + opt('BM', [[1, 'تسقيط', 'جوه الهيكل'], [2, 'لطش', 'على ضهر الوحدة كله'], [3, 'تسقيط خارجي', 'ناقص 4 مم']]));
+      if (st === 'pdoors') return sec('📐', 'الدرف', rng('DG', 'الخلوص بين الدرف', 0, 1, 0.1, 'سم') + rng('DRH', 'ارتفاع وش الدرج', 10, 40, 1, 'سم')) +
+        sec('✊', 'مقبض بيلت إن', '<label class="ktog"><input type="checkbox" data-kb="HB"' + (toNum(w.HB) ? ' checked' : '') + '><span><b>إضافة مقبض بيلت إن</b><small>بيلغي المقابض وبيخصم من ارتفاع الدرفة، وبيضيف قطاع المقبض للتقطيع</small></span></label>' + (toNum(w.HB) ? rng('HBV', 'خصم البيلت إن من ارتفاع الدرفة', 1, 6, 0.5, 'سم') : '')) +
+        sec('🪟', 'الدرف الزجاج', doors.length ? '<div class="kprofs">' + doors.map(d => '<button class="kprof' + (w.door === d[0] ? ' on' : '') + '" data-kdoor="' + d[0] + '">' + (w.door === d[0] ? '<i>✔</i>' : '') + kProfSvg(d[4]) + '<b>' + esc(d[1]) + '</b><small>وش ' + fmt(d[2]) + ' سم</small></button>').join('') + '</div>' : '', 'الدرف الزجاج بتتعمل بقطاع ألومنيوم — اختار القطاع.');
       if (st === 'struct') return sec('🧱', 'نوع الهيكل', opt('str', Object.keys(KSTR).map(x => [x, KSTR[x].t]))) +
         sec('🔗', 'تجميع الهيكل', opt('JA', [[90, 'عدل', 'قص 90°'], [45, 'رأس حربة', 'قص 45°']]), 'بيغيّر طول العلب وزاوية القص في التقطيع.') +
         sec('🗂️', 'تجميع الدرفة والدرج', opt('DJ', [[45, 'مشطوف 45', 'زوايا الدرفة 45°'], [90, 'عدل', 'العرضي جوه الرأسي']])) +
@@ -2430,9 +2567,10 @@
 
   // ----- more / settings / license -----
   routes.more = function () {
-    const items = [].concat(proGate() || isPro() && PLAY ? [['/pro', '⭐', isPro() ? 'الأسطى برو — مشترك ✅' : 'الأسطى برو']] : [], [['/smart', '🧠', 'الورشة الذكية'], ['/crafts', '🧰', multi() ? 'صنايعي (' + crafts().length + ')' : 'صنايعي — أضف صنعة']]); items.push(...[ ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']]);
+    const items = [].concat(proGate() || isPro() && PLAY ? [['/pro', '⭐', isPro() ? 'الأسطى برو — مشترك ✅' : 'الأسطى برو']] : [], [['/smart', aiIcon(24), 'الأسطى الذكي'], ['/hisn', hisnIcon(24), 'حصن الأسطى — الأذكار'], ['/crafts', '🧰', multi() ? 'صنايعي (' + crafts().length + ')' : 'صنايعي — أضف صنعة']]); items.push(...[ ['/works', '🖼️', 'أعمالنا'], ['/catalogs', '📚', 'الكتالوجات'], ['/customers', '👥', 'العملاء'], ['/workers', '👷', 'العمال واليومية'], ['/cash', '💰', 'الخزنة'], ['/templates', '🧩', 'قوالب الشغل'], ['/settings', '⚙️', 'الإعدادات والنسخ الاحتياطي'], ['/license', '🔑', 'الترخيص']]);
     if (PLAY) { const ix = items.findIndex(x => x[0] === '/license'); if (ix >= 0) items.splice(ix, 1); }
     for (let i = items.length - 1; i >= 0; i--) { const k = items[i][0].slice(1); if (hid(k)) items.splice(i, 1); }
+    if (!hisnOn()) { const ix = items.findIndex(x => x[0] === '/hisn'); if (ix >= 0) items.splice(ix, 1); }
     page('المزيد', '<div class="list">' + items.map(i => '<a class="card crow2" href="#' + i[0] + '"><div><b>' + i[1] + ' ' + i[2] + '</b></div><span>‹</span></a>').join('') + '</div><p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix</p>');
   };
   function lrCard() {
@@ -2451,6 +2589,7 @@
       '<div class="card"><div class="ch"><b>التقطيع والتسعير</b></div><div class="fgrid">' +
       [['kerfMm', 'سُمك السلاح (مم)'], ['minRemnant', 'أقل باقي يتشال (سم)'], ['wasteAllowPct', 'نسبة هالك للتسعير بالمتر %'], ['defaultProfit', 'نسبة الربح الافتراضية %']].map(f => '<label class="field half"><span>' + f[1] + '</span><input inputmode="decimal" data-s="' + f[0] + '" data-num value="' + esc(S[f[0]]) + '"></label>').join('') +
       '<label class="field"><span>ملاحظة عرض السعر</span><textarea data-s="quoteNote" rows="2">' + esc(S.quoteNote) + '</textarea></label></div></div>' +
+      (window.OSTA_HISN && !hid('hisn') ? '<div class="card"><div class="ch"><b>🕌 حصن الأسطى</b><small>أذكار الصباح والمساء</small></div><label class="ktog"><input type="checkbox" data-hison' + (S.hisnOff ? '' : ' checked') + '><span><b>إظهار حصن الأسطى</b><small>كارت الأذكار في الرئيسية وفي «المزيد»</small></span></label></div>' : '') +
       lrCard() +
       '<div class="card"><div class="ch"><b>النسخ الاحتياطي</b><small>البيانات محفوظة على الموبايل ده بس</small></div><p class="hint">اعمل نسخة كل أسبوع وابعتها لنفسك على واتساب أو درايف. لو الموبايل ضاع أو اتمسح، النسخة دي هي اللي هترجّع شغلك.</p><div class="row2"><button class="btn pri" data-exp>⬇️ حفظ نسخة</button><button class="btn ghost" data-imp>⬆️ استرجاع نسخة</button></div><input type="file" accept=".json,application/json" id="impf" hidden>' + (S.lastBackup ? '<small>آخر نسخة: ' + fdate(S.lastBackup) + '</small>' : '') + '</div>' +
       '<div class="card"><div class="ch"><b>🏷️ لوجو الورشة</b><small>بيظهر في عرض السعر والفاتورة</small></div>' + (proOK('brand') ? (S.shopLogo ? '<img class="slogo big" src="' + esc(S.shopLogo) + '" alt="">' : '') + '<div class="row2"><button class="btn ghost" data-logo>📷 ' + (S.shopLogo ? 'غيّر اللوجو' : 'ارفع اللوجو') + '</button>' + (S.shopLogo ? '<button class="btn ghost" data-logodel>🗑️ شيل اللوجو</button>' : '') + '</div><input type="file" accept="image/*" id="logof" hidden>' : '<button class="btn ghost" data-pro="brand">📷 ارفع لوجو ورشتك ' + lockTag + '</button>') + '</div>' +
@@ -2465,6 +2604,7 @@
     on('[data-updnow]', 'click', () => { updShown = false; offerUpdate(updWaiting, true); });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
     on('[data-lr]', 'change', (e, el) => { S.laborRates = Object.assign({}, S.laborRates || {}); const n = toNum(el.value); if (n > 0) S.laborRates[el.dataset.lr] = n; else delete S.laborRates[el.dataset.lr]; save(); toast(n > 0 ? 'اتحفظ سعر المصنعية' : 'رجع للسعر الافتراضي'); });
+    on('[data-hison]', 'change', (e, el) => { S.hisnOff = !el.checked; save(); toast(el.checked ? 'حصن الأسطى ظاهر' : 'حصن الأسطى اتخفى'); });
     on('[data-exp]', 'click', exportBackup);
     on('[data-pin]', 'click', pinSettings);
     on('[data-xls]', 'click', exportExcel);

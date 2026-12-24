@@ -5,6 +5,7 @@
   const INDUSTRIES = [
     { id: 'alu', name: 'ألوميتال', icon: '🪟', color: '#2f80b5' },
     { id: 'wood', name: 'نجارة', icon: '🪵', color: '#a86b32' },
+    { id: 'pvc', name: 'يو بي في سي (uPVC)', icon: '🏠', color: '#0f766e' },
     { id: 'iron', name: 'حدادة', icon: '⚒️', color: '#5b6470' },
     { id: 'glass', name: 'زجاج ومرايات', icon: '🔷', color: '#2aa198' },
     { id: 'other', name: 'صناعات أخرى', icon: '🧰', color: '#8e6bbf' }
@@ -1701,8 +1702,180 @@
       { mat: 'alu_rubber', qty: 'round(2*(SW+SH)/100,1)' }],
     labor: 'A*200'
   }));
+  // ======================= uPVC (يو بي في سي) =======================
+  // Cutting rules used by uPVC fabricators: every welded piece gets the welding allowance (3 mm each end),
+  // the sash overlaps the frame by the «overlap» (normally 8 mm), galvanised steel goes inside frame & sash.
+  // Profile sizes differ per system, so every system exposes the few sizes the craftsman can read off his profile.
+  const PVC_SYS = [
+    // id, name, en, mark, series (casement / sliding), dims {FF frame face, OV overlap, MF mullion face, GD glass from sash, FH slide frame, LP slide lap, IO interlock, GS glass from slide sash}, colours
+    ['std', 'سيستم قياسي', 'Standard uPVC', 'STD', 'مفصلي 60 • جرار 2 مجرى', { FF: 4.8, OV: 0.8, MF: 7.6, GD: 10.4, FH: 5, LP: 1, IO: 3, GS: 9 }, '#64748b', '#334155'],
+    ['dec', 'ديكونينك', 'Deceuninck', 'DEC', 'بلجيكي • مفصلي 70 • جرار', { FF: 5.8, OV: 0.8, MF: 8.2, GD: 11, FH: 5.4, LP: 1, IO: 3.2, GS: 9.4 }, '#c8102e', '#7a0a1c'],
+    ['veka', 'فيكا', 'VEKA', 'VEKA', 'ألماني • مفصلي 70 • جرار', { FF: 5.8, OV: 0.8, MF: 8.2, GD: 11, FH: 5.4, LP: 1, IO: 3.2, GS: 9.4 }, '#e30613', '#8b0010'],
+    ['kom', 'كومرلينج', 'Kömmerling', 'KÖM', 'ألماني • مفصلي 70/76 • جرار', { FF: 6.2, OV: 0.8, MF: 8.4, GD: 11.2, FH: 5.4, LP: 1, IO: 3.2, GS: 9.4 }, '#0055a4', '#00305c'],
+    ['wintech', 'وينتك', 'WinTech', 'WT', 'تركي • مفصلي 60/70 • جرار', { FF: 5.2, OV: 0.8, MF: 7.8, GD: 10.6, FH: 5.2, LP: 1, IO: 3, GS: 9 }, '#00843d', '#004d24'],
+    ['kompen', 'كومبن', 'Kompen', 'KOM', 'تركي • مفصلي KOM 700 • جرار KOM 800', { FF: 5.2, OV: 0.8, MF: 7.8, GD: 10.6, FH: 5.2, LP: 1, IO: 3, GS: 9 }, '#f39200', '#9a5b00'],
+    ['egy', 'قطاعات مصرية', 'Emapen • Manazil • Kraft Line', 'EGY', 'إيمابن • منازل • كرافت لاين • بريمير', { FF: 4.8, OV: 0.8, MF: 7.6, GD: 10.4, FH: 5, LP: 1, IO: 3, GS: 9 }, '#1d4ed8', '#1e3a8a']
+  ];
+  const PVB = (id, name, o) => M(id, Object.assign({ ind: 'pvc', kind: 'bar', name, code: '', weight: 0, length: 600, price: 0, priceMode: 'bar' }, o || {}));
+  const PVA = (id, name, o) => M(id, Object.assign({ ind: 'pvc', kind: 'acc', name, unit: 'قطعة', price: 0 }, o || {}));
+  const PVS = (id, name, o) => M(id, Object.assign({ ind: 'pvc', kind: 'sheet', name, w: 321, h: 225, price: 0, priceMode: 'm2', grain: false }, o || {}));
+  PVC_SYS.forEach(s => {
+    const p = s[0] === 'std' ? 'pv' : 'pv' + s[0], tag = s[0] === 'std' ? '' : ' — ' + s[1];
+    MATERIALS.push(PVB(p + '_frame', 'حلق مفصلي' + tag), PVB(p + '_sash', 'ضلفة شباك مفصلي' + tag), PVB(p + '_mull', 'سقاس (مولين)' + tag), PVB(p + '_bock', 'بوكلير متحرك' + tag),
+      PVB(p + '_bead', 'بكت زجاج (باكتة)' + tag), PVB(p + '_sframe', 'حلق جرار' + tag), PVB(p + '_ssash', 'ضلفة جرار' + tag), PVB(p + '_inter', 'تقابل جرار' + tag), PVB(p + '_net', 'ضلفة سلك' + tag), PVB(p + '_dsash', 'ضلفة باب' + tag));
+  });
+  MATERIALS.push(
+    PVB('pv_steel', 'حديد تدعيم مجلفن'), PVB('pv_thr', 'عتبة باب ألومنيوم'), PVB('pv_netf', 'برواز سلك ثابت'),
+    PVS('pv_g6', 'زجاج سنجل 6 مم'), PVS('pv_dg20', 'زجاج دبل 4+12+4 (20 مم)'), PVS('pv_dg24', 'زجاج دبل 4+16+4 (24 مم)'), PVS('pv_panel', 'حشو ساندوتش PVC'), PVS('pv_mesh', 'سلك ناموسية', { w: 120, h: 3000 }),
+    PVA('pv_hinge', 'مفصلة شباك PVC'), PVA('pv_dhinge', 'مفصلة باب PVC (3D)'), PVA('pv_handle', 'مقبض شباك (أوكرة)'), PVA('pv_dhandle', 'طقم أوكرة باب + كالون', { unit: 'طقم' }),
+    PVA('pv_espag', 'سبليونة (كريمون) شباك'), PVA('pv_mlock', 'كالون باب متعدد النقاط'), PVA('pv_keeper', 'ستريكر (قفلة حلق)'), PVA('pv_tilt', 'طقم قلاب PVC', { unit: 'طقم' }), PVA('pv_tt', 'طقم قلاب ومفصلي (Tilt & Turn)', { unit: 'طقم' }),
+    PVA('pv_roller', 'عجل جرار PVC', { unit: 'جوز' }), PVA('pv_slock', 'قفل جرار (هلال)'), PVA('pv_spull', 'مسكة جرار'), PVA('pv_runup', 'رافع ضلفة'), PVA('pv_bolt', 'ترباس ضلفة ثابتة'),
+    PVA('pv_gask', 'جوان (كاوتش) حلق وضلفة', { unit: 'متر' }), PVA('pv_gaskg', 'جوان زجاج', { unit: 'متر' }), PVA('pv_brush', 'فرشة جرار', { unit: 'متر' }), PVA('pv_drain', 'طبة تصريف مياه'),
+    PVA('pv_pack', 'كوالين زجاج (بلوكات)'), PVA('pv_anchor', 'مسمار تثبيت حلق (بوكلة)'), PVA('pv_screw', 'مسامير حديد التدعيم', { unit: 'علبة' }), PVA('pv_mconn', 'وصلة سقاس'), PVA('pv_foam', 'فوم وسيليكون', { unit: 'عبوة' })
+  );
+  const PV_WA = { k: 'WA', label: 'زيادة اللحام', t: 'choice', def: 1, ch: [[1, 'ضيف 3 مم من كل طرف'], [0, 'المكنة بتضيفها']] };
+  const PV_GL = { k: 'GL', label: 'الزجاج', t: 'choice', def: 2, ch: [[1, 'سنجل 6 مم'], [2, 'دبل (معزول)']] };
+  const PV_GT = { k: 'GT', label: 'سُمك الدبل', t: 'choice', def: 20, ch: [[20, '4+12+4 = 20 مم'], [24, '4+16+4 = 24 مم']] };
+  const pvDim = (d, keys) => keys.map(k => ({ k, label: { FF: 'عرض وش الحلق (سم)', OV: 'ركوب الضلفة على الحلق (سم)', MF: 'عرض وش السقاس (سم)', GD: 'خصم الزجاج من الضلفة (سم)', FH: 'عرض وش حلق الجرار (سم)', LP: 'ركوب ضلفة الجرار (سم)', IO: 'ركوب التقابل (سم)', GS: 'خصم الزجاج من ضلفة الجرار (سم)' }[k], def: d[k], adv: true }));
+  const glassParts = (name, qty, w, h) => [
+    { name: name + ' — سنجل', mat: 'pv_g6', qty: '(' + qty + ')*if(GL==1,1,0)', w, h, group: 'glass' },
+    { name: name + ' — دبل 20', mat: 'pv_dg20', qty: '(' + qty + ')*if(GL==2,if(GT==20,1,0),0)', w, h, group: 'glass' },
+    { name: name + ' — دبل 24', mat: 'pv_dg24', qty: '(' + qty + ')*if(GL==2,if(GT==24,1,0),0)', w, h, group: 'glass' }];
+  const steel = (name, qty, len) => ({ name: 'حديد تدعيم — ' + name, mat: 'pv_steel', qty, len: '(' + len + ')-10', angle: '90°', group: 'steel' });
+  const steel2 = (name, n, w, h) => [steel(name + ' عرضي', '2*(' + n + ')', w), steel(name + ' رأسي', '2*(' + n + ')', h)];
+  const commonAcc = (glassN, perim) => [{ mat: 'pv_gask', qty: 'round((' + perim + ')/100,1)' }, { mat: 'pv_gaskg', qty: 'round(2*' + glassN + '*(GW+GH)/100*2,1)' }, { mat: 'pv_pack', qty: '8*' + glassN },
+    { mat: 'pv_anchor', qty: 'round(2*(W+H)/60+0.49,0)' }, { mat: 'pv_screw', qty: '1' }, { mat: 'pv_foam', qty: 'round((W+H)/250+0.49,0)' }];
+  function pvcSystems(s) {
+    const [b, bn, en, mark, ser, d] = s; const p = b === 'std' ? 'pv' : 'pv' + b; const nm = b === 'std' ? '' : bn + ' — ';
+    const sm = (type, desc) => ({ type, brandId: b, brand: bn, series: ser, verified: false, desc: desc + ' الأرقام اللي في «مقاسات القطاع» تقريبية — قيسها من القطاع اللي معاك أول مرة وعدّلها، وهي بتتحفظ للشغلانة.' });
+    const out = [];
+    // ---- casement window: 1–3 sashes, fixed mullions or a floating «bocklier» for 2 sashes ----
+    out.push(T(p + '_case', {
+      ind: 'pvc', name: nm + 'Casement • شباك مفصلي', icon: '🪟',
+      smart: sm('hinged', 'شباك بيفتح لجوه أو لبره: ضلفة أو أكتر، بسقاس ثابت بين الضلف أو بوكلير متحرك (للضلفتين).'),
+      inputs: [{ k: 'W', label: 'عرض الشباك من بره (الحلق)', def: 120 }, { k: 'H', label: 'ارتفاع الشباك من بره', def: 130 },
+        { k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[1, 'ضلفة'], [2, 'ضلفتين'], [3, '3 ضلف']] },
+        { k: 'MT', label: 'بين الضلف', t: 'choice', def: 1, ch: [[1, 'سقاس ثابت'], [2, 'بوكلير متحرك (ضلفتين بس)']] },
+        { k: 'OPN', label: 'الفتح', t: 'choice', def: 1, ch: [[1, 'مفصلي عادي'], [2, 'قلاب ومفصلي (Tilt & Turn)']] },
+        PV_GL, PV_GT, PV_WA].concat(pvDim(d, ['FF', 'OV', 'MF', 'GD'])),
+      derived: [{ k: 'A2', f: 'WA*0.6' }, { k: 'BK', f: 'if(N==2,if(MT==2,1,0),0)' }, { k: 'NM', f: 'if(BK,0,N-1)' },
+        { k: 'SEG', f: '(W-2*FF-NM*MF)/N' }, { k: 'SW', f: 'round(SEG+2*OV-if(BK,OV,0),1)' }, { k: 'SH', f: 'round(H-2*FF+2*OV,1)' },
+        { k: 'GW', f: 'round(SW-GD,1)' }, { k: 'GH', f: 'round(SH-GD,1)' }],
+      parts: [
+        { name: 'حلق عرضي', mat: p + '_frame', qty: '2', len: 'W+A2', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: p + '_frame', qty: '2', len: 'H+A2', angle: '45°', group: 'frame' },
+        { name: 'سقاس', mat: p + '_mull', qty: 'NM', len: 'H-2*FF+1.2', angle: 'V', group: 'frame' },
+        { name: 'ضلفة عرضي', mat: p + '_sash', qty: '2*N', len: 'SW+A2', angle: '45°', group: 'sash' },
+        { name: 'ضلفة رأسي', mat: p + '_sash', qty: '2*N', len: 'SH+A2', angle: '45°', group: 'sash' },
+        { name: 'بوكلير متحرك', mat: p + '_bock', qty: 'BK', len: 'SH-4', angle: '90°', group: 'sash' },
+        { name: 'بكت زجاج رأسي', mat: p + '_bead', qty: '2*N', len: 'GH+1', angle: '45°', group: 'bead' },
+        { name: 'بكت زجاج عرضي', mat: p + '_bead', qty: '2*N', len: 'GW+1', angle: '45°', group: 'bead' },
+        ...steel2('حلق', '1', 'W', 'H'), ...steel2('ضلفة', 'N', 'SW', 'SH'), steel('سقاس', 'NM', 'H-2*FF')].concat(glassParts('زجاج الضلفة', 'N', 'GW', 'GH')),
+      accs: [{ mat: 'pv_hinge', qty: 'if(OPN==1,2*N,0)' }, { mat: 'pv_tt', qty: 'if(OPN==2,N,0)' }, { mat: 'pv_handle', qty: 'N-BK' }, { mat: 'pv_espag', qty: 'if(OPN==1,N-BK,0)' },
+        { mat: 'pv_bolt', qty: 'BK*2' }, { mat: 'pv_keeper', qty: '2*N' }, { mat: 'pv_runup', qty: 'N' }, { mat: 'pv_drain', qty: '2' }, { mat: 'pv_mconn', qty: '2*NM' }].concat(commonAcc('N', '2*(W+H)+N*2*(SW+SH)')),
+      labor: 'A*400'
+    }));
+    // ---- sliding window: 2 or 3 tracks (3rd for the fly-screen) ----
+    out.push(T(p + '_slide', {
+      ind: 'pvc', name: nm + 'Sliding • شباك جرار', icon: '↔️',
+      smart: sm('slide', 'جرار 2 أو 3 أو 4 ضلف، وضلفة سلك على مجرى تالت لو عايز.'),
+      inputs: [{ k: 'W', label: 'عرض الشباك من بره (الحلق)', def: 150 }, { k: 'H', label: 'ارتفاع الشباك من بره', def: 130 },
+        { k: 'N', label: 'عدد الضلف', t: 'choice', def: 2, ch: [[2, 'ضلفتين'], [3, '3 ضلف'], [4, '4 ضلف']] },
+        { k: 'NET', label: 'ضلفة سلك', t: 'bool', def: 1 }, PV_GL, PV_GT, PV_WA].concat(pvDim(d, ['FH', 'LP', 'IO', 'GS'])),
+      derived: [{ k: 'A2', f: 'WA*0.6' }, { k: 'MEET', f: 'if(N==4,3,N-1)' }, { k: 'SW', f: 'round((W-2*(FH-LP)+MEET*IO)/N,1)' }, { k: 'SH', f: 'round(H-2*(FH-LP),1)' },
+        { k: 'GW', f: 'round(SW-GS,1)' }, { k: 'GH', f: 'round(SH-GS,1)' }, { k: 'NN', f: 'if(NET,if(N==4,2,1),0)' }],
+      parts: [
+        { name: 'حلق جرار عرضي', mat: p + '_sframe', qty: '2', len: 'W+A2', angle: '45°', group: 'frame' },
+        { name: 'حلق جرار جانبي', mat: p + '_sframe', qty: '2', len: 'H+A2', angle: '45°', group: 'frame' },
+        { name: 'ضلفة جرار عرضي', mat: p + '_ssash', qty: '2*N', len: 'SW+A2', angle: '45°', group: 'sash' },
+        { name: 'ضلفة جرار رأسي', mat: p + '_ssash', qty: '2*N', len: 'SH+A2', angle: '45°', group: 'sash' },
+        { name: 'تقابل', mat: p + '_inter', qty: '2*MEET', len: 'SH-4', angle: '90°', group: 'sash' },
+        { name: 'ضلفة سلك عرضي', mat: p + '_net', qty: '2*NN', len: 'SW+A2', angle: '45°', group: 'net' },
+        { name: 'ضلفة سلك رأسي', mat: p + '_net', qty: '2*NN', len: 'SH+A2', angle: '45°', group: 'net' },
+        { name: 'سلك', mat: 'pv_mesh', qty: 'NN', w: 'SW-6', h: 'SH-6', group: 'net' },
+        { name: 'بكت زجاج رأسي', mat: p + '_bead', qty: '2*N', len: 'GH+1', angle: '45°', group: 'bead' },
+        { name: 'بكت زجاج عرضي', mat: p + '_bead', qty: '2*N', len: 'GW+1', angle: '45°', group: 'bead' },
+        ...steel2('حلق', '1', 'W', 'H'), ...steel2('ضلفة', 'N', 'SW', 'SH')].concat(glassParts('زجاج الضلفة', 'N', 'GW', 'GH')),
+      accs: [{ mat: 'pv_roller', qty: 'N' }, { mat: 'pv_slock', qty: 'if(N==4,2,1)' }, { mat: 'pv_spull', qty: 'N' }, { mat: 'pv_brush', qty: 'round((2*N*(SW+SH)+NN*2*(SW+SH))/100,1)' },
+        { mat: 'pv_drain', qty: '2' }, { mat: 'pv_roller', qty: 'NN' }].concat(commonAcc('N', '2*(W+H)')),
+      labor: 'A*350'
+    }));
+    // ---- tilt / tilt & turn (bathroom & kitchen) ----
+    out.push(T(p + '_tilt', {
+      ind: 'pvc', name: nm + 'Tilt • قلاب', icon: '🪟',
+      smart: sm('tilt', 'ضلفة واحدة قلاب (بتفتح من فوق لجوه) أو قلاب ومفصلي — للحمامات والمطابخ.'),
+      inputs: [{ k: 'W', label: 'عرض الشباك من بره', def: 70 }, { k: 'H', label: 'ارتفاع الشباك من بره', def: 60 },
+        { k: 'MD', label: 'طريقة الفتح', t: 'choice', def: 1, ch: [[1, 'قلاب بس'], [2, 'قلاب ومفصلي (Tilt & Turn)']] },
+        Object.assign({}, PV_GL, { def: 1 }), PV_GT, PV_WA].concat(pvDim(d, ['FF', 'OV', 'GD'])),
+      derived: [{ k: 'A2', f: 'WA*0.6' }, { k: 'SW', f: 'round(W-2*FF+2*OV,1)' }, { k: 'SH', f: 'round(H-2*FF+2*OV,1)' }, { k: 'GW', f: 'round(SW-GD,1)' }, { k: 'GH', f: 'round(SH-GD,1)' }],
+      parts: [
+        { name: 'حلق عرضي', mat: p + '_frame', qty: '2', len: 'W+A2', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: p + '_frame', qty: '2', len: 'H+A2', angle: '45°', group: 'frame' },
+        { name: 'ضلفة عرضي', mat: p + '_sash', qty: '2', len: 'SW+A2', angle: '45°', group: 'sash' },
+        { name: 'ضلفة رأسي', mat: p + '_sash', qty: '2', len: 'SH+A2', angle: '45°', group: 'sash' },
+        { name: 'بكت زجاج رأسي', mat: p + '_bead', qty: '2', len: 'GH+1', angle: '45°', group: 'bead' },
+        { name: 'بكت زجاج عرضي', mat: p + '_bead', qty: '2', len: 'GW+1', angle: '45°', group: 'bead' },
+        ...steel2('حلق', '1', 'W', 'H'), ...steel2('ضلفة', '1', 'SW', 'SH')].concat(glassParts('زجاج القلاب', '1', 'GW', 'GH')),
+      accs: [{ mat: 'pv_tilt', qty: 'if(MD==1,1,0)' }, { mat: 'pv_tt', qty: 'if(MD==2,1,0)' }, { mat: 'pv_handle', qty: '1' }, { mat: 'pv_keeper', qty: '2' }, { mat: 'pv_drain', qty: '2' }].concat(commonAcc('1', '2*(W+H)+2*(SW+SH)')),
+      labor: 'A*400'
+    }));
+    // ---- door: 1 or 2 leaves, glass / mid-rail / sandwich panel ----
+    out.push(T(p + '_door', {
+      ind: 'pvc', name: nm + 'Door • باب', icon: '🚪',
+      smart: sm('door', 'باب بلكونة أو مطبخ أو حمام: ضلفة أو ضلفتين، زجاج أو حشو ساندوتش، بعتبة ألومنيوم.'),
+      inputs: [{ k: 'W', label: 'عرض الباب من بره (الحلق)', def: 90 }, { k: 'H', label: 'ارتفاع الباب من بره', def: 215 },
+        { k: 'N', label: 'عدد الضلف', t: 'choice', def: 1, ch: [[1, 'ضلفة'], [2, 'ضلفتين']] },
+        { k: 'DS', label: 'شكل الضلفة', t: 'choice', def: 3, ch: [[1, 'زجاج كامل'], [2, 'عارضة وسط — زجاج فوق وتحت'], [3, 'عارضة وسط — زجاج فوق وحشو تحت'], [4, 'حشو كامل']] },
+        PV_GL, PV_GT, PV_WA].concat(pvDim(d, ['FF', 'OV', 'GD'])),
+      derived: [{ k: 'A2', f: 'WA*0.6' }, { k: 'SW', f: 'round((W-2*FF)/N+2*OV-if(N==2,OV,0),1)' }, { k: 'SH', f: 'round(H-FF+OV-1.5,1)' }, { k: 'MR', f: 'if(DS==2,1,if(DS==3,1,0))' },
+        { k: 'GW', f: 'round(SW-GD-2,1)' }, { k: 'GHF', f: 'round(SH-GD-6,1)' }, { k: 'GHh', f: 'round((SH-GD-6-8)/2,1)' }, { k: 'PN', f: 'MR' }, { k: 'LT', f: 'if(DS==1,1,if(DS==4,1,2))' }, { k: 'GH', f: 'if(DS==1,GHF,if(DS==4,GHF,GHh))' }],
+      parts: [
+        { name: 'حلق علوي', mat: p + '_frame', qty: '1', len: 'W+A2', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: p + '_frame', qty: '2', len: 'H+A2/2', angle: '45°', group: 'frame' },
+        { name: 'عتبة ألومنيوم', mat: 'pv_thr', qty: '1', len: 'W-2*FF', angle: '90°', group: 'frame' },
+        { name: 'ضلفة باب عرضي', mat: p + '_dsash', qty: '2*N', len: 'SW+A2', angle: '45°', group: 'sash' },
+        { name: 'ضلفة باب رأسي', mat: p + '_dsash', qty: '2*N', len: 'SH+A2', angle: '45°', group: 'sash' },
+        { name: 'عارضة وسط', mat: p + '_mull', qty: 'MR*N', len: 'SW-2*(GD/2)+1.2', angle: 'V', group: 'sash' },
+        { name: 'بوكلير متحرك', mat: p + '_bock', qty: 'if(N==2,1,0)', len: 'SH-4', angle: '90°', group: 'sash' },
+        { name: 'بكت عرضي', mat: p + '_bead', qty: '2*N*LT', len: 'GW+1', angle: '45°', group: 'bead' },
+        { name: 'بكت رأسي', mat: p + '_bead', qty: '2*N*LT', len: 'GH+1', angle: '45°', group: 'bead' },
+        steel('حلق علوي', '1', 'W'), steel('حلق جانبي', '2', 'H'), ...steel2('ضلفة', 'N', 'SW', 'SH'),
+        { name: 'حشو ساندوتش', mat: 'pv_panel', qty: 'N*if(DS==3,1,if(DS==4,1,0))', w: 'GW', h: 'if(DS==4,GHF,GHh)', group: 'panel' }]
+        .concat(glassParts('زجاج الباب', 'N*if(DS==1,1,if(DS==2,2,if(DS==3,1,0)))', 'GW', 'if(DS==1,GHF,GHh)')),
+      accs: [{ mat: 'pv_dhinge', qty: '3*N' }, { mat: 'pv_dhandle', qty: '1' }, { mat: 'pv_mlock', qty: '1' }, { mat: 'pv_keeper', qty: '3' }, { mat: 'pv_bolt', qty: 'if(N==2,2,0)' }].concat(commonAcc('N*LT', '2*(W+H)+N*2*(SW+SH)')),
+      labor: 'A*450'
+    }));
+    // ---- fixed: frame with 1–4 glass divisions ----
+    out.push(T(p + '_fixed', {
+      ind: 'pvc', name: nm + 'Fixed • ثابت', icon: '⬜',
+      smart: sm('fixed', 'زجاج ثابت في الحلق مقسّم بسقاسات — للواجهات وفوق الأبواب.'),
+      inputs: [{ k: 'W', label: 'العرض', def: 120 }, { k: 'H', label: 'الارتفاع', def: 100 },
+        { k: 'DV', label: 'التقسيم', t: 'choice', def: 1, ch: [[1, 'لوح واحد'], [2, '2 جنب بعض'], [3, '3 جنب بعض'], [4, '4 جنب بعض']] }, PV_GL, PV_GT, PV_WA].concat(pvDim(d, ['FF', 'MF'])),
+      derived: [{ k: 'A2', f: 'WA*0.6' }, { k: 'GW', f: 'round((W-2*FF-(DV-1)*MF)/DV+1,1)' }, { k: 'GH', f: 'round(H-2*FF+1,1)' }],
+      parts: [
+        { name: 'حلق عرضي', mat: p + '_frame', qty: '2', len: 'W+A2', angle: '45°', group: 'frame' },
+        { name: 'حلق جانبي', mat: p + '_frame', qty: '2', len: 'H+A2', angle: '45°', group: 'frame' },
+        { name: 'سقاس', mat: p + '_mull', qty: 'DV-1', len: 'H-2*FF+1.2', angle: 'V', group: 'frame' },
+        { name: 'بكت زجاج رأسي', mat: p + '_bead', qty: '2*DV', len: 'GH', angle: '45°', group: 'bead' },
+        { name: 'بكت زجاج عرضي', mat: p + '_bead', qty: '2*DV', len: 'GW', angle: '45°', group: 'bead' },
+        ...steel2('حلق', '1', 'W', 'H'), steel('سقاس', 'DV-1', 'H-2*FF')].concat(glassParts('زجاج ثابت', 'DV', 'GW', 'GH')),
+      accs: [{ mat: 'pv_drain', qty: '2' }, { mat: 'pv_mconn', qty: '2*(DV-1)' }].concat(commonAcc('DV', '0')),
+      labor: 'A*250'
+    }));
+    return out;
+  }
+  PVC_SYS.forEach(s => TEMPLATES.push(...pvcSystems(s)));
   TEMPLATES.forEach(t => { if (t.smart && !t.smart.brandId) t.smart.brandId = 'std'; });
   const BRANDS = {
+    pvc: [
+      { id: 'dec', name: 'ديكونينك', en: 'Deceuninck', mark: 'DEC', sub: 'بلجيكي • مفصلي 70 • جرار • أبواب', color: '#c8102e', color2: '#7a0a1c', logo: '', catalogs: [{ name: 'Deceuninck — الموقع الرسمي', url: 'https://www.deceuninck.com' }] },
+      { id: 'veka', name: 'فيكا', en: 'VEKA', mark: 'VEKA', sub: 'ألماني • مفصلي 70 • جرار • أبواب', color: '#e30613', color2: '#8b0010', logo: '', catalogs: [{ name: 'VEKA — الموقع الرسمي', url: 'https://www.veka.com' }] },
+      { id: 'kom', name: 'كومرلينج', en: 'Kömmerling', mark: 'KÖM', sub: 'ألماني • مفصلي 70/76 • جرار • أبواب', color: '#0055a4', color2: '#00305c', logo: '', catalogs: [{ name: 'Kömmerling — الموقع الرسمي', url: 'https://www.koemmerling.com' }] },
+      { id: 'wintech', name: 'وينتك', en: 'WinTech', mark: 'WT', sub: 'تركي • مفصلي 60/70 • جرار • أبواب', color: '#00843d', color2: '#004d24', logo: '', catalogs: [] },
+      { id: 'kompen', name: 'كومبن', en: 'Kompen', mark: 'KOM', sub: 'تركي • مفصلي KOM 700 • جرار KOM 800', color: '#f39200', color2: '#9a5b00', logo: '', catalogs: [] },
+      { id: 'egy', name: 'قطاعات مصرية', en: 'Emapen • Manazil • Kraft Line', mark: 'EGY', sub: 'إيمابن • منازل • كرافت لاين • بريمير', color: '#1d4ed8', color2: '#1e3a8a', logo: '', catalogs: [] },
+      { id: 'std', name: 'سيستم قياسي', en: 'Standard uPVC', mark: 'STD', sub: 'أي قطاع — اكتب مقاساته بنفسك', color: '#64748b', color2: '#334155', logo: '', catalogs: [] }
+    ],
     alu: [
       { id: 'mac', name: 'شريف علي حسن', en: 'Sherif Ali Hassan', mark: 'MAC', sub: 'جامبو • تانجو • وكل قطاعات الكتالوج', color: '#1aa3e0', color2: '#0b6aa8', logo: '', catalogs: [{ name: 'كتالوجات شريف علي حسن (درايف)', url: 'https://drive.google.com/drive/folders/1Jw5FCrT0a2uedIueEOz934eLageI8YbT' }] },
       { id: 'ps', name: 'PS', en: 'PS Aluminium Profiles', mark: 'PS', sub: 'جرار ميني 6600 • جرار كبير 9600 • مفصلي وأبواب 4800', color: '#1f6fb2', color2: '#0d3b66', logo: '', catalogs: [{ name: 'PS Profiles Catalogue', url: 'https://caluminium.com/wp-content/uploads/2022/08/PS_Profiles.pdf' }, { name: 'صفحة PS على موقع الشركة', url: 'https://caluminium.com/profiles/ps-profiles/' }] },
@@ -1754,6 +1927,243 @@
     KC('ap_dsteel', 'appl', 'ستانلس أسود', '#45484d', 'metal'), KC('ap_beige', 'appl', 'بيج', '#e2d6bf', 'gloss'), KC('ap_red', 'appl', 'أحمر', '#a4232b', 'gloss'),
     KC('fl_beige', 'floor', 'سيراميك بيج', '#ddd0bb', 'tile'), KC('fl_grey', 'floor', 'سيراميك رمادي', '#b9bcc0', 'tile'), KC('fl_white', 'floor', 'بورسلين أبيض', '#ecebe7', 'tile'), KC('fl_wood', 'floor', 'باركيه', '#b78c5f', 'wood')
   ];
+  // v2.16 — supplier catalogues (Greenlam, Merino, New Tal, Salomil, AMENG, DP, ECUV) + Alam Eldin cladding + wooden cladding
+  KCOLORS.push(
+    KC('fg_gl6551', 'fiber', 'تيك فاتح مخطط', '#beb9b6', 'wood', 'جرين لام', '6551'),
+    KC('fg_gl6703', 'fiber', 'ميبل بورتلاند', '#bc9b80', 'wood', 'جرين لام', '6703'),
+    KC('fg_gl6528', 'fiber', 'أوك فاتح', '#a7947d', 'wood', 'جرين لام', '6528'),
+    KC('fg_gl6569', 'fiber', 'زان', '#91694d', 'wood', 'جرين لام', '6569'),
+    KC('fg_gl6545', 'fiber', 'ونجي باستيل', '#7f7063', 'wood', 'جرين لام', '6545'),
+    KC('fg_gl6567', 'fiber', 'جوز مونتانا', '#614532', 'wood', 'جرين لام', '6567'),
+    KC('fg_gl6539', 'fiber', 'بندقي مخطط', '#4f3629', 'wood', 'جرين لام', '6539'),
+    KC('fg_gl6573', 'fiber', 'جوز طبيعي', '#453328', 'wood', 'جرين لام', '6573'),
+    KC('fg_gl6546', 'fiber', 'ونجي غامق', '#422a1e', 'wood', 'جرين لام', '6546'),
+    KC('fg_gl6565', 'fiber', 'سابيلي', '#4f2815', 'wood', 'جرين لام', '6565'),
+    KC('fg_gl6448', 'fiber', 'أوك ماروني', '#2d1510', 'wood', 'جرين لام', '6448'),
+    KC('fg_gl6559', 'fiber', 'خشب أحمر غامق', '#2d150e', 'wood', 'جرين لام', '6559'),
+    KC('fg_gl1031', 'fiber', 'إلم فاتح', '#c5a57e', 'wood', 'جرين لام', '1031'),
+    KC('fg_gl1463', 'fiber', 'تيك لامع', '#9e6b3b', 'wood', 'جرين لام', '1463'),
+    KC('fg_gl7605', 'fiber', 'خشب مخطط', '#8f6243', 'wood', 'جرين لام', '7605'),
+    KC('fg_gl4023', 'fiber', 'خشب عسلي', '#7f603e', 'wood', 'جرين لام', '4023'),
+    KC('fg_gl1057', 'fiber', 'جوز فيينا', '#92724a', 'wood', 'جرين لام', '1057'),
+    KC('fg_gl1054', 'fiber', 'جوز مموّج', '#886c50', 'wood', 'جرين لام', '1054'),
+    KC('fg_gl7563', 'fiber', 'تيك غامق', '#614d42', 'wood', 'جرين لام', '7563'),
+    KC('fg_gl1039', 'fiber', 'جوز فيرجينيا', '#6e5641', 'wood', 'جرين لام', '1039'),
+    KC('fg_gl1048', 'fiber', 'خشب هيمالايا', '#8c755d', 'wood', 'جرين لام', '1048'),
+    KC('fg_gl7531', 'fiber', 'جوز موتيه', '#6c4b37', 'wood', 'جرين لام', '7531'),
+    KC('fg_gl7595', 'fiber', 'أوك مدخّن', '#39302a', 'wood', 'جرين لام', '7595'),
+    KC('fg_gl6004', 'fiber', 'أبيض مط', '#ffffff', 'matte', 'جرين لام', '6004-MAT'),
+    KC('fg_gl1113', 'fiber', 'أوف وايت', '#d4d3cf', 'solid', 'جرين لام', '1113-SUD'),
+    KC('fg_gl133', 'fiber', 'كريمي فاتح', '#e4e1b6', 'solid', 'جرين لام', '133-SUD'),
+    KC('fg_gl275', 'fiber', 'رمادي فاتح جداً', '#d1cbcd', 'solid', 'جرين لام', '275-SUD'),
+    KC('fg_gl1140', 'fiber', 'بيج روز', '#c2af9e', 'solid', 'جرين لام', '1140-SUD'),
+    KC('fg_gl1261', 'fiber', 'رصاصي غامق', '#464749', 'matte', 'جرين لام', '1261-SUD'),
+    KC('fg_gl5382', 'fiber', 'جوز مخطط', '#6b4e40', 'wood', 'جرين لام', '5382-TRC'),
+    KC('fg_gl5348', 'fiber', 'أوك فاتح طبيعي', '#aa9576', 'wood', 'جرين لام', '5348-VRB'),
+    KC('fg_gl9622', 'fiber', 'جوز بني', '#6c5046', 'wood', 'جرين لام', '9622-VRB'),
+    KC('fg_gl9624', 'fiber', 'رمادي خشبي', '#a59b91', 'wood', 'جرين لام', '9624-VRB'),
+    KC('fg_gl4308', 'fiber', 'أوك رمادي', '#957d63', 'wood', 'جرين لام', '4308-SUD'),
+    KC('fg_gl6739', 'fiber', 'أبيض مخطط', '#dad9d7', 'wood', 'جرين لام', '6739-SUD'),
+    KC('fg_gl7511', 'fiber', 'رمادي حجري', '#a39b88', 'solid', 'جرين لام', '7511-SUD'),
+    KC('fg_gl1506', 'fiber', 'جوز غامق أفقي', '#331f18', 'wood', 'جرين لام', '1506-SUD'),
+    KC('fg_gl1507', 'fiber', 'خشب رمادي أفقي', '#7d6052', 'wood', 'جرين لام', '1507-SUD'),
+    KC('fg_gl1508', 'fiber', 'جوز داكن أفقي', '#44291f', 'wood', 'جرين لام', '1508-SUD'),
+    KC('fg_me11696', 'fiber', 'جوز نَتمج', '#7b5f57', 'wood', 'ميرينو لام', '11696 VLY'),
+    KC('fg_me14621', 'fiber', 'كستنائي نونافوت', '#493f3d', 'wood', 'ميرينو لام', '14621 VLY'),
+    KC('fg_me14620', 'fiber', 'كستنائي بيكونيك', '#695145', 'wood', 'ميرينو لام', '14620 VLY'),
+    KC('fg_me14183', 'fiber', 'أوك أونتاريو فاتح', '#c59657', 'wood', 'ميرينو لام', '14183 MNT'),
+    KC('fg_me14186', 'fiber', 'أوك أونتاريو', '#745743', 'wood', 'ميرينو لام', '14186 MNT'),
+    KC('fg_me14669', 'fiber', 'أوك سماري', '#875a38', 'wood', 'ميرينو لام', '14669 PRH'),
+    KC('fg_me14668', 'fiber', 'أوك سماري غامق', '#5a3a2e', 'wood', 'ميرينو لام', '14668 PRH'),
+    KC('fg_me10457', 'fiber', 'إلم عنبري', '#714016', 'wood', 'ميرينو لام', '10457 SF'),
+    KC('fg_me13017', 'fiber', 'خشب لونين فاتح', '#dbc9b1', 'wood', 'ميرينو لام', '13017 VLY'),
+    KC('fg_me10479', 'fiber', 'أوك ذهبي فاتح', '#bba38c', 'wood', 'ميرينو لام', '10479 SF'),
+    KC('fg_me10401', 'fiber', 'خشب جيبت', '#b37e4b', 'wood', 'ميرينو لام', '10401 SF'),
+    KC('fg_me10476', 'fiber', 'أوك راديانس', '#d9b188', 'wood', 'ميرينو لام', '10476 SF'),
+    KC('fg_me13008', 'fiber', 'أوك روسال', '#dac1a8', 'wood', 'ميرينو لام', '13008 SF'),
+    KC('fg_me13019', 'fiber', 'خشب سالتون', '#af7e31', 'wood', 'ميرينو لام', '13019 SF'),
+    KC('fg_me11510', 'fiber', 'جوز برونزي', '#9b6022', 'wood', 'ميرينو لام', '11510 SF'),
+    KC('fg_me10454', 'fiber', 'إلم ترابي', '#704d32', 'wood', 'ميرينو لام', '10454 SF'),
+    KC('fg_me10455', 'fiber', 'إلم جيلتاو', '#b79263', 'wood', 'ميرينو لام', '10455 SF'),
+    KC('fg_me10371', 'fiber', 'جوز كرست', '#603415', 'wood', 'ميرينو لام', '10371 SF'),
+    KC('fg_me10370', 'fiber', 'خشب كريت', '#713303', 'wood', 'ميرينو لام', '10370 SF'),
+    KC('fg_me10672', 'fiber', 'جوز غامق', '#5f1e02', 'wood', 'ميرينو لام', '10672 SF'),
+    KC('fg_me10490', 'fiber', 'خشب سيليست', '#af8362', 'wood', 'ميرينو لام', '10490 SF'),
+    KC('fg_me55641', 'fiber', 'خشب تيتون', '#6f411b', 'wood', 'ميرينو لام', '55641 SF'),
+    KC('fg_me56157', 'fiber', 'خشب باركلي', '#643815', 'wood', 'ميرينو لام', '56157 SF'),
+    KC('fg_me56141', 'fiber', 'خشب ليكسايد', '#56230d', 'wood', 'ميرينو لام', '56141 SF'),
+    KC('fg_me10352', 'fiber', 'فير بالسا', '#cebca6', 'wood', 'ميرينو لام', '10352 VL'),
+    KC('fg_nt1303', 'fiber', 'كريمي لامع', '#ab9b84', 'gloss', 'نيو تال', '1303 GL'),
+    KC('fg_nt1006', 'fiber', 'أسود لامع', '#1a191b', 'gloss', 'نيو تال', '1006 GL'),
+    KC('fg_nt9998', 'fiber', 'أبيض لامع', '#b5aca8', 'gloss', 'نيو تال', '9998 GL'),
+    KC('fg_nt8105', 'fiber', 'رمادي فاتح ستان', '#8c8784', 'matte', 'نيو تال', '8105 SMT'),
+    KC('fg_nt8104', 'fiber', 'رصاصي ستان', '#515152', 'matte', 'نيو تال', '8104 SMT'),
+    KC('fg_nt4078', 'fiber', 'تركواز رمادي', '#6a7d82', 'matte', 'نيو تال', '4078 SMT'),
+    KC('fg_nt8124', 'fiber', 'أوك عسلي', '#a67a55', 'wood', 'نيو تال', '8124 NV'),
+    KC('fg_nt778', 'fiber', 'جوز بني', '#88583b', 'wood', 'نيو تال', '778 NV'),
+    KC('fg_nt2360', 'fiber', 'أوك فاتح', '#b7987b', 'wood', 'نيو تال', '2360 NV'),
+    KC('fg_nt2831', 'fiber', 'أبيض مخطط', '#b2a7a6', 'wood', 'نيو تال', '2831 NV'),
+    KC('fg_nt2837', 'fiber', 'جوز رمادي', '#684b47', 'wood', 'نيو تال', '2837 NV'),
+    KC('fg_nt2872', 'fiber', 'أوك طبيعي', '#a1775e', 'wood', 'نيو تال', '2872 NV'),
+    KC('uv_ec009', 'uv', 'ذهبي بريق', '#8d7d61', 'gloss', 'ECUV', 'ECUV-009'),
+    KC('uv_ec010', 'uv', 'فضي بريق', '#888b90', 'gloss', 'ECUV', 'ECUV-010'),
+    KC('uv_ec011', 'uv', 'أبيض لؤلؤي', '#b4b7b5', 'gloss', 'ECUV', 'ECUV-011'),
+    KC('uv_ec012', 'uv', 'أوف وايت لؤلؤي', '#acafa6', 'gloss', 'ECUV', 'ECUV-012'),
+    KC('uv_ec013', 'uv', 'بيج بريق', '#a09b7d', 'gloss', 'ECUV', 'ECUV-013'),
+    KC('uv_ec014', 'uv', 'روز بريق', '#b58e87', 'gloss', 'ECUV', 'ECUV-014'),
+    KC('uv_ec015', 'uv', 'بنفسجي بريق', '#794367', 'gloss', 'ECUV', 'ECUV-015'),
+    KC('uv_ec016', 'uv', 'أحمر بريق', '#6c2529', 'gloss', 'ECUV', 'ECUV-016'),
+    KC('fg_dp131', 'fiber', 'أبيض بريق', '#afb1ae', 'gloss', 'DP', 'DP-131'),
+    KC('fg_dp132', 'fiber', 'فضي بريق', '#b0afad', 'metal', 'DP', 'DP-132'),
+    KC('fg_dp133', 'fiber', 'أحمر بريق', '#63181a', 'gloss', 'DP', 'DP-133'),
+    KC('fg_dp134', 'fiber', 'بني شوكولاتة بريق', '#3c3430', 'gloss', 'DP', 'DP-134'),
+    KC('fg_dp135', 'fiber', 'ذهبي بريق', '#ab8f47', 'metal', 'DP', 'DP-135'),
+    KC('fg_dp136', 'fiber', 'كحلي', '#1b2f48', 'gloss', 'DP', 'DP-136'),
+    KC('fg_dp137', 'fiber', 'تركواز', '#036d81', 'gloss', 'DP', 'DP-137'),
+    KC('fg_dp138', 'fiber', 'أسود بنقشة', '#1e1f24', 'gloss', 'DP', 'DP-138'),
+    KC('fg_dp139', 'fiber', 'بيج بنقشة', '#a28c60', 'gloss', 'DP', 'DP-139'),
+    KC('fg_dp140', 'fiber', 'بينك بنقشة', '#a3446a', 'gloss', 'DP', 'DP-140'),
+    KC('fg_dp141', 'fiber', 'ذهبي بنقشة', '#958156', 'gloss', 'DP', 'DP-141'),
+    KC('fg_dp142', 'fiber', 'فضي بنقشة', '#a0a2a1', 'gloss', 'DP', 'DP-142'),
+    KC('fg_dp143', 'fiber', 'خشب جوز', '#3b281b', 'wood', 'DP', 'DP-143'),
+    KC('fg_dp144', 'fiber', 'خشب فاتح', '#8f7661', 'wood', 'DP', 'DP-144'),
+    KC('fg_dp145', 'fiber', 'خشب عسلي', '#9a7036', 'wood', 'DP', 'DP-145'),
+    KC('fg_sa6104', 'fiber', 'زان', '#ce9b70', 'wood', 'سالوميل', '6104'),
+    KC('fg_sa2868', 'fiber', 'جوز مخطط', '#734127', 'wood', 'سالوميل', '2868'),
+    KC('fg_sa4239', 'fiber', 'ماهوجني غامق', '#35150e', 'wood', 'سالوميل', '4239'),
+    KC('fg_sa9261', 'fiber', 'أحمر ماهوجني', '#4c0a09', 'wood', 'سالوميل', '9261'),
+    KC('fg_sa68193', 'fiber', 'ميبل فاتح', '#e7d7c0', 'wood', 'سالوميل', '68193'),
+    KC('fg_sa2869', 'fiber', 'تيك', '#995e37', 'wood', 'سالوميل', '2869'),
+    KC('fg_sa2729', 'fiber', 'ونجي غامق', '#130303', 'wood', 'سالوميل', '2729'),
+    KC('fg_sa2870', 'fiber', 'كرز', '#964024', 'wood', 'سالوميل', '2870'),
+    KC('fg_x907', 'fiber', 'أوك أبيض مخطط', '#d2cbbd', 'wood', 'فايبر', '907'),
+    KC('fg_x904', 'fiber', 'أوك طبيعي', '#d7bc8f', 'wood', 'فايبر', '904'),
+    KC('fg_x1819', 'fiber', 'كرز عسلي', '#8f4015', 'wood', 'فايبر', '1819'),
+    KC('fg_x1820', 'fiber', 'جوز غامق', '#4d2e19', 'wood', 'فايبر', '1820'),
+    KC('fg_x1825', 'fiber', 'أوك كريمي', '#f0dfb9', 'wood', 'فايبر', '1825'),
+    KC('fg_x8833', 'fiber', 'خشب ريفي', '#785e46', 'wood', 'فايبر', '8833'),
+    KC('fg_amF0756', 'fiber', 'ميبل طبيعي', '#bea980', 'wood', 'AMENG', 'F0756'),
+    KC('fg_amF1079NT', 'fiber', 'أوك صافي', '#a39274', 'wood', 'AMENG', 'F1079NT'),
+    KC('fg_amF1395', 'fiber', 'شربين تاسيل', '#b8a37d', 'wood', 'AMENG', 'F1395'),
+    KC('fg_amF0870NT', 'fiber', 'كرز فجري', '#b5a88f', 'wood', 'AMENG', 'F0870NT'),
+    KC('fg_amF7012', 'fiber', 'ميبل عنبري', '#ac8c5b', 'wood', 'AMENG', 'F7012'),
+    KC('fg_amF8853D8', 'fiber', 'أوك ريفي', '#826f54', 'wood', 'AMENG', 'F8853D8'),
+    KC('fg_amF8917D8', 'fiber', 'خشب جاوة غامق', '#2c2721', 'wood', 'AMENG', 'F8917D8'),
+    KC('fg_amF0874', 'fiber', 'كرز بندقي', '#755333', 'wood', 'AMENG', 'F0874'),
+    KC('fg_amF6444LM', 'fiber', 'قماش طبيعي', '#958873', 'matte', 'AMENG', 'F6444LM'),
+    KC('fg_amF6445LM', 'fiber', 'قماش بيج رمادي', '#8d8881', 'matte', 'AMENG', 'F6445LM'),
+    KC('fg_amF6446LM', 'fiber', 'قماش فحمي', '#5c5854', 'matte', 'AMENG', 'F6446LM'),
+    KC('fg_amF5875LM', 'fiber', 'قماش حريري أبيض', '#d2d2c4', 'matte', 'AMENG', 'F5875LM'),
+    KC('fg_amF0812NT', 'fiber', 'تيك قرفة', '#59513f', 'wood', 'AMENG', 'F0812NT'),
+    KC('fg_amF9001', 'fiber', 'جوز كلاسيك', '#391f0a', 'wood', 'AMENG', 'F9001'),
+    KC('fg_amF9006', 'fiber', 'خشب شوكولاتة', '#5d4d3e', 'wood', 'AMENG', 'F9006'),
+    KC('fg_amF8849NT', 'fiber', 'تيك طبيعي', '#624e40', 'wood', 'AMENG', 'F8849NT'),
+    KC('fg_amF9435D8', 'fiber', 'خشب أصفر وأسود', '#99855f', 'wood', 'AMENG', 'F9435D8'),
+    KC('fg_amF9436D8', 'fiber', 'خشب بني', '#8d7455', 'wood', 'AMENG', 'F9436D8'),
+    KC('fg_amF9437D8', 'fiber', 'خشب توفي', '#967449', 'wood', 'AMENG', 'F9437D8'),
+    KC('fg_amF9439D8', 'fiber', 'خشب بني محمر', '#403a33', 'wood', 'AMENG', 'F9439D8'),
+    KC('fg_amF1143', 'fiber', 'خشب مموّج', '#b29c71', 'wood', 'AMENG', 'F1143'),
+    KC('fg_amF8843', 'fiber', 'زان طبيعي', '#b09e70', 'wood', 'AMENG', 'F8843'),
+    KC('fg_amF7369', 'fiber', 'أوك أمريكي', '#b39c76', 'wood', 'AMENG', 'F7369'),
+    KC('fg_amW9122', 'fiber', 'أوك فرنساوي', '#7f613a', 'wood', 'AMENG', 'W9122'),
+    KC('fg_amF9348', 'fiber', 'أوك استوائي', '#8d6e40', 'wood', 'AMENG', 'F9348'),
+    KC('fg_amF5483', 'fiber', 'شربين موكا', '#6d5f44', 'wood', 'AMENG', 'F5483'),
+    KC('fg_amF8966', 'fiber', 'أوك ضبابي', '#6b624f', 'wood', 'AMENG', 'F8966'),
+    KC('fg_amF8916', 'fiber', 'خشب رمادي', '#4e4b42', 'wood', 'AMENG', 'F8916'),
+    KC('fg_amF8845', 'fiber', 'كافور معتّق', '#544a36', 'wood', 'AMENG', 'F8845'),
+    KC('fg_amF8847', 'fiber', 'كافور بني محمر', '#362517', 'wood', 'AMENG', 'F8847'),
+    KC('fg_amF8842', 'fiber', 'خشب معتّق رمادي', '#615b49', 'wood', 'AMENG', 'F8842'),
+    KC('fg_amF6413', 'fiber', 'خشب فضي مموّج', '#504739', 'wood', 'AMENG', 'F6413'),
+    KC('fg_amF0863', 'fiber', 'خشب مقسّم ملوّن', '#4b310f', 'wood', 'AMENG', 'F0863'),
+    KC('fg_amF9012', 'fiber', 'خشب غامق مخطط', '#19120b', 'wood', 'AMENG', 'F9012'),
+    KC('fg_amF8577', 'fiber', 'تيك فاتح', '#b8b4a1', 'wood', 'AMENG', 'F8577'),
+    KC('fg_amF8578', 'fiber', 'زان نوردك', '#a89d81', 'wood', 'AMENG', 'F8578'),
+    KC('fg_amF5524', 'fiber', 'باركيه سمكة فاتح', '#a38e5f', 'wood', 'AMENG', 'F5524'),
+    KC('fg_amF5525', 'fiber', 'باركيه سمكة جملي', '#998562', 'wood', 'AMENG', 'F5525'),
+    KC('fg_amW4280', 'fiber', 'زان طبيعي فاتح', '#9b8a6b', 'wood', 'AMENG', 'W4280'),
+    KC('fg_amF5528', 'fiber', 'نقشة ذهبي', '#918b66', 'solid', 'AMENG', 'F5528'),
+    KC('fg_amH8037', 'fiber', 'صفصاف لؤلؤي', '#c8c4b8', 'wood', 'AMENG', 'H8037'),
+    KC('fg_amH8038', 'fiber', 'كرز فاتح', '#c9a469', 'wood', 'AMENG', 'H8038'),
+    KC('fg_amH8039', 'fiber', 'ميبل', '#c6b27f', 'wood', 'AMENG', 'H8039'),
+    KC('fg_amH8040', 'fiber', 'ميبل أصفر', '#b79b5f', 'wood', 'AMENG', 'H8040'),
+    KC('fg_amH8041', 'fiber', 'ميبل فرنساوي', '#c5b076', 'wood', 'AMENG', 'H8041'),
+    KC('fg_amH8042', 'fiber', 'ميبل طبيعي فاتح', '#c5ac7a', 'wood', 'AMENG', 'H8042'),
+    KC('fg_amH8043', 'fiber', 'ميبل عنبري غامق', '#977045', 'wood', 'AMENG', 'H8043'),
+    KC('fg_amH8044', 'fiber', 'دردار أصفر', '#947438', 'wood', 'AMENG', 'H8044'),
+    KC('fg_amH8045', 'fiber', 'كرز إيطالي', '#aa8350', 'wood', 'AMENG', 'H8045'),
+    KC('fg_amH8046', 'fiber', 'ميبل نوردك', '#b3864d', 'wood', 'AMENG', 'H8046'),
+    KC('fg_amH8047', 'fiber', 'صنوبر', '#966824', 'wood', 'AMENG', 'H8047'),
+    KC('fg_amH8048', 'fiber', 'كرز جاردن', '#854f1f', 'wood', 'AMENG', 'H8048'),
+    KC('fg_amH80491', 'fiber', 'خشب نوردك', '#aaa190', 'wood', 'AMENG', 'H8049-1'),
+    KC('fg_amH8050', 'fiber', 'جوز ناعم', '#917e66', 'wood', 'AMENG', 'H8050'),
+    KC('fg_amH8051', 'fiber', 'تيك عسلي', '#7d5e3b', 'wood', 'AMENG', 'H8051'),
+    KC('fg_amH8052', 'fiber', 'كرز طبيعي', '#8c5126', 'wood', 'AMENG', 'H8052'),
+    KC('fg_amH8053', 'fiber', 'تيك قديم', '#79512d', 'wood', 'AMENG', 'H8053'),
+    KC('fg_amH8054', 'fiber', 'صندل أحمر', '#2b0d05', 'wood', 'AMENG', 'H8054'),
+    KC('fg_amH8055', 'fiber', 'تيك طبيعي غامق', '#472713', 'wood', 'AMENG', 'H8055'),
+    KC('fg_amH8056', 'fiber', 'جوز أصفر', '#41342a', 'wood', 'AMENG', 'H8056'),
+    KC('fg_amH8077', 'fiber', 'دردار أمريكي', '#937843', 'wood', 'AMENG', 'H8077'),
+    KC('fg_amH8078', 'fiber', 'أوك ملوّن', '#92815e', 'wood', 'AMENG', 'H8078'),
+    KC('fg_amH80791', 'fiber', 'أوك كندي', '#987947', 'wood', 'AMENG', 'H8079-1'),
+    KC('fg_amH8080', 'fiber', 'أوك ذهبي', '#634107', 'wood', 'AMENG', 'H8080'),
+    KC('fg_amH8081', 'fiber', 'أوك منقوش', '#86704b', 'wood', 'AMENG', 'H8081'),
+    KC('fg_amH8082', 'fiber', 'أوك جديد', '#a78c56', 'wood', 'AMENG', 'H8082'),
+    KC('fg_amH8083', 'fiber', 'زان أصفر', '#a6862f', 'wood', 'AMENG', 'H8083'),
+    KC('fg_amH8084', 'fiber', 'زان أحمر', '#633d0e', 'wood', 'AMENG', 'H8084'),
+    KC('fg_amH8085', 'fiber', 'قماش أبيض', '#a9a18a', 'matte', 'AMENG', 'H8085'),
+    KC('fg_amH8086', 'fiber', 'قماش بيج', '#9d9074', 'matte', 'AMENG', 'H8086'),
+    KC('fg_amH8087', 'fiber', 'قماش رمادي', '#939289', 'matte', 'AMENG', 'H8087'),
+    KC('fg_amH8088', 'fiber', 'قماش رمادي غامق', '#524f46', 'matte', 'AMENG', 'H8088'),
+    KC('fg_amH8089', 'fiber', 'قماش فحمي', '#3e3d39', 'matte', 'AMENG', 'H8089'),
+    KC('fg_amH8090', 'fiber', 'فضي مسحوب', '#7c7b72', 'metal', 'AMENG', 'H8090'),
+    KC('fg_amH8091', 'fiber', 'أوك بني', '#565040', 'wood', 'AMENG', 'H8091'),
+    KC('fg_amH8092', 'fiber', 'رخام بني', '#61523a', 'marble', 'AMENG', 'H8092'),
+    KC('fg_amH8093', 'fiber', 'رخام رمادي فاتح', '#959080', 'marble', 'AMENG', 'H8093'),
+    KC('fg_amH8094', 'fiber', 'رخام رمادي', '#777367', 'marble', 'AMENG', 'H8094'),
+    KC('fg_amH8095', 'fiber', 'رخام بني غامق', '#2a210f', 'marble', 'AMENG', 'H8095'),
+    KC('fg_amF9482', 'fiber', 'رخام كابتشينو', '#110f09', 'marble', 'AMENG', 'F9482'),
+    KC('ca_9901', 'clad', 'أبيض', '#fdfeff', 'gloss', 'علم الدين', 'AE 9901 SG'),
+    KC('ca_1013', 'clad', 'بيج 1013', '#dfd8c6', 'gloss', 'علم الدين', 'AE 1013 SG'),
+    KC('ca_1015', 'clad', 'بيج فاتح 1015', '#e6d1b6', 'gloss', 'علم الدين', 'AE 1015 SG'),
+    KC('ca_3003', 'clad', 'أحمر نبيتي', '#92313a', 'gloss', 'علم الدين', 'AE 3003 SG'),
+    KC('ca_3000', 'clad', 'أحمر', '#ae3433', 'gloss', 'علم الدين', 'AE 3000 SG'),
+    KC('ca_5013', 'clad', 'كحلي', '#2f4260', 'gloss', 'علم الدين', 'AE 5013 SG'),
+    KC('ca_9005', 'clad', 'أسود', '#3d3d3f', 'gloss', 'علم الدين', 'AE 9005 SG'),
+    KC('ca_8014', 'clad', 'بني', '#5e4a43', 'gloss', 'علم الدين', 'AE 8014 SG'),
+    KC('ca_1019', 'clad', 'بيج رمادي', '#a68f7f', 'gloss', 'علم الدين', 'AE 1019 SG'),
+    KC('ca_5021', 'clad', 'بترولي', '#13797b', 'gloss', 'علم الدين', 'AE 5021 SG'),
+    KC('ca_1021', 'clad', 'أصفر', '#f4b51c', 'gloss', 'علم الدين', 'AE 1021 SG'),
+    KC('ca_9906', 'clad', 'فضي', '#ada7a7', 'metal', 'علم الدين', 'AE 9906 SG'),
+    KC('ca_4007', 'clad', 'موف غامق', '#5b3e52', 'gloss', 'علم الدين', 'AE 4007 SG'),
+    KC('ca_7001', 'clad', 'رصاصي 7001', '#89969e', 'gloss', 'علم الدين', 'AE 7001 SG'),
+    KC('ca_3010', 'clad', 'روز', '#d281b9', 'gloss', 'علم الدين', 'AE 3010 SG'),
+    KC('ca_6018', 'clad', 'أخضر', '#609a46', 'gloss', 'علم الدين', 'AE 6018 SG'),
+    KC('ca_2004', 'clad', 'برتقالي', '#e05627', 'gloss', 'علم الدين', 'AE 2004 SG'),
+    KC('ca_4005', 'clad', 'بنفسجي', '#77699c', 'gloss', 'علم الدين', 'AE 4005 SG'),
+    KC('ca_4003', 'clad', 'بينك', '#c4638e', 'gloss', 'علم الدين', 'AE 4003 SG'),
+    KC('ca_4006', 'clad', 'فوشيا', '#923a77', 'gloss', 'علم الدين', 'AE 4006 SG'),
+    KC('ca_7015', 'clad', 'رمادي غامق', '#5c5d62', 'gloss', 'علم الدين', 'AE 7015 SG'),
+    KC('ca_9986g', 'clad', 'ذهبي مرايا', '#fdc85a', 'metal', 'علم الدين', 'AE 9986 G'),
+    KC('ca_9985ss', 'clad', 'شامبين مرايا', '#b5aa96', 'metal', 'علم الدين', 'AE 9985 SS'),
+    KC('ca_m3', 'clad', 'خشبي فاتح', '#b39a7c', 'wood', 'علم الدين', 'AE M3'),
+    KC('ca_2928', 'clad', 'خشبي رمادي', '#8c7e75', 'wood', 'علم الدين', 'AE 2928'),
+    KC('ca_mk18', 'clad', 'خشبي رمادي مخطط', '#595f6a', 'wood', 'علم الدين', 'AE MK18'),
+    KC('ca_mk50', 'clad', 'أوف وايت', '#e3e3db', 'solid', 'علم الدين', 'AE MK50'),
+    KC('ca_mk19', 'clad', 'كحلي غامق', '#04122a', 'solid', 'علم الدين', 'AE MK19'),
+    KC('ca_mk29', 'clad', 'بيج رمادي فاتح', '#cfc4b0', 'solid', 'علم الدين', 'AE MK29'),
+    KC('ca_mk08', 'clad', 'أخضر فاتح رمادي', '#a0afab', 'solid', 'علم الدين', 'AE MK08'),
+    KC('ca_mk28', 'clad', 'بيج كاكي', '#857b74', 'solid', 'علم الدين', 'AE MK28'),
+    KC('ca_e5css', 'clad', 'زيتي رمادي', '#494a4c', 'metal', 'علم الدين', 'AE E5C SS'),
+    KC('ca_e37ss', 'clad', 'رمادي فضي', '#7a7f82', 'metal', 'علم الدين', 'AE E37 SS'),
+    KC('ca_9915', 'clad', 'كحلي ليلي', '#16273f', 'solid', 'علم الدين', 'AE 9915 SG'),
+    KC('ca_9005ss', 'clad', 'أسود ستان', '#16181b', 'matte', 'علم الدين', 'AE 9005 SS'),
+    KC('cw_oak', 'clad', 'كلادينج خشبي أوك فاتح', '#c9a173', 'wood', 'كلادينج خشبي', ''),
+    KC('cw_teak', 'clad', 'كلادينج خشبي تيك', '#a86e3c', 'wood', 'كلادينج خشبي', ''),
+    KC('cw_walnut', 'clad', 'كلادينج خشبي جوز', '#6b4a32', 'wood', 'كلادينج خشبي', ''),
+    KC('cw_wenge', 'clad', 'كلادينج خشبي ونجي', '#3f2e25', 'wood', 'كلادينج خشبي', ''),
+    KC('cw_grey', 'clad', 'كلادينج خشبي رمادي', '#8f877d', 'wood', 'كلادينج خشبي', ''),
+    KC('cw_cherry', 'clad', 'كلادينج خشبي كرز', '#8e4a2e', 'wood', 'كلادينج خشبي', '')
+  );
   function kUnitShape(id, name, k) {
     const shape = k.shape || 'box';
     const d = KDIM[k.cat].slice(); if (k.h) d[1] = k.h; if (k.d) d[2] = k.d; const W0 = k.w || d[0];
@@ -2036,6 +2446,47 @@
     kUnit('ka_dw', 'غسالة أطباق', { appl: 'dw' }),
     kUnit('ka_freezer', 'ديب فريزر', { appl: 'freezer', w: 90, h: 85 })
   );
+  // ======================= مطابخ PVC (ألواح فوم) =======================
+  // Same units as the aluminium kitchens, built from boards: flat carcass (STR=2), solid board fronts with edge banding,
+  // glass doors keep the aluminium glass-door profile.
+  MATERIALS.push(
+    M('kp_pvc18', { ind: 'pvc', kind: 'sheet', name: 'لوح PVC فوم 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('kp_pvc16', { ind: 'pvc', kind: 'sheet', name: 'لوح PVC فوم 16 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('kp_pvc12', { ind: 'pvc', kind: 'sheet', name: 'لوح PVC فوم 12 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('kp_hg18', { ind: 'pvc', kind: 'sheet', name: 'لوح PVC هاي جلوس 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('kp_mt18', { ind: 'pvc', kind: 'sheet', name: 'لوح PVC مط / سوبر مط 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('kp_wd18', { ind: 'pvc', kind: 'sheet', name: 'لوح PVC خشبي 18 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: true }),
+    M('kp_back5', { ind: 'pvc', kind: 'sheet', name: 'لوح ضهر PVC 5 مم 244×122', w: 244, h: 122, price: 0, priceMode: 'sheet', grain: false }),
+    M('kp_edge', { ind: 'pvc', kind: 'acc', name: 'شريط حرف PVC', unit: 'متر', price: 0 }),
+    M('kp_cam', { ind: 'pvc', kind: 'acc', name: 'كامة / مسمار تجميع', unit: 'قطعة', price: 0 }),
+    M('kp_glue', { ind: 'pvc', kind: 'acc', name: 'غرا وسيليكون', unit: 'عبوة', price: 0 })
+  );
+  function kBoard(t) {
+    const c = JSON.parse(JSON.stringify(t)); c.id = 'p' + t.id; c.ind = 'pvc';
+    c.smart.brand = 'مطابخ PVC'; c.smart.k = Object.assign({}, c.smart.k, { board: true });
+    if (!c.parts.length) return c; // appliances
+    const glassLeaf = new Set(c.parts.filter(p => p.mat === 'k_glass4').map(p => p.name.replace(/^زجاج /, '')));
+    const leafOf = n => n.replace(' رأسي', '').replace(' عرضي', '');
+    const strip = f => String(f).replace(/-2\*DPF\+2\*DPI$/, '');
+    const fronts = [];
+    c.parts = c.parts.filter(p => p.mat !== '@tube' && !(p.mat === '@door' && !glassLeaf.has(leafOf(p.name)))).map(p => {
+      if (p.mat === '@infill') { const q = Object.assign({}, p, { name: p.name.replace(/^حشو /, '').replace('وش الدرج', 'وش درج'), w: strip(p.w), h: strip(p.h), group: 'front' }); fronts.push(q); return q; }
+      return p;
+    });
+    const eb = fronts.map(p => '(' + p.qty + ')*2*((' + p.w + ')+(' + p.h + '))');
+    c.accs = c.accs.filter(a => a.mat !== 'k_conn' && !(a.mat === 'k_drub' && !glassLeaf.size)).concat([
+      { mat: 'kp_edge', qty: 'round((' + (eb.length ? eb.join('+') + '+' : '') + '2*H+2*W+S*W)/100*1.1,1)' },
+      { mat: 'kp_cam', qty: (c.smart.k.cat === 'base' ? '8' : '8') + '+4*S' }, { mat: 'kp_glue', qty: '1' }]);
+    c.slots = (c.slots || []).filter(s => s.k !== 'tube').map(s => {
+      if (s.k === 'panel') return Object.assign({}, s, { label: 'ألواح الهيكل', def: 'kp_pvc18', opts: ['kp_pvc18', 'kp_pvc16', 'kp_pvc12', 'kp_hg18', 'kp_mt18', 'kp_wd18'] });
+      if (s.k === 'back') return Object.assign({}, s, { def: 'kp_back5', opts: ['kp_back5', 'k_back', 'kp_pvc12'] });
+      if (s.k === 'infill') return Object.assign({}, s, { label: 'ألواح الدرف (الوش)', def: 'kp_hg18', opts: ['kp_hg18', 'kp_mt18', 'kp_wd18', 'kp_pvc18', 'kp_pvc16'] });
+      if (s.k === 'door') return Object.assign({}, s, { label: 'قطاع الدرف الزجاج' });
+      return s;
+    });
+    return c;
+  }
+  TEMPLATES.filter(t => t.smart && t.smart.type === 'kitchen' && t.ind === 'alu').map(kBoard).forEach(t => TEMPLATES.push(t));
 
   const SETTINGS = {
     shopName: 'ورشتي', shopPhone: '', shopAddress: '', currency: 'ج.م', kerfMm: 3, minRemnant: 50, wasteAllowPct: 10,
@@ -2057,7 +2508,7 @@
   function defaultCatalog() {
     const specs = INDUSTRIES.filter(i => i.id !== 'other').map(i => {
       const tpls = TEMPLATES.filter(t => t.ind === i.id).map(t => { const c = JSON.parse(JSON.stringify(t)); delete c.ind; return c; });
-      const used = new Set(); tpls.forEach(t => (t.parts || []).concat(t.accs || []).forEach(p => used.add(p.mat)));
+      const used = new Set(); tpls.forEach(t => { (t.parts || []).concat(t.accs || []).forEach(p => used.add(p.mat)); (t.slots || []).forEach(sl => [sl.def].concat(sl.opts || []).forEach(x => x && used.add(x))); });
       const mats = MATERIALS.filter(m => m.ind === i.id || used.has(m.id)).map(m => { const c = JSON.parse(JSON.stringify(m)); delete c.ind; return c; });
       return { id: i.id, name: i.name, icon: i.icon, color: i.color, active: true, desc: '', materials: mats, templates: tpls, brands: JSON.parse(JSON.stringify(BRANDS[i.id] || [])), catalogs: [] };
     });
@@ -2081,6 +2532,6 @@
     };
   }
 
-  const api = { INDUSTRIES, MATERIALS, TEMPLATES, SETTINGS, STAGES, freshDB, defaultCatalog, kUnit, KCOLORS, KDOORS, kLay };
+  const api = { INDUSTRIES, MATERIALS, TEMPLATES, SETTINGS, STAGES, freshDB, defaultCatalog, kUnit, kBoard, KCOLORS, KDOORS, kLay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OstaData = api;
 })(typeof self !== 'undefined' ? self : this);
