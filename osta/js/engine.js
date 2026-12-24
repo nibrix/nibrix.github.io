@@ -121,7 +121,10 @@
     });
     let labor = 0;
     try { labor = round2(evalFormula(tpl.labor || 0, vars)) * q; } catch (e) { errors.push('المصنعية: ' + e.message); }
-    return { vars, pieces, accs, labor, errors };
+    // template warnings: { f: 'condition', msg: 'text with {VAR}' }
+    const warnings = [];
+    (tpl.warns || []).forEach(w => { try { if (evalFormula(w.f, vars)) warnings.push(String(w.msg).replace(/\{([A-Za-z0-9_]+)\}/g, (m, k) => vars[k] !== undefined ? round2(vars[k]) : m)); } catch (e) { /* ignore */ } });
+    return { vars, pieces, accs, labor, errors, warnings };
   }
 
   // ---------- 1D cutting (bars) ----------
@@ -239,7 +242,7 @@
       const tpl = db.templates[it.tplId];
       if (!tpl) { errors.push('قالب محذوف في البند ' + (idx + 1)); return; }
       const ex = expandItem(tpl, it, mats);
-      ex.errors.forEach(e => errors.push('بند ' + (idx + 1) + ': ' + e));
+      ex.errors.forEach(e => errors.push('بند ' + (idx + 1) + ': ' + e)); (ex.warnings || []).forEach(e => errors.push('⚠️ بند ' + (idx + 1) + ': ' + e));
       const tag = (it.label ? it.label + ' - ' : '') + tpl.name;
       ex.pieces.forEach(p => { for (let i = 0; i < p.qty; i++) add(p.mat, Object.assign({}, p, { qty: 1, label: p.name + ' (' + (idx + 1) + ')', item: idx })); });
       ex.accs.forEach(a => { accs[a.mat] = round2((accs[a.mat] || 0) + a.qty); });

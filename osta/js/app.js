@@ -17,7 +17,7 @@
     ['i_fence', 'حدادة — أسوار', 'م.ط', 'is_fence'], ['i_carport', 'حدادة — مظلات', 'م²', 'is_carport'], ['i_shed', 'حدادة — هناجر', 'م²', 'is_shed'],
     ['d_wardrobe', 'نجارة — دواليب (وش)', 'م²', 'wblum_ward'], ['d_wdoor', 'نجارة — أبواب', 'باب', 'wf_door'], ['d_clad', 'نجارة — تجاليد', 'م²', 'wf_clad'],
     ['g_gdoor', 'زجاج — أبواب سيكوريت', 'م²', 'gdorma_door'], ['g_gfront', 'زجاج — واجهات', 'م²', 'gdorma_front'], ['g_gpart', 'زجاج — فواصل مكاتب', 'م²', 'gdorma_part'], ['g_grail', 'زجاج — درابزين', 'م.ط', 'gdorma_rail'],
-    ['g_shower', 'زجاج — كبائن شاور', 'م²', 'gdorma_shfd'], ['g_mirror', 'زجاج — مرايات', 'م²', 'gm_mirror'], ['g_gshelf', 'زجاج — نيش وأرفف', 'م²', 'gn_niche'], ['g_gsheet', 'زجاج — ألواح عادية', 'م²', 'gp_pane'],
+    ['g_shower', 'زجاج — كبائن شاور', 'م²', 'gdorma_shfd'], ['g_mirror', 'زجاج — مرايات', 'م²', 'gm_mirror'], ['g_groof', 'زجاج — أسقف وسكاي لايت', 'م²', 'gp_sky'], ['g_gshelf', 'زجاج — نيش وأرفف', 'م²', 'gn_niche'], ['g_gsheet', 'زجاج — ألواح عادية', 'م²', 'gp_pane'],
     ['p_hinged', 'PVC — شبابيك مفصلي', 'م²', 'pv_case'], ['p_fold', 'PVC — أكورديون', 'م²', 'pv_fold'], ['p_shutter', 'PVC — شيش حصيرة', 'م²', 'pv_shutter'], ['p_slide', 'PVC — شبابيك جرار', 'م²', 'pv_slide'], ['p_tilt', 'PVC — قلاب', 'م²', 'pv_tilt'], ['p_door', 'PVC — أبواب', 'م²', 'pv_door'], ['p_fixed', 'PVC — ثابت', 'م²', 'pv_fixed']];
   const lrSplit = f => { const m = String(f || '').replace(/\s+/g, '').match(/^(.+)\*(\d+(?:\.\d+)?)$/); return m ? { u: m[1], n: Number(m[2]) } : null; };
   function lrKey(t) {
@@ -38,7 +38,7 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.24.0';
+  const APP_VERSION = '2.27.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -1231,6 +1231,7 @@
     { id: 'gpart', name: 'فواصل مكاتب', sub: 'فواصل زجاج بأبواب' },
     { id: 'grail', name: 'درابزين زجاج', sub: 'بلكونات وسلالم' },
     { id: 'shower', name: 'كابينة شاور', sub: 'كبائن شاور' },
+    { id: 'groof', name: 'أسقف وسكاي لايت', sub: 'سكاي لايت ومظلات زجاج' },
     { id: 'mirror', name: 'مرايات', sub: 'مرايات وحيطان مرايات' },
     { id: 'gshelf', name: 'نيش وأرفف', sub: 'رفوف ونيش وضلف زجاج' },
     { id: 'gsheet', name: 'زجاج عادي', sub: 'ألواح وترابيزات وزجاج دبل' },
@@ -1240,6 +1241,7 @@
     { id: 'office', name: 'مكاتب ومكتبات', sub: 'مكاتب ومكتبات' },
     { id: 'units', name: 'وحدات ونيش', sub: 'تلفزيون وجزامة ودولاب حمام' },
     { id: 'clad', name: 'تجاليد وديكور', sub: 'بانوهات وشرائح WPC' },
+    { id: 'wfloor', name: 'أرضيات وأسقف وبرجولات', sub: 'باركيه وأسقف خشب وبرجولات' },
     { id: 'wpanel', name: 'ألواح وترابيزات', sub: 'لوح بالمقاس وترابيزات' },
     { id: 'idoor', name: 'أبواب وبوابات', sub: 'أبواب حديد وبوابات وجراجات' },
     { id: 'iwin', name: 'حمايات', sub: 'حمايات شبابيك وبلكونات' },
@@ -1278,7 +1280,7 @@
 
   // ---- unit drawing (SVG) ----
   // ---------- glass drawings (simple: panels, doors, mirrors, shelves) ----------
-  const GLASS_TYPES = ['gdoor', 'gfront', 'gpart', 'grail', 'mirror', 'gshelf', 'gsheet'];
+  const GLASS_TYPES = ['gdoor', 'gfront', 'gpart', 'grail', 'groof', 'mirror', 'gshelf', 'gsheet'];
   const isGlassT = t => !!t && (t.ind === 'glass' || /^g(m|n|p)_|^g(dorma|geze|hafele|kinlong|china)_/.test(t.id || ''));
   function glassDraw(tpl, V0, maxW, maxH, dims) {
     const V = k => toNum(V0[k]); const id = String(tpl.id || '').replace(/^g(dorma|geze|hafele|kinlong|china)_/, 'g_');
@@ -1304,6 +1306,8 @@
     else if (id === 'gm_wall') { for (let c = 0; c < V('NC'); c++) for (let r = 0; r < V('NR'); r++) add(c * W / V('NC'), r * H / V('NR'), V('PWt'), V('PHt'), 'mirror1'); }
     else if (id === 'gn_shelf') { const n = Math.max(1, V('N')); CH = n * 32; for (let i = 0; i < n; i++) add(0, i * 32 + 12, W, 3, 'shelf'); }
     else if (id === 'gn_niche') { add(0, 0, W, H, 'box'); const n = Math.max(0, V('NSH')); for (let i = 1; i <= n; i++) add(0.2, i * H / (n + 1), W - 0.4, 1.5, 'shelf'); if (V('MB')) R.unshift({ x: 0.2, y: 0.2, w: W - 0.4, h: H - 0.4, k: 'mirror1' }); const nl = V('NL'); for (let i = 0; i < nl; i++) add(V('DR') === 3 ? i * (W - V('LW')) : 0.3 + i * (V('LW') + 0.3), 0.3, V('LW'), V('LH'), V('DR') === 3 ? 'slide' : 'door'); }
+    else if (id === 'gp_sky') { const nc = Math.max(1, V('NC')), nr = Math.max(1, V('NR')); for (let c = 0; c < nc; c++) for (let r = 0; r < nr; r++) add(c * W / nc + 1, r * H / nr + 1, W / nc - 2, H / nr - 2, 'fix'); }
+    else if (id === 'gp_canopy') { CH = Math.max(80, H * 0.7); const n = Math.max(1, V('NP')); add(-4, 0, W + 8, CH, 'box'); for (let i = 0; i < n; i++) { add(i * W / n + 0.5, 10, W / n - 1, 6, 'fix'); add(i * W / n + W / n * 0.2, 16, 1.2, CH - 20, 'shelf'); add(i * W / n + W / n * 0.8, 16, 1.2, CH - 20, 'shelf'); } }
     else if (id === 'gp_table') add(0, 0, W, V('H2') || H, 'tbl' + (V('SH') || 1));
     else add(0, 0, W, H, V('GC') === 2 || V('GC') === 9 ? 'fix' : 'fix');
     const padL = dims ? 40 : 4, padT = dims ? 26 : 4, s = Math.min((maxW - padL - 6) / CW, (maxH - padT - 6) / CH), x0 = padL + ((maxW - padL - 6) - CW * s) / 2, y0 = padT + CH * s;
@@ -1322,7 +1326,7 @@
       else g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (r.k === 'tbl4' ? ' rx="' + Math.min(8, w / 6).toFixed(1) + '"' : '') + ' fill="' + (r.k === 'side' ? '#dbe7f0' : fill(r.k)) + '" stroke="' + (r.k === 'slide' ? '#3b6b8f' : '#5b6b7c') + '" stroke-width="' + (r.k === 'door' || r.k === 'slide' ? 1.6 : 1.1) + '"' + (r.k === 'slide' ? ' fill-opacity=".85"' : '') + '/>';
       if (/^mirror|^tbl/.test(r.k) && w > 20) g += '<path d="M' + (x + w * 0.2).toFixed(1) + ' ' + (y + h * 0.75).toFixed(1) + 'L' + (x + w * 0.45).toFixed(1) + ' ' + (y + h * 0.3).toFixed(1) + '" stroke="#fff" stroke-width="2" opacity=".8"/>';
       if (r.k === 'door' && w > 8) { const hx = x + w * 0.86; g += '<line x1="' + hx.toFixed(1) + '" y1="' + (y + h * 0.38).toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + (y + h * 0.62).toFixed(1) + '" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>' +
-        '<rect x="' + (x + 1).toFixed(1) + '" y="' + (y + h - 5).toFixed(1) + '" width="7" height="4" fill="#94a3b8"/><rect x="' + (x + 1).toFixed(1) + '" y="' + (y + 1).toFixed(1) + '" width="7" height="4" fill="#94a3b8"/>'; }
+        '<rect x="' + (x + 1).toFixed(1) + '" y="' + (y + h - 5).toFixed(1) + '" width="7" height="4" fill="#94a3b8"/><rect x="' + (x + 1).toFixed(1) + '" y="' + (y + 1).toFixed(1) + '" width="7" height="4" fill="#94a3b8"/>' + (/^g_(door|front|part)$/.test(id) ? '<rect x="' + (x + 1).toFixed(1) + '" y="' + (y + h + 1.5).toFixed(1) + '" width="14" height="3" rx="1" fill="#475569"/>' : ''); }
       if (r.k === 'spider') [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(c => { g += '<circle cx="' + (x + c[0] * w).toFixed(1) + '" cy="' + (y + c[1] * h).toFixed(1) + '" r="2.4" fill="#64748b"/>'; });
       if (r.k === 'fix' && w > 14 && h > 14 && !/^tbl/.test(r.k)) g += '<path d="M' + (x + w * 0.18).toFixed(1) + ' ' + (y + h * 0.3).toFixed(1) + 'L' + (x + w * 0.32).toFixed(1) + ' ' + (y + h * 0.16).toFixed(1) + '" stroke="#fff" stroke-width="1.6" opacity=".9"/>';
     });
@@ -1335,7 +1339,7 @@
     return '<svg class="udraw" viewBox="0 0 ' + maxW + ' ' + maxH + '" width="100%" style="max-width:' + maxW + 'px">' + g + '</svg>';
   }
   // ---------- wood drawings (simple fronts: doors, drawers, shelves) ----------
-  const WOOD_TYPES = ['wardrobe', 'bedroom', 'wdoor', 'office', 'units', 'clad', 'wpanel'];
+  const WOOD_TYPES = ['wardrobe', 'bedroom', 'wdoor', 'office', 'units', 'clad', 'wfloor', 'wpanel'];
   const isWoodT = t => !!t && !!t.smart && t.smart.type !== 'kitchen' && (t.ind === 'wood' || /^wf_|^w(blum|hettich|hafele|samet|china)_/.test(t.id || ''));
   function woodDraw(tpl, V0, maxW, maxH, dims) {
     const V = k => toNum(V0[k]); const id = String(tpl.id || '').replace(/^w(blum|hettich|hafele|samet|china)_/, 'w_');
@@ -1356,6 +1360,9 @@
     else if (id === 'wf_bed') { CW = W + 4; CH = V('HB') + 10; add(0, 0, W + 4, V('HB'), 'panel'); add(4, V('SH'), W - 4, 18, 'mattress'); add(0, 0, W + 4, V('SH'), 'top'); }
     else if (id === 'wf_door') { const ft = V('FT'); add(0, 0, W, H, 'frame'); add(ft, 0, W - 2 * ft, H - ft, 'open'); add(ft + 0.3, 1, V('LW'), V('LH'), 'wdoor'); if (V('GLS')) add(W / 2 - (V('LW') - 16) / 2, H * 0.55, V('LW') - 16, 60, 'glass'); }
     else if (id === 'wf_clad') { if (V('TY') === 1) cols(Math.max(1, V('PN')), 0, 0, W, H, 'panel'); else { const n = Math.min(80, Math.ceil(W / Math.max(1, V('SW') + V('SG')))); for (let i = 0; i < n; i++) add(i * (V('SW') + V('SG')), 0, Math.min(V('SW'), W - i * (V('SW') + V('SG'))), H, 'slat'); } }
+    else if (id === 'wf_floor') { const n = Math.min(40, Math.ceil(H / 19)); for (let i = 0; i < n; i++) { const off = (i % 3) * W / 7; for (let x = -off; x < W; x += W / 2.5) add(Math.max(0, x), i * H / n, Math.min(W / 2.5, W - Math.max(0, x)) - (x < 0 ? -x : 0), H / n, 'panel'); } }
+    else if (id === 'wf_ceil') { if (V('TY') === 2) cols(3, 0, 0, W, H, 'panel'); else { const n = Math.min(60, Math.ceil(H / Math.max(V('SW'), 4))); for (let i = 0; i < n; i++) add(0, i * H / n + (V('TY') === 3 ? H / n * 0.35 : 0), W, V('TY') === 3 ? H / n * 0.3 : H / n - 0.6, 'slat'); } }
+    else if (id === 'wf_pergola') { CH = H + 25; const np = V('NP') > 4 ? 3 : 2; for (let i = 0; i < np; i++) add(i * (W - 12) / (np - 1), 0, 12, H, 'slat'); add(0, H, W, 20, 'top'); const n = Math.min(40, V('NR')); for (let i = 0; i < n; i++) add(i * W / Math.max(n - 1, 1) - 2, H + 20, 5, 5, 'slat'); }
     else if (id === 'wf_table') { CH = V('TH'); add(0, V('TH') - 3, W, 3, 'top'); add(4, 0, 5, V('TH') - 3, 'box'); add(W - 9, 0, 5, V('TH') - 3, 'box'); add(9, V('TH') - 13, W - 18, 10, 'open'); }
     else add(0, 0, W, H, 'panel');
     const padL = dims ? 40 : 4, padT = dims ? 26 : 4, s = Math.min((maxW - padL - 6) / CW, (maxH - padT - 6) / CH), x0 = padL + ((maxW - padL - 6) - CW * s) / 2, y0 = padT + CH * s;
@@ -1388,6 +1395,10 @@
     else if (id === 'is_gate') { const nl = V('NL') || 1, lw = V('LW'), lh = V('LH'); CW = V('TY') === 2 ? lw + 10 : W; for (let i = 0; i < nl; i++) { const x = i * (lw + 1); add(x, V('BG'), lw, lh, V('CV') === 1 ? 'sheet' : 'leaf');
         if (V('CV') === 2 || V('CV') === 4) bars(x + 3, V('BG') + 3 + (V('CV') === 4 ? lh / 2 : 0), lw - 6, (V('CV') === 4 ? lh / 2 : lh) - 6, V('S')); if (V('CV') === 3) bars(x + 3, V('BG') + 3, lw - 6, lh - 6, V('S'), true); if (V('CV') === 4) add(x, V('BG'), lw, lh / 2, 'sheet'); }
       if (V('TY') === 2) ln(0, 0, CW, 0, 'track'); }
+    else if (id === 'is_window') { add(0, 0, W, H, 'frame'); const n = V('N'); if (n) { const lw = (W - 6) / n; for (let i = 0; i < n; i++) { add(3 + i * lw, 3, lw, H - 6, 'poly'); ln(3 + i * lw + lw * (i % 2 ? 0.15 : 0.85), H * 0.45, 3 + i * lw + lw * (i % 2 ? 0.15 : 0.85), H * 0.55, 'rail'); } } else add(3, 3, W - 6, H - 6, 'poly'); if (V('BARS')) bars(3, 3, W - 6, H - 6, V('S')); }
+    else if (id === 'is_armored') { const ft = V('FT') || 5; add(0, 0, W, H, 'frame'); add(ft, V('BG'), V('LW'), V('LH'), V('SK') ? 'board' : 'sheet'); ln(ft + V('LW') * 0.85, H * 0.45, ft + V('LW') * 0.85, H * 0.52, 'rail'); [0.25, 0.5, 0.75].forEach(f => ln(ft + V('LW') - 1, H * f, ft + V('LW') + 2, H * f, 'beam')); }
+    else if (id === 'is_caravan') { add(0, 12, W, H, 'sheet'); add(0, 0, W, 12, 'post'); const nd = V('NDR'), nw = V('NWIN'); for (let i = 0; i < nd; i++) add(W * 0.1 + i * 110, 12, 90, 200, 'leaf'); for (let i = 0; i < nw; i++) add(W * 0.45 + i * (W * 0.5 / Math.max(nw, 1)), H * 0.5, 100, 80, 'poly'); CH = H + 14; }
+    else if (id === 'is_waiting') { const np = Math.min(10, V('NP') || 2); for (let i = 0; i < np; i++) add(i * (W - 8) / Math.max(np - 1, 1), 0, 8, H, 'post'); add(0, H, W, 8, V('RF') === 1 ? 'poly' : 'sheet'); if (V('BKW')) add(0, 60, W, 150, 'poly'); if (V('BN')) add(10, 40, W - 20, 6, 'board'); CH = H + 10; }
     else if (id === 'is_guard') { add(0, 0, V('GW') || W, V('GH') || H, 'leaf'); bars(3, 3, (V('GW') || W) - 6, (V('GH') || H) - 6, V('S')); if (V('DS') === 2) bars(3, 3, (V('GW') || W) - 6, (V('GH') || H) - 6, V('S'), true); }
     else if (id === 'is_rail' || id === 'is_fence' || id === 'is_screen') { const np = Math.min(40, V('NP') || 2); for (let i = 0; i < np; i++) add(i * (W - 4) / Math.max(np - 1, 1), 0, 4, H, 'post'); ln(0, H, W, H, 'rail'); if (id !== 'is_screen') ln(0, 10, W, 10, 'bar');
       if (id === 'is_screen') add(0, 5, W, H - 5, V('TY') === 3 ? 'poly' : 'sheet'); else if (V('INF') === 3 || V('INF') === 4) add(4, 10, W - 8, H - 20, V('INF') === 4 && id === 'is_rail' ? 'poly' : 'sheet'); else if (V('INF') === 2 && id === 'is_rail') bars(0, 10, W, H - 10, (H - 10) / 4, true); else if (V('INF') === 2) add(4, 10, W - 8, H - 15, 'mesh'); else bars(0, 10, W, H - 10, Math.max(V('S'), W / 60)); }
@@ -1790,7 +1801,7 @@
     modal(body, w => {
       const read = () => { v.W = w.querySelector('#u_W').value === '' ? undefined : toNum(w.querySelector('#u_W').value); v.H = w.querySelector('#u_H').value === '' ? undefined : toNum(w.querySelector('#u_H').value); w.querySelectorAll('[data-un]').forEach(x => { v[x.dataset.un] = toNum(x.value); }); };
       const upd = () => { read(); const pv = Object.assign({}, v, { W: v.W || 100, H: v.H || 100 }); const vars = E.buildVars(tpl, pv); const ex = E.expandItem(tpl, { vals: pv, qty: 1 }, db.materials); const big = ex.pieces.filter(p => { const m = db.materials[p.mat]; if (!m) return false; if (p.len !== undefined) return m.kind === 'bar' && toNum(m.length) > 0 && p.len > toNum(m.length); return m.kind === 'sheet' && toNum(m.w) > 0 && !((p.w <= m.w && p.h <= m.h) || (p.w <= m.h && p.h <= m.w)); });
-        w.querySelector('#upv').innerHTML = drawUnit(tpl, vars, 300, 200, true) + (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : '') + (big.length ? '<div class="warn">⚠️ ' + esc(big[0].name) + ' (' + (big[0].len !== undefined ? fmt(big[0].len) : sz(big[0].w, big[0].h)) + ') أكبر من مقاس الخامة — زوّد التقسيم (الأعمدة / الصفوف / الضلف) أو غيّر الخامة.</div>' : ''); };
+        w.querySelector('#upv').innerHTML = drawUnit(tpl, vars, 300, 200, true) + (ex.errors.length ? '<div class="neg">' + ex.errors.map(esc).join('<br>') + '</div>' : '') + ((ex.warnings || []).length ? '<div class="warn">⚠️ ' + ex.warnings.map(esc).join('<br>⚠️ ') + '</div>' : '') + (big.length ? '<div class="warn">⚠️ ' + esc(big[0].name) + ' (' + (big[0].len !== undefined ? fmt(big[0].len) : sz(big[0].w, big[0].h)) + ') أكبر من مقاس الخامة — زوّد التقسيم (الأعمدة / الصفوف / الضلف) أو غيّر الخامة.</div>' : ''); };
       w.querySelectorAll('input').forEach(x => x.addEventListener('input', upd));
       w.querySelectorAll('[data-uos]').forEach(sl => { sl.onchange = () => { v[sl.dataset.uos] = toNum(sl.value); upd(); }; });
       w.querySelectorAll('[data-uo]').forEach(b => { b.onclick = () => { v[b.dataset.uo] = toNum(b.dataset.v); w.querySelectorAll('[data-uo="' + b.dataset.uo + '"]').forEach(x => x.classList.toggle('on', x === b)); upd(); }; });
@@ -1962,7 +1973,7 @@
   // ---------- finishes & colours ----------
   const KCOLDEF = { front: 'fb_white', front2: '', body: 'fb_white', frame: 'al_silver', glass: 'gl_clear', handle: 'hd_steel', top: 'tp_black', wall: 'wl_cream', splash: 'wl_tile', floor: 'fl_beige' };
   const KCG = { fiber: 'فايبر', clad: 'كلادينج', uv: 'UV', wood: 'خشابي', frame: 'قطاع', top: 'رخامة', handle: 'مقبض', wall: 'حيطة', floor: 'أرضية', glass: 'زجاج', appl: 'أجهزة' };
-  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_|fg_|ca_|cw_|uv_ec)/;
+  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_|fg_|ca_|cw_|uv_ec|eg_|ml_)/;
   const isAppl = t => !!(t && t.smart && (t.smart.k || {}).shape === 'appl');
   const kHasGlass = t => { const k = (t && t.smart && t.smart.k) || {}; return !!k.glass || (k.secs || []).some(sc => sc.cells.some(c => c.g)); };
   function kColors() { const cf = cat().config || {}, c = cf.colors; if (!(Array.isArray(c) && c.length)) return D.KCOLORS; const have = new Set(c.map(x => x.id)), del = new Set(Array.isArray(cf.colorsDel) ? cf.colorsDel : []); return c.concat(D.KCOLORS.filter(x => KC_NEW.test(x.id) && !have.has(x.id) && !del.has(x.id))); }

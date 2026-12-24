@@ -2362,6 +2362,54 @@
       labor: 'A*120'
     })
   );
+  // ---------- tempered leaf weight checks (2.5 kg per mm per m²) ----------
+  TEMPLATES.filter(t => /^g(dorma|geze|hafele|kinlong|china)_(door|front|part)$/.test(t.id)).forEach(t => {
+    t.inputs.push({ k: 'SPMAX', label: 'أقصى وزن تشيله السوستة الأرضية (كجم) — من كتالوجها', def: 100, adv: true });
+    t.derived.push({ k: 'WT', f: 'round(max(LW,0)*max(LH,0)/10000*GT*2.5,1)' });
+    t.warns = [{ f: 'WT>SPMAX', msg: 'وزن الضلفة حوالي {WT} كجم — أكبر من أقصى وزن للسوستة ({SPMAX} كجم). استخدم سوستة أتقل أو قلّل عرض الضلفة.' },
+      { f: 'LW>120', msg: 'عرض ضلفة السيكوريت {LW} سم — أعرض من المعتاد (لحد 110–120 سم). راجع حمولة السوستة والبتش.' }];
+  });
+  TEMPLATES.filter(t => /^g(dorma|geze|hafele|kinlong|china)_(shd|shfd|shc)$/.test(t.id)).forEach(t => {
+    t.inputs.push({ k: 'HCAP', label: 'حمولة مفصلة الشاور الواحدة (كجم) — من كتالوجها', def: 22, adv: true });
+    t.derived.push({ k: 'WT', f: 'round(DWl*DHh/10000*GT*2.5,1)' });
+    t.warns = [{ f: 'WT>HN*HCAP', msg: 'وزن باب الشاور حوالي {WT} كجم — أكبر من حمولة المفصلات ({HN} × {HCAP} كجم). زوّد مفصلة أو قلّل عرض الباب.' },
+      { f: 'DWl>90', msg: 'باب شاور عرضه {DWl} سم — أعرض من المعتاد (لحد 90 سم).' }];
+  });
+  // ---------- أسقف زجاج وسكاي لايت ومظلات زجاج ----------
+  MATERIALS.push(
+    M('gr_rafter', { ind: 'glass', kind: 'bar', name: 'عارضة سكاي لايت ألومنيوم', code: '', weight: 2.2, length: 600, price: 0, priceMode: 'bar' }),
+    M('gr_cap', { ind: 'glass', kind: 'bar', name: 'غطا عارضة سكاي لايت', code: '', weight: 0.5, length: 600, price: 0, priceMode: 'bar' }),
+    M('gr_steel', { ind: 'glass', kind: 'bar', name: 'ماسورة حديد 5×10 (هيكل سقف)', code: '', weight: 11.5, length: 600, price: 0, priceMode: 'kg' }),
+    GA('gr_gask', 'جوان سكاي لايت', { unit: 'متر' }), GA('gr_gutter', 'مزراب سكاي لايت', { unit: 'متر' }), GA('gr_rod', 'شداد استانلس (تاي رود) للمظلة'), GA('gr_brk', 'كانة تثبيت مظلة / سقف'), GA('gr_wsil', 'سيليكون عزل للأسطح', { unit: 'أنبوبة' })
+  );
+  TEMPLATES.push(
+    T('gp_sky', {
+      ind: 'glass', name: 'Skylight • سكاي لايت / سقف زجاج', icon: '🔆',
+      smart: gsm('groof', 'أسقف زجاج', 'سقف أو سكاي لايت زجاج على عوارض ألومنيوم أو هيكل حديد. لأي زجاج فوق الراس لازم لامينيتد عشان لو اتكسر ما يقعش.'),
+      inputs: [{ k: 'W', label: 'عرض الفتحة', def: 300 }, { k: 'H', label: 'طول الفتحة (في اتجاه الميل)', def: 400 }, { k: 'SL', label: 'الميل %', def: 10 },
+        { k: 'STR', label: 'الهيكل', t: 'choice', def: 1, ch: [[1, 'عوارض ألومنيوم'], [2, 'هيكل حديد + عوارض ألومنيوم']] },
+        { k: 'GT', label: 'الزجاج', t: 'choice', def: 66, ch: [[55, 'لامينيتد 5+5'], [66, 'لامينيتد 6+6'], [88, 'لامينيتد 8+8']] }, GC_IN,
+        { k: 'PS', label: 'المسافة بين العوارض', def: 100 }, { k: 'MPL', label: 'أقصى طول للوح', def: 300 }, gap('RW', 'عرض العارضة (سم)', 6), gap('GB', 'دخول الزجاج على العارضة (سم)', 1.5)],
+      derived: [{ k: 'SLN', f: 'round(H*sqrt(1+SL*SL/10000),1)' }, { k: 'NC', f: 'max(1,ceil(W/max(PS,40)))' }, { k: 'NR', f: 'max(1,ceil(SLN/max(MPL,60)))' },
+        { k: 'PW', f: 'round((W-(NC+1)*RW)/NC+2*GB,1)' }, { k: 'PH', f: 'round((SLN-(NR-1)*RW)/NR,1)' }, { k: 'NSG', f: 'ceil(SLN/580)' }],
+      parts: gParts('لوح سقف', 'NC*NR', 'PW', 'PH', { lam: true }).concat([{ name: 'عارضة', mat: 'gr_rafter', qty: '(NC+1)*NSG', len: 'round(SLN/NSG,1)', angle: '90°', group: 'frame' },
+        { name: 'غطا عارضة', mat: 'gr_cap', qty: '(NC+1)*NSG', len: 'round(SLN/NSG,1)', angle: '90°', group: 'frame' }, { name: 'عارضة عرضية', mat: 'gr_rafter', qty: '(NR-1)*NC', len: 'round((W-(NC+1)*RW)/NC,1)', angle: '90°', group: 'frame' },
+        { name: 'هيكل حديد — عرض', mat: 'gr_steel', qty: '(STR==2)*2*ceil(W/580)', len: 'round(W/ceil(W/580),1)', angle: '90°', group: 'frame' }, { name: 'هيكل حديد — طول', mat: 'gr_steel', qty: '(STR==2)*2*NSG', len: 'round(SLN/NSG,1)', angle: '90°', group: 'frame' }]),
+      accs: [{ mat: 'gr_gask', qty: 'round(4*NC*NR*(PW+PH)/100,1)' }, { mat: 'gr_gutter', qty: 'round(W/100,1)' }, { mat: 'gr_wsil', qty: 'round(2*(W+SLN)/400+0.49,0)' }, { mat: 'gr_brk', qty: '2*(NC+1)' },
+        { mat: 'ga_block', qty: '2*NC*NR' }, edge('NC*NR*2*(PW+PH)')],
+      labor: 'A*600'
+    }),
+    T('gp_canopy', {
+      ind: 'glass', name: 'Glass Canopy • مظلة زجاج معلقة', icon: '⛱️',
+      smart: gsm('groof', 'أسقف زجاج', 'مظلة زجاج لامينيتد فوق مدخل أو شباك، متعلقة بكانات وشدادات استانلس للحيطة.'),
+      inputs: [{ k: 'W', label: 'عرض المظلة', def: 240 }, { k: 'H', label: 'بروز المظلة', def: 120 },
+        { k: 'GT', label: 'الزجاج', t: 'choice', def: 88, ch: [[66, 'لامينيتد 6+6'], [88, 'لامينيتد 8+8']] }, GC_IN, { k: 'MPW', label: 'أقصى عرض للوح', def: 120 }],
+      derived: [{ k: 'NP', f: 'max(1,ceil(W/max(MPW,40)))' }, { k: 'PW', f: 'round((W-(NP-1)*1)/NP,1)' }],
+      parts: gParts('لوح المظلة', 'NP', 'PW', 'H', { lam: true }),
+      accs: [{ mat: 'gr_rod', qty: 'NP*2' }, { mat: 'gr_brk', qty: 'NP*4' }, { mat: 'ge_hole', qty: 'NP*4' }, edge('NP*2*(PW+H)'), sil('1'), { mat: 'ga_anchor', qty: '1' }],
+      labor: 'A*500'
+    })
+  );
   // ======================= نجارة (أثاث وأبواب ومطابخ خشب) =======================
   // Board furniture rules used by carpenters (all editable per job under «📏 مقاسات القطاع»):
   // sides run full height, top/bottom sit between the sides (W-2T), back HDF sits in a groove or is nailed on,
@@ -2642,6 +2690,51 @@
       parts: bParts('سطح الترابيزة', '1', 'W', 'H', 'FM', 'front').concat(bParts('رجل (لوحين متلزقين)', '8', '8', 'TH-1.8', 'CM'), bParts('إطار تحت السطح — طول', '2', 'W-20', '10', 'CM'), bParts('إطار تحت السطح — عرض', '2', 'H-20', '10', 'CM')),
       accs: [eb('wd_edge2', '2*(W+H)+8*2*TH'), { mat: 'wd_screw', qty: '16' }, { mat: 'wd_glue', qty: '1' }],
       labor: '500'
+    })
+  );
+  // ---------- أرضيات وأسقف خشب وبرجولات ----------
+  MATERIALS.push(
+    WA('wd_park', 'علبة باركيه HDF 8 مم', { unit: 'علبة' }), WA('wd_parkn', 'باركيه خشب طبيعي', { unit: 'م²' }), WA('wd_spc', 'أرضيات SPC / فينيل', { unit: 'م²' }), WA('wd_under', 'فرشة تحت الباركيه', { unit: 'م²' }),
+    WB('wd_skirt', 'وزرة باركيه', { length: 240 }), WA('wd_trans', 'بروفيل عتبة / نهاية باركيه'), WA('wd_ceilp', 'لوح سقف MDF / بديل خشب', { unit: 'م²' }), WA('wd_spot', 'فتحة سبوت لايت'),
+    WB('wd_post', 'عرق برجولة 12×12 سم'), WB('wd_beam', 'كمرة خشب 7×20 سم'), WB('wd_raft', 'عارضة خشب 5×15 سم'), WB('wd_lath', 'شريحة برجولة 3×5 سم'),
+    WA('wd_varn', 'ورنيش / حماية خشب خارجي', { unit: 'م²' }), WA('wd_pbrk', 'كانة / فلنشة عمود خشب'), WA('wd_bolt', 'مسامير وصواميل تجميع', { unit: 'علبة' })
+  );
+  TEMPLATES.push(
+    T('wf_floor', {
+      ind: 'wood', name: 'Wood Flooring • باركيه / أرضيات', icon: '🟫',
+      smart: wsm('wfloor', 'عام', 'أرضية باركيه HDF أو خشب طبيعي أو SPC: البرنامج بيحسب العلب بالهالك، والفرشة، والوزرة بعد خصم الأبواب، والعتب.'),
+      inputs: [{ k: 'W', label: 'طول الأوضة', def: 500 }, { k: 'H', label: 'عرض الأوضة', def: 400 },
+        { k: 'TY', label: 'النوع', t: 'choice', def: 1, ch: [[1, 'باركيه HDF (علب)'], [2, 'باركيه خشب طبيعي'], [3, 'SPC / فينيل']] },
+        { k: 'PK', label: 'مساحة العلبة (م²)', def: 2.2 }, { k: 'WST', label: 'الهالك %', def: 8 }, { k: 'ND', label: 'عدد الأبواب', def: 1 }, { k: 'DWD', label: 'عرض الباب', def: 90 },
+        { k: 'SK', label: 'وزرة', t: 'bool', def: 1 }],
+      derived: [{ k: 'AR', f: 'round(W*H/10000*(1+WST/100),2)' }, { k: 'PER', f: 'round(2*(W+H)-ND*DWD,1)' }, { k: 'NSK', f: 'SK*ceil(PER/230)' }],
+      parts: [{ name: 'وزرة', mat: 'wd_skirt', qty: 'NSK', len: 'round(PER/max(NSK,1),1)', angle: '45°', group: 'clad' }],
+      accs: [{ mat: 'wd_park', qty: '(TY==1)*ceil(AR/max(PK,0.5))' }, { mat: 'wd_parkn', qty: '(TY==2)*AR' }, { mat: 'wd_spc', qty: '(TY==3)*AR' }, { mat: 'wd_under', qty: '(TY!=3)*round(W*H/10000*1.05,2)' },
+        { mat: 'wd_trans', qty: 'ND' }, { mat: 'wd_nail', qty: 'SK' }],
+      labor: 'A*90'
+    }),
+    T('wf_ceil', {
+      ind: 'wood', name: 'Wood Ceiling • سقف خشب / بديل خشب', icon: '🪵',
+      smart: wsm('wfloor', 'عام', 'سقف أو جزء سقف خشب: شرائح WPC أو ألواح MDF أو بيمز ديكور، على مدادات، مع فتحات السبوتات.'),
+      inputs: [{ k: 'W', label: 'طول السقف', def: 400 }, { k: 'H', label: 'عرض السقف', def: 300 },
+        { k: 'TY', label: 'النوع', t: 'choice', def: 1, ch: [[1, 'شرائح WPC / بديل خشب'], [2, 'ألواح MDF / بديل خشب'], [3, 'بيمز ديكور (عروق ظاهرة)']] },
+        { k: 'SW', label: 'عرض الشريحة / المسافة بين البيمز', def: 16 }, { k: 'NSP', label: 'عدد السبوتات', def: 6 }, wg('BS', 'المسافة بين المدادات (سم)', 40)],
+      derived: [{ k: 'NS', f: 'ceil(H/max(SW,4))' }, { k: 'NB', f: 'ceil(W/max(BS,20))+1' }, { k: 'SG', f: 'ceil(W/280)' }],
+      parts: [{ name: 'شريحة سقف', mat: 'wd_wpc', qty: '(TY==1)*NS*SG', len: 'round(W/SG,1)', angle: '90°', group: 'clad' }, { name: 'بيم ديكور', mat: 'wd_raft', qty: '(TY==3)*NS*ceil(W/390)', len: 'round(W/ceil(W/390),1)', angle: '90°', group: 'clad' },
+        { name: 'مداد', mat: 'wd_batten', qty: 'NB*ceil(H/390)', len: 'round(H/ceil(H/390),1)', angle: '90°', group: 'clad' }],
+      accs: [{ mat: 'wd_ceilp', qty: '(TY==2)*round(A*1.05,2)' }, { mat: 'wd_clip', qty: '(TY==1)*NS*NB' }, { mat: 'wd_spot', qty: 'NSP' }, { mat: 'wd_nail', qty: 'round(A/4+0.49,0)' }, { mat: 'wd_glue', qty: '(TY==3)*1' }],
+      labor: 'A*300'
+    }),
+    T('wf_pergola', {
+      ind: 'wood', name: 'Wood Pergola • برجولة خشب', icon: '⛱️',
+      smart: wsm('wfloor', 'عام', 'برجولة خشب للجناين والأسطح: أعمدة وكمرات وعوارض كل مسافة وشرايح فوق لو حبيت، ومعالجة ورنيش للخارج.'),
+      inputs: [{ k: 'W', label: 'العرض', def: 400 }, { k: 'H', label: 'الارتفاع', def: 260 }, { k: 'D', label: 'العمق', def: 300 },
+        { k: 'RS', label: 'المسافة بين العوارض', def: 50 }, { k: 'LT', label: 'شرايح فوق العوارض', t: 'bool', def: 1 }, { k: 'LS', label: 'المسافة بين الشرايح', def: 15 }, { k: 'WALL', label: 'جنب منها على الحيطة', t: 'bool', def: 0 }],
+      derived: [{ k: 'NP', f: 'if(WALL,2,4)+(W>450)*if(WALL,1,2)' }, { k: 'NR', f: 'ceil(W/max(RS,20))+1' }, { k: 'NL', f: 'LT*ceil((D+40)/max(LS,6))' }, { k: 'BG', f: 'ceil((W+40)/390)' }],
+      parts: [{ name: 'عمود', mat: 'wd_post', qty: 'NP', len: 'H', angle: '90°', group: 'frame' }, { name: 'كمرة', mat: 'wd_beam', qty: '(2-WALL)*BG', len: 'round((W+40)/BG,1)', angle: '90°', group: 'frame' },
+        { name: 'عارضة', mat: 'wd_raft', qty: 'NR*ceil((D+40)/390)', len: 'round((D+40)/ceil((D+40)/390),1)', angle: '90°', group: 'frame' }, { name: 'شريحة', mat: 'wd_lath', qty: 'NL*BG', len: 'round((W+40)/BG,1)', angle: '90°', group: 'frame' }],
+      accs: [{ mat: 'wd_pbrk', qty: 'NP' }, { mat: 'wd_bolt', qty: '1+ceil(NR/10)' }, { mat: 'wd_varn', qty: 'round(((W+40)*(D+40)/10000)*2.2+NP*H/100*0.5,1)' }],
+      labor: 'W*D/10000*400'
     })
   );
   // ======================= حدادة (أبواب وبوابات وحمايات ودرابزين وأسوار ومظلات وهناجر ورول) =======================
@@ -2944,6 +3037,79 @@
       labor: '1*600'
     })
   );
+  // ---------- حدادة: شبابيك حديد، أبواب مصفحة، كرفانات، مظلات انتظار ----------
+  MATERIALS.push(
+    IB('ir_t_profile', 'قطاع حرف T للشبابيك 3 سم', 1.2), IB('ir_fold', 'حلق صاج مثني 2 مم (باب مصفح)', 6.5),
+    IA('ir_wool', 'صوف صخري / عزل', { unit: 'م²' }), IA('ir_mlock', 'كالون مصفح متعدد النقاط'), IA('ir_ahinge', 'مفصلة باب مصفح'), IA('ir_pin', 'مسمار أمان ضد الخلع'), IA('ir_skin', 'تجليد باب مصفح (MDF / HPL) — للوش الواحد'),
+    IA('ir_vinyl', 'أرضية فينيل', { unit: 'م²' }), IA('ir_ply', 'لوح كونتر بحري 18 مم', { unit: 'م²' }), IA('ir_bench', 'مقعد انتظار (شرائح خشب / بلاستيك)', { unit: 'متر' }),
+    IA('ir_cdoor', 'باب كرفان جاهز'), IA('ir_cwin', 'شباك كرفان ألوميتال'), IA('ir_celec', 'تأسيس كهربا كرفان', { unit: 'طقم' })
+  );
+  TEMPLATES.push(
+    T('is_window', {
+      ind: 'iron', name: 'Steel Window • شباك حديد بزجاج', icon: '🪟',
+      smart: ism('iwin', 'شباك حديد بزجاج: ثابت أو ضلفة أو ضلفتين أو 3، حلق ماسورة أو زاوية، وضلف قطاع T أو ماسورة، وحماية أسياخ لو حبيت.'),
+      inputs: [{ k: 'W', label: 'عرض الفتحة', def: 120 }, { k: 'H', label: 'ارتفاع الفتحة', def: 120 },
+        { k: 'N', label: 'الضلف', t: 'choice', def: 2, ch: [[0, 'ثابت'], [1, 'ضلفة'], [2, 'ضلفتين'], [3, '3 ضلف']] },
+        { k: 'FRM', label: 'الحلق', t: 'choice', def: 1, ch: [[1, 'ماسورة 3×3'], [2, 'زاوية 3 سم']] }, { k: 'SS', label: 'قطاع الضلفة', t: 'choice', def: 1, ch: [[1, 'حرف T'], [2, 'ماسورة 2×2']] },
+        { k: 'BARS', label: 'حماية أسياخ جوه', t: 'bool', def: 0 }, { k: 'S', label: 'المسافة بين الأسياخ', def: 12 }, FIN_IN, ig('GP', 'خلوص الضلفة (سم)', 0.4), ig('GD', 'خصم الزجاج (سم)', 0.6)],
+      derived: [{ k: 'FF', f: '3' }, { k: 'NL', f: 'max(N,1)' }, { k: 'LW', f: 'round((W-2*FF-(NL+1)*GP)/NL,1)' }, { k: 'LH', f: 'round(H-2*FF-2*GP,1)' }, { k: 'NB', f: 'BARS*max(0,ceil((W-2*FF)/S)-1)' }],
+      parts: [{ name: 'حلق عرضي', mat: 'ir_t30', qty: '2*(FRM==1)', len: 'W', angle: '45°', group: 'frame' }, { name: 'حلق رأسي', mat: 'ir_t30', qty: '2*(FRM==1)', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'حلق عرضي', mat: 'ir_a30', qty: '2*(FRM==2)', len: 'W', angle: '45°', group: 'frame' }, { name: 'حلق رأسي', mat: 'ir_a30', qty: '2*(FRM==2)', len: 'H', angle: '45°', group: 'frame' },
+        { name: 'ضلفة عرضي', mat: 'ir_t_profile', qty: '(N>0)*2*N*(SS==1)', len: 'LW', angle: '45°', group: 'leaf' }, { name: 'ضلفة رأسي', mat: 'ir_t_profile', qty: '(N>0)*2*N*(SS==1)', len: 'LH', angle: '45°', group: 'leaf' },
+        { name: 'ضلفة عرضي', mat: 'ir_tube20', qty: '(N>0)*2*N*(SS==2)', len: 'LW', angle: '45°', group: 'leaf' }, { name: 'ضلفة رأسي', mat: 'ir_tube20', qty: '(N>0)*2*N*(SS==2)', len: 'LH', angle: '45°', group: 'leaf' },
+        { name: 'سيخ حماية', mat: 'ir_sq12', qty: 'NB', len: 'H-2*FF', angle: '90°', group: 'infill' },
+        { name: 'زجاج', mat: 'ir_glass', qty: 'NL', w: 'round(if(N>0,LW,W-2*FF)-2*GD-if(N>0,4,0),1)', h: 'round(if(N>0,LH,H-2*FF)-2*GD-if(N>0,4,0),1)', group: 'glass' }],
+      accs: [{ mat: 'ir_hinge', qty: 'N*2' }, { mat: 'ir_handle', qty: '(N>0)' }, { mat: 'ir_bolt', qty: '(N>1)*2' }, { mat: 'ir_anchor', qty: '6' }].concat(finish('W*H/10000*0.8'), work('8+N*8+NB*2')),
+      labor: 'A*500'
+    }),
+    T('is_armored', {
+      ind: 'iron', name: 'Armored Door • باب مصفح (سيكيوريتي)', icon: '🛡️',
+      smart: ism('idoor', 'باب شقة مصفح: حلق صاج مثني، ضلفة صاج من الناحيتين بتقويات وعزل، كالون متعدد النقاط ومسامير ضد الخلع، وتجليد MDF أو HPL من بره وجوه.'),
+      inputs: [{ k: 'W', label: 'عرض الفتحة', def: 100 }, { k: 'H', label: 'ارتفاع الفتحة', def: 215 },
+        { k: 'SHT', label: 'تخانة صاج الضلفة', t: 'choice', def: 3, ch: [[2, '1.2 مم'], [3, '1.5 مم'], [4, '2 مم']] }, { k: 'NST', label: 'عدد التقويات (أوميجا) جوه الضلفة', def: 4 },
+        { k: 'SK', label: 'التجليد', t: 'choice', def: 2, ch: [[0, 'من غير (دهان)'], [1, 'وش واحد'], [2, 'الوشين']] }, FIN_IN, ig('FT', 'تخانة وش الحلق (سم)', 5), ig('GP', 'خلوص الضلفة (سم)', 0.4), ig('BG', 'خلوص تحت (سم)', 1)],
+      derived: [{ k: 'LW', f: 'round(W-2*FT-2*GP,1)' }, { k: 'LH', f: 'round(H-FT-GP-BG,1)' }],
+      parts: [{ name: 'حلق جنب', mat: 'ir_fold', qty: '2', len: 'H', angle: '45°', group: 'frame' }, { name: 'حلق راس', mat: 'ir_fold', qty: '1', len: 'W', angle: '45°', group: 'frame' },
+        { name: 'إطار الضلفة — قايم', mat: 'ir_r24', qty: '2', len: 'LH', angle: '45°', group: 'leaf' }, { name: 'إطار الضلفة — عرضي', mat: 'ir_r24', qty: '2', len: 'LW', angle: '45°', group: 'leaf' },
+        { name: 'تقوية جوه الضلفة', mat: 'ir_r24', qty: 'NST', len: 'LW-4', angle: '90°', group: 'leaf' }]
+        .concat([['ir_s12', 2], ['ir_sheet', 3], ['ir_s20', 4]].map(([m, k]) => ({ name: 'صاج الضلفة (وشين)', mat: m, qty: '2*(SHT==' + k + ')', w: 'LW+2', h: 'LH+2', group: 'sheet' }))),
+      accs: [{ mat: 'ir_mlock', qty: '1' }, { mat: 'ir_ahinge', qty: 'if(LH>200,4,3)' }, { mat: 'ir_pin', qty: '3' }, { mat: 'ir_eye', qty: '1' }, { mat: 'ir_handle', qty: '1' }, { mat: 'ir_wool', qty: 'round(LW*LH/10000,2)' },
+        { mat: 'ir_skin', qty: 'SK' }, { mat: 'ir_anchor', qty: '8' }].concat(finish('(SK<2)*(2-SK)*W*H/10000*1.2'), work('20+NST*4')),
+      labor: '1*1800'
+    }),
+    T('is_caravan', {
+      ind: 'iron', name: 'Caravan • كرفان / غرفة حراسة', icon: '🏠',
+      smart: ism('istruct', 'كرفان أو غرفة حراسة: شاسيه وهيكل حديد، حيطان وسقف ساندوتش بانل، أرضية كونتر بحري وفينيل، وباب وشبابيك وتأسيس كهربا.'),
+      inputs: [{ k: 'W', label: 'طول الكرفان', def: 600 }, { k: 'H', label: 'الارتفاع', def: 260 }, { k: 'D', label: 'العرض', def: 250 },
+        { k: 'NWIN', label: 'عدد الشبابيك', def: 2 }, { k: 'NDR', label: 'عدد الأبواب', def: 1 }, { k: 'EL', label: 'تأسيس كهربا', t: 'bool', def: 1 }, FIN_IN, ig('PS', 'المسافة بين قوايم الهيكل (سم)', 120)],
+      derived: [{ k: 'NPW', f: 'ceil(W/max(PS,60))+1' }, { k: 'NPD', f: 'ceil(D/max(PS,60))+1' }, { k: 'NSG', f: 'ceil(W/1180)' }, { k: 'WA', f: 'round((2*(W+D)*H)/10000-NWIN*1.2-NDR*1.9,2)' }],
+      parts: [{ name: 'شاسيه', mat: 'ir_c10', qty: '2*NSG', len: 'round(W/NSG,1)', angle: '90°', group: 'frame' }, { name: 'شاسيه عرضي', mat: 'ir_c10', qty: 'NPW', len: 'D', angle: '90°', group: 'frame' },
+        { name: 'قايم هيكل', mat: 'ir_t50', qty: '2*NPW+2*(NPD-2)', len: 'H', angle: '90°', group: 'post' }, { name: 'عارضة سقف', mat: 'ir_r48', qty: 'NPW', len: 'D', angle: '90°', group: 'beam' },
+        { name: 'عارضة طولية', mat: 'ir_r48', qty: '4*ceil(W/580)', len: 'round(W/ceil(W/580),1)', angle: '90°', group: 'beam' }],
+      accs: [{ mat: 'ir_sand', qty: 'round(WA+W*D/10000*1.05,2)' }, { mat: 'ir_ply', qty: 'round(W*D/10000*1.05,2)' }, { mat: 'ir_vinyl', qty: 'round(W*D/10000*1.05,2)' }, { mat: 'ir_cdoor', qty: 'NDR' }, { mat: 'ir_cwin', qty: 'NWIN' },
+        { mat: 'ir_celec', qty: 'EL' }, { mat: 'ir_rscrew', qty: 'round((WA+W*D/10000)*5,0)' }].concat(finish('(2*NPW*H+W*4+NPW*D*2)/100*0.25'), work('NPW*8+NPD*4')),
+      labor: 'W*D/10000*900'
+    }),
+    T('is_waiting', {
+      ind: 'iron', name: 'Waiting Shelter • مظلة انتظار', icon: '🚏',
+      smart: ism('ishade', 'مظلة انتظار (أتوبيس، مدرسة، مدخل): أعمدة كابولي وسقف بولي كربونات أو صاج، ومقعد لو حبيت.'),
+      inputs: [{ k: 'W', label: 'الطول', def: 400 }, { k: 'H', label: 'الارتفاع', def: 260 }, { k: 'D', label: 'العمق', def: 150 },
+        { k: 'RF', label: 'السقف', t: 'choice', def: 1, ch: [[1, 'بولي كربونات'], [2, 'صاج معرج'], [3, 'ساندوتش بانل']] }, { k: 'BN', label: 'مقعد', t: 'bool', def: 1 }, { k: 'BKW', label: 'ضهر بولي كربونات', t: 'bool', def: 1 }, FIN_IN],
+      derived: [{ k: 'NP', f: 'ceil(W/200)+1' }, { k: 'NSG', f: 'ceil(W/580)' }],
+      parts: [{ name: 'عمود', mat: 'ir_t80', qty: 'NP', len: 'H+50', angle: '90°', group: 'post' }, { name: 'كابولي', mat: 'ir_r510', qty: 'NP', len: 'D', angle: 'مايل', group: 'beam' },
+        { name: 'مداد', mat: 'ir_tube40', qty: '3*NSG', len: 'round(W/NSG,1)', angle: '90°', group: 'purlin' }, { name: 'إطار الضهر', mat: 'ir_tube40', qty: 'BKW*2*NSG', len: 'round(W/NSG,1)', angle: '90°', group: 'frame' }],
+      accs: [{ mat: 'ir_poly', qty: '(RF==1)*round(W*(D+10)/10000*1.05,2)+BKW*round(W*150/10000,2)' }, { mat: 'ir_roof', qty: '(RF==2)*round(W*(D+10)/10000*1.05,2)' }, { mat: 'ir_sand', qty: '(RF==3)*round(W*(D+10)/10000*1.05,2)' },
+        { mat: 'ir_bench', qty: 'BN*round(W/100*0.8,1)' }, { mat: 'ir_rscrew', qty: 'round(W*D/10000*6,0)' }, { mat: 'ir_cap', qty: 'NP' }].concat(finish('(NP*(H+D)*0.35+3*W*0.16)/100'), work('NP*6')),
+      labor: 'W/100*700'
+    })
+  );
+  // structural rules of thumb — the app warns, a structural engineer decides
+  const IW = (id, w) => { const t = TEMPLATES.find(x => x.id === id); if (t) t.warns = (t.warns || []).concat(w); };
+  IW('is_shed', [{ f: 'W>if(COL==1,16,if(COL==2,20,10))*30', msg: 'البحر {W} سم كبير على القطاع المختار (تقديري: عمق الكمرة حوالي البحر ÷ 30). الهناجر لازم مهندس إنشائي يحدد القطاعات.' }]);
+  IW('is_carport', [{ f: 'PS>300', msg: 'المسافة بين الأعمدة {PS} سم كبيرة على كمرة 5×10 (تقديري لحد 3 م). زوّد الأعمدة أو كبّر الكمرة.' }, { f: '(TY==3)*(D>300)', msg: 'مظلة كابولي بروزها {D} سم — أكتر من 3 م محتاج حسابات وشدادات أتقل.' }]);
+  IW('is_mezz', [{ f: 'CS>400', msg: 'المسافة بين الأعمدة {CS} سم كبيرة على كمرة IPE 200 للميزانين (تقديري لحد 4 م). الأحمال لازم يحسبها مهندس.' }]);
+  IW('is_pergola', [{ f: 'D>500', msg: 'عمق البرجولة {D} سم — العوارض 4×8 مش هتشيل أكتر من 5 م من غير سند في النص.' }]);
+  IW('is_gate', [{ f: '(TY==2)*(W>600)', msg: 'بوابة جرار عرضها {W} سم — محتاجة عجل وقضيب تقيل وموتور مناسب للوزن.' }, { f: '(TY!=2)*(LW>250)', msg: 'ضلفة البوابة عرضها {LW} سم — المفصلات لازم تكون تقيلة جداً أو قسّمها ضلفتين.' }]);
   // split any sheet piece that is bigger than its sheet into equal pieces that fit (welded / joined on site)
   TEMPLATES.filter(t => t.ind === 'iron' && t.smart).forEach(t => { t.parts = t.parts.map(p => {
     const m = MATERIALS.find(x => x.id === p.mat); if (!m) return p;
@@ -3015,6 +3181,7 @@
     KC('uv_black', 'uv', 'أسود UV', '#111113', 'gloss', 'UV'), KC('uv_green', 'uv', 'أخضر زيتي UV', '#4f5d3a', 'gloss', 'UV'), KC('uv_blue', 'uv', 'أزرق UV', '#24406b', 'gloss', 'UV'), KC('uv_red', 'uv', 'أحمر UV', '#8d1c22', 'gloss', 'UV'),
     KC('wd_beech', 'wood', 'زان فاتح', '#d7b487', 'wood', 'خشابي'), KC('wd_oak', 'wood', 'أوك طبيعي', '#c39a6b', 'wood', 'خشابي'), KC('wd_greyoak', 'wood', 'أوك رمادي', '#9a9085', 'wood', 'خشابي'),
     KC('wd_walnut', 'wood', 'جوز', '#6c4a30', 'wood', 'خشابي'), KC('wd_mahog', 'wood', 'ماهوجني', '#6b3024', 'wood', 'خشابي'), KC('wd_wenge', 'wood', 'ونجي', '#3d2c24', 'wood', 'خشابي'),
+    KC('eg_w1000', 'wood', 'أبيض بريميوم', '#f4f4f1', 'solid', 'Egger (ملامين)', 'W1000'), KC('eg_w980', 'wood', 'أبيض بلاتيني', '#efeeea', 'solid', 'Egger (ملامين)', 'W980'), KC('eg_u702', 'wood', 'كشمير رمادي', '#cdc5b8', 'solid', 'Egger (ملامين)', 'U702'), KC('eg_u732', 'wood', 'رمادي غباري', '#a39f98', 'solid', 'Egger (ملامين)', 'U732'), KC('eg_u960', 'wood', 'رمادي أونيكس', '#55575a', 'solid', 'Egger (ملامين)', 'U960'), KC('eg_u999', 'wood', 'أسود', '#232325', 'solid', 'Egger (ملامين)', 'U999'), KC('eg_h1145', 'wood', 'أوك باردولينو طبيعي', '#b89466', 'wood', 'Egger (ملامين)', 'H1145'), KC('eg_h1180', 'wood', 'أوك هاليفاكس طبيعي', '#a57a4e', 'wood', 'Egger (ملامين)', 'H1180'), KC('eg_h1176', 'wood', 'أوك هاليفاكس أبيض', '#d9cfc0', 'wood', 'Egger (ملامين)', 'H1176'), KC('eg_h3303', 'wood', 'أوك هاميلتون طبيعي', '#b48a5c', 'wood', 'Egger (ملامين)', 'H3303'), KC('eg_h3170', 'wood', 'أوك كيندال طبيعي', '#c19b6c', 'wood', 'Egger (ملامين)', 'H3170'), KC('eg_h1318', 'wood', 'أوك وايلد طبيعي', '#b7935f', 'wood', 'Egger (ملامين)', 'H1318'), KC('eg_h3734', 'wood', 'جوز ديجون طبيعي', '#7b5a3e', 'wood', 'Egger (ملامين)', 'H3734'), KC('eg_f186', 'wood', 'كونكريت شيكاغو فاتح', '#b3b1ab', 'marble', 'Egger (ملامين)', 'F186'), KC('eg_f187', 'wood', 'كونكريت شيكاغو غامق', '#6f6e6a', 'marble', 'Egger (ملامين)', 'F187'), KC('ml_sugar', 'wood', 'سكري', '#efe6d2', 'solid', 'ملامين محلي'), KC('ml_lgrey', 'wood', 'رمادي فاتح', '#d4d6d8', 'solid', 'ملامين محلي'), KC('ml_anth', 'wood', 'أنتراسيت', '#3d4044', 'solid', 'ملامين محلي'), KC('ml_capp', 'wood', 'كابتشينو', '#a58b70', 'solid', 'ملامين محلي'), KC('ml_redbeech', 'wood', 'زان أحمر', '#c98a5f', 'wood', 'ملامين محلي'), KC('ml_cherry', 'wood', 'كريز', '#9c5a3c', 'wood', 'ملامين محلي'), KC('ml_teak', 'wood', 'تيك', '#a8743f', 'wood', 'ملامين محلي'), KC('ml_sonoma', 'wood', 'أوك سونوما', '#c8a77c', 'wood', 'ملامين محلي'),
     KC('al_silver', 'frame', 'فضي', '#c3c8ce', 'metal'), KC('al_white', 'frame', 'أبيض', '#f2f2f0', 'solid'), KC('al_black', 'frame', 'أسود', '#26272a', 'solid'), KC('al_champ', 'frame', 'شامبين', '#c9b58f', 'metal'), KC('al_gold', 'frame', 'ذهبي', '#c7a04e', 'metal'), KC('al_wood', 'frame', 'خشابي', '#8a5c38', 'wood'),
     KC('tp_black', 'top', 'جرانيت أسود', '#1d1d20', 'marble'), KC('tp_grey', 'top', 'جرانيت رمادي', '#8f9196', 'marble'), KC('tp_carrara', 'top', 'رخام أبيض كرارة', '#ecebe8', 'marble'), KC('tp_galala', 'top', 'جلالة بيج', '#d9c6a2', 'marble'),
     KC('tp_quartz', 'top', 'كوارتز أبيض', '#f3f2ef', 'gloss'), KC('tp_concrete', 'top', 'كونكريت', '#9c9a94', 'solid'), KC('tp_wood', 'top', 'خشب', '#b98d5e', 'wood'),
