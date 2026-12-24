@@ -38,7 +38,7 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.27.0';
+  const APP_VERSION = '2.28.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -142,6 +142,7 @@
     ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && t.smart.brandId && t.smart.brandId !== 'std').forEach(t => { const cur = db.templates[t.id]; if (!cur || (cur.src !== 'user' && !ownIds.has(t.id))) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
     // new standard systems (قلاب، شيش، كابينة…) get added once; an existing one is never overwritten
     ds.templates.filter(t => t.smart && t.smart.type !== 'kitchen' && (t.smart.brandId || 'std') === 'std').forEach(t => { if (!db.templates[t.id]) { db.templates[t.id] = Object.assign(JSON.parse(JSON.stringify(t)), { src: 'cat', ind: 'alu' }); n++; } });
+    Object.values(db.templates).forEach(t => { if (t.ind === 'alu' && t.src !== 'user') { (t.parts || []).forEach(p => { if (p.mat === 'gl_6' && db.materials.gl_6f) p.mat = 'gl_6f'; }); (t.accs || []).forEach(p => { if (p.mat === 'gl_silicon' && db.materials.alu_sil) p.mat = 'alu_sil'; }); } });
     db.builtinVer = APP_VERSION; save(); return n > 0;
   }
   function syncPvc() { return syncSpec('pvc') + syncSpec('glass', t => !!t.smart) + syncSpec('wood', t => !!t.smart) + syncSpec('iron', t => !!t.smart); }
@@ -1866,7 +1867,7 @@
       let kg = 0, winA = 0; c.itemRows.forEach(r => { winA += (toNum(r.ex.vars.W) * toNum(r.ex.vars.H) / 10000) * (Number(r.it.qty) || 1); });
       const rows = Object.keys(c.cuts).map(mid => { const m = M[mid] || {}; const r = c.cuts[mid]; if (r.kind === 'bar') { const wt = (r.totalLen / 100) * toNum(m.weight); kg += wt; return '<tr><td>' + esc(m.name || mid) + (m.code ? '<small class="code">' + esc(m.code) + '</small>' : '') + '</td><td>' + fmt(r.totalLen / 100) + ' م</td><td>' + r.newBars + ' عود' + (r.usedRemnants.length ? ' + ' + r.usedRemnants.length + ' باقي' : '') + '</td><td>' + (m.weight ? fmt(wt) + ' كجم' : '—') + '</td></tr>'; } return '<tr><td>' + esc(m.name || mid) + '</td><td>' + fmt(r.usedM2) + ' م²</td><td>' + r.count + ' لوح</td><td>—</td></tr>'; }).join('');
       h = head('تقرير الخامات') + '<div class="card rep"><table class="rtbl"><thead><tr><th>الخامة</th><th>الكمية</th><th>عيدان / ألواح</th><th>الوزن</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<div class="stats"><div class="stat"><b>' + fmt(winA) + '</b><span>مساحة الشبابيك م²</span></div><div class="stat"><b>' + fmt(kg) + '</b><span>وزن الألوميتال كجم</span></div><div class="stat"><b>' + c.itemRows.reduce((a, r) => a + (Number(r.it.qty) || 1), 0) + '</b><span>عدد الوحدات</span></div></div>';
+        '<div class="stats"><div class="stat"><b>' + fmt(winA) + '</b><span>' + ({ glass: 'مساحة الزجاج م²', wood: 'مساحة الشغل م²', iron: 'مساحة الشغل م²' }[(db.spec || {}).id] || 'مساحة الشبابيك م²') + '</span></div><div class="stat"><b>' + fmt(kg) + '</b><span>' + ({ alu: 'وزن الألوميتال كجم', iron: 'وزن الحديد كجم', pvc: 'وزن القطاعات كجم' }[(db.spec || {}).id] || 'وزن القطاعات كجم') + '</span></div><div class="stat"><b>' + c.itemRows.reduce((a, r) => a + (Number(r.it.qty) || 1), 0) + '</b><span>عدد الوحدات</span></div></div>';
     } else if (tab === 'acc') {
       const ids = Object.keys(c.accs);
       h = head('تقرير الإكسسوارات') + (ids.length ? '<div class="card rep"><table class="rtbl"><thead><tr><th>البيان</th><th>العدد</th></tr></thead><tbody>' + ids.map(mid => '<tr><td>' + esc((M[mid] || {}).name || mid) + ((M[mid] || {}).code ? '<small class="code">' + esc(M[mid].code) + '</small>' : '') + '</td><td><b>' + fmt(c.accs[mid]) + '</b> ' + esc((M[mid] || {}).unit || '') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">مفيش إكسسوارات</div>');
@@ -1954,7 +1955,7 @@
   const isK = t => t && t.smart && t.smart.type === 'kitchen';
   function kcfg(j) { j.kitchen = Object.assign({}, KDEF, j.kitchen || {}); return j.kitchen; }
   const kPV = () => ['pvc', 'wood'].includes((db.spec || {}).id);
-  const KBD = () => (db.spec || {}).id === 'wood' ? { panel: 'wd_mel18', back: 'wd_hdf3', front: 'wd_acr18', re: /^(wd_(mel|mdf|hpl|acr|ver|chip|green|hdf)|wd_ply)/ } : { panel: 'kp_pvc18', back: 'kp_back5', front: 'kp_hg18', re: /^(kp_|k_back)/ };
+  const KBD = () => (db.spec || {}).id === 'wood' ? { panel: 'wd_mel18', back: 'wd_hdf3', front: 'wd_acr18', re: /^(wd_(mel|mdf|hpl|acr|ver|chip|green|hdf)|wd_ply)/ } : { panel: 'kp_pvc18', back: 'kp_back5', front: 'kp_hg18', re: /^kp_(pvc|hg|mt|wd|back)/ };
   const isPvT = t => !!(t && t.smart && (t.smart.k || {}).board);
   function kApplyTo(j, it) {
     const k = kcfg(j), S = KSTR[k.str] || KSTR.t30;
@@ -1972,13 +1973,23 @@
   // front drawing of one unit (SVG fragment); x,y top-left of body, s = px per cm
   // ---------- finishes & colours ----------
   const KCOLDEF = { front: 'fb_white', front2: '', body: 'fb_white', frame: 'al_silver', glass: 'gl_clear', handle: 'hd_steel', top: 'tp_black', wall: 'wl_cream', splash: 'wl_tile', floor: 'fl_beige' };
-  const KCG = { fiber: 'فايبر', clad: 'كلادينج', uv: 'UV', wood: 'خشابي', frame: 'قطاع', top: 'رخامة', handle: 'مقبض', wall: 'حيطة', floor: 'أرضية', glass: 'زجاج', appl: 'أجهزة' };
-  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_|fg_|ca_|cw_|uv_ec|eg_|ml_)/;
+  const KCG = { fiber: 'فايبر', clad: 'كلادينج', uv: 'UV', wood: 'خشابي وملامين', acr: 'أكريليك', pvcb: 'ألواح PVC', frame: 'قطاع', top: 'رخامة', handle: 'مقبض', wall: 'حيطة', floor: 'أرضية', glass: 'زجاج', appl: 'أجهزة' };
+  const KC_NEW = /^(al_(1013|1015|7001|9010|9016|9005|9011|cafe|woak|wwal)|gl_|ap_|fg_|ca_|cw_|uv_ec|eg_|ml_|ac_|pb_)/;
   const isAppl = t => !!(t && t.smart && (t.smart.k || {}).shape === 'appl');
   const kHasGlass = t => { const k = (t && t.smart && t.smart.k) || {}; return !!k.glass || (k.secs || []).some(sc => sc.cells.some(c => c.g)); };
   function kColors() { const cf = cat().config || {}, c = cf.colors; if (!(Array.isArray(c) && c.length)) return D.KCOLORS; const have = new Set(c.map(x => x.id)), del = new Set(Array.isArray(cf.colorsDel) ? cf.colorsDel : []); return c.concat(D.KCOLORS.filter(x => KC_NEW.test(x.id) && !have.has(x.id) && !del.has(x.id))); }
   function kCol(id) { return id ? kColors().find(c => c.id === id) || null : null; }
-  function kColCfg(k) { k.col = Object.assign({}, KCOLDEF, k.col || {}); return k.col; }
+  // fronts / carcass colours offered per craft — PVC and wood kitchens never show aluminium profiles or fiber/cladding sheets
+  const kSpecId = () => (db.spec || {}).id;
+  function kFG() { const s = kSpecId(); return s === 'pvc' ? ['pvcb'] : s === 'wood' ? ['acr', 'wood'] : ['fiber', 'clad', 'uv', 'wood']; }
+  function kBodyG() { const s = kSpecId(); return s === 'pvc' ? ['pvcb'] : s === 'wood' ? ['wood'] : ['fiber', 'clad', 'uv', 'wood']; }
+  function kColCfg(k) {
+    k.col = Object.assign({}, KCOLDEF, k.col || {}); const s = kSpecId();
+    if (s === 'pvc' || s === 'wood') { const ok = (id, gs) => { const c = kCol(id); return c && gs.includes(c.g); };
+      if (!ok(k.col.front, kFG())) k.col.front = s === 'pvc' ? 'pb_white' : 'ac_white'; if (k.col.front2 && !ok(k.col.front2, kFG())) k.col.front2 = '';
+      if (!ok(k.col.body, kBodyG())) k.col.body = s === 'pvc' ? 'pb_white' : 'eg_w1000'; k.col.frame = k.col.front; }
+    return k.col;
+  }
   function shade(hex, a) { hex = (hex || '#888888').replace('#', ''); if (hex.length === 3) hex = hex.split('').map(x => x + x).join(''); const n = parseInt(hex, 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
   function kPat(c) {
     const id = 'kc_' + c.id, h = c.hex, dk = shade(h, -0.16), lt = shade(h, 0.14); const lum = parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16);
@@ -2006,12 +2017,13 @@
     return { front: PA.fill(fid), frame: PA.fill(C.frame, '#c3c8ce'), handle: PA.hex(C.handle, '#1f2937'), body: PA.fill(C.body), bodyHex: PA.hex(C.body, '#e2e8f0'), frontHex: PA.hex(fid, '#f4f6f9'), glass: PA.fill(gid, '#cfe6f5'), glassHex: PA.hex(gid, '#cfe6f5'), appl: PA.fill(ap ? fid : 'ap_steel', '#c2c7cc'), applHex: PA.hex(ap ? fid : 'ap_steel', '#c2c7cc') };
   }
   function kSwatch(c, sz) { sz = sz || 34; return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 34 34"><defs>' + kPat(c).replace('id="kc_', 'id="sw_') + '</defs><rect x="1" y="1" width="32" height="32" rx="8" fill="' + (c.t && c.t !== 'solid' && c.t !== 'matte' ? 'url(#sw_' + c.id + ')' : c.hex) + '" stroke="#94a3b8"/></svg>'; }
-  const KCSEC = [['front', 'واجهة السفلي (درف وأدراج)', ['fiber', 'clad', 'uv', 'wood']], ['front2', 'واجهة العلوي', ['fiber', 'clad', 'uv', 'wood'], 'زي السفلي'], ['body', 'الدواخل والهيكل', ['fiber', 'clad', 'uv', 'wood']], ['frame', 'لون قطاع الدرفة', ['frame']], ['glass', 'لون الزجاج', ['glass']], ['handle', 'المقابض', ['handle']], ['top', 'الرخامة', ['top']], ['splash', 'ضهر الرخامة', ['wall']], ['wall', 'الحيطة', ['wall']], ['floor', 'الأرضية', ['floor']]];
+  const KCSEC0 = [['front', 'واجهة السفلي (درف وأدراج)', ['fiber', 'clad', 'uv', 'wood']], ['front2', 'واجهة العلوي', ['fiber', 'clad', 'uv', 'wood'], 'زي السفلي'], ['body', 'الدواخل والهيكل', ['fiber', 'clad', 'uv', 'wood']], ['frame', 'لون قطاع الدرفة', ['frame']], ['glass', 'لون الزجاج', ['glass']], ['handle', 'المقابض', ['handle']], ['top', 'الرخامة', ['top']], ['splash', 'ضهر الرخامة', ['wall']], ['wall', 'الحيطة', ['wall']], ['floor', 'الأرضية', ['floor']]];
+  const KCSEC_FN = () => { const s = kSpecId(), board = s === 'pvc' || s === 'wood'; return KCSEC0.filter(x => !(board && x[0] === 'frame')).map(x => x[0] === 'front' || x[0] === 'front2' ? [x[0], x[1], kFG(), x[3]].filter(v => v !== undefined) : x[0] === 'body' ? [x[0], x[1], kBodyG()] : x); };
   const kCS = { sec: 'front', g: '', b: '' };
   function kColorSheet(j, unitIdx, done) {
     const k = kcfg(j); const C = kColCfg(k); const it = unitIdx >= 0 ? j.items[unitIdx] : null;
     const t0 = it ? db.templates[it.tplId] : null; const uv = key => key === 'ugl' ? it.gc || '' : it.col || '';
-    const secs = it ? [isAppl(t0) ? ['unit', 'لون الجهاز', ['appl'], 'ستانلس'] : ['unit', 'لون واجهة الوحدة دي', ['fiber', 'clad', 'uv', 'wood'], 'زي باقي المطبخ']].concat(t0 && kHasGlass(t0) ? [['ugl', 'لون الزجاج', ['glass'], 'زي المطبخ']] : []) : KCSEC;
+    const secs = it ? [isAppl(t0) ? ['unit', 'لون الجهاز', ['appl'], 'ستانلس'] : ['unit', 'لون واجهة الوحدة دي', kFG(), 'زي باقي المطبخ']].concat(t0 && kHasGlass(t0) ? [['ugl', 'لون الزجاج', ['glass'], 'زي المطبخ']] : []) : KCSEC_FN();
     let sec = secs.find(x => x[0] === kCS.sec) || secs[0]; const groups = sec[2]; const cur = it ? uv(sec[0]) : C[sec[0]] || ''; const cc = kCol(cur);
     let g = groups.includes(kCS.g) ? kCS.g : (cc && groups.includes(cc.g) ? cc.g : groups[0]);
     const all = kColors().filter(c => c.g === g); const brands = [...new Set(all.map(c => c.brand || '').filter(Boolean))]; if (kCS.b && !brands.includes(kCS.b)) kCS.b = '';
@@ -2747,7 +2759,7 @@
         sec('🧱', 'ألواح الهيكل والرفوف', sel('ppanel', 'لوح الهيكل', sheets) + '<div class="fgrid">' + num('T', 'تخانة اللوح (سم)') + '</div>') + sec('🔙', 'الضهر', sel('pback', 'لوح الضهر', sheets) + opt('BM', [[1, 'تسقيط', 'جوه الهيكل'], [2, 'لطش', 'على ضهر الوحدة كله'], [3, 'تسقيط خارجي', 'ناقص 4 مم']]));
       if (st === 'pdoors') return sec('📐', 'الدرف', rng('DG', 'الخلوص بين الدرف', 0, 1, 0.1, 'سم') + rng('DRH', 'ارتفاع وش الدرج', 10, 40, 1, 'سم')) +
         sec('✊', 'مقبض بيلت إن', '<label class="ktog"><input type="checkbox" data-kb="HB"' + (toNum(w.HB) ? ' checked' : '') + '><span><b>إضافة مقبض بيلت إن</b><small>بيلغي المقابض وبيخصم من ارتفاع الدرفة، وبيضيف قطاع المقبض للتقطيع</small></span></label>' + (toNum(w.HB) ? rng('HBV', 'خصم البيلت إن من ارتفاع الدرفة', 1, 6, 0.5, 'سم') : '')) +
-        sec('🪟', 'الدرف الزجاج', doors.length ? '<div class="kprofs">' + doors.map(d => '<button class="kprof' + (w.door === d[0] ? ' on' : '') + '" data-kdoor="' + d[0] + '">' + (w.door === d[0] ? '<i>✔</i>' : '') + kProfSvg(d[4]) + '<b>' + esc(d[1]) + '</b><small>وش ' + fmt(d[2]) + ' سم</small></button>').join('') + '</div>' : '', 'الدرف الزجاج بتتعمل بقطاع ألومنيوم — اختار القطاع.');
+        sec('🪟', 'الدرف الزجاج', '', 'الدرف الزجاج إطارها من نفس لوح الوش (7 سم) وجواها زجاج — مفيش أي قطاع ألومنيوم.');
       if (st === 'struct') return sec('🧱', 'نوع الهيكل', opt('str', Object.keys(KSTR).map(x => [x, KSTR[x].t]))) +
         sec('🔗', 'تجميع الهيكل', opt('JA', [[90, 'عدل', 'قص 90°'], [45, 'رأس حربة', 'قص 45°']]), 'بيغيّر طول العلب وزاوية القص في التقطيع.') +
         sec('🗂️', 'تجميع الدرفة والدرج', opt('DJ', [[45, 'مشطوف 45', 'زوايا الدرفة 45°'], [90, 'عدل', 'العرضي جوه الرأسي']])) +

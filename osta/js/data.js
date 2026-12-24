@@ -3119,6 +3119,9 @@
     const nL = 'ceil(max(' + w + ',' + h + ')/' + Lx + ')', nS = 'ceil(min(' + w + ',' + h + ')/' + Sx + ')';
     return Object.assign({}, p, { qty: '(' + p.qty + ')*' + nL + '*' + nS, w: 'round(' + w + '/if(' + w + '>=' + h + ',' + nL + ',' + nS + '),1)', h: 'round(' + h + '/if(' + w + '>=' + h + ',' + nS + ',' + nL + '),1)' });
   }); });
+  // keep every craft self-contained: aluminium templates use aluminium-shop glass & silicone
+  MATERIALS.push(M('alu_sil', { ind: 'alu', kind: 'acc', name: 'سيليكون', unit: 'أنبوبة', price: 0 }));
+  TEMPLATES.filter(t => t.ind === 'alu').forEach(t => { (t.parts || []).forEach(p => { if (p.mat === 'gl_6') p.mat = 'gl_6f'; }); (t.accs || []).forEach(p => { if (p.mat === 'gl_silicon') p.mat = 'alu_sil'; }); });
   const BRANDS = {
     iron: [{ id: 'std', name: 'عام', en: 'General', mark: 'FE', sub: 'قطاعات حديد مصري قياسية بالوزن', color: '#475569', color2: '#1e293b', logo: '', catalogs: [] }],
     wood: [
@@ -3181,6 +3184,7 @@
     KC('uv_black', 'uv', 'أسود UV', '#111113', 'gloss', 'UV'), KC('uv_green', 'uv', 'أخضر زيتي UV', '#4f5d3a', 'gloss', 'UV'), KC('uv_blue', 'uv', 'أزرق UV', '#24406b', 'gloss', 'UV'), KC('uv_red', 'uv', 'أحمر UV', '#8d1c22', 'gloss', 'UV'),
     KC('wd_beech', 'wood', 'زان فاتح', '#d7b487', 'wood', 'خشابي'), KC('wd_oak', 'wood', 'أوك طبيعي', '#c39a6b', 'wood', 'خشابي'), KC('wd_greyoak', 'wood', 'أوك رمادي', '#9a9085', 'wood', 'خشابي'),
     KC('wd_walnut', 'wood', 'جوز', '#6c4a30', 'wood', 'خشابي'), KC('wd_mahog', 'wood', 'ماهوجني', '#6b3024', 'wood', 'خشابي'), KC('wd_wenge', 'wood', 'ونجي', '#3d2c24', 'wood', 'خشابي'),
+    KC('ac_white', 'acr', 'أبيض هاي جلوس', '#fafafa', 'gloss', 'أكريليك'), KC('ac_cream', 'acr', 'كريمي هاي جلوس', '#f1e8d4', 'gloss', 'أكريليك'), KC('ac_lgrey', 'acr', 'رمادي فاتح هاي جلوس', '#d5d8dc', 'gloss', 'أكريليك'), KC('ac_dgrey', 'acr', 'رصاصي هاي جلوس', '#5d6166', 'gloss', 'أكريليك'), KC('ac_black', 'acr', 'أسود هاي جلوس', '#151618', 'gloss', 'أكريليك'), KC('ac_navy', 'acr', 'كحلي هاي جلوس', '#1d2b4a', 'gloss', 'أكريليك'), KC('ac_red', 'acr', 'نبيتي هاي جلوس', '#6d1a25', 'gloss', 'أكريليك'), KC('ac_olive', 'acr', 'زيتوني هاي جلوس', '#5e6b45', 'gloss', 'أكريليك'), KC('pb_white', 'pvcb', 'أبيض لامع', '#f7f7f5', 'gloss', 'PVC'), KC('pb_cream', 'pvcb', 'كريمي لامع', '#efe5cf', 'gloss', 'PVC'), KC('pb_grey', 'pvcb', 'رمادي لامع', '#c9cdd1', 'gloss', 'PVC'), KC('pb_anth', 'pvcb', 'أنتراسيت مط', '#3e4145', 'solid', 'PVC'), KC('pb_black', 'pvcb', 'أسود مط', '#1f2022', 'solid', 'PVC'), KC('pb_beige', 'pvcb', 'بيج مط', '#d8c6a6', 'solid', 'PVC'), KC('pb_red', 'pvcb', 'نبيتي لامع', '#6a1c26', 'gloss', 'PVC'), KC('pb_oak', 'pvcb', 'أوك (ورق خشب)', '#c39a6b', 'wood', 'PVC'), KC('pb_walnut', 'pvcb', 'جوز (ورق خشب)', '#6c4a30', 'wood', 'PVC'), KC('pb_wenge', 'pvcb', 'ونجي (ورق خشب)', '#3d2c24', 'wood', 'PVC'),
     KC('eg_w1000', 'wood', 'أبيض بريميوم', '#f4f4f1', 'solid', 'Egger (ملامين)', 'W1000'), KC('eg_w980', 'wood', 'أبيض بلاتيني', '#efeeea', 'solid', 'Egger (ملامين)', 'W980'), KC('eg_u702', 'wood', 'كشمير رمادي', '#cdc5b8', 'solid', 'Egger (ملامين)', 'U702'), KC('eg_u732', 'wood', 'رمادي غباري', '#a39f98', 'solid', 'Egger (ملامين)', 'U732'), KC('eg_u960', 'wood', 'رمادي أونيكس', '#55575a', 'solid', 'Egger (ملامين)', 'U960'), KC('eg_u999', 'wood', 'أسود', '#232325', 'solid', 'Egger (ملامين)', 'U999'), KC('eg_h1145', 'wood', 'أوك باردولينو طبيعي', '#b89466', 'wood', 'Egger (ملامين)', 'H1145'), KC('eg_h1180', 'wood', 'أوك هاليفاكس طبيعي', '#a57a4e', 'wood', 'Egger (ملامين)', 'H1180'), KC('eg_h1176', 'wood', 'أوك هاليفاكس أبيض', '#d9cfc0', 'wood', 'Egger (ملامين)', 'H1176'), KC('eg_h3303', 'wood', 'أوك هاميلتون طبيعي', '#b48a5c', 'wood', 'Egger (ملامين)', 'H3303'), KC('eg_h3170', 'wood', 'أوك كيندال طبيعي', '#c19b6c', 'wood', 'Egger (ملامين)', 'H3170'), KC('eg_h1318', 'wood', 'أوك وايلد طبيعي', '#b7935f', 'wood', 'Egger (ملامين)', 'H1318'), KC('eg_h3734', 'wood', 'جوز ديجون طبيعي', '#7b5a3e', 'wood', 'Egger (ملامين)', 'H3734'), KC('eg_f186', 'wood', 'كونكريت شيكاغو فاتح', '#b3b1ab', 'marble', 'Egger (ملامين)', 'F186'), KC('eg_f187', 'wood', 'كونكريت شيكاغو غامق', '#6f6e6a', 'marble', 'Egger (ملامين)', 'F187'), KC('ml_sugar', 'wood', 'سكري', '#efe6d2', 'solid', 'ملامين محلي'), KC('ml_lgrey', 'wood', 'رمادي فاتح', '#d4d6d8', 'solid', 'ملامين محلي'), KC('ml_anth', 'wood', 'أنتراسيت', '#3d4044', 'solid', 'ملامين محلي'), KC('ml_capp', 'wood', 'كابتشينو', '#a58b70', 'solid', 'ملامين محلي'), KC('ml_redbeech', 'wood', 'زان أحمر', '#c98a5f', 'wood', 'ملامين محلي'), KC('ml_cherry', 'wood', 'كريز', '#9c5a3c', 'wood', 'ملامين محلي'), KC('ml_teak', 'wood', 'تيك', '#a8743f', 'wood', 'ملامين محلي'), KC('ml_sonoma', 'wood', 'أوك سونوما', '#c8a77c', 'wood', 'ملامين محلي'),
     KC('al_silver', 'frame', 'فضي', '#c3c8ce', 'metal'), KC('al_white', 'frame', 'أبيض', '#f2f2f0', 'solid'), KC('al_black', 'frame', 'أسود', '#26272a', 'solid'), KC('al_champ', 'frame', 'شامبين', '#c9b58f', 'metal'), KC('al_gold', 'frame', 'ذهبي', '#c7a04e', 'metal'), KC('al_wood', 'frame', 'خشابي', '#8a5c38', 'wood'),
     KC('tp_black', 'top', 'جرانيت أسود', '#1d1d20', 'marble'), KC('tp_grey', 'top', 'جرانيت رمادي', '#8f9196', 'marble'), KC('tp_carrara', 'top', 'رخام أبيض كرارة', '#ecebe8', 'marble'), KC('tp_galala', 'top', 'جلالة بيج', '#d9c6a2', 'marble'),
@@ -3734,10 +3738,13 @@
   );
   const KB_OPT = {
     pvc: { pre: 'p', brand: 'مطابخ PVC', panel: 'kp_pvc18', back: 'kp_back5', front: 'kp_hg18', edge: 'kp_edge', cam: 'kp_cam', glue: 'kp_glue',
-      panels: ['kp_pvc18', 'kp_pvc16', 'kp_pvc12', 'kp_hg18', 'kp_mt18', 'kp_wd18'], backs: ['kp_back5', 'k_back', 'kp_pvc12'], fronts: ['kp_hg18', 'kp_mt18', 'kp_wd18', 'kp_pvc18', 'kp_pvc16'] },
+      kpre: 'kp', panels: ['kp_pvc18', 'kp_pvc16', 'kp_pvc12', 'kp_hg18', 'kp_mt18', 'kp_wd18'], backs: ['kp_back5', 'kp_pvc12'], fronts: ['kp_hg18', 'kp_mt18', 'kp_wd18', 'kp_pvc18', 'kp_pvc16'] },
     wood: { pre: 'w', brand: 'مطابخ خشب', panel: 'wd_mel18', back: 'wd_hdf3', front: 'wd_acr18', edge: 'wd_edge', cam: 'wd_screw', glue: 'wd_glue',
-      panels: ['wd_mel18', 'wd_mel16', 'wd_green18', 'wd_mdf18', 'wd_chip18', 'wd_ply', 'wd_hpl18'], backs: ['wd_hdf3', 'wd_mdf6'], fronts: ['wd_acr18', 'wd_hpl18', 'wd_mel18', 'wd_mdf18', 'wd_ver18', 'wd_ply', 'wd_green18'] }
+      kpre: 'kw', panels: ['wd_mel18', 'wd_mel16', 'wd_green18', 'wd_mdf18', 'wd_chip18', 'wd_ply', 'wd_hpl18'], backs: ['wd_hdf3', 'wd_mdf6'], fronts: ['wd_acr18', 'wd_hpl18', 'wd_mel18', 'wd_mdf18', 'wd_ver18', 'wd_ply', 'wd_green18'] }
   };
+  // each craft gets its own copy of the kitchen hardware (no aluminium materials inside PVC / wood kitchens)
+  const K_SHARED = ['k_hbar', 'k_glass4', 'k_cargo', 'k_rack', 'k_bracket', 'k_basket', 'k_slide', 'k_cmech', 'k_hinge', 'k_flap', 'k_handle', 'k_rail', 'k_leg', 'k_hanger', 'k_screw', 'k_pin'];
+  Object.keys(KB_OPT).forEach(ind => { const O = KB_OPT[ind]; K_SHARED.forEach(id => { const m = MATERIALS.find(x => x.id === id); if (m) MATERIALS.push(Object.assign(JSON.parse(JSON.stringify(m)), { id: O.kpre + id.slice(1), ind })); }); });
   function kBoard(t, ind) {
     ind = ind || 'pvc'; const O = KB_OPT[ind];
     const c = JSON.parse(JSON.stringify(t)); c.id = O.pre + t.id; c.ind = ind;
@@ -3746,22 +3753,25 @@
     const glassLeaf = new Set(c.parts.filter(p => p.mat === 'k_glass4').map(p => p.name.replace(/^زجاج /, '')));
     const leafOf = n => n.replace(' رأسي', '').replace(' عرضي', '');
     const strip = f => String(f).replace(/-2\*DPF\+2\*DPI$/, '');
-    const fronts = [];
+    const LL = {}; c.parts.filter(p => p.mat === '@door').forEach(p => { const L = LL[leafOf(p.name)] = LL[leafOf(p.name)] || {}; L[/ رأسي$/.test(p.name) ? 'v' : 'h'] = p.len; });
+    const fronts = []; const kmat = id => (/^k_/.test(id) && K_SHARED.includes(id) ? O.kpre + id.slice(1) : id);
     c.parts = c.parts.filter(p => p.mat !== '@tube' && !(p.mat === '@door' && !glassLeaf.has(leafOf(p.name)))).map(p => {
       if (p.mat === '@infill') { const q = Object.assign({}, p, { name: p.name.replace(/^حشو /, '').replace('وش الدرج', 'وش درج'), w: strip(p.w), h: strip(p.h), group: 'front' }); fronts.push(q); return q; }
-      return p;
+      // glass leaves: frame of 7 cm strips cut from the front board instead of an aluminium profile
+      if (p.mat === '@door') { const v = / رأسي$/.test(p.name); const q = { name: 'إطار ' + leafOf(p.name) + ' زجاج — ' + (v ? 'قايم' : 'عرضي'), mat: '@infill', qty: p.qty, w: v ? '7' : '(' + p.len + ')-14', h: v ? p.len : '7', group: 'front' }; fronts.push(q); return q; }
+      if (p.mat === 'k_glass4') { const L = LL[p.name.replace(/^زجاج /, '')]; if (L && L.v && L.h) return Object.assign({}, p, { mat: kmat(p.mat), w: '(' + L.h + ')-12', h: '(' + L.v + ')-12' }); }
+      return Object.assign({}, p, { mat: kmat(p.mat) });
     });
     const eb = fronts.map(p => '(' + p.qty + ')*2*((' + p.w + ')+(' + p.h + '))');
-    c.accs = c.accs.filter(a => a.mat !== 'k_conn' && !(a.mat === 'k_drub' && !glassLeaf.size)).concat([
+    c.accs = c.accs.filter(a => a.mat !== 'k_conn' && a.mat !== 'k_drub').map(a => Object.assign({}, a, { mat: kmat(a.mat) })).concat([
       { mat: O.edge, qty: 'round((' + (eb.length ? eb.join('+') + '+' : '') + '2*H+2*W+S*W)/100*1.1,1)' },
       { mat: O.cam, qty: '8+4*S' }, { mat: O.glue, qty: '1' }]);
     c.slots = (c.slots || []).filter(s => s.k !== 'tube').map(s => {
       if (s.k === 'panel') return Object.assign({}, s, { label: 'ألواح الهيكل', def: O.panel, opts: O.panels });
       if (s.k === 'back') return Object.assign({}, s, { def: O.back, opts: O.backs });
       if (s.k === 'infill') return Object.assign({}, s, { label: 'ألواح الدرف (الوش)', def: O.front, opts: O.fronts });
-      if (s.k === 'door') return Object.assign({}, s, { label: 'قطاع الدرف الزجاج' });
       return s;
-    });
+    }).filter(s => s.k !== 'door');
     return c;
   }
   TEMPLATES.filter(t => t.smart && t.smart.type === 'kitchen' && t.ind === 'alu').map(t => kBoard(t, 'pvc')).forEach(t => TEMPLATES.push(t));
