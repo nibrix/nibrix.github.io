@@ -134,7 +134,7 @@
     (P.short ? '<p class="lead">' + esc(P.short) + "</p>" : "") +
     '<div class="tags">' + (P.badge ? '<span class="tag hbadge">' + esc(P.badge) + "</span>" : "") + (cat ? '<span class="tag">' + esc(cat.name) + "</span>" : "") +
     (P.platform ? '<span class="tag">' + esc(P.platform) + "</span>" : "") +
-    (P.version ? '<span class="ver">الإصدار ' + esc(P.version) + "</span>" : "") +
+    N.freshTag(P) + (P.version ? '<span class="ver">الإصدار ' + esc(P.version) + "</span>" : "") +
     (P.price ? '<span class="tag price">' + esc(P.price) + "</span>" : "") + "</div>" +
     '<div class="pacts">' + actionBtns(true) +
     (cta ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + cta + '"' + ev("طلب تفعيل", P.name) + ">" + esc(P.ctaText || "استفسار على واتساب") + "</a>" : "") +
@@ -148,6 +148,25 @@
     String(P.description).split(/\n\s*\n/).map(function (x) { return x.trim() ? "<p>" + esc(x.trim()) + "</p>" : ""; }).join("") + "</div></section>";
   if (feats.length) html += '<section class="psec"><h2>المميزات</h2><ul class="pfeats">' + feats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></section>";
   if (reqs.length) html += '<section class="psec"><h2>متطلبات التشغيل</h2><ul class="preqs">' + reqs.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></section>";
+  if ((P.plans || []).filter(function (x) { return x && x.name; }).length) {
+    html += '<section class="psec pplans" id="plans"><h2>الأسعار والباقات</h2><div class="plans">' + N.plansHtml(P) + '</div><a class="more-link" href="pricing.html">كل الأسعار ←</a></section>';
+  }
+  var pcl = N.clientsFor(P);
+  if (pcl.length) {
+    html += '<section class="psec trust pclients"><h2 style="text-align:right;color:var(--text);font-size:1.35rem;font-weight:800">بيستخدموا ' + esc(P.name) + '</h2><div class="trust-row">' +
+      pcl.slice(0, 12).map(function (c) { return '<span class="tl">' + N.clientLogo(c) + esc(c.name) + "</span>"; }).join("") + "</div></section>";
+  }
+  var guides = N.guidesFor(P.id);
+  if (guides.length) {
+    html += '<section class="psec pguides"><h2>شروحات ومساعدة</h2><div class="hlist glass">' + guides.slice(0, 6).map(function (g) {
+      return '<a class="hrow" href="' + N.guideLink(g) + '"' + ev("فتح شرح", g.title) + '><span class="hrow-t"><b>' + esc(g.title) + "</b>" + (g.excerpt ? "<small>" + esc(g.excerpt) + "</small>" : "") + '</span><span class="hrow-a">←</span></a>';
+    }).join("") + '</div><a class="more-link" href="help.html?p=' + encodeURIComponent(P.id) + (isPreview ? "&preview=1" : "") + '">كل شروحات ' + esc(P.name) + " ←</a></section>";
+  }
+  var pups = N.updatesFor(P.id);
+  if (pups.length) {
+    html += '<section class="psec pupd" id="updates"><h2>آخر التحديثات</h2>' + pups.slice(0, 3).map(function (u) { return N.updItem(u, false); }).join("") +
+      (pups.length > 3 ? '<a class="more-link" href="' + N.updLink(P.id) + '">كل تحديثات ' + esc(P.name) + " (" + pups.length + ") ←</a>" : '<a class="more-link" href="' + N.updLink("") + '">الجديد في كل منتجاتنا ←</a>') + "</section>";
+  }
   html += '<section class="psec"><h2>أسئلة شائعة</h2><div class="pfaq">' + faq.map(function (f, i) {
     return "<details" + (i === 0 ? " open" : "") + "><summary>" + esc(f.q) + "</summary><p>" + esc(f.a) + "</p></details>";
   }).join("") + "</div></section>";

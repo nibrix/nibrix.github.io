@@ -66,6 +66,8 @@ input:focus,textarea:focus{outline:2px solid var(--b);border-color:transparent}
 .li .lt{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
 .li label{margin-top:4px}
 table.st{width:100%;border-collapse:collapse;font-size:.9rem}table.st th,table.st td{padding:8px;border-bottom:1px solid var(--line);text-align:right}table.st th{color:var(--muted);font-weight:600}table.st td.n{font-weight:800;color:var(--a);direction:ltr;text-align:left}.tot{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tot div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.tot b{display:block;font-size:1.4rem;color:var(--a)}
+.mdbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.mdbar button{padding:5px 10px;font-size:.82rem}
+textarea.body{min-height:360px;line-height:1.9;font-size:1rem}
 .empty{color:var(--muted);text-align:center;padding:30px}
 code{background:#0b1529;padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
 ol.steps{padding-right:20px;color:var(--muted);font-size:.9rem}
@@ -79,6 +81,9 @@ ol.steps li{margin-bottom:4px}
     <button class="tab on" data-t="site">بيانات الموقع</button>
     <button class="tab" data-t="cats">الأقسام</button>
     <button class="tab" data-t="programs">المنتجات</button>
+    <button class="tab" data-t="blog">المدونة</button>
+    <button class="tab" data-t="help">المساعدة</button>
+    <button class="tab" data-t="updates">الجديد</button>
     <button class="tab" data-t="stats">الإحصائيات</button>
     <button class="tab" data-t="gh">الربط بـ GitHub</button>
   </div>
@@ -121,6 +126,11 @@ ol.steps li{margin-bottom:4px}
       </div>
       <label>عنوان قسم الخدمات</label><input data-s="servicesTitle">
     </div>
+    <div class="card"><h2>الأسعار والدفع</h2>
+      <label>جملة تحت عنوان صفحة الأسعار (اختياري)</label><input data-s="pricingNote" placeholder="أسعار واضحة لكل منتج. اختار اللي يناسبك...">
+      <label>طرق الدفع (كل طريقة في سطر)</label><textarea id="payments" placeholder="إنستاباي&#10;فودافون كاش&#10;كاش"></textarea>
+      <div class="hint">بتظهر في صفحة الأسعار. لو سبتها فاضية، هيظهر «هنتفق معاك على طريقة الدفع على واتساب». أسعار كل منتج بتتكتب من المنتجات ← الباقات والأسعار.</div>
+    </div>
     <div class="card"><h2>روابط السوشيال ميديا</h2>
       <div class="row">
         <div><label>فيسبوك</label><input data-soc="facebook" dir="ltr" placeholder="https://facebook.com/..."></div>
@@ -131,6 +141,14 @@ ol.steps li{margin-bottom:4px}
         <div><label>يوتيوب</label><input data-soc="youtube" dir="ltr" placeholder="https://youtube.com/@..."></div>
       </div>
       <div class="hint">الأيقونات بتظهر في آخر كل صفحة. اللي تسيبه فاضي مش هيظهر.</div>
+    </div>
+    <div class="card"><h2>عملاؤنا</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">ضيف المحلات والشركات اللي بتستخدم منتجاتك (بعد ما تاخد إذنهم). بيظهروا في صفحة «عملاؤنا»، وفي شريط «بيثقوا فينا» في الرئيسية، وفي صفحة المنتج اللي بيستخدموه.</p>
+      <div id="clientsEd"></div>
+    </div>
+    <div class="card"><h2>صور من شغلنا</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">صور حقيقية من عند عملائك أو من البرنامج وهو شغال عندهم. بتظهر في صفحة «عملاؤنا».</p>
+      <div id="galleryEd"></div>
     </div>
     <div class="card"><h2>آراء العملاء</h2>
       <p class="hint" style="font-size:.9rem;margin-bottom:10px">حط هنا آراء حقيقية بس من عملاء استخدموا منتجاتك (بإذنهم). القسم ده مش هيظهر في الموقع غير لما تضيف رأي واحد على الأقل.</p>
@@ -163,6 +181,35 @@ ol.steps li{margin-bottom:4px}
       <div class="btns"><button class="btn main" id="addProg">+ إضافة منتج جديد (برنامج أو لعبة)</button></div>
     </div>
     <div id="editor"></div>
+  </section>
+
+  <!-- المدونة -->
+  <section class="pane" id="pane-blog">
+    <div class="card"><h2>المقالات</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">المقالات بتجيب زوار من جوجل وبتساعد في قبول الإعلانات. كل ما تكتب مقال جديد ودوس «نشر على الموقع»، هيظهر في المدونة وفي الصفحة الرئيسية.</p>
+      <div class="plist" id="postList"></div>
+      <div class="btns"><button class="btn main" id="addPost">+ مقال جديد</button><a class="btn" href="blog.html?preview=1" target="_blank">معاينة المدونة</a></div>
+    </div>
+    <div id="postEditor"></div>
+  </section>
+
+  <!-- مركز المساعدة -->
+  <section class="pane" id="pane-help">
+    <div class="card"><h2>شروحات مركز المساعدة</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">كل شرح بيظهر في مركز المساعدة، وفي صفحة المنتجات اللي تعلّم عليها. لو مختارتش منتج، الشرح يبقى «عام» ويظهر لكل المنتجات في مركز المساعدة. رتّبهم بالأسهم.</p>
+      <div class="plist" id="guideList"></div>
+      <div class="btns"><button class="btn main" id="addGuide">+ شرح جديد</button><a class="btn" href="help.html?preview=1" target="_blank">معاينة مركز المساعدة</a></div>
+    </div>
+    <div id="guideEditor"></div>
+  </section>
+
+  <!-- سجل التحديثات -->
+  <section class="pane" id="pane-updates">
+    <div class="card"><h2>سجل التحديثات (صفحة «الجديد»)</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">كل ما تنزّل إصدار جديد من أي برنامج أو لعبة، سجّله هنا: إيه اللي اتضاف أو اتصلّح. هيظهر في صفحة «الجديد»، وفي صفحة المنتج، وهتظهر علامة «تحديث جديد» على المنتج لمدة 30 يوم. اكتب كل تغيير في سطر لوحده.</p>
+      <div class="btns" style="margin:0 0 12px"><button class="btn main" id="addUpd">+ تحديث جديد</button><button class="btn" id="importUpd">جيب الإصدارات من GitHub</button><a class="btn" href="changelog.html?preview=1" target="_blank">معاينة صفحة «الجديد»</a></div>
+      <div id="updEd"></div>
+    </div>
   </section>
 
   <!-- الإحصائيات -->
@@ -220,6 +267,8 @@ ol.steps li{margin-bottom:4px}
 <input type="file" id="filePick" accept="image/*" hidden>
 
 <script src="data.js"></script>
+<script src="posts.js"></script>
+<script src="help.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

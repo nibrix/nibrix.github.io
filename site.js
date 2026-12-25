@@ -17,7 +17,7 @@
     return '<div class="picon">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="' + esc(p.name) + '" loading="lazy">' : esc((p.name || "?").trim().charAt(0))) + "</div>";
   }
   function tags(p) {
-    return '<div class="tags">' + (p.version ? '<span class="ver">الإصدار ' + esc(p.version) + "</span>" : "") +
+    return '<div class="tags">' + N.freshTag(p) + (p.version ? '<span class="ver">الإصدار ' + esc(p.version) + "</span>" : "") +
       (p.platform ? '<span class="tag">' + esc(p.platform) + "</span>" : "") +
       (p.price ? '<span class="tag price">' + esc(p.price) + "</span>" : "") + "</div>";
   }
@@ -74,6 +74,14 @@
       (list.length ? list.map(function (p) { return card(p, c.name); }).join("") : '<div class="glass soon">قريباً… حاجات جديدة في الطريق</div>') + "</div></div>";
   }).join("") + "</div></section>";
 
+  // ---------- بيثقوا فينا (بيظهر بس لو فيه عملاء في لوحة التحكم) ----------
+  var CL = N.clients();
+  if (CL.length) {
+    html += '<section class="trust"><div class="wrap"><h2 class="rv">بيثقوا في ' + esc(S.nameAr || S.name) + '</h2><div class="trust-row rv">' +
+      CL.slice(0, 10).map(function (c) { return '<span class="tl">' + N.clientLogo(c) + esc(c.name) + "</span>"; }).join("") +
+      '</div><a class="more-link" href="clients.html">كل عملائنا ←</a></div></section>';
+  }
+
   // ---------- ليه نيبركس ----------
   if ((S.highlights || []).length) {
     html += '<section id="why"><div class="wrap"><h2 class="sec-title rv">ليه ' + esc(S.nameAr || S.name) + '؟</h2><div class="whyg">' +
@@ -87,6 +95,12 @@
      ["فعّل واستمتع", "لو المنتج محتاج تفعيل، كلّمنا على واتساب ونبعتلك الكود في نفس اليوم."]].map(function (s, i) {
       return '<div class="glass step rv"><span class="stepn">' + (i + 1) + "</span><h4>" + s[0] + "</h4><p>" + s[1] + "</p></div>";
     }).join("") + "</div></div></section>";
+
+  // ---------- من المدونة ----------
+  if (N.POSTS.length) {
+    html += '<section id="blog" class="home-posts"><div class="wrap"><h2 class="sec-title rv">من المدونة</h2><p class="sec-sub rv">نصايح عملية وأفكار جديدة</p><div class="pgrid2">' +
+      N.POSTS.slice(0, 3).map(N.postCard).join("") + '</div><a class="more-link" href="blog.html">كل المقالات ←</a></div></section>';
+  }
 
   // ---------- آراء العملاء (بتظهر بس لو فيه آراء حقيقية في لوحة التحكم) ----------
   var T = (S.testimonials || []).filter(function (t) { return t && t.text; });
@@ -125,7 +139,7 @@
 
   // ---------- بحث + فلتر الأقسام (بيتجاهل التشكيل والفرق بين أ/إ/آ/ا و ة/ه و ى/ي) ----------
   function norm(t) {
-    return String(t || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+    return String(t || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
   }
   document.querySelectorAll(".pcard[data-q]").forEach(function (c) { c.setAttribute("data-q", norm(c.getAttribute("data-q"))); });
   var sIn = document.getElementById("pSearch"), curCat = "";

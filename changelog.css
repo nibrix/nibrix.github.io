@@ -1,0 +1,43 @@
+/* صفحة «الجديد» وعناصر التحديثات (بتستخدم كمان في صفحة المنتج) */
+.clgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;padding-top:10px;padding-bottom:40px}
+@media(max-width:900px){.clgrid{grid-template-columns:1fr}}
+.cllist{display:grid;gap:14px}
+.clmonth{font-size:1rem;color:var(--muted);font-weight:800;margin:14px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.clmonth:first-child{margin-top:0}
+.clitem[hidden],.clmonth[hidden]{display:none}
+.upd{padding:18px 20px;border-inline-start:4px solid var(--c)}
+.upd-h{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:6px}
+.upd-p{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:800}
+.upd-p .picon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;overflow:hidden;background:var(--c);color:#06101f;font-weight:900;font-size:.9rem;flex:none}
+.upd-p .picon img{width:100%;height:100%;object-fit:cover}
+.upd-v{font-weight:800;font-size:.85rem;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 40%,#fff);font-family:ui-monospace,Consolas,monospace}
+.upd-k{font-size:.78rem;font-weight:800;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:#cfd8ea}
+.upd-k.k-launch{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.45);color:#6ee7b7}
+.upd-k.k-new{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.45);color:#93c5fd}
+.upd-k.k-improve{background:rgba(167,139,250,.14);border-color:rgba(167,139,250,.4);color:#c4b5fd}
+.upd-k.k-fix{background:rgba(245,158,11,.13);border-color:rgba(245,158,11,.4);color:#fcd34d}
+.upd time{color:var(--muted);font-size:.85rem;margin-inline-start:auto}
+.upd h3{font-size:1.1rem;font-weight:800;line-height:1.6;margin:4px 0}
+.upd-n{list-style:none;display:grid;gap:5px;margin-top:6px}
+.upd-n li{position:relative;padding-right:20px;color:#d7e0f0;font-size:.95rem}
+.upd-n li::before{content:"";position:absolute;right:4px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.upd-n a{color:color-mix(in srgb,var(--c) 40%,#fff);font-weight:700}
+.empty-cl{padding:22px;text-align:center;color:var(--muted)}
+.empty-cl b{display:block;color:var(--text);font-size:1.15rem;margin-bottom:6px}
+.empty-cl[hidden]{display:none}
+.clside{display:grid;gap:16px;position:sticky;top:84px}
+@media(max-width:900px){.clside{position:static}}
+.clbox{padding:18px}
+.clbox h3{font-size:1.1rem;margin-bottom:10px}
+.clbox p{color:var(--muted);font-size:.93rem;margin-bottom:12px}
+.clbox .btn{width:100%}
+.clvers{display:grid;gap:4px}
+.clvers a{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;color:var(--text)}
+.clvers a:hover{background:rgba(255,255,255,.05)}
+.clvers .picon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:var(--c);color:#06101f;font-weight:900;flex:none}
+.clvers .picon img{width:100%;height:100%;object-fit:cover}
+.clv-t{flex:1;min-width:0;line-height:1.4}
+.clv-t b{display:block;font-size:.95rem}
+.clv-t small{color:var(--muted);font-size:.78rem}
+.clv-t small.clv-new{color:#6ee7b7;font-weight:700}
+.clv-v{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:color-mix(in srgb,var(--c) 40%,#fff);font-weight:800}

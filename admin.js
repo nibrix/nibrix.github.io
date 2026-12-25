@@ -12,6 +12,12 @@
   var published = clone(window.SITE_DATA || { site: {}, programs: [] });
   var data;
   var current = 0;           // البرنامج المفتوح للتعديل
+  var postsPub = clone(window.SITE_POSTS || []);
+  var posts = clone(postsPub);
+  var curPost = 0;
+  var helpPub = clone(window.SITE_HELP || []);
+  var guides = clone(helpPub);
+  var curGuide = 0;
   var relAssets = null;      // ملفات Releases اللي اتجابت من GitHub في الجلسة دي
   var imgCache = {};         // صور اترفعت في الجلسة دي (للمعاينة قبل ما الموقع يتحدّث)
   var gh = loadGh();
@@ -30,7 +36,25 @@
       $("#draftBanner").classList.add("on");
     }, 300);
   }
-  function clearDraft() { try { localStorage.removeItem("site_draft"); } catch (e) {} $("#draftBanner").classList.remove("on"); }
+  function clearDraft() { try { localStorage.removeItem("site_draft"); localStorage.removeItem("posts_draft"); localStorage.removeItem("help_draft"); } catch (e) {} $("#draftBanner").classList.remove("on"); }
+  var postTimer;
+  function savePostsDraft() {
+    clearTimeout(postTimer);
+    postTimer = setTimeout(function () {
+      try { localStorage.setItem("posts_draft", JSON.stringify(posts)); } catch (e) {}
+      $("#draftBanner").classList.add("on");
+    }, 300);
+  }
+  var helpTimer;
+  function saveHelpDraft() {
+    clearTimeout(helpTimer);
+    helpTimer = setTimeout(function () {
+      try { localStorage.setItem("help_draft", JSON.stringify(guides)); } catch (e) {}
+      $("#draftBanner").classList.add("on");
+    }, 300);
+  }
+  function serializeHelp(g) { return "window.SITE_HELP = " + JSON.stringify(g, null, 2) + ";\n"; }
+  function serializePosts(p) { return "window.SITE_POSTS = " + JSON.stringify(p, null, 2) + ";\n"; }
   function serialize(d) { return "window.SITE_DATA = " + JSON.stringify(d, null, 2) + ";\n"; }
   function parseDataJs(txt) {
     var i = txt.indexOf("=");
@@ -95,7 +119,13 @@
       if (!silent) toast("تمام، اتربط بنجاح");
       return getFile("data.js").then(function (f) {
         if (f && f.content) { published = parseDataJs(unb64utf8(f.content)); if (!hasDraft()) { data = clone(published); renderAll(); } }
-        return true;
+        return getFile("posts.js").then(function (pf) {
+          if (pf && pf.content) { postsPub = parseDataJs(unb64utf8(pf.content)); if (!localStorage.getItem("posts_draft")) { posts = clone(postsPub); renderPosts(); } }
+          return getFile("help.js").then(function (hf) {
+            if (hf && hf.content) { helpPub = parseDataJs(unb64utf8(hf.content)); if (!localStorage.getItem("help_draft")) { guides = clone(helpPub); renderGuides(); } }
+            return true;
+          });
+        }).catch(function () { return true; });
       });
     }).catch(function (e) {
       gh.ok = false; setStatus(); if (!silent) toast("الربط فشل: " + e.message, true); return false;
@@ -130,7 +160,7 @@
   }
   $("#filePick").addEventListener("change", function () {
     var f = this.files[0]; if (!f || !uploadTarget) return;
-    var isShot = uploadTarget.kind === "shot";
+    var isShot = uploadTarget.kind === "shot" || uploadTarget.kind === "cover" || (uploadTarget.kind === "list" && uploadTarget.photo);
     var type = isShot ? "image/jpeg" : "image/png";
     var name = "images/" + Date.now() + "-" + (slug(f.name.replace(/\.[^.]+$/, "")) || "img") + (isShot ? ".jpg" : ".png");
     var tgt = uploadTarget;
@@ -140,6 +170,8 @@
         imgCache[name] = dataUrl;
         if (tgt.kind === "logo") data.site.logo = name;
         else if (tgt.kind === "icon") data.programs[current].icon = name;
+        else if (tgt.kind === "list") { tgt.arr[tgt.i][tgt.k] = name; saveDraft(); tgt.redraw(); $("#barMsg").textContent = "الصورة اترفعت. متنساش تدوس «نشر» عشان تظهر في الموقع."; return; }
+        else if (tgt.kind === "cover") { posts[curPost].cover = name; savePostsDraft(); renderPosts(); return; }
         else (data.programs[current].screenshots = data.programs[current].screenshots || []).push(name);
         saveDraft(); renderAll();
         $("#barMsg").textContent = "الصورة اترفعت. متنساش تدوس «نشر» عشان تظهر في الموقع.";
@@ -153,6 +185,10 @@
     function draw() {
       box.innerHTML = arr.map(function (it, i) {
         return '<div class="li">' + fields.map(function (f) {
+          if (f.upload) {
+            return "<label>" + f.label + '</label><div class="imgfield"><div class="pv" style="background-image:' + (it[f.k] ? "url('" + esc(src(it[f.k])) + "')" : "none") + '"></div>' +
+              '<input data-li="' + i + '" data-k="' + f.k + '" dir="ltr" value="' + esc(it[f.k]) + '" placeholder="' + esc(f.ph || "") + '"><button class="btn sm" data-lup="' + i + '" data-lk="' + f.k + '" data-lphoto="' + (f.upload === "photo" ? 1 : "") + '">رفع صورة</button></div>';
+          }
           return "<label>" + f.label + "</label>" + (f.area
             ? '<textarea data-li="' + i + '" data-k="' + f.k + '" style="min-height:60px">' + esc(it[f.k]) + "</textarea>"
             : '<input data-li="' + i + '" data-k="' + f.k + '" value="' + esc(it[f.k]) + '" placeholder="' + esc(f.ph || "") + '">');
@@ -165,6 +201,7 @@
     };
     box.onclick = function (e) {
       var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.lup != null) { pickImage({ kind: "list", arr: arr, i: +b.dataset.lup, k: b.dataset.lk, photo: !!b.dataset.lphoto, redraw: draw }); return; }
       if (b.dataset.ladd != null) arr.push(opts.make ? opts.make() : {});
       else if (b.dataset.lx != null) {
         var x = +b.dataset.lx;
@@ -184,7 +221,11 @@
     var st = data.site;
     st.services = st.services || []; st.whichItems = st.whichItems || [];
     $("#showWhich").checked = st.showWhich !== false;
-    st.testimonials = st.testimonials || []; st.socials = st.socials || {};
+    st.testimonials = st.testimonials || []; st.socials = st.socials || {}; st.clients = st.clients || []; st.gallery = st.gallery || [];
+    listEditor($("#clientsEd"), st.clients, [{ k: "name", label: "اسم المحل / الشركة" }, { k: "logo", label: "اللوجو (اختياري)", upload: "logo", ph: "لو فاضي هيظهر أول حرف من الاسم" },
+      { k: "type", label: "النشاط والمكان (اختياري)", ph: "مثلاً: محل ملابس — إسكندرية" }, { k: "product", label: "المنتج اللي بيستخدمه (اكتب اسمه زي ما هو)", ph: "مثلاً: خمس" },
+      { k: "link", label: "رابط صفحتهم (اختياري)", ph: "https://facebook.com/..." }], { addText: "+ عميل جديد" });
+    listEditor($("#galleryEd"), st.gallery, [{ k: "image", label: "الصورة", upload: "photo" }, { k: "caption", label: "وصف قصير (اختياري)", ph: "مثلاً: خمس شغال في سوبر ماركت النور" }], { addText: "+ صورة" });
     listEditor($("#testiEd"), st.testimonials, [{ k: "name", label: "اسم العميل (أو اسم المحل)" }, { k: "product", label: "المنتج اللي استخدمه" }, { k: "text", label: "رأيه", area: true }], { addText: "+ رأي جديد" });
     $$("[data-soc]").forEach(function (el) { el.value = st.socials[el.dataset.soc] || ""; });
     listEditor($("#servicesEd"), st.services, [{ k: "title", label: "اسم الخدمة" }, { k: "desc", label: "وصف", area: true }], { addText: "+ خدمة جديدة" });
@@ -192,6 +233,7 @@
     renderCats();
     $$("[data-s]").forEach(function (el) { el.value = data.site[el.dataset.s] || ""; });
     $("#highlights").value = (data.site.highlights || []).join("\n");
+    $("#payments").value = (data.site.payments || []).join("\n");
     $("#logoPv").style.backgroundImage = data.site.logo ? "url('" + src(data.site.logo) + "')" : "none";
   }
   $$("[data-s]").forEach(function (el) {
@@ -200,6 +242,9 @@
       if (el.dataset.s === "logo") $("#logoPv").style.backgroundImage = el.value ? "url('" + src(el.value) + "')" : "none";
       saveDraft();
     });
+  });
+  $("#payments").addEventListener("input", function () {
+    data.site.payments = this.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); saveDraft();
   });
   $("#highlights").addEventListener("input", function () {
     data.site.highlights = this.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean); saveDraft();
@@ -281,7 +326,7 @@
         data.categories.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === p.category ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") +
         '<option value=""' + (data.categories.some(function (c) { return c.id === p.category; }) ? "" : " selected") + '>أخرى (من غير قسم)</option></select></div>' +
       '<div><label>المنصة</label><input data-p="platform" placeholder="ويندوز / أندرويد / ويب" value="' + esc(p.platform) + '"></div></div>' +
-      '<div class="row"><div><label>رقم الإصدار</label><input data-p="version" dir="ltr" value="' + esc(p.version) + '"></div>' +
+      '<div class="row"><div><label>رقم الإصدار</label><input data-p="version" dir="ltr" value="' + esc(p.version) + '"><button class="btn sm" id="logUpd" style="margin-top:6px">سجّل الإصدار ده في «الجديد»</button></div>' +
       '<div><label>لون البرنامج</label><input type="color" data-p="color" value="' + esc(p.color || "#34d399") + '" style="height:44px;padding:4px"></div></div>' +
       '<label>الأيقونة</label><div class="imgfield"><div class="pv" style="background-image:' + (p.icon ? "url('" + esc(src(p.icon)) + "')" : "none") + '"></div>' +
       '<input data-p="icon" dir="ltr" placeholder="images/icon.png" value="' + esc(p.icon) + '"><button class="btn sm" id="upIcon">رفع صورة</button></div>' +
@@ -303,6 +348,7 @@
       '<label class="check"><input type="checkbox" data-cta ' + (p.showCta !== false ? "checked" : "") + "> يظهر زرار واتساب للمنتج ده</label>" +
       '<label>نص زرار الواتساب</label><input data-p="ctaText" placeholder="اطلب مفتاح التفعيل / اشتري اللعبة / استفسار" value="' + esc(p.ctaText) + '"></div>' +
 
+      '<div class="card"><h2>الباقات والأسعار</h2><p class="hint" style="font-size:.9rem;margin-bottom:8px">بتظهر في صفحة الأسعار وفي صفحة المنتج. لو مفيش باقات، هيظهر «السعر عند الطلب» وزرار واتساب. اكتب «الأكثر طلباً» في خانة الشارة عشان تميّز باقة.</p><div id="plansEd"></div></div>' +
       '<div class="card"><h2>روابط التحميل</h2>' +
       '<div class="btns" style="margin:0 0 12px"><button class="btn main sm" id="newRel">① رفع إصدار جديد على GitHub</button><button class="btn sm" id="fetchRel">② جيب الملفات من GitHub</button></div>' +
       '<ol class="steps" style="margin-bottom:12px"><li>لو ده إصدار جديد، غيّر «رقم الإصدار» فوق الأول.</li>' +
@@ -315,6 +361,10 @@
       '<div class="btns"><button class="btn sm" id="upShot">+ رفع صورة</button></div></div>' +
 
       '<div class="card"><div class="btns" style="margin:0"><button class="btn red" id="delProg">حذف البرنامج ده</button></div></div>';
+    p.plans = p.plans || [];
+    listEditor($("#plansEd"), p.plans, [{ k: "name", label: "اسم الباقة", ph: "مثلاً: جهاز واحد / سنوي / مدى الحياة" }, { k: "price", label: "السعر", ph: "مثلاً: 1500 جنيه" },
+      { k: "period", label: "المدة (اختياري)", ph: "مرة واحدة / في السنة / في الشهر" }, { k: "badge", label: "شارة (اختياري)", ph: "الأكثر طلباً" },
+      { k: "features", label: "مميزات الباقة (كل ميزة في سطر)", area: true }], { addText: "+ باقة جديدة" });
   }
 
   $("#editor").addEventListener("input", function (e) {
@@ -364,6 +414,7 @@
     if (b.id === "upShot") return pickImage({ kind: "shot" });
     if (b.id === "newRel") return openNewRelease(p);
     if (b.id === "fetchRel") return fetchReleases(p);
+    if (b.id === "logUpd") return addUpdate(p);
     if (b.id === "addDl") { (p.downloads = p.downloads || []).push({ label: "", note: "", url: "" }); }
     else if (b.dataset.dldel != null) { p.downloads.splice(+b.dataset.dldel, 1); }
     else if (b.dataset.sd != null) { s.splice(+b.dataset.sd, 1); }
@@ -422,6 +473,248 @@
     }).catch(function (e) { toast("مقدرتش أجيب الملفات: " + e.message, true); $("#barMsg").textContent = ""; });
   }
 
+  // ---------- المدونة ----------
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function renderPostList() {
+    var box = $("#postList"); if (!box) return;
+    box.innerHTML = posts.length ? posts.map(function (p, i) {
+      return '<div class="pitem' + (i === curPost ? " on" : "") + '" data-pi="' + i + '"><div class="ic" style="background:linear-gradient(135deg,#34d399,#3b82f6)">✎</div>' +
+        '<span class="nm">' + esc(p.title || "(من غير عنوان)") + '<br><small style="color:var(--muted);font-weight:400">' + esc(p.date || "") + (p.category ? " · " + esc(p.category) : "") + "</small></span>" +
+        (p.published === false ? '<span class="hid">مسودة</span>' : "") + "</div>";
+    }).join("") : '<div class="empty">مفيش مقالات لسه</div>';
+  }
+  function renderPostEditor() {
+    var box = $("#postEditor"), p = posts[curPost];
+    if (!box) return;
+    if (!p) { box.innerHTML = ""; return; }
+    var cats = []; posts.forEach(function (x) { if (x.category && cats.indexOf(x.category) < 0) cats.push(x.category); });
+    box.innerHTML = '<div class="card"><h2>تعديل المقال</h2>' +
+      '<div class="btns" style="margin:0 0 6px"><a class="btn sm" target="_blank" href="post.html?slug=' + encodeURIComponent(p.slug || "") + '&preview=1">معاينة المقال</a></div>' +
+      '<label>العنوان</label><input data-po="title" value="' + esc(p.title) + '">' +
+      '<label>ملخص قصير (بيظهر في الكارت وفي جوجل)</label><textarea data-po="excerpt" style="min-height:70px">' + esc(p.excerpt) + "</textarea>" +
+      '<div class="row"><div><label>القسم</label><input data-po="category" list="postCats" placeholder="أصحاب المحلات / المخازن / ألعاب وسهرات" value="' + esc(p.category) + '">' +
+      '<datalist id="postCats">' + cats.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist></div>" +
+      '<div><label>التاريخ</label><input type="date" data-po="date" value="' + esc(p.date || todayStr()) + '"></div></div>' +
+      '<div class="row"><div><label>منتج مرتبط (بيظهر كارت في آخر المقال)</label><select data-po="product"><option value="">— من غير —</option>' +
+      data.programs.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === p.product ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select></div>" +
+      '<div><label>الرابط (إنجليزي من غير مسافات)</label><input data-po="slug" dir="ltr" value="' + esc(p.slug) + '"></div></div>' +
+      '<label>صورة الغلاف (اختياري)</label><div class="imgfield"><div class="pv" style="background-image:' + (p.cover ? "url('" + esc(src(p.cover)) + "')" : "none") + '"></div>' +
+      '<input data-po="cover" dir="ltr" placeholder="لو فاضية هيتعمل غلاف أوتوماتيك بالعنوان" value="' + esc(p.cover) + '"><button class="btn sm" id="upCover">رفع صورة</button></div>' +
+      '<label>نص المقال</label><div class="mdbar">' +
+      '<button class="btn" data-md="## ">عنوان</button><button class="btn" data-md="### ">عنوان صغير</button><button class="btn" data-md="- ">نقطة</button>' +
+      '<button class="btn" data-md="1. ">خطوة مرقمة</button><button class="btn" data-md="> ">جملة مميزة</button><button class="btn" data-wrap="**">تقيل</button>' +
+      '<button class="btn" data-link="1">رابط</button><button class="btn" data-prod="1">كارت منتج</button></div>' +
+      '<textarea class="body" data-po="body" placeholder="اكتب المقال هنا. سيب سطر فاضي بين كل فقرة.">' + esc(p.body) + "</textarea>" +
+      '<div class="hint">سيب سطر فاضي بين الفقرات. «## » في أول السطر = عنوان، «- » = نقطة، «**كلمة**» = تقيل. ودوس «معاينة المقال» تشوف الشكل.</div>' +
+      '<label class="check"><input type="checkbox" data-pub ' + (p.published !== false ? "checked" : "") + "> منشور (لو شلت العلامة يبقى مسودة ومش هيظهر)</label>" +
+      '<div class="btns"><button class="btn red" id="delPost">حذف المقال</button></div></div>';
+  }
+  function renderPosts() { renderPostList(); renderPostEditor(); }
+  $("#postList").addEventListener("click", function (e) {
+    var it = e.target.closest(".pitem"); if (it) { curPost = +it.dataset.pi; renderPosts(); }
+  });
+  $("#addPost").addEventListener("click", function () {
+    posts.unshift({ slug: "post-" + Date.now().toString(36), title: "مقال جديد", category: "", date: todayStr(), product: "", cover: "", excerpt: "", body: "", published: true });
+    curPost = 0; savePostsDraft(); renderPosts(); $("#postEditor").scrollIntoView({ behavior: "smooth" });
+  });
+  function insertAt(ta, before, after) {
+    var s0 = ta.selectionStart, s1 = ta.selectionEnd, v = ta.value, sel = v.slice(s0, s1);
+    ta.value = v.slice(0, s0) + before + sel + (after || "") + v.slice(s1);
+    ta.focus(); ta.selectionStart = ta.selectionEnd = s0 + before.length + sel.length;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  $("#postEditor").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var p = posts[curPost], ta = $("#postEditor textarea.body");
+    if (b.id === "upCover") return pickImage({ kind: "cover" });
+    if (b.id === "delPost") {
+      if (!confirm("متأكد إنك عايز تحذف «" + p.title + "»؟")) return;
+      posts.splice(curPost, 1); curPost = 0; savePostsDraft(); renderPosts(); return;
+    }
+    if (b.dataset.md != null) {
+      var v = ta.value, s0 = ta.selectionStart, ls = v.lastIndexOf("\n", s0 - 1) + 1;
+      ta.value = v.slice(0, ls) + b.dataset.md + v.slice(ls); ta.focus(); ta.selectionStart = ta.selectionEnd = s0 + b.dataset.md.length;
+      ta.dispatchEvent(new Event("input", { bubbles: true })); return;
+    }
+    if (b.dataset.wrap) return insertAt(ta, b.dataset.wrap, b.dataset.wrap);
+    if (b.dataset.link) { var u = prompt("الصق الرابط:", "https://"); if (u) insertAt(ta, "[", "](" + u + ")"); return; }
+    if (b.dataset.prod) {
+      var names = data.programs.map(function (x, i) { return (i + 1) + ". " + x.name; }).join("\n");
+      var n = parseInt(prompt("اكتب رقم المنتج:\n" + names, "1"), 10);
+      if (data.programs[n - 1]) insertAt(ta, "\n{{product:" + data.programs[n - 1].id + "}}\n", "");
+    }
+  });
+  $("#postEditor").addEventListener("input", function (e) {
+    var p = posts[curPost], el = e.target; if (!p) return;
+    if (el.dataset.po) {
+      var k = el.dataset.po, v = el.value;
+      if (k === "slug") v = slug(v) || p.slug;
+      p[k] = v;
+      if (k === "cover") el.parentNode.querySelector(".pv").style.backgroundImage = v ? "url('" + src(v) + "')" : "none";
+      if (k === "title" || k === "date" || k === "category") renderPostList();
+    } else if (el.dataset.pub != null) { p.published = el.checked; renderPostList(); }
+    savePostsDraft();
+  });
+  $("#postEditor").addEventListener("change", function (e) {
+    var p = posts[curPost]; if (!p) return;
+    if (e.target.dataset.pub != null) { p.published = e.target.checked; renderPostList(); savePostsDraft(); }
+    if (e.target.dataset.po === "product") { p.product = e.target.value; savePostsDraft(); }
+  });
+
+  // ---------- مركز المساعدة ----------
+  function renderGuideList() {
+    var box = $("#guideList"); if (!box) return;
+    var pname = {}; data.programs.forEach(function (x) { pname[x.id] = x.name; });
+    box.innerHTML = guides.length ? guides.map(function (g, i) {
+      var ps = (g.products || []).map(function (id) { return pname[id] || id; }).join("، ") || "عام";
+      return '<div class="pitem' + (i === curGuide ? " on" : "") + '" data-gi="' + i + '"><div class="ic" style="background:linear-gradient(135deg,#3b82f6,#34d399)">؟</div>' +
+        '<span class="nm">' + esc(g.title || "(من غير عنوان)") + '<br><small style="color:var(--muted);font-weight:400">' + esc(g.category || "عام") + " · " + esc(ps) + "</small></span>" +
+        (g.published === false ? '<span class="hid">مسودة</span>' : "") +
+        '<button class="btn sm" data-gup="' + i + '" title="لفوق">▲</button><button class="btn sm" data-gdown="' + i + '" title="لتحت">▼</button></div>';
+    }).join("") : '<div class="empty">مفيش شروحات لسه</div>';
+  }
+  function renderGuideEditor() {
+    var box = $("#guideEditor"), g = guides[curGuide];
+    if (!box) return;
+    if (!g) { box.innerHTML = ""; return; }
+    var cats = ["البداية", "التفعيل", "حل المشاكل", "بياناتك"]; guides.forEach(function (x) { if (x.category && cats.indexOf(x.category) < 0) cats.push(x.category); });
+    var sel = g.products || [];
+    box.innerHTML = '<div class="card"><h2>تعديل الشرح</h2>' +
+      '<div class="btns" style="margin:0 0 6px"><a class="btn sm" target="_blank" href="guide.html?slug=' + encodeURIComponent(g.slug || "") + '&preview=1">معاينة الشرح</a></div>' +
+      '<label>العنوان (اكتبه زي ما العميل بيسأل)</label><input data-go="title" placeholder="مثلاً: إزاي أعمل نسخة احتياطية؟" value="' + esc(g.title) + '">' +
+      '<label>ملخص قصير</label><textarea data-go="excerpt" style="min-height:60px">' + esc(g.excerpt) + "</textarea>" +
+      '<div class="row"><div><label>الموضوع</label><input data-go="category" list="guideCats" value="' + esc(g.category) + '">' +
+      '<datalist id="guideCats">' + cats.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist></div>" +
+      '<div><label>الرابط (إنجليزي من غير مسافات)</label><input data-go="slug" dir="ltr" value="' + esc(g.slug) + '"></div></div>' +
+      '<label>الشرح ده بيخص (سيبهم فاضيين لو الشرح عام)</label><div class="thumbs" style="gap:8px 16px">' +
+      data.programs.map(function (x) { return '<label class="check" style="margin:0"><input type="checkbox" data-gp="' + esc(x.id) + '"' + (sel.indexOf(x.id) > -1 ? " checked" : "") + "> " + esc(x.name) + "</label>"; }).join("") + "</div>" +
+      '<label>الشرح</label><div class="mdbar">' +
+      '<button class="btn" data-md="1. ">خطوة مرقمة</button><button class="btn" data-md="## ">عنوان</button><button class="btn" data-md="- ">نقطة</button>' +
+      '<button class="btn" data-md="> ">ملاحظة مهمة</button><button class="btn" data-wrap="**">تقيل</button><button class="btn" data-link="1">رابط</button></div>' +
+      '<textarea class="body" data-go="body" placeholder="اكتب الخطوات، كل خطوة في سطر يبدأ بـ 1. و 2. ...">' + esc(g.body) + "</textarea>" +
+      '<div class="hint">الخطوات المرقمة (1. 2. 3.) بتظهر كخطوات بأرقام ملونة. «> » في أول السطر = ملاحظة مهمة.</div>' +
+      '<label class="check"><input type="checkbox" data-gpub ' + (g.published !== false ? "checked" : "") + "> منشور (لو شلت العلامة يبقى مسودة)</label>" +
+      '<div class="btns"><button class="btn red" id="delGuide">حذف الشرح</button></div></div>';
+  }
+  function renderGuides() { renderGuideList(); renderGuideEditor(); }
+  $("#guideList").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b && b.dataset.gup != null) { var i = +b.dataset.gup; if (i > 0) { guides.splice(i - 1, 0, guides.splice(i, 1)[0]); curGuide = i - 1; saveHelpDraft(); renderGuides(); } return; }
+    if (b && b.dataset.gdown != null) { var j = +b.dataset.gdown; if (j < guides.length - 1) { guides.splice(j + 1, 0, guides.splice(j, 1)[0]); curGuide = j + 1; saveHelpDraft(); renderGuides(); } return; }
+    var it = e.target.closest(".pitem"); if (it) { curGuide = +it.dataset.gi; renderGuides(); }
+  });
+  $("#addGuide").addEventListener("click", function () {
+    guides.unshift({ slug: "guide-" + Date.now().toString(36), title: "شرح جديد", category: "البداية", products: [], excerpt: "", body: "", published: true });
+    curGuide = 0; saveHelpDraft(); renderGuides(); $("#guideEditor").scrollIntoView({ behavior: "smooth" });
+  });
+  $("#guideEditor").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var g = guides[curGuide], ta = $("#guideEditor textarea.body");
+    if (b.id === "delGuide") {
+      if (!confirm("متأكد إنك عايز تحذف «" + g.title + "»؟")) return;
+      guides.splice(curGuide, 1); curGuide = 0; saveHelpDraft(); renderGuides(); return;
+    }
+    if (b.dataset.md != null) {
+      var v = ta.value, s0 = ta.selectionStart, ls = v.lastIndexOf("\n", s0 - 1) + 1;
+      ta.value = v.slice(0, ls) + b.dataset.md + v.slice(ls); ta.focus(); ta.selectionStart = ta.selectionEnd = s0 + b.dataset.md.length;
+      ta.dispatchEvent(new Event("input", { bubbles: true })); return;
+    }
+    if (b.dataset.wrap) return insertAt(ta, b.dataset.wrap, b.dataset.wrap);
+    if (b.dataset.link) { var u = prompt("الصق الرابط:", "https://"); if (u) insertAt(ta, "[", "](" + u + ")"); }
+  });
+  $("#guideEditor").addEventListener("input", function (e) {
+    var g = guides[curGuide], el = e.target; if (!g) return;
+    if (el.dataset.go) {
+      var k = el.dataset.go, v = el.value;
+      if (k === "slug") v = slug(v) || g.slug;
+      g[k] = v;
+      if (k === "title" || k === "category") renderGuideList();
+    } else if (el.dataset.gp != null) {
+      g.products = $$("#guideEditor [data-gp]").filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.gp; });
+      renderGuideList();
+    } else if (el.dataset.gpub != null) { g.published = el.checked; renderGuideList(); }
+    saveHelpDraft();
+  });
+  $("#guideEditor").addEventListener("change", function (e) {
+    var g = guides[curGuide]; if (!g) return;
+    if (e.target.dataset.gp != null) { g.products = $$("#guideEditor [data-gp]").filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.gp; }); renderGuideList(); saveHelpDraft(); }
+    if (e.target.dataset.gpub != null) { g.published = e.target.checked; renderGuideList(); saveHelpDraft(); }
+  });
+
+  // ---------- سجل التحديثات ----------
+  var KINDS = [["new", "ميزة جديدة"], ["improve", "تحسينات"], ["fix", "إصلاحات"], ["launch", "منتج جديد (أول إصدار)"]];
+  function renderUpdates() {
+    var U = data.updates = data.updates || [];
+    var box = $("#updEd");
+    if (!U.length) { box.innerHTML = '<div class="empty">مفيش تحديثات متسجلة لسه. دوس «+ تحديث جديد»، أو «جيب الإصدارات من GitHub» عشان أجيب الإصدارات اللي رفعتها قبل كده.</div>'; return; }
+    box.innerHTML = U.map(function (u, i) {
+      return '<div class="li" data-ui="' + i + '"><div class="row"><div><label>المنتج</label><select data-u="product">' +
+        data.programs.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === u.product ? " selected" : "") + ">" + esc(p.name) + "</option>"; }).join("") +
+        (data.programs.some(function (p) { return p.id === u.product; }) ? "" : '<option value="' + esc(u.product) + '" selected>' + esc(u.product) + " (مش موجود)</option>") + "</select></div>" +
+        '<div><label>نوع التحديث</label><select data-u="kind">' + KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === (u.kind || "improve") ? " selected" : "") + ">" + k[1] + "</option>"; }).join("") + "</select></div></div>" +
+        '<div class="row"><div><label>رقم الإصدار</label><input data-u="version" dir="ltr" value="' + esc(u.version) + '" placeholder="2.9.0"></div>' +
+        '<div><label>التاريخ</label><input data-u="date" type="date" dir="ltr" value="' + esc(u.date) + '"></div></div>' +
+        '<label>عنوان قصير (اختياري)</label><input data-u="title" value="' + esc(u.title) + '" placeholder="مثلاً: طباعة أسرع ودعم الباركود">' +
+        '<label>التغييرات (كل تغيير في سطر)</label><textarea data-u="notes" style="min-height:90px" placeholder="إضافة تقرير أرباح يومي&#10;إصلاح مشكلة الطباعة على Xprinter">' + esc(u.notes) + "</textarea>" +
+        '<div class="lt"><a class="btn sm" target="_blank" href="changelog.html?preview=1#u-' + esc(u.id) + '">معاينة</a><button class="btn sm red" data-udel="' + i + '">حذف</button></div></div>';
+    }).join("");
+  }
+  function sortUpdates() { data.updates.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }); }
+  function addUpdate(p) {
+    p = p || data.programs[0] || { id: "" };
+    data.updates = data.updates || [];
+    var ex = data.updates.filter(function (u) { return u.product === p.id && p.version && String(u.version) === String(p.version); })[0];
+    if (!ex) {
+      ex = { id: "u" + Date.now().toString(36), product: p.id, version: p.version || "", date: todayStr(), kind: "improve", title: "", notes: "" };
+      data.updates.unshift(ex); saveDraft();
+    }
+    switchTab("updates"); renderUpdates();
+    var el = $('#updEd [data-ui="' + data.updates.indexOf(ex) + '"]');
+    if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); var t = el.querySelector("textarea"); if (t) t.focus(); }
+  }
+  $("#addUpd").addEventListener("click", function () { addUpdate(null); });
+  $("#updEd").addEventListener("input", function (e) {
+    var el = e.target, li = el.closest("[data-ui]"); if (!li || !el.dataset.u) return;
+    data.updates[+li.dataset.ui][el.dataset.u] = el.value; saveDraft();
+  });
+  $("#updEd").addEventListener("change", function (e) {
+    var el = e.target, li = el.closest("[data-ui]"); if (!li || !el.dataset.u) return;
+    data.updates[+li.dataset.ui][el.dataset.u] = el.value; saveDraft();
+    if (el.dataset.u === "date") { sortUpdates(); renderUpdates(); }
+  });
+  $("#updEd").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-udel]"); if (!b) return;
+    var u = data.updates[+b.dataset.udel];
+    if (!confirm("تحذف تحديث " + (u.version || "") + "؟")) return;
+    data.updates.splice(+b.dataset.udel, 1); saveDraft(); renderUpdates();
+  });
+  // يجيب الإصدارات اللي اترفعت على GitHub Releases ويضيف اللي مش متسجل
+  $("#importUpd").addEventListener("click", function () {
+    if (!ghReady()) { toast("اربط GitHub الأول من تبويب «الربط بـ GitHub»", true); switchTab("gh"); return; }
+    $("#barMsg").textContent = "بجيب الإصدارات من GitHub...";
+    api("/releases?per_page=100").then(function (rels) {
+      data.updates = data.updates || [];
+      var added = 0, seen = {};
+      data.updates.forEach(function (u) { seen[u.product + "@" + String(u.version).replace(/^v/i, "")] = 1; });
+      (rels || []).filter(function (r) { return !r.draft; }).reverse().forEach(function (r) {
+        var pr = null, tag = String(r.tag_name || "");
+        data.programs.forEach(function (p) { var pre = (slug(p.id) || "") + "-"; if (pre.length > 1 && tag.toLowerCase().indexOf(pre) === 0 && (!pr || pre.length > slug(pr.id).length + 1)) pr = p; });
+        if (!pr) return;
+        var ver = tag.slice(slug(pr.id).length + 1).replace(/^v/i, "");
+        if (seen[pr.id + "@" + ver]) return;
+        var notes = String(r.body || "").replace(/\r/g, "").split("\n").filter(function (l) { return !/^[\s*#-]*full changelog/i.test(l); }).map(function (l) { return l.replace(/^\s*([-*•]|\d+[.)])\s*/, "").replace(/^#+\s*/, "").trim(); })
+          .filter(Boolean).join("\n");
+        var title = String(r.name || "").trim();
+        if (title === tag || title.indexOf(pr.name) === 0 || (pr.nameEn && title.indexOf(pr.nameEn) === 0)) title = "";
+        data.updates.push({ id: "u" + Date.now().toString(36) + added, product: pr.id, version: ver, date: String(r.published_at || r.created_at || "").slice(0, 10) || todayStr(), kind: "improve", title: title, notes: notes });
+        seen[pr.id + "@" + ver] = 1; added++;
+      });
+      sortUpdates(); saveDraft(); renderUpdates();
+      $("#barMsg").textContent = "";
+      toast(added ? "اتضاف " + added + " إصدار. راجع التغييرات واكتبها بالعربي لو فاضية، وبعدين دوس «نشر»." : "كل الإصدارات اللي على GitHub متسجلة خلاص");
+    }).catch(function (e) { $("#barMsg").textContent = ""; toast("مقدرتش أجيب الإصدارات: " + e.message, true); });
+  });
+
   // ---------- الإحصائيات ----------
   function loadStats() {
     if (!ghReady()) { toast("اربط GitHub الأول من تبويب «الربط بـ GitHub»", true); switchTab("gh"); return; }
@@ -452,13 +745,18 @@
   function renderPrograms() { renderList(); renderEditor(); }
   function renderAll() {
     data.site = data.site || {}; data.programs = data.programs || []; data.categories = data.categories || [];
-    renderSite(); renderPrograms();
+    data.updates = data.updates || [];
+    renderSite(); renderPrograms(); renderUpdates();
   }
 
   // ---------- خريطة الموقع ----------
   function buildSitemap(d) {
     var base = "https://nibrix.github.io/", day = new Date().toISOString().slice(0, 10);
-    var urls = ["", "about.html", "contact.html", "privacy.html", "terms.html"];
+    var urls = ["", "pricing.html", "changelog.html", "clients.html", "about.html", "contact.html", "privacy.html", "terms.html"];
+    var live = (posts || []).filter(function (p) { return p.slug && p.title && p.published !== false; });
+    var lg = (guides || []).filter(function (g) { return g.slug && g.title && g.published !== false; });
+    if (lg.length) { urls.push("help.html"); lg.forEach(function (g) { urls.push("guide.html?slug=" + encodeURIComponent(g.slug)); }); }
+    if (live.length) { urls.push("blog.html"); live.forEach(function (p) { urls.push("post.html?slug=" + encodeURIComponent(p.slug)); }); }
     (d.programs || []).forEach(function (p) {
       if (p.visible === false) return;
       urls.push("product.html?id=" + encodeURIComponent(p.id));
@@ -476,6 +774,12 @@
     if (!ghReady()) { toast("اربط GitHub الأول عشان تنشر، أو نزّل data.js وارفعه بنفسك", true); switchTab("gh"); return; }
     var btn = this; btn.disabled = true; $("#barMsg").textContent = "جاري النشر...";
     putFile("data.js", b64utf8(serialize(data)), "تحديث بيانات الموقع").then(function () {
+      if (JSON.stringify(posts) === JSON.stringify(postsPub) && !localStorage.getItem("posts_draft")) return;
+      return putFile("posts.js", b64utf8(serializePosts(posts)), "تحديث مقالات المدونة").then(function () { postsPub = clone(posts); });
+    }).then(function () {
+      if (JSON.stringify(guides) === JSON.stringify(helpPub) && !localStorage.getItem("help_draft")) return;
+      return putFile("help.js", b64utf8(serializeHelp(guides)), "تحديث مركز المساعدة").then(function () { helpPub = clone(guides); });
+    }).then(function () {
       // خريطة الموقع بتتحدّث لوحدها بكل المنتجات (لو فشلت مش بتوقف النشر)
       return putFile("sitemap.xml", b64utf8(buildSitemap(data)), "تحديث خريطة الموقع").catch(function () {});
     }).then(function () {
@@ -498,9 +802,12 @@
   }
   $$(".tab").forEach(function (x) { x.addEventListener("click", function () { switchTab(x.dataset.t); }); });
   function hasDraft() { try { return !!localStorage.getItem("site_draft"); } catch (e) { return false; } }
+  function hasPostsDraft() { try { return !!localStorage.getItem("posts_draft"); } catch (e) { return false; } }
   $("#discardDraft").addEventListener("click", function () {
     if (!confirm("هترجع للنسخة المنشورة وتضيع التعديلات اللي ما اتنشرتش. متأكد؟")) return;
     clearDraft(); data = clone(published); current = 0; renderAll();
+    posts = clone(postsPub); curPost = 0; renderPosts();
+    guides = clone(helpPub); curGuide = 0; renderGuides();
   });
   $("#ghConnect").addEventListener("click", function () { connect(false); });
   $("#ghForget").addEventListener("click", function () {
@@ -514,6 +821,14 @@
     try { data = JSON.parse(localStorage.getItem("site_draft")); $("#draftBanner").classList.add("on"); } catch (e) {}
   }
   data.site = data.site || {}; data.programs = data.programs || []; data.categories = data.categories || [];
+  if (hasPostsDraft()) {
+    try { posts = JSON.parse(localStorage.getItem("posts_draft")); $("#draftBanner").classList.add("on"); } catch (e) {}
+  }
+  renderPosts();
+  if (localStorage.getItem("help_draft")) {
+    try { guides = JSON.parse(localStorage.getItem("help_draft")); $("#draftBanner").classList.add("on"); } catch (e) {}
+  }
+  renderGuides();
   $("#ghOwner").value = gh.owner || ""; $("#ghRepo").value = gh.repo || "";
   $("#ghBranch").value = gh.branch || "main"; $("#ghToken").value = gh.token || "";
   renderAll(); setStatus();
