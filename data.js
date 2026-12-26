@@ -325,7 +325,7 @@ window.SITE_DATA = {
       "name": "غمّضة",
       "nameEn": "| Blink",
       "visible": true,
-      "version": "2.0.0",
+      "version": "3.1.0",
       "color": "#750808",
       "icon": "images/1797715384502-icon.png",
       "short": "لعبة رعب 3D بكاميرا الموبايل: الكائن بيتحرك بس لما ترمش.",
@@ -357,7 +357,8 @@ window.SITE_DATA = {
           "url": "https://nibrix.github.io/blink/"
         }
       ],
-      "featured": false
+      "featured": false,
+      "plans": []
     }
   ],
   "updates": [
