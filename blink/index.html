@@ -97,6 +97,7 @@
   .gbtn { position: fixed; border: 0; border-radius: 50%; font-family: inherit; display: none; color: #ddd; background: rgba(36,34,40,.82); width: 64px; height: 64px; font-size: 24px; }
   .gbtn.on { display: block; }
   #flashBtn { right: 20px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 84px); }
+  #fModeBtn { right: 12px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 156px); width: auto; height: auto; border-radius: 14px; padding: 7px 11px; font-size: 12px; }
   #flashBtn.dim { opacity: .45; }
   #holdBtn { right: 20px; bottom: max(24px, env(safe-area-inset-bottom)); font-size: 13px; }
   #hideBtn { left: 50%; transform: translateX(-50%); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 150px); width: auto; height: auto; border-radius: 14px; padding: 14px 22px; font-size: 17px; background: rgba(40,40,52,.9); color: #fff; }
@@ -226,7 +227,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<button class="gbtn" id="flashBtn">🔦</button>
+<button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -245,7 +246,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v3.5.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v3.6.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -255,6 +256,9 @@
   <p>🎯 <b>في القصة:</b> مهمتك مكتوبة فوق، والسهم بيوديك. لمّ المفاتيح والحاجات اللي بتنوّر، ودوس على زرار الاستخدام علشان تفتح باب أو تحل لغز. كل باب بتفتحه نقطة حفظ.</p>
   <p>👁️ <b>الكائن في القصص:</b> بيلف في المكان على رجليه، وبيسمع خطوتك والأبواب والدروج، وبيشوفك أكتر في النور. لو شافك بيجري وراك. <b>بصّله وماترمشش وهو بيتجمد مكانه</b>... وأول ما ترمش بيجري ناحيتك. فوق على الشمال بتعرف هو بيعمل إيه.</p>
   <p>🚪 <b>الأبواب:</b> بتتفتح لوحدها لما تقرّب، وتقدر تقفلها بزرار. الكائن بيكسر الباب المقفول، وده بيأخّره رمشة.</p>
+  <p>🔦 <b>الكشاف ٣ مراحل:</b> زرار المرحلة فوق الكشاف: 🔆 قريب واسع وبيوفّر البطارية، 🔦 عادي، 🎯 بعيد بيكشف آخر الطرقة بس بيخلّص البطارية بسرعة.</p>
+  <p>🪔 <b>الأباجورة:</b> في الأوض أباجورات بتولّع من غير كهربا، فتقدر تطفي الكشاف وتريّحه. بس هي بترعش وتطفي لوحدها، وساعات بتتحرق خالص.</p>
+  <p>🌧️ <b>الجو:</b> مطر ورعد برا، والبرق بينوّر البيت لثانية. نَفَسك بيعلى لما تجري أو لما يقرب منك، والموبايل بيهتز مع خطواته لما يبقى قريب.</p>
   <p>💡 <b>النور والدروج:</b> بعد ما الكهربا ترجع، تقدر تولّع نور الأوض من المفتاح اللي جنب الباب. وانت في النور، هو مابيستعجلش زي ما بيعمل في الضلمة. ودوّر في الدروج والدواليب، ممكن تلاقي بطارية أو ورقة.</p>
   <p>🛡️ <b>أوضة الأمان:</b> هو مابيدخلهاش. بتحفظ اللعبة، والبطارية بتتشحن جواها. مكانها بالأخضر على الخريطة.</p>
   <p>🌙 <b>لحد الفجر:</b> اصمد في الأوضة لحد ٦ الصبح. نوّر على الكائن وهو في الطرقة يرجع، أو اقفل الباب (بيصرف بطارية).</p>
@@ -1757,6 +1761,7 @@ function audioInit() {
     master = AC.createGain(); master.gain.value = 0.9 * SET.vol / 90; master.connect(AC.destination);
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    setTimeout(loadSounds, 0);
   } catch (e) { AC = null; }
 }
 function startDrone() {
@@ -1799,19 +1804,19 @@ function updateListener() {
   else { L.setPosition(p.x, p.y, p.z); L.setOrientation(f.x, f.y, f.z, 0, 1, 0); }
 }
 const sfx = {
-  monsterStep(x, z, close, y) { const d = out3d(x, (y || 0) + 0.3, z); if (MSKIN === "conductor") { noiseHit(0.5 + 0.5 * close, "lowpass", 380, 0.16, 0, d); for (let k = 0; k < 4; k++) tone("triangle", rnd(2600, 4200), rnd(2400, 3800), 0.03 + 0.04 * close, 0.05, 0.05 + k * 0.045, d); if (Math.random() < 0.3) { noiseHit(0.3 + 0.3 * close, "bandpass", 2200, 0.03, 0.3, d); noiseHit(0.3 + 0.3 * close, "bandpass", 1800, 0.03, 0.36, d); } return; } if (MSKIN === "principal") { noiseHit(0.55 + 0.5 * close, "lowpass", 420, 0.18, 0, d); tone("sine", 95, 50, 0.4 + 0.3 * close, 0.2, 0, d); noiseHit(0.4 + 0.3 * close, "bandpass", 3200, 0.04, 0.22, d); tone("square", 2600, 2400, 0.05 + 0.05 * close, 0.03, 0.22, d); return; } if (MSKIN === "nurse") { for (let k = 0; k < 2; k++) { noiseHit(0.55 + 0.4 * close, "highpass", 2600, 0.05, k * 0.28, d); tone("square", 1800, 1500, 0.06 + 0.06 * close, 0.04, k * 0.28, d); } if (Math.random() < 0.35) { tone("triangle", 520, 500, 0.05, 0.25, 0.1, d); tone("triangle", 780, 760, 0.04, 0.25, 0.1, d); } return; } noiseHit(0.5 + 0.6 * close, "lowpass", 260, 0.3, 0, d); tone("sine", 70, 35, 0.6 + 0.4 * close, 0.35, 0, d); noiseHit(0.25, "lowpass", 220, 0.25, 0.32, d); },
+  monsterStep(x, z, close, y) { const d = out3d(x, (y || 0) + 0.3, z); playS("mstep", { x, y: (y || 0) + 0.2, z, vol: 0.25 + 0.75 * close, rate: rnd(0.88, 1.08) }); if (close > 0.55 && SET.vibrate !== false && navigator.vibrate && G.state === "play") { try { navigator.vibrate(Math.round(18 + close * 45)); } catch (e) {} } if (MSKIN === "conductor") { noiseHit(0.5 + 0.5 * close, "lowpass", 380, 0.16, 0, d); for (let k = 0; k < 4; k++) tone("triangle", rnd(2600, 4200), rnd(2400, 3800), 0.03 + 0.04 * close, 0.05, 0.05 + k * 0.045, d); if (Math.random() < 0.3) { noiseHit(0.3 + 0.3 * close, "bandpass", 2200, 0.03, 0.3, d); noiseHit(0.3 + 0.3 * close, "bandpass", 1800, 0.03, 0.36, d); } return; } if (MSKIN === "principal") { noiseHit(0.55 + 0.5 * close, "lowpass", 420, 0.18, 0, d); tone("sine", 95, 50, 0.4 + 0.3 * close, 0.2, 0, d); noiseHit(0.4 + 0.3 * close, "bandpass", 3200, 0.04, 0.22, d); tone("square", 2600, 2400, 0.05 + 0.05 * close, 0.03, 0.22, d); return; } if (MSKIN === "nurse") { for (let k = 0; k < 2; k++) { noiseHit(0.55 + 0.4 * close, "highpass", 2600, 0.05, k * 0.28, d); tone("square", 1800, 1500, 0.06 + 0.06 * close, 0.04, k * 0.28, d); } if (Math.random() < 0.35) { tone("triangle", 520, 500, 0.05, 0.25, 0.1, d); tone("triangle", 780, 760, 0.04, 0.25, 0.1, d); } return; } noiseHit(0.5 + 0.6 * close, "lowpass", 260, 0.3, 0, d); tone("sine", 70, 35, 0.6 + 0.4 * close, 0.35, 0, d); noiseHit(0.25, "lowpass", 220, 0.25, 0.32, d); },
   beat(v) { tone("sine", 58, 40, v, 0.16); tone("sine", 52, 36, v * 0.75, 0.16, 0.2); if (navigator.vibrate && v > 0.42) navigator.vibrate([35, 165, 30]); },
   reveal(v) { tone("sine", 1250, 1180, 0.03 + 0.05 * v, 1.0); tone("sine", 1870, 1760, 0.02 + 0.03 * v, 1.2); },
   found() { tone("sine", 880, 880, 0.12, 0.25); tone("sine", 1320, 1320, 0.09, 0.35, 0.12); },
   click() { noiseHit(0.12, "highpass", 3000, 0.03); },
   wrong() { tone("square", 160, 90, 0.12, 0.3); },
   win() { tone("sine", 440, 660, 0.12, 0.6); tone("sine", 660, 990, 0.08, 0.8, 0.15); },
-  scream() { if (MSKIN === "conductor") { tone("sawtooth", 233, 200, 0.45, 1.4); tone("sawtooth", 294, 250, 0.35, 1.4); tone("square", 70, 40, 0.5, 1.2); noiseHit(0.9, "lowpass", 600, 1.3); return; } if (MSKIN === "principal") { tone("sine", 2900, 2700, 0.35, 0.9); tone("sine", 3100, 2900, 0.2, 0.9); tone("sawtooth", 90, 45, 0.6, 1.3); noiseHit(0.8, "lowpass", 260, 1.2); noiseHit(0.5, "bandpass", 1800, 0.5, 0.1); return; } if (MSKIN === "nurse") { tone("sawtooth", 1600, 420, 0.5, 1.2); tone("square", 2200, 700, 0.25, 1.0); noiseHit(0.9, "bandpass", 2400, 1.2); noiseHit(0.5, "lowpass", 300, 0.8); return; } tone("sawtooth", 1300, 260, 0.55, 1.3); tone("square", 920, 180, 0.3, 1.2); noiseHit(0.8, "highpass", 1200, 1.3); noiseHit(0.7, "lowpass", 180, 1.0); },
+  scream() { if (playS({ hair: "scream_f", nurse: "scream_nurse", principal: "roar_m", conductor: "roar_c" }[MSKIN] || "scream_f", { vol: 1, rate: rnd(0.94, 1.06) })) { noiseHit(0.35, "lowpass", 200, 0.8); return; } if (MSKIN === "conductor") { tone("sawtooth", 233, 200, 0.45, 1.4); tone("sawtooth", 294, 250, 0.35, 1.4); tone("square", 70, 40, 0.5, 1.2); noiseHit(0.9, "lowpass", 600, 1.3); return; } if (MSKIN === "principal") { tone("sine", 2900, 2700, 0.35, 0.9); tone("sine", 3100, 2900, 0.2, 0.9); tone("sawtooth", 90, 45, 0.6, 1.3); noiseHit(0.8, "lowpass", 260, 1.2); noiseHit(0.5, "bandpass", 1800, 0.5, 0.1); return; } if (MSKIN === "nurse") { tone("sawtooth", 1600, 420, 0.5, 1.2); tone("square", 2200, 700, 0.25, 1.0); noiseHit(0.9, "bandpass", 2400, 1.2); noiseHit(0.5, "lowpass", 300, 0.8); return; } tone("sawtooth", 1300, 260, 0.55, 1.3); tone("square", 920, 180, 0.3, 1.2); noiseHit(0.8, "highpass", 1200, 1.3); noiseHit(0.7, "lowpass", 180, 1.0); },
   beep(f) { tone("sine", f, f, 0.2, 0.18); if (navigator.vibrate) navigator.vibrate(100); },
   myStep() { noiseHit(0.05, "lowpass", 400, 0.12); },
   knock(x, z, y) { const d = out3d(x, (y || 0) + 1.2, z); for (let k = 0; k < 3; k++) { noiseHit(0.7, "lowpass", 500, 0.12, k * 0.22, d); tone("sine", 120, 80, 0.4, 0.1, k * 0.22, d); } },
   above() { const p = camera.position; for (let k = 0; k < 5; k++) { const d = out3d(p.x + rnd(-2, 2), p.y + 2.4, p.z + k * 0.8 - 2); noiseHit(0.4, "lowpass", 180, 0.3, k * 0.55, d); } },
-  whisper(x, z) { if (!AC) return; const d = out3d(x, camera.position.y, z); const t = AC.currentTime; const s = AC.createBufferSource(); s.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 3; const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.6); g.gain.linearRampToValueAtTime(0.0001, t + 1.8); s.connect(f); f.connect(g); g.connect(d); s.start(t); s.stop(t + 2); },
+  whisper(x, z) { if (!AC) return; if (playS(pick(["whisper1", "whisper2"]), { x, y: camera.position.y, z, vol: 0.8, rate: rnd(0.9, 1.1) })) return; const d = out3d(x, camera.position.y, z); const t = AC.currentTime; const s = AC.createBufferSource(); s.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 3; const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.6); g.gain.linearRampToValueAtTime(0.0001, t + 1.8); s.connect(f); f.connect(g); g.connect(d); s.start(t); s.stop(t + 2); },
   glass(x, z) { const d = out3d(x, 2.4, z); noiseHit(0.6, "highpass", 3000, 0.4, 0, d); tone("triangle", 3200, 2400, 0.15, 0.3, 0, d); },
   battery() { tone("sine", 600, 900, 0.1, 0.2); },
   flashClick() { noiseHit(0.15, "bandpass", 1800, 0.04); },
@@ -1919,6 +1924,7 @@ function resetGame() {
   $("mapBtn").classList.toggle("on", MODE.kind === "story"); G.inSafe = false; $("safeHud").classList.remove("on"); $("sameFloor").classList.remove("on");
   for (const d of RDOORS) { d.open = true; setRoomDoor(d, false, "silent"); d.ang = 0; d.piv.rotation.y = 0; d.held = 0; }
   for (const L of RLIGHTS) { L.on = false; L.fix.material = lampOff; } G.inLight = false;
+  for (const L of LAMPS) { L.on = false; L.dead = false; L.shade.material.emissive.setHex(0); }
   for (const c of CONTS) { c.searched = false; c.t = 0; c.dr.position.copy(c.base); }
   if (MODE.kind === "story") storyReset();
   if (MODE.kind === "dawn") dawnReset();
@@ -1928,7 +1934,7 @@ function startPlay() {
   G.official = MODE.kind === "daily" && !store.get("d_" + dayKey(), null);
   resetGame(); show(null);
   G.state = "play"; G.startTime = performance.now(); G.lastMove = G.startTime; G.nextEvent = G.startTime + rnd(18000, 30000);
-  $("hud").classList.add("on"); $("flashBtn").classList.add("on"); $("flashBtn").classList.remove("dim");
+  $("hud").classList.add("on"); $("flashBtn").classList.add("on"); $("fModeBtn").classList.add("on"); $("flashBtn").classList.remove("dim"); applyFlashMode();
   $("holdBtn").classList.toggle("on", !useCam); $("faceDot").classList.toggle("off", !useCam);
   $("joyHint").classList.add("on"); setTimeout(() => $("joyHint").classList.remove("on"), 6000);
   if (SET.gyro) askGyro();
@@ -2011,7 +2017,7 @@ $("flashBtn").addEventListener("pointerdown", e => {
 /* ---------- الموت والفوز ---------- */
 function die(msg, who) {
   if (G.state !== "play") return;
-  $("guide").classList.remove("on"); $("dawnHud").classList.remove("on"); DS.on = false; beacon.visible = false; $("aiHud").classList.remove("on");
+  $("guide").classList.remove("on"); $("dawnHud").classList.remove("on"); DS.on = false; beacon.visible = false; $("aiHud").classList.remove("on"); $("fModeBtn").classList.remove("on");
   G.state = "dead"; G.deathTime = performance.now(); G.deathMsg = msg || ""; G.killer = who || "monster";
   if (G.hidden) { G.hidden = null; hideLight.intensity = 0; $("slats").classList.remove("on"); $("breathBox").classList.remove("on"); }
   $("hideBtn").classList.remove("on");
@@ -2693,7 +2699,7 @@ function loop(now) {
 
     if (!G.flashOn && !G.hidden) G.darkTime += dt;
     // البطارية
-    if (G.flashOn && !G.hidden) { G.battery = Math.max(0, G.battery - CFG.battDrainPerSec * dt); if (G.battery <= 0) { G.flashOn = false; $("flashBtn").classList.add("dim"); toast("البطارية خلصت..."); } updateBattery(); }
+    if (G.flashOn && !G.hidden) { G.battery = Math.max(0, G.battery - CFG.battDrainPerSec * FMODES[G.fmode == null ? 1 : G.fmode].drain * dt); if (G.battery <= 0) { G.flashOn = false; $("flashBtn").classList.add("dim"); toast("البطارية خلصت..."); } updateBattery(); }
     for (const b of batteries) if (!b.taken && Math.abs(b.mesh.position.y - 0.06 - G.py) < 1.4 && Math.hypot(b.mesh.position.x - G.px, b.mesh.position.z - G.pz) < 0.9) {
       b.taken = true; scene.remove(b.mesh); G.battery = Math.min(100, G.battery + CFG.battPickup); updateBattery(); sfx.battery(); toast("🔋 لقيت بطارية");
     }
@@ -2761,7 +2767,7 @@ function loop(now) {
   $("joyBase").classList.toggle("on", G.state === "play" && !G.hidden);
   if (G.state === "play") mirrorCheck(now);
   if (G.state !== "dead") {
-    let fi = G.flashOn ? 30 : 0;
+    let fi = G.flashOn ? (G.flashBase || 30) : 0;
     if (G.flashOn && G.battery < 15 && Math.random() < 0.08) fi = 4;
     if (G.flashOn && now < flickerUntil) fi = Math.random() < 0.5 ? 2 : 16;
     else if (G.flashOn && Math.random() < 0.004) flickerUntil = now + rnd(60, 200);
@@ -2777,7 +2783,7 @@ function loop(now) {
   }
 
   updateDust(dt, G.yaw - (G.lastYawD ?? G.yaw)); G.lastYawD = G.yaw;
-  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateContainers(now); updateEmitters(now);
+  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateContainers(now); updateEmitters(now);
   { const mv = G.stepPhase !== G._sp; G._sp = G.stepPhase; updateHands(now, dt, mv); }
   if (G.state !== "play") { if (beacon.visible) beacon.visible = false; $("guide").classList.remove("on"); }
   { const FL = MAP === "hospital" && H3 ? H3.floors : (MAPS[MAP] && MAPS[MAP].floors); if (FL) for (let f = 0; f < FL.length; f++) FL[f].visible = f === G.floor; }
@@ -2801,7 +2807,7 @@ let rulesSeen = false;
 function afterSetup() { if (!rulesSeen) { rulesSeen = true; show("sIntro"); } else showModes(); }
 (() => { const done = store.get("done", []); if (done.includes(4) && store.get("night", 0) < 5) store.set("night", 5); })();
 function showModes() {
-  aiStop(); document.body.classList.remove("dawnMode"); $("dawnHud").classList.remove("on"); $("guide").classList.remove("on"); ST.on = false; DS.on = false; beacon.visible = false; $("mapBtn").classList.remove("on");
+  aiStop(); $("fModeBtn").classList.remove("on"); document.body.classList.remove("dawnMode"); $("dawnHud").classList.remove("on"); $("guide").classList.remove("on"); ST.on = false; DS.on = false; beacon.visible = false; $("mapBtn").classList.remove("on");
   const tabs = $("chTabs"); tabs.innerHTML = "";
   for (const k of Object.keys(CH)) {
     let NLk = NL_OF(k), dn = store.get(KEY_PRE(k) + "done", []).length;
@@ -2968,6 +2974,7 @@ $("bEnding").addEventListener("click", showEnding);
 $("bNoteBack").addEventListener("click", () => { if (noteFrom === "game") resumeGame(); else showJournal(); });
 $("bSkip").addEventListener("click", endCine);
 $("pzCancel").addEventListener("click", () => { pzDone = null; closePuzzle(); });
+$("fModeBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state === "play") cycleFlash(); });
 $("mapBtn").addEventListener("pointerdown", e => { e.stopPropagation(); openMap(); });
 $("mapClose").addEventListener("click", () => { show(null); resumeGame(); });
 $("dawnL").addEventListener("pointerdown", e => { e.stopPropagation(); dawnToggle(0); });
@@ -3458,7 +3465,7 @@ const wardTex = canvasTex(128, 256, (g, w, h) => {
   g.fillStyle = "#a08040"; g.fillRect(w / 2 - 8, h / 2, 4, 18); g.fillRect(w / 2 + 4, h / 2, 4, 18);
 }, null);
 function trkY(x, z, f) { if (!TRK || f !== TRK.f || z < TRK.z0 || z > TRK.z1 || x < TRK.x0 || x > TRK.x1) return 0; return -0.9 * Math.min(1, x - TRK.x0, TRK.x1 - x); }
-let FA_C = [], FA_E = [];
+let FA_C = [], FA_E = [], FA_L = [];
 function furnishAny(name, r, west, f) {
   const HS = [], lookIn = west ? -Math.PI / 2 : Math.PI / 2, fx = v => west ? v : -v;
   const ox = west ? r.x0 + 0.9 : r.x1 - 0.9, mx = (r.x0 + r.x1) / 2, zc = (r.z0 + r.z1) / 2, y = f * FH, W = r.x1 - r.x0, D = r.z1 - r.z0;
@@ -3469,9 +3476,9 @@ function furnishAny(name, r, west, f) {
     for (const dx of [2.2, 3.4, 4.6]) if (dx < W - 1.2) for (const dz of [-1.6, 0.2]) { const x = west ? r.x0 + dx : r.x1 - dx; box(x, 0.36, zc + dz, 0.8, 0.72, 0.5, deskMat); }
   } else if (/المطبخ/.test(name)) { box(ox, 0.45, zc, 0.7, 0.9, D - 1.2, new THREE.MeshLambertMaterial({ color: 0x6a6258 })); box(ox, 0.95, r.z0 + 0.6, 0.8, 1.9, 0.8, new THREE.MeshLambertMaterial({ color: 0xb8b4a8 })); FA_C.push({ x: ox + fx(0.37), z: zc + 0.8, kind: "drawer", ax: "x", sx: west ? 1 : -1 }); FA_E.push({ x: ox, z: r.z0 + 0.6, type: "hum" }); }
   else if (/السفرة|الكانتين|الاجتماعات|الاستراحة|العمال/.test(name)) { box(mx, 0.38, zc, Math.min(2.4, W - 2), 0.76, 1.2, woodMat); }
-  else if (/الصالون|الضيوف|المسرح/.test(name)) { box(ox, 0.35, zc, 0.9, 0.7, 2.2, clothMat); box(mx, 0.25, zc, 1.0, 0.5, 0.6, woodMat); FA_E.push({ x: west ? r.x0 + 0.1 : r.x1 - 0.1, z: zc - 2, type: "clock" }); }
+  else if (/الصالون|الضيوف|المسرح/.test(name)) { box(ox, 0.35, zc, 0.9, 0.7, 2.2, clothMat); box(mx, 0.25, zc, 1.0, 0.5, 0.6, woodMat); FA_L.push({ x: mx + 0.3, z: zc, h: 0.5 }); FA_E.push({ x: west ? r.x0 + 0.1 : r.x1 - 0.1, z: zc - 2, type: "clock" }); }
   else if (/أوضة سلمى|ماما|الولد|العيادة|الضيوف/.test(name)) { const bx = ox + (west ? 0.2 : -0.2), bz = zc - 1.2; box(bx, 0.3, bz, 1.4, 0.5, 2.0, woodMat); const sh = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.9), clothMat); sh.position.set(bx, y + 0.6, bz); scene.add(sh); box(ox, 1.0, r.z1 - 0.5, 1.2, 2.0, 0.6, new THREE.MeshLambertMaterial({ map: wardTex }));
-    box(ox, 0.25, zc + 0.3, 0.45, 0.5, 0.45, woodMat); FA_C.push({ x: ox + fx(0.24), z: zc + 0.3, kind: "drawer", ax: "x", sx: west ? 1 : -1, w: 0.36 });
+    box(ox, 0.25, zc + 0.3, 0.45, 0.5, 0.45, woodMat); FA_L.push({ x: ox, z: zc + 0.3, h: 0.5 }); FA_C.push({ x: ox + fx(0.24), z: zc + 0.3, kind: "drawer", ax: "x", sx: west ? 1 : -1, w: 0.36 });
     HS.push({ x: bx, z: bz, front: [bx + fx(1.25), bz], yaw: lookIn, cy: 0.28, type: "bed", label: "تحت السرير" }); HS.push({ x: ox, z: r.z1 - 0.5, front: [ox + fx(1.0), r.z1 - 0.5], yaw: lookIn, label: "الدولاب" }); }
   else if (name === "الحمام") { box(ox, 0.3, zc + 1.0, 0.8, 0.6, 1.8, new THREE.MeshLambertMaterial({ color: 0xc8c4b8 })); const cu = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.8), curtMat3); cu.position.set(ox + fx(0.45), y + 1.25, zc + 1.0); cu.rotation.y = Math.PI / 2; scene.add(cu); box(ox, 0.45, zc - 1.6, 0.6, 0.9, 0.5, new THREE.MeshLambertMaterial({ color: 0xb8b4a8 }));
     HS.push({ x: ox, z: zc + 1.0, front: [ox + fx(1.15), zc + 1.0], yaw: lookIn, cy: 0.95, type: "curtain", label: "ورا الستارة" }); FA_E.push({ x: ox, z: zc - 1.6, type: "drip" }); }
@@ -3479,7 +3486,7 @@ function furnishAny(name, r, west, f) {
   else if (/المخزن|الكراكيب|الأرشيف|المكتبة|مخزن|السجلات|الأكل/.test(name)) { box(ox - (west ? 0.3 : -0.3), 1.0, zc, 0.45, 2.0, D - 1.4, woodMat); box(mx, 1.0, zc - 0.6, 0.45, 2.0, D - 3.0, woodMat); }
   else if (/الكهربا|الموتور|المضخات|التهوية/.test(name)) { box(ox, 0.7, zc, 1.1, 1.4, 2.0, new THREE.MeshLambertMaterial({ color: 0x3a4038 })); }
   else if (/المعمل/.test(name)) { box(mx, 0.45, zc, 1.0, 0.9, D - 2.4, ironMat); }
-  else if (/المكتب|الإدارة|الناظر|المدرسين|الأخصائي|الأمن|الخياطة|الرسم|الموسيقى|الإشارات/.test(name)) { box(mx, 0.38, zc, 1.6, 0.76, 0.8, woodMat); box(ox, 1.0, r.z0 + 0.6, 0.5, 2.0, 1.2, woodMat); FA_C.push({ x: mx + 0.4, z: zc + 0.42, kind: "drawer", ax: "z", sz: 1, w: 0.5 }); FA_C.push({ x: ox + fx(0.27), z: r.z0 + 0.6, kind: "cab", ax: "x", sx: west ? 1 : -1, w: 0.9 }); }
+  else if (/المكتب|الإدارة|الناظر|المدرسين|الأخصائي|الأمن|الخياطة|الرسم|الموسيقى|الإشارات/.test(name)) { box(mx, 0.38, zc, 1.6, 0.76, 0.8, woodMat); box(ox, 1.0, r.z0 + 0.6, 0.5, 2.0, 1.2, woodMat); FA_C.push({ x: mx + 0.4, z: zc + 0.42, kind: "drawer", ax: "z", sz: 1, w: 0.5 }); FA_L.push({ x: mx - 0.55, z: zc - 0.1, h: 0.76 }); FA_C.push({ x: ox + fx(0.27), z: r.z0 + 0.6, kind: "cab", ax: "x", sx: west ? 1 : -1, w: 0.9 }); }
   else { for (let k = 0; k < 3; k++) box(ox, 0.3 + k * 0.6, zc - 1 + (k % 2) * 1.4, 0.6, 0.6, 0.6, new THREE.MeshLambertMaterial({ color: 0x5a4a34 }), k === 0); }
   return HS;
 }
@@ -3520,10 +3527,12 @@ function genBld(d) {
       const isSafe = (d.safe || []).some(([sf, ss, sk]) => sf === f && ss === side && sk === k);
       const name = isSafe ? "أوضة الأمان" : F[side][k], rid = 300 + f * 20 + (side === "w" ? 0 : 10) + k;
       rooms.push({ id: rid, name, safe: isSafe, ...r, spots: () => [{ p: [side === "w" ? rnd(r.x0 + 0.8, r.x1 - 0.8) : rnd(r.x0 + 0.8, r.x1 - 0.8), y + rnd(1.5, 2.0), z0 + 0.08], ry: 0 }] });
-      FA_C = []; FA_E = [];
+      FA_C = []; FA_E = []; FA_L = [];
       if (isSafe) safeRoomDeco(r, side === "w", f); else for (const h of furnishAny(name, r, side === "w", f)) wards.push({ ...h, room: rid, f });
       for (const c of FA_C) { container(c.x, c.z, f, c.kind, d.key, c.ax, c.w); const cc = CONTS[CONTS.length - 1]; cc.sx = c.sx || 0; cc.sz = c.sz || 0; }
       for (const e of FA_E) emitter(e.x, e.z, f, e.type, d.key);
+      for (const l of FA_L) tableLamp(l.x, l.z, f, d.key, l.h);
+      if (d.windows && !(d.noWin || []).includes(f)) { const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), windowMat); wn.position.set(side === "w" ? d.X0 + 0.075 : d.X1 - 0.075, y + 1.65, (z0 + z1) / 2 + 1.5); wn.rotation.y = side === "w" ? Math.PI / 2 : -Math.PI / 2; scene.add(wn); const fr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.06), woodMat); fr.position.copy(wn.position); fr.rotation.y = wn.rotation.y; scene.add(fr); }
       roomLight(r, f, side === "w", d.key, z1 - d.BD / 2, Math.random() < 0.25);
       roomDoor(side === "w" ? d.C0 : d.C1, z1 - d.BD / 2, f, "z", side === "w", d.key);
       const wx = side === "w" ? d.C0 + 0.08 : d.C1 - 0.08;
@@ -3553,7 +3562,7 @@ function buildStoryMap(key) {
   if (BLD[key]) return BLD[key];
   const old = MAPS[key];
   if (key === "house") {
-    BLD.house = genBld({ key: "house3", safe: [[1, "e", 2], [2, "e", 1]], wardMat: new THREE.MeshLambertMaterial({ map: wardTex }), X0: 60, X1: 74, C0: 66, C1: 68, Z1: 0, Z0: -30, LD: 6, BD: 6, mainF: 1, wallMat, lintel: lintelMat, floorMat: new THREE.MeshLambertMaterial({ map: floorTex }), ceilMat: new THREE.MeshLambertMaterial({ color: 0x2a2622 }),
+    BLD.house = genBld({ windows: true, noWin: [0], key: "house3", safe: [[1, "e", 2], [2, "e", 1]], wardMat: new THREE.MeshLambertMaterial({ map: wardTex }), X0: 60, X1: 74, C0: 66, C1: 68, Z1: 0, Z0: -30, LD: 6, BD: 6, mainF: 1, wallMat, lintel: lintelMat, floorMat: new THREE.MeshLambertMaterial({ map: floorTex }), ceilMat: new THREE.MeshLambertMaterial({ color: 0x2a2622 }),
       floors: [
         { w: ["المخزن", "الكراكيب", "مخزن الأكل", "أوضة مقفولة"], e: ["غرفة الكهربا", "الغسيل", "غرفة الموتور", "البير"], deco: (f, y) => { decal(scribbleTex("هنا كانت بتستخبى", "#5a0a0a", 70), 2.0, 1.0, new THREE.Vector3(73.92, y + 1.7, -3), -Math.PI / 2); } },
         { w: ["المطبخ", "السفرة", "الصالون", "الحمام"], e: ["المكتب", "أوضة الضيوف", "أوضة الخياطة", "المخزن"], deco: (f, y) => { const ent = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.2), new THREE.MeshLambertMaterial({ map: doorTex })); ent.position.set(67, y + 1.1, -0.07); ent.rotation.y = Math.PI; scene.add(ent); decal(scribbleTex("ماترمشش", "#5a0a0a", 110), 2.0, 1.0, new THREE.Vector3(73.92, y + 1.8, -3), -Math.PI / 2); } },
@@ -3563,7 +3572,7 @@ function buildStoryMap(key) {
       girlHomes: [[62, -27, 2], [72, -21, 2], [62, -15, 0], [72, -9, 2]], start: [67, -1.8], monsterStart: [67, -27], wander: [[67, -15, 0], [67, -20, 1], [67, -12, 2]],
       lamp: old.lamp, bulb: old.bulb, bulbPos: [67, 5.6, -3], tvPos: [63, 4.2, -21], startMsg: "صحيت في صالة بيتكم القديم... والباب مقفول بسلسلة", startF: 1, huntStep: 4 });
   } else if (key === "school") {
-    BLD.school = genBld({ key: "school3", safe: [[0, "e", 2], [1, "e", 4], [2, "e", 4]], X0: 90, X1: 110, C0: 98.8, C1: 101.2, Z1: 0, Z0: -36, LD: 6, BD: 6, mainF: 0, wallMat: sWallMat, lintel: sLintel, floorMat: new THREE.MeshLambertMaterial({ map: sFloorTex }), ceilMat: new THREE.MeshLambertMaterial({ map: hCeilTex }), signBg: "#1a2a20",
+    BLD.school = genBld({ windows: true, key: "school3", safe: [[0, "e", 2], [1, "e", 4], [2, "e", 4]], X0: 90, X1: 110, C0: 98.8, C1: 101.2, Z1: 0, Z0: -36, LD: 6, BD: 6, mainF: 0, wallMat: sWallMat, lintel: sLintel, floorMat: new THREE.MeshLambertMaterial({ map: sFloorTex }), ceilMat: new THREE.MeshLambertMaterial({ map: hCeilTex }), signBg: "#1a2a20",
       floors: [
         { w: ["فصل ١/أ", "فصل ١/ب", "غرفة المدرسين", "الحمامات", "غرفة الكهربا"], e: ["الإدارة", "أوضة الناظر", "العيادة", "المكتبة", "الكانتين"], deco: (f, y) => { decal(kidsTex, 2.0, 1.0, new THREE.Vector3(105, y + 1.8, -5.93), 0); decal(scribbleTex("ماتطلعش في الطرقة", "#5a0a0a", 70), 2.2, 1.1, new THREE.Vector3(109.92, y + 1.7, -3), -Math.PI / 2); } },
         { w: ["فصل ٢/أ", "فصل ٢/ب", "معمل العلوم", "الحمامات", "المخزن"], e: ["فصل ٣/أ", "فصل ٣/ب", "معمل الكمبيوتر", "أوضة الرسم", "أوضة الموسيقى"], deco: (f, y) => { decal(scribbleTex("الجرس = هو جاي", "#4a0a0a", 70), 1.8, 0.9, new THREE.Vector3(98.9, y + 1.7, -22), Math.PI / 2); } },
@@ -3755,7 +3764,7 @@ function updateAwareness(now) {
 // ---- نور الأوض بمفاتيح على الحيطة (عدد محدود من الإضاءات الحقيقية بيتوزع على أقرب أوض منوّرة) ----
 const RLIGHTS = [];
 const lampOff = new THREE.MeshLambertMaterial({ color: 0x4a4640 }), lampOn = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
-const LPOOL = [0, 1].map(() => { const l = new THREE.PointLight(0xffd9a0, 0, 7.5, 1.6); scene.add(l); return l; });
+const LPOOL = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffd9a0, 0, 7.5, 1.6); scene.add(l); return l; });
 function roomLight(r, f, west, mapKey, doorZ, broken) {
   const y = f * FH, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
   const fix = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.12, 12), lampOff); fix.position.set(cx, y + H - 0.08, cz); scene.add(fix);
@@ -3768,19 +3777,19 @@ function setRoomLight(L, on) {
   L.on = on; L.fix.material = on ? lampOn : lampOff; makeNoise(L.x, L.z, L.f, 3.5);
   tone("square", 2200, 2000, 0.05, 0.03); noiseHit(0.08, "highpass", 3000, 0.03);
 }
-function roomLit(x, z, f) { for (const L of RLIGHTS) if (L.on && L.map === MAP && L.f === f && x > L.r.x0 && x < L.r.x1 && z > L.r.z0 && z < L.r.z1) return true; return false; }
+function roomLit(x, z, f) { if (typeof inLampLight === "function" && inLampLight(x, z, f)) return true; for (const L of RLIGHTS) if (L.on && L.map === MAP && L.f === f && x > L.r.x0 && x < L.r.x1 && z > L.r.z0 && z < L.r.z1) return true; return false; }
 function updateRoomLights(now) {
   // أقرب أوضتين منوّرين بياخدوا الإضاءة الحقيقية
-  const lit = RLIGHTS.filter(L => L.on && L.map === MAP && L.f === G.floor).sort((a, b) => Math.hypot(a.x - G.px, a.z - G.pz) - Math.hypot(b.x - G.px, b.z - G.pz));
+  const src = RLIGHTS.filter(L => L.on && L.map === MAP && L.f === G.floor).map(L => ({ x: L.x, z: L.z, y: L.f * FH + H - 0.35, k: (L.broken && Math.random() < 0.08) ? rnd(0.1, 0.8) : 1.5, d: 7.5 })).concat(lampLights(now));
+  src.sort((a, b) => Math.hypot(a.x - G.px, a.z - G.pz) - Math.hypot(b.x - G.px, b.z - G.pz));
   LPOOL.forEach((l, i) => {
-    const L = lit[i];
+    const L = src[i];
     if (!L) { l.intensity = 0; return; }
-    l.position.set(L.x, L.f * FH + H - 0.35, L.z);
-    let k = 1.5; if (L.broken && Math.random() < 0.08) k = rnd(0.1, 0.8);
-    if (G.closeness > 0.7 && Math.random() < 0.05) k *= 0.2;
+    l.position.set(L.x, L.y, L.z); l.distance = L.d;
+    let k = L.k; if (G.closeness > 0.7 && Math.random() < 0.05) k *= 0.2;
     l.intensity = k;
   });
-  G.inLight = roomLit(G.px, G.pz, G.floor);
+  G.inLight = roomLit(G.px, G.pz, G.floor) || inLampLight(G.px, G.pz, G.floor);
 }
 function nearSwitch() {
   for (const L of RLIGHTS) if (L.map === MAP && L.f === G.floor && Math.hypot(L.sx - G.px, L.sz - G.pz) < 1.3) return L;
@@ -4064,6 +4073,106 @@ function aiCheckClosets(now) {
   }
 }
 
+
+/* ================= أصوات متسجلة، مطر ورعد، نَفَس، اهتزاز، كشاف ٣ مراحل، أباجورات ================= */
+const SND = {}; let sndLoading = false;
+const SND_LIST = ["breath_in", "breath_out", "breath_in_h", "breath_out_h", "mstep", "rain", "roar_c", "roar_m", "scream_f", "scream_nurse", "thunder1", "thunder2", "whisper1", "whisper2"];
+function loadSounds() {
+  if (sndLoading || !AC) return; sndLoading = true;
+  for (const n of SND_LIST) fetch("sounds/" + n + ".mp3").then(r => r.ok ? r.arrayBuffer() : null).then(b => b && AC.decodeAudioData(b, buf => { SND[n] = buf; if (n === "rain") startRain(); }, () => {})).catch(() => {});
+}
+function playS(name, o) {
+  o = o || {}; const buf = SND[name]; if (!AC || !buf) return null;
+  const s = AC.createBufferSource(); s.buffer = buf; s.playbackRate.value = o.rate || 1; s.loop = !!o.loop;
+  const g = AC.createGain(); g.gain.value = o.vol == null ? 1 : o.vol;
+  s.connect(g); g.connect(o.x != null ? out3d(o.x, o.y || 0, o.z) : master); s.start(AC.currentTime + (o.delay || 0)); s._g = g; return s;
+}
+// ---- مطر ورعد وبرق ----
+let rainSrc = null, rainGain = null, rainLP = null, thunderNext = 0;
+function startRain() {
+  if (rainSrc || !SND.rain) return;
+  rainSrc = AC.createBufferSource(); rainSrc.buffer = SND.rain; rainSrc.loop = true;
+  rainLP = AC.createBiquadFilter(); rainLP.type = "lowpass"; rainLP.frequency.value = 1800;
+  rainGain = AC.createGain(); rainGain.gain.value = 0; rainSrc.connect(rainLP); rainLP.connect(rainGain); rainGain.connect(master); rainSrc.start();
+}
+function updateWeather(now, dt) {
+  if (!AC) return;
+  const M = MAPS[MAP]; const outdoor = M && M.story && MAP !== "metro3";
+  let want = 0;
+  if (G.state === "play" || G.state === "menu") {
+    if (outdoor) {
+      const B = M.bounds || { x0: -99, x1: 99, z0: -99, z1: 99 };
+      const edge = Math.min(G.px - B.x0, B.x1 - G.px, G.pz - B.z0, B.z1 - G.pz);
+      want = (G.floor === 0 && MAP === "house3") ? 0.05 : 0.1 + 0.28 * Math.max(0, 1 - edge / 4);
+      if (rainLP) rainLP.frequency.value = 900 + 2600 * Math.max(0, 1 - edge / 4);
+    } else if (MAP === "metro3") want = 0.03;
+  }
+  if (rainGain) rainGain.gain.value += (want - rainGain.gain.value) * Math.min(1, dt * 2);
+  if (outdoor && G.state === "play" && now > thunderNext) {
+    if (thunderNext) {
+      // برق: النور بيبرق مرتين، وبعدين الرعد
+      boostUntil = now + 90; setTimeout(() => { boostUntil = performance.now() + 140; }, 180);
+      const d = rnd(0.4, 2.2); if (!playS(pick(["thunder1", "thunder2"]), { vol: 0.9 - d * 0.2, delay: d })) tone("sine", 50, 30, 0.4, 3, d);
+      if (Math.random() < 0.3 && SET.vibrate !== false && navigator.vibrate) try { navigator.vibrate([0, d * 1000, 120]); } catch (e) {}
+    }
+    thunderNext = now + rnd(16000, 40000);
+  }
+}
+// ---- نَفَسك ----
+let breathNext = 0, breathIn = true;
+function updateBreath(now) {
+  if (G.state !== "play" || !AC) return;
+  const st = G.stamina != null ? 1 - G.stamina / 100 : 0;
+  const k = Math.max(G.running ? 0.8 : 0, st * 0.9, (G.closeness - 0.35) * 1.4, G.hidden ? 0.45 : 0);
+  if (k < 0.25 || now < breathNext) return;
+  const heavy = k > 0.55;
+  const nm = (breathIn ? "breath_in" : "breath_out") + (heavy ? "_h" : "");
+  if (!playS(nm, { vol: 0.25 + k * 0.45, rate: rnd(0.95, 1.08) })) noiseHit(0.05 + k * 0.1, "bandpass", breathIn ? 1300 : 900, heavy ? 0.4 : 0.9);
+  breathNext = now + (heavy ? (breathIn ? 520 : 380) : (breathIn ? 1300 : 900)) * (1.25 - Math.min(1, k) * 0.4);
+  breathIn = !breathIn;
+}
+// ---- الكشاف: ٣ مراحل ----
+const FMODES = [
+  { name: "🔆 قريب", angle: 0.95, dist: 11, int: 20, pen: 0.85, drain: 0.45 },
+  { name: "🔦 عادي", angle: 0.45, dist: 24, int: 30, pen: 0.5, drain: 1.0 },
+  { name: "🎯 بعيد", angle: 0.2, dist: 45, int: 70, pen: 0.25, drain: 2.3 },
+];
+function applyFlashMode() {
+  const m = FMODES[G.fmode == null ? 1 : G.fmode];
+  flash.angle = m.angle; flash.distance = m.dist; flash.penumbra = m.pen; G.flashBase = m.int;
+  $("fModeBtn").textContent = m.name;
+}
+function cycleFlash() { G.fmode = ((G.fmode == null ? 1 : G.fmode) + 1) % 3; applyFlashMode(); tone("square", 1800 + G.fmode * 300, 1800 + G.fmode * 300, 0.05, 0.04); toast(FMODES[G.fmode].name + (G.fmode === 0 ? " — بيوفّر البطارية" : G.fmode === 2 ? " — بيخلّص البطارية بسرعة" : ""), 1300); }
+// ---- أباجورات بتتولّع من غير كهربا، بس بترعش وتطفي ----
+const LAMPS = [];
+function tableLamp(x, z, f, mapKey, h) {
+  const g = new THREE.Group(); const y = f * FH + (h || 0.5);
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.04, 10), new THREE.MeshLambertMaterial({ color: 0x3a2a1a })), 0, 0.02, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 6), new THREE.MeshLambertMaterial({ color: 0x5a4a30 })), 0, 0.16, 0));
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.16, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x8a7050, side: THREE.DoubleSide, emissive: 0x000000 })); shade.position.y = 0.34; g.add(shade);
+  g.position.set(x, y, z); scene.add(g);
+  LAMPS.push({ x, z, f, y: y + 0.34, map: mapKey, on: false, until: 0, dead: false, shade, r: null });
+}
+function nearLamp() { for (const L of LAMPS) if (L.map === MAP && L.f === G.floor && Math.hypot(L.x - G.px, L.z - G.pz) < 1.3) return L; return null; }
+function lampToggle(L) {
+  if (L.dead) { toast("اللمبة اتحرقت...", 1200); tone("square", 300, 200, 0.04, 0.05); return; }
+  L.on = !L.on; L.until = performance.now() + rnd(35000, 80000); tone("square", 2400, 2200, 0.05, 0.03);
+  L.shade.material.emissive.setHex(L.on ? 0x6a4a20 : 0x000000); makeNoise(L.x, L.z, L.f, 3);
+}
+function lampLights(now) {
+  const out = [];
+  for (const L of LAMPS) {
+    if (!L.on || L.map !== MAP) continue;
+    const left = L.until - now; let k = 1;
+    if (left < 3500) k = Math.random() < 0.35 ? rnd(0, 0.4) : 1; // بترعش قبل ما تطفي
+    if (left <= 0) { L.on = false; L.shade.material.emissive.setHex(0); if (Math.random() < 0.3) L.dead = true; if (L.f === G.floor && Math.hypot(L.x - G.px, L.z - G.pz) < 8) { toast(L.dead ? "الأباجورة اتحرقت..." : "الأباجورة طفت لوحدها", 1500); noiseHit(0.08, "highpass", 3000, 0.04); } continue; }
+    L.shade.material.emissive.setHex(k > 0.5 ? 0x6a4a20 : 0x100804);
+    if (L.f === G.floor) out.push({ x: L.x, z: L.z, y: L.y, k: k * 1.1, d: 5.5, lamp: true });
+  }
+  return out;
+}
+function inLampLight(x, z, f) { for (const L of LAMPS) if (L.on && L.map === MAP && L.f === f && Math.hypot(L.x - x, L.z - z) < 3.2) return true; return false; }
+
 /* ---------- قصص البيت والمدرسة والمترو ---------- */
 const RMn = (n, f) => MAPS[MAP].rooms.find(r => r.name === n && r.f === f);
 const RC = r => [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2];
@@ -4208,6 +4317,7 @@ function storyUpdate(now, dt) {
   stActive = null;
   if (!G.hidden) for (const a of ST.acts) { if ((a.f === -1 || a.f === G.floor) && a.when() && Math.hypot(a.x - G.px, a.z - G.pz) < a.r) { stActive = a; break; } }
   const nd = updateRoomDoors(now, dt); updateSafe(now, dt); updateAwareness(now); aiUpdate(now, dt);
+  if (!stActive && !G.hidden) { const lp = nearLamp(); if (lp) stActive = { label: lp.on ? "🪔 اطفي الأباجورة" : "🪔 ولّع الأباجورة", fn: () => lampToggle(lp) }; }
   if (!stActive && !G.hidden) { const sw = nearSwitch(); if (sw) stActive = { label: sw.on ? "💡 اطفي النور" : "💡 ولّع النور", fn: () => { if (!stHas("power")) { tone("square", 400, 400, 0.05, 0.05); toast("الكهربا قاطعة...", 1200); return; } setRoomLight(sw, !sw.on); } }; }
   if (!stActive && !G.hidden) { const ct = nearContainer(); if (ct) stActive = { label: ct.kind === "drawer" ? "🔍 دوّر في الدرج" : "🔍 افتح الدولاب", fn: () => searchContainer(ct) }; }
   if (!stActive && nd && !G.hidden) stActive = nd.open ? { label: "🚪 اقفل الباب", fn: () => { setRoomDoor(nd, false, "player"); nd.held = performance.now() + 6000; } } : { label: "🚪 افتح الباب", fn: () => { nd.held = 0; setRoomDoor(nd, true, "player"); } };
