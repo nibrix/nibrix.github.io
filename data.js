@@ -48,7 +48,9 @@ window.SITE_DATA = {
     "whichNote": "تعرف نوع جهازك من: الإعدادات ← النظام ← حول (System type). ولو مش متأكد ابعتلنا على واتساب.",
     "umamiId": "3443f3dc-d9a7-4da1-a567-4fd9bacfd003",
     "testimonials": [],
-    "socials": {}
+    "socials": {},
+    "clients": [],
+    "gallery": []
   },
   "categories": [
     {
@@ -104,7 +106,8 @@ window.SITE_DATA = {
       ],
       "showCta": true,
       "ctaText": "اطلب مفتاح التفعيل",
-      "featured": false
+      "featured": false,
+      "plans": []
     },
     {
       "id": "makhzoni",
@@ -355,6 +358,215 @@ window.SITE_DATA = {
         }
       ],
       "featured": false
+    }
+  ],
+  "updates": [
+    {
+      "id": "umy4oj4a222",
+      "product": "khoms",
+      "version": "2.8.1",
+      "date": "2026-12-24",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a221",
+      "product": "khoms",
+      "version": "2.8.0",
+      "date": "2026-12-22",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a218",
+      "product": "khoms",
+      "version": "2.6.0",
+      "date": "2026-12-16",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a219",
+      "product": "khoms",
+      "version": "2.7.0",
+      "date": "2026-12-16",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a220",
+      "product": "makhzoni",
+      "version": "3.7.4",
+      "date": "2026-12-16",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a115",
+      "product": "khoms",
+      "version": "2.5.0",
+      "date": "2026-12-15",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a216",
+      "product": "makhzoni",
+      "version": "3.7.0",
+      "date": "2026-12-15",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a217",
+      "product": "makhzoni",
+      "version": "3.7.1",
+      "date": "2026-12-15",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a110",
+      "product": "khoms",
+      "version": "2.3.0",
+      "date": "2026-12-14",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a111",
+      "product": "khoms",
+      "version": "2.4.0",
+      "date": "2026-12-14",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a112",
+      "product": "khoms",
+      "version": "2.4.1",
+      "date": "2026-12-14",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a113",
+      "product": "makhzoni",
+      "version": "3.6.0",
+      "date": "2026-12-14",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a114",
+      "product": "makhzoni",
+      "version": "3.6.1",
+      "date": "2026-12-14",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a18",
+      "product": "khoms",
+      "version": "2.1.0",
+      "date": "2026-12-13",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a19",
+      "product": "makhzoni",
+      "version": "3.5.5",
+      "date": "2026-12-13",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a15",
+      "product": "khoms",
+      "version": "2.0.8",
+      "date": "2026-12-12",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a16",
+      "product": "makhzoni",
+      "version": "3.5.2",
+      "date": "2026-12-12",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a17",
+      "product": "makhzoni",
+      "version": "3.5.3",
+      "date": "2026-12-12",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a10",
+      "product": "khoms",
+      "version": "2.0.1",
+      "date": "2026-12-11",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a11",
+      "product": "khoms",
+      "version": "2.0.4",
+      "date": "2026-12-11",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a12",
+      "product": "khoms",
+      "version": "2.0.5",
+      "date": "2026-12-11",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a13",
+      "product": "makhzoni",
+      "version": "3.4.1",
+      "date": "2026-12-11",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
+    },
+    {
+      "id": "umy4oj4a14",
+      "product": "makhzoni",
+      "version": "3.4.2",
+      "date": "2026-12-11",
+      "kind": "improve",
+      "title": "",
+      "notes": ""
     }
   ]
 };
