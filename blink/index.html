@@ -97,6 +97,9 @@
   .gbtn { position: fixed; border: 0; border-radius: 50%; font-family: inherit; display: none; color: #ddd; background: rgba(36,34,40,.82); width: 64px; height: 64px; font-size: 24px; }
   .gbtn.on { display: block; }
   #flashBtn { right: 20px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 84px); }
+  #canBtn { right: 96px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 12px); width: 56px; height: 56px; font-size: 15px; }
+  #stunBar { position: fixed; left: 50%; top: 58%; width: 120px; height: 6px; margin-left: -60px; background: rgba(0,0,0,.6); border: 1px solid #fff4; border-radius: 4px; display: none; z-index: 6; pointer-events: none; }
+  #stunBar.on { display: block; } #stunBar i { display: block; height: 100%; width: 0; background: #ffe7a0; border-radius: 3px; box-shadow: 0 0 8px #ffe7a0; }
   #fModeBtn { right: 12px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 156px); width: auto; height: auto; border-radius: 14px; padding: 7px 11px; font-size: 12px; }
   #flashBtn.dim { opacity: .45; }
   #holdBtn { right: 20px; bottom: max(24px, env(safe-area-inset-bottom)); font-size: 13px; }
@@ -240,7 +243,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
+<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -259,7 +262,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v3.6.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v3.7.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -269,6 +272,7 @@
   <p>🎯 <b>في القصة:</b> مهمتك مكتوبة فوق، والسهم بيوديك. لمّ المفاتيح والحاجات اللي بتنوّر، ودوس على زرار الاستخدام علشان تفتح باب أو تحل لغز. كل باب بتفتحه نقطة حفظ.</p>
   <p>👁️ <b>الكائن في القصص:</b> بيلف في المكان على رجليه، وبيسمع خطوتك والأبواب والدروج، وبيشوفك أكتر في النور. لو شافك بيجري وراك. <b>بصّله وماترمشش وهو بيتجمد مكانه</b>... وأول ما ترمش بيجري ناحيتك. فوق على الشمال بتعرف هو بيعمل إيه.</p>
   <p>🚪 <b>الأبواب:</b> بتتفتح لوحدها لما تقرّب، وتقدر تقفلها بزرار. الكائن بيكسر الباب المقفول، وده بيأخّره رمشة.</p>
+  <p>🏃 <b>إزاي تهرب منه:</b> نوّر الكشاف في وشه ثانية ونص لحد ما الشريط يتملي، هيتعمى ٤ ثواني ويتوه عنك (بيصرف شوية بطارية، والكشاف البعيد بيعميه أسرع). اقفل باب وراك فيتأخر، أو ارمي علبة 🥫 بعيد فيروح يشوف الصوت. ولو ماشافكش وانت داخل، استخبى. ولما يتوه منك بيروح يدوّر في دور تاني.</p>
   <p>🔦 <b>الكشاف ٣ مراحل:</b> زرار المرحلة فوق الكشاف: 🔆 قريب واسع وبيوفّر البطارية، 🔦 عادي، 🎯 بعيد بيكشف آخر الطرقة بس بيخلّص البطارية بسرعة.</p>
   <p>🪔 <b>الأباجورة:</b> في الأوض أباجورات بتولّع من غير كهربا، فتقدر تطفي الكشاف وتريّحه. بس هي بترعش وتطفي لوحدها، وساعات بتتحرق خالص.</p>
   <p>🌧️ <b>الجو:</b> مطر ورعد برا، والبرق بينوّر البيت لثانية. نَفَسك بيعلى لما تجري أو لما يقرب منك، والموبايل بيهتز مع خطواته لما يبقى قريب.</p>
@@ -1792,7 +1796,7 @@ function startDrone() {
 }
 function out3d(x, y, z) {
   if (!AC) return null;
-  if (x === undefined) return master;
+  if (!isFinite(x) || !isFinite(z)) return master; if (!isFinite(y)) y = 1;
   const p = AC.createPanner(); p.panningModel = "HRTF"; p.distanceModel = "inverse"; p.refDistance = 1.5; p.rolloffFactor = 1.1;
   if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
   p.connect(master); return p;
@@ -1817,7 +1821,7 @@ function updateListener() {
   else { L.setPosition(p.x, p.y, p.z); L.setOrientation(f.x, f.y, f.z, 0, 1, 0); }
 }
 const sfx = {
-  monsterStep(x, z, close, y) { const d = out3d(x, (y || 0) + 0.3, z); playS("mstep", { x, y: (y || 0) + 0.2, z, vol: 0.25 + 0.75 * close, rate: rnd(0.88, 1.08) }); if (close > 0.55 && SET.vibrate !== false && navigator.vibrate && G.state === "play") { try { navigator.vibrate(Math.round(18 + close * 45)); } catch (e) {} } if (MSKIN === "conductor") { noiseHit(0.5 + 0.5 * close, "lowpass", 380, 0.16, 0, d); for (let k = 0; k < 4; k++) tone("triangle", rnd(2600, 4200), rnd(2400, 3800), 0.03 + 0.04 * close, 0.05, 0.05 + k * 0.045, d); if (Math.random() < 0.3) { noiseHit(0.3 + 0.3 * close, "bandpass", 2200, 0.03, 0.3, d); noiseHit(0.3 + 0.3 * close, "bandpass", 1800, 0.03, 0.36, d); } return; } if (MSKIN === "principal") { noiseHit(0.55 + 0.5 * close, "lowpass", 420, 0.18, 0, d); tone("sine", 95, 50, 0.4 + 0.3 * close, 0.2, 0, d); noiseHit(0.4 + 0.3 * close, "bandpass", 3200, 0.04, 0.22, d); tone("square", 2600, 2400, 0.05 + 0.05 * close, 0.03, 0.22, d); return; } if (MSKIN === "nurse") { for (let k = 0; k < 2; k++) { noiseHit(0.55 + 0.4 * close, "highpass", 2600, 0.05, k * 0.28, d); tone("square", 1800, 1500, 0.06 + 0.06 * close, 0.04, k * 0.28, d); } if (Math.random() < 0.35) { tone("triangle", 520, 500, 0.05, 0.25, 0.1, d); tone("triangle", 780, 760, 0.04, 0.25, 0.1, d); } return; } noiseHit(0.5 + 0.6 * close, "lowpass", 260, 0.3, 0, d); tone("sine", 70, 35, 0.6 + 0.4 * close, 0.35, 0, d); noiseHit(0.25, "lowpass", 220, 0.25, 0.32, d); },
+  monsterStep(x, z, close, y) { const d = out3d(x, (y || 0) + 0.3, z); if (MAPS[MAP] && MAPS[MAP].story && typeof AI !== "undefined" && AI.on) stepSound(aiSurface(), 0.18 + 0.5 * close, d, true); if (close > 0.55 && SET.vibrate !== false && navigator.vibrate && G.state === "play") { try { navigator.vibrate(Math.round(18 + close * 45)); } catch (e) {} } if (MSKIN === "conductor") { noiseHit(0.5 + 0.5 * close, "lowpass", 380, 0.16, 0, d); for (let k = 0; k < 4; k++) tone("triangle", rnd(2600, 4200), rnd(2400, 3800), 0.03 + 0.04 * close, 0.05, 0.05 + k * 0.045, d); if (Math.random() < 0.3) { noiseHit(0.3 + 0.3 * close, "bandpass", 2200, 0.03, 0.3, d); noiseHit(0.3 + 0.3 * close, "bandpass", 1800, 0.03, 0.36, d); } return; } if (MSKIN === "principal") { noiseHit(0.55 + 0.5 * close, "lowpass", 420, 0.18, 0, d); tone("sine", 95, 50, 0.4 + 0.3 * close, 0.2, 0, d); noiseHit(0.4 + 0.3 * close, "bandpass", 3200, 0.04, 0.22, d); tone("square", 2600, 2400, 0.05 + 0.05 * close, 0.03, 0.22, d); return; } if (MSKIN === "nurse") { for (let k = 0; k < 2; k++) { noiseHit(0.55 + 0.4 * close, "highpass", 2600, 0.05, k * 0.28, d); tone("square", 1800, 1500, 0.06 + 0.06 * close, 0.04, k * 0.28, d); } if (Math.random() < 0.35) { tone("triangle", 520, 500, 0.05, 0.25, 0.1, d); tone("triangle", 780, 760, 0.04, 0.25, 0.1, d); } return; } noiseHit(0.5 + 0.6 * close, "lowpass", 260, 0.3, 0, d); tone("sine", 70, 35, 0.6 + 0.4 * close, 0.35, 0, d); noiseHit(0.25, "lowpass", 220, 0.25, 0.32, d); },
   beat(v) { tone("sine", 58, 40, v, 0.16); tone("sine", 52, 36, v * 0.75, 0.16, 0.2); if (navigator.vibrate && v > 0.42) navigator.vibrate([35, 165, 30]); },
   reveal(v) { tone("sine", 1250, 1180, 0.03 + 0.05 * v, 1.0); tone("sine", 1870, 1760, 0.02 + 0.03 * v, 1.2); },
   found() { tone("sine", 880, 880, 0.12, 0.25); tone("sine", 1320, 1320, 0.09, 0.35, 0.12); },
@@ -2797,7 +2801,7 @@ function loop(now) {
   }
 
   updateDust(dt, G.yaw - (G.lastYawD ?? G.yaw)); G.lastYawD = G.yaw;
-  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateContainers(now); updateEmitters(now);
+  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateCan(now); updateCanBtn(); updateContainers(now); updateEmitters(now);
   { const mv = G.stepPhase !== G._sp; G._sp = G.stepPhase; updateHands(now, dt, mv); }
   if (G.state !== "play") { if (beacon.visible) beacon.visible = false; $("guide").classList.remove("on"); }
   { const FL = MAP === "hospital" && H3 ? H3.floors : (MAPS[MAP] && MAPS[MAP].floors); if (FL) for (let f = 0; f < FL.length; f++) FL[f].visible = f === G.floor; }
@@ -2821,7 +2825,7 @@ let rulesSeen = false;
 function afterSetup() { if (!rulesSeen) { rulesSeen = true; show("sIntro"); } else showModes(); }
 (() => { const done = store.get("done", []); if (done.includes(4) && store.get("night", 0) < 5) store.set("night", 5); })();
 function showModes() {
-  aiStop(); $("fModeBtn").classList.remove("on"); document.body.classList.remove("dawnMode"); $("dawnHud").classList.remove("on"); $("guide").classList.remove("on"); ST.on = false; DS.on = false; beacon.visible = false; $("mapBtn").classList.remove("on");
+  aiStop(); $("fModeBtn").classList.remove("on"); $("stunBar").classList.remove("on"); document.body.classList.remove("dawnMode"); $("dawnHud").classList.remove("on"); $("guide").classList.remove("on"); ST.on = false; DS.on = false; beacon.visible = false; $("mapBtn").classList.remove("on");
   const tabs = $("chTabs"); tabs.innerHTML = "";
   for (const k of Object.keys(CH)) {
     let NLk = NL_OF(k), dn = store.get(KEY_PRE(k) + "done", []).length;
@@ -3000,6 +3004,7 @@ $("bEnding").addEventListener("click", showEnding);
 $("bNoteBack").addEventListener("click", () => { if (noteFrom === "game") resumeGame(); else showJournal(); });
 $("bSkip").addEventListener("click", endCine);
 $("pzCancel").addEventListener("click", () => { pzDone = null; closePuzzle(); });
+$("canBtn").addEventListener("pointerdown", e => { e.stopPropagation(); throwCan(); });
 $("fModeBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state === "play") cycleFlash(); });
 $("mapBtn").addEventListener("pointerdown", e => { e.stopPropagation(); openMap(); });
 $("mapClose").addEventListener("click", () => { show(null); resumeGame(); });
@@ -3431,12 +3436,12 @@ function powerOn() {
   for (let f = 0; f < 4; f++) stDoorSet("lift" + f, true);
   bulbBroken = false; bulbLight.intensity = 1.4; flickerUntil = performance.now() + 1500; sfx.power();
   toast("الكهربا رجعت... والأسانسير اشتغل", 2200);
-  setTimeout(() => { if (G.state === "play") { sfx.scream(); flickerUntil = performance.now() + 800; } }, 1600);
+  setTimeout(() => { if (G.state === "play") { farScream(); flickerUntil = performance.now() + 800; } }, 1600);
 }
 function finale(msg) {
   if (G.phase2) return; G.phase2 = true; CFG.stepCells += 1; CFG.patienceMs = Math.min(CFG.patienceMs, 7000);
   bulbLight.color.setHex(0xff3020); flickerUntil = performance.now() + 2000;
-  if (G.state === "play") { toast(msg || "كل الأنوار بقت حمرا... هي عرفت إنك هتهرب", 2600); sfx.scream(); }
+  if (G.state === "play") { toast(msg || "كل الأنوار بقت حمرا... هي عرفت إنك هتهرب", 2600); farScream(); }
 }
 const STORY_CFG = {
   house3: { mission: "story", digits: 0, batteries: 3, stepCells: 3, surpriseChance: 0.2, patienceMs: 12000, darkPatienceMs: 6000, battDrainPerSec: 0.55, graceMs: 2500 },
@@ -3863,17 +3868,27 @@ function surfaceAt() {
   if (TRK && G.floor === TRK.f && G.px > TRK.x0 && G.px < TRK.x1) return "gravel";
   if (/أوضة سلمى|ماما|الولد|الضيوف|الصالون|الأمان|المكتب|الأخصائي|الناظر|الاستراحة/.test(n) || (r && r.safe)) return "carpet";
   if (/الحمام|المطبخ|العيادة|المعمل|عمليات|التعقيم|الغسيل/.test(n) || MAP === "hospital") return "tile";
+  if (/أسانسير|الأسانسير|المحطة|كشك|تحكم|المولد|الصيانة/.test(n) && MAP === "metro3") return "metal";
   if (MAP === "metro3" || MAP === "school3") return "stone";
   return "wood";
+}
+function stepSound(s, v, dest, heavy) {
+  const r = rnd(0.85, 1.15), h = heavy ? 0.6 : 1;
+  const hit = (when, k) => {
+    if (s === "carpet") { noiseHit(v * 0.55 * k, "lowpass", 220 * r, 0.09, when, dest); }
+    else if (s === "tile") { noiseHit(v * 0.9 * k, "bandpass", 2600 * r * h, 0.035, when, dest); noiseHit(v * 0.5 * k, "lowpass", 600 * r, 0.06, when, dest); tone("sine", 1400 * r * h, 1200 * r * h, v * 0.08 * k, 0.04, when, dest); }
+    else if (s === "stone") { noiseHit(v * 0.8 * k, "bandpass", 950 * r * h, 0.06, when, dest); noiseHit(v * 0.5 * k, "lowpass", 300 * r, 0.1, when, dest); }
+    else if (s === "gravel") { for (let i = 0; i < 4; i++) noiseHit(v * 0.45 * k, "bandpass", rnd(2200, 5200) * h, 0.03, when + i * rnd(0.012, 0.03), dest); noiseHit(v * 0.4 * k, "lowpass", 400, 0.08, when, dest); }
+    else if (s === "metal") { noiseHit(v * 0.6 * k, "bandpass", 1900 * r, 0.05, when, dest); tone("triangle", 420 * r * h, 380 * r * h, v * 0.25 * k, 0.22, when, dest); tone("triangle", 1130 * r, 1090 * r, v * 0.08 * k, 0.18, when, dest); }
+    else { noiseHit(v * 0.9 * k, "lowpass", 340 * r * h, 0.13, when, dest); noiseHit(v * 0.25 * k, "bandpass", 1300 * r, 0.03, when, dest); }
+  };
+  hit(0, 1); hit(heavy ? 0.07 : 0.045, 0.5); // كعب وبعده مشط
+  if (s === "wood" && Math.random() < (heavy ? 0.35 : 0.18)) tone("sawtooth", rnd(150, 210), rnd(100, 130), v * 0.12, rnd(0.25, 0.45), 0.05, dest); // تزييق الخشب
 }
 function myStepSurf() {
   const s = surfaceAt(), run = !!G.running;
   makeNoise(G.px, G.pz, G.floor, run ? 11 : s === "carpet" ? 1.6 : s === "wood" ? 4.2 : 3.4);
-  if (s === "carpet") noiseHit(0.03, "lowpass", 260, 0.1);
-  else if (s === "tile") { noiseHit(run ? 0.1 : 0.07, "bandpass", 1800, 0.05); noiseHit(0.04, "lowpass", 500, 0.08); }
-  else if (s === "stone") { noiseHit(run ? 0.09 : 0.06, "bandpass", 1100, 0.07); }
-  else if (s === "gravel") { for (let k = 0; k < 3; k++) noiseHit(0.05, "bandpass", rnd(2500, 4500), 0.04, k * 0.03); }
-  else { noiseHit(run ? 0.08 : 0.06, "lowpass", 420, 0.12); if (Math.random() < 0.15) tone("sawtooth", 160, 110, 0.03, 0.25); }
+  stepSound(s, run ? 0.2 : 0.13, null, false);
 }
 // ---- دروج ودواليب تتفتح وتدوّر فيها ----
 const CONTS = [];
@@ -3890,8 +3905,9 @@ function searchContainer(c) {
   setTimeout(() => {
     if (G.state !== "play") return;
     if (roll < 0.38) { G.battery = Math.min(100, G.battery + 35); updateBattery(); sfx.found(); toast("🔋 لقيت بطارية", 1500); }
-    else if (roll < 0.5) { sfx.whisper(G.px, G.pz + 0.5, G.py); flickerUntil = performance.now() + 500; toast("...فاضي. بس سمعت حد بيتنفس جوه", 1800); }
-    else if (roll < 0.58 && G.mission === "story") { const n = nextNoteFor(MAP.replace(/3$/, "")); if (n >= 0 && !noteObj) { const got = notesGot(); const k = MAP.replace(/3$/, ""); got.push(k + n); store.set("notes", got); openNote(k, n, true); return; } toast("فاضي", 900); }
+    else if (roll < 0.56 && G.mission === "story") { G.cans = (G.cans || 0) + 1; updateCanBtn(); sfx.found(); toast("🥫 لقيت علبة — ارميها علشان تلهيه", 1700); }
+    else if (roll < 0.62) { sfx.whisper(G.px, G.pz + 0.5, G.py); flickerUntil = performance.now() + 500; toast("...فاضي. بس سمعت حد بيتنفس جوه", 1800); }
+    else if (roll < 0.7 && G.mission === "story") { const n = nextNoteFor(MAP.replace(/3$/, "")); if (n >= 0 && !noteObj) { const got = notesGot(); const k = MAP.replace(/3$/, ""); got.push(k + n); store.set("notes", got); openNote(k, n, true); return; } toast("فاضي", 900); }
     else toast("فاضي", 900);
   }, 450);
 }
@@ -3936,7 +3952,7 @@ function wiresPuzzle(o, done) {
 
 /* ================= الكائن الجديد: بيمشي على رجليه، بيدوّر ويسمع ويشوف، وبيتجمد لما تبصله ================= */
 const AI = { on: false, state: "patrol", x: 0, z: 0, f: 0, yaw: 0, target: null, path: [], pathT: 0, speed: 0, phase: 0, lastSeen: null, searchT: 0, freezeT: 0, doorT: 0, door: null, heard: null, wpT: 0, stuckT: 0, lastX: 0, lastZ: 0, seenT: 0, lookT: 0, chaseSnd: 0, closetT: 0 };
-const AI_SPEED = { patrol: 1.05, investigate: 1.7, search: 1.35, chase: 2.85, lunge: 5.2 };
+const AI_SPEED = { patrol: 1.05, investigate: 1.7, search: 1.35, chase: 2.55, lunge: 4.2 };
 let safeMask = null;
 function buildSafeMask() {
   safeMask = new Uint8Array(NN * NF);
@@ -3950,7 +3966,7 @@ function aiBfs(goal) {
   while (h < t) { const c = aiQ[h++]; for (const n of neighbors(c)) if (aiDist[n] < 0 && !blocked[n] && !(safeMask && safeMask[n] && !AI.inSafeOk)) { aiDist[n] = aiDist[c] + 1; aiQ[t++] = n; } }
 }
 function aiStart() {
-  AI.on = true; AI.state = "patrol"; AI.x = monster.position.x; AI.z = monster.position.z; AI.f = cellF(monsterCell); AI.path = []; AI.target = null; AI.freezeT = 0; AI.lastSeen = null; AI.door = null; AI.closetT = 0;
+  AI.on = true; AI.stunUntil = 0; AI.stunned = false; AI.stunAcc = 0; AI.dazeUntil = 0; AI.lungeUntil = 0; AI.calmUntil = 0; AI.state = "patrol"; AI.x = monster.position.x; AI.z = monster.position.z; AI.f = cellF(monsterCell); AI.path = []; AI.target = null; AI.freezeT = 0; AI.lastSeen = null; AI.door = null; AI.closetT = 0;
   buildSafeMask(); aiPose(0, 0); aiSetHud();
 }
 function aiStop() { AI.on = false; $("aiHud").classList.remove("on"); }
@@ -3958,9 +3974,11 @@ function aiSetHud() {
   const t = { patrol: "👣 بيلف في المكان", investigate: "👂 سمع حاجة", chase: "‼️ شافك!", search: "🔍 بيدوّر عليك" }[AI.state] || "";
   const el = $("aiHud"); if (el.textContent !== t) el.textContent = t; el.className = "on " + AI.state;
 }
-function aiGo(state, tgt) { if (AI.state !== state) { AI.state = state; aiSetHud(); if (state === "chase" && performance.now() - AI.chaseSnd > 8000) { AI.chaseSnd = performance.now(); sfx.scream(); flickerUntil = performance.now() + 500; } } if (tgt) { AI.target = tgt; AI.pathT = 0; } }
+function aiGo(state, tgt) { if (AI.state !== state) { AI.state = state; aiSetHud(); if (state === "chase" && performance.now() - AI.chaseSnd > 20000) { AI.chaseSnd = performance.now(); spottedSting(); chaseTip(); } } if (tgt) { AI.target = tgt; AI.pathT = 0; } }
 function aiWander() {
-  const rs = ROOMS.filter(r => !r.safe && (r.f || 0) < NF); const r = pick(rs);
+  let rs = ROOMS.filter(r => !r.safe && (r.f || 0) < NF);
+  if (performance.now() < (AI.calmUntil || 0) && Math.random() < 0.65) { const o = rs.filter(r => (r.f || 0) !== G.floor); if (o.length) rs = o; }
+  const r = pick(rs);
   for (let i = 0; i < 20; i++) { const x = rnd(r.x0 + 0.6, r.x1 - 0.6), z = rnd(r.z0 + 0.6, r.z1 - 0.6), k = cellOf(x, z, r.f || 0); if (!blocked[k]) return { x, z, f: r.f || 0 }; }
   return { x: AI.x, z: AI.z, f: AI.f };
 }
@@ -3969,13 +3987,13 @@ function makeNoise(x, z, f, radius) {
   if (!AI.on || G.state !== "play") return;
   const d = Math.hypot(x - AI.x, z - AI.z) + (f !== AI.f ? 6 : 0);
   if (d > radius) return;
-  if (AI.state === "chase") return;
+  if (AI.state === "chase" && !(radius >= 99 && !aiSees())) return;
   AI.heard = { x, z, f }; aiGo("investigate", { x, z, f });
 }
 // هل الكائن شايفك؟
 const _ae = new THREE.Vector3(), _ap = new THREE.Vector3();
 function aiSees() {
-  if (G.hidden || G.inSafe || AI.f !== G.floor) return false;
+  if (G.hidden || G.inSafe || AI.f !== G.floor || performance.now() < (AI.dazeUntil || 0)) return false;
   const dx = G.px - AI.x, dz = G.pz - AI.z, d = Math.hypot(dx, dz);
   const lit = G.inLight || G.flashOn;
   const range = G.flashOn ? 15 : G.inLight ? 12 : 4.5;
@@ -4017,14 +4035,83 @@ function aiPose(spd, dt) {
   else headG.rotation.set(run ? 0.1 : 0.05, 0, 0);
 }
 let aiStepNext = 0;
+function farScream() { if (!playS({ hair: "scream_f", nurse: "scream_nurse", principal: "roar_m", conductor: "roar_c" }[MSKIN] || "scream_f", { vol: 0.22, rate: 0.85 })) spottedSting(); }
+function spottedSting() {
+  // نغمة قصيرة مكتومة بدل الصرخة
+  for (const f of [110, 116.5]) tone("sawtooth", f, f * 0.94, 0.07, 0.9);
+  noiseHit(0.12, "lowpass", 380, 0.5); tone("sine", 62, 44, 0.25, 0.5); flickerUntil = performance.now() + 250;
+}
+let chaseTips = 0;
+function chaseTip() { if (chaseTips >= 3) return; chaseTips++; toast(["🔦 نوّر في وشه ثانية ونص... هيتعمى وتهرب", "🚪 اقفل باب وراك، أو 🥫 ارمي علبة بعيد", "🛏️ استخبى لو ماشافكش وانت داخل"][chaseTips - 1], 2600); }
+const _hw = new THREE.Vector3();
+function aiFlashStun(now, dt, watched) {
+  const bar = $("stunBar");
+  let on = false;
+  if (G.flashOn && flash.intensity > 6 && AI.f === G.floor && !G.hidden && AI.state !== "patrol") {
+    headG.getWorldPosition(_hw); const d = camera.position.distanceTo(_hw);
+    camera.getWorldDirection(_fw); const dir = _hw.clone().sub(camera.position).normalize();
+    if (d < flash.distance * 0.7 && _fw.dot(dir) > Math.cos(flash.angle * 0.75)) { ray.set(camera.position, dir); ray.far = d - 0.3; on = !ray.intersectObjects(rayWalls, false).length; }
+  }
+  if (on && now > (AI.stunCD || 0)) {
+    AI.stunAcc = (AI.stunAcc || 0) + dt * [0.7, 1, 1.8][G.fmode == null ? 1 : G.fmode];
+    if (AI.stunAcc >= 1.4) {
+      AI.stunAcc = 0; AI.stunned = true; AI.stunUntil = now + 4200; AI.stunCD = now + 12000; const hu = $("aiHud"); hu.textContent = "😵 اتعمى — اهرب!"; hu.className = "on search";
+      G.battery = Math.max(0, G.battery - 7); updateBattery();
+      tone("sawtooth", 520, 260, 0.12, 0.6); noiseHit(0.18, "bandpass", 1500, 0.5); flickerUntil = now + 300;
+      if (navigator.vibrate && SET.vibrate !== false) try { navigator.vibrate(60); } catch (e) {}
+      toast("اتعمى! اجري دلوقتي 🏃", 1800);
+    }
+  } else AI.stunAcc = Math.max(0, (AI.stunAcc || 0) - dt * 0.8);
+  const show = (AI.stunAcc || 0) > 0.05;
+  bar.classList.toggle("on", show); if (show) bar.firstChild.style.width = Math.min(100, AI.stunAcc / 1.4 * 100) + "%";
+}
+function aiStunPose(now) {
+  const t = now / 120;
+  armL.sh.rotation.set(-2.5, 0, -0.3); armR.sh.rotation.set(-2.5, 0, 0.3); armL.fore.rotation.set(-1.4, 0, 0); armR.fore.rotation.set(-1.4, 0, 0);
+  spine.rotation.set(0.45 + Math.sin(t) * 0.05, Math.sin(t * 0.7) * 0.12, 0); headG.rotation.set(0.5, Math.sin(t) * 0.2, 0);
+  legL.th.rotation.set(0.15, 0, -0.04); legR.th.rotation.set(-0.25, 0, 0.04); legL.knee.rotation.set(0.3, 0, 0); legR.knee.rotation.set(0.35, 0, 0);
+}
+function aiAwayFrom(x, z) {
+  let best = null, bd = -1;
+  for (let i = 0; i < 25; i++) { const r = pick(ROOMS.filter(r => !r.safe && (r.f || 0) === AI.f)); if (!r) break; const px = rnd(r.x0 + 0.6, r.x1 - 0.6), pz = rnd(r.z0 + 0.6, r.z1 - 0.6); if (blocked[cellOf(px, pz, AI.f)]) continue; const d = Math.hypot(px - x, pz - z); if (d > bd) { bd = d; best = { x: px, z: pz, f: AI.f }; } }
+  return best || aiNearSpot();
+}
+// علب ترميها علشان تلهيه
+let canMesh = null, canFly = null;
+function updateCanBtn() { const b = $("canBtn"); const on = G.state === "play" && MODE.kind === "story" && (G.cans || 0) > 0; b.classList.toggle("on", on); if (on) b.textContent = "🥫 " + G.cans; }
+function throwCan() {
+  if (G.state !== "play" || !(G.cans > 0) || canFly) return;
+  G.cans--; updateCanBtn();
+  camera.getWorldDirection(_fw); _fw.y = Math.max(-0.1, Math.min(0.3, _fw.y)); _fw.normalize();
+  ray.set(camera.position, _fw); ray.far = 13; const h = ray.intersectObjects(rayWalls, false)[0];
+  const L = h ? Math.max(1, h.distance - 0.3) : 12; const end = camera.position.clone().addScaledVector(_fw, L);
+  const f = G.floor; end.y = f * FH + 0.05;
+  if (!canMesh) { canMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0x9a3a2a })); scene.add(canMesh); }
+  canMesh.visible = true; canFly = { a: camera.position.clone(), b: end, t0: performance.now(), dur: 250 + L * 45, f };
+  noiseHit(0.06, "bandpass", 900, 0.1);
+}
+function updateCan(now) {
+  if (!canFly) return; const k = Math.min(1, (now - canFly.t0) / canFly.dur);
+  canMesh.position.lerpVectors(canFly.a, canFly.b, k); canMesh.position.y += Math.sin(k * Math.PI) * 0.8; canMesh.rotation.x += 0.4; canMesh.rotation.z += 0.25;
+  if (k >= 1) {
+    const p = canFly.b; const d = out3d(p.x, p.y, p.z);
+    for (let i = 0; i < 4; i++) { tone("triangle", rnd(1800, 2600), rnd(1500, 2200), 0.22 / (i + 1), 0.12, i * rnd(0.11, 0.17), d); noiseHit(0.3 / (i + 1), "bandpass", 3000, 0.05, i * 0.14, d); }
+    makeNoise(p.x, p.z, canFly.f, 99); canFly = null; setTimeout(() => { if (canMesh) canMesh.visible = false; }, 4000);
+  }
+}
+
 function aiUpdate(now, dt) {
   if (!AI.on || G.state !== "play") return;
   if (G.mission !== "story" || !ST.hunt) return;
   // لو اتحط في مكان جديد (زي جرس المدرسة)
   if (Math.hypot(monster.position.x - AI.x, monster.position.z - AI.z) > 0.8 && !AI.moving) { AI.x = monster.position.x; AI.z = monster.position.z; AI.f = cellF(monsterCell); aiGo("chase", { x: G.px, z: G.pz, f: G.floor }); }
+  // متعمي من الكشاف
+  if (now < (AI.stunUntil || 0)) { aiStunPose(now); monster.position.set(AI.x, yAt(AI.x, AI.z, AI.f), AI.z); G.lastMove = now; const pd0 = Math.hypot(G.px - AI.x, G.pz - AI.z) + (AI.f !== G.floor ? 30 : 0); G.closeness = Math.max(0, Math.min(1, 1 - pd0 / 16)); return; }
+  if (AI.stunned) { AI.stunned = false; AI.dazeUntil = now + 2500; AI.lastSeen = null; AI.calmUntil = now + 25000; aiGo("search", aiAwayFrom(G.px, G.pz)); }
   const sees = aiSees(), watched = playerWatching();
+  aiFlashStun(now, dt, watched);
   if (sees) { AI.lastSeen = { x: G.px, z: G.pz, f: G.floor }; AI.seenT = now; if (AI.state !== "chase") aiGo("chase"); }
-  else if (AI.state === "chase" && now - AI.seenT > 2500) { aiGo("search", AI.lastSeen); AI.searchT = now; }
+  else if (AI.state === "chase" && now - AI.seenT > 1800) { aiGo("search", AI.lastSeen); AI.searchT = now; AI.calmUntil = now + 20000; }
   if (AI.state === "chase") AI.target = AI.lastSeen || { x: G.px, z: G.pz, f: G.floor };
   // انت في أوضة الأمان: بيستناك برا الباب
   if (G.inSafe && AI.state !== "patrol") {
@@ -4035,7 +4122,9 @@ function aiUpdate(now, dt) {
   let frozen = false;
   if (watched && AI.state !== "patrol") { frozen = true; AI.freezeT += dt; if (AI.freezeT > 7) { aiRelocate(); AI.freezeT = 0; return; } }
   else AI.freezeT = Math.max(0, AI.freezeT - dt * 0.5);
-  const lunge = (G.eyesClosed || now < (G.blindUntil || 0)) && (AI.state === "chase" || Math.hypot(G.px - AI.x, G.pz - AI.z) < 9) && AI.f === G.floor;
+  // لما ترمش بيتنطّ خطوة ناحيتك، بس مش كل رمشة
+  if ((G.eyesClosed || now < (G.blindUntil || 0)) && AI.f === G.floor && AI.state === "chase" && Math.hypot(G.px - AI.x, G.pz - AI.z) < 7 && now > (AI.lungeCD || 0)) { AI.lungeUntil = now + 380; AI.lungeCD = now + 3200; }
+  const lunge = now < (AI.lungeUntil || 0);
   let spd = frozen ? 0 : lunge ? AI_SPEED.lunge : AI_SPEED[AI.state] * (G.phase2 ? 1.15 : 1);
   // بيفتح الباب
   if (AI.door) { spd = 0; if (now > AI.doorT) { setRoomDoor(AI.door, true, "monster"); AI.door.held = 0; AI.door = null; } }
@@ -4059,7 +4148,7 @@ function aiUpdate(now, dt) {
         const tx = cellX(nxt), tz = cellZ(nxt), dx = tx - AI.x, dz = tz - AI.z, L = Math.hypot(dx, dz) || 1;
         // باب مقفول في السكة؟
         const dr = RDOORS.find(d => d.map === MAP && !d.open && d.f === AI.f && Math.hypot(d.x - (AI.x + dx / L * 0.6), d.z - (AI.z + dz / L * 0.6)) < 0.55);
-        if (dr && !AI.door) { AI.door = dr; AI.doorT = now + (AI.state === "chase" ? 700 : 1300); noiseHit(0.4, "lowpass", 300, 0.2, 0, out3d(dr.x, dr.f * FH + 1, dr.z)); }
+        if (dr && !AI.door) { AI.door = dr; AI.doorT = now + (AI.state === "chase" ? 1700 : 1300); if (AI.state === "chase" && !aiSees()) { AI.seenT = Math.min(AI.seenT, now - 1000); } noiseHit(0.4, "lowpass", 300, 0.2, 0, out3d(dr.x, dr.f * FH + 1, dr.z)); }
         else if (!dr) { const st = Math.min(L, spd * dt); AI.x += dx / L * st; AI.z += dz / L * st; const wantYaw = Math.atan2(dx, dz); let dy = wantYaw - AI.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; AI.yaw += dy * Math.min(1, dt * 8); }
       }
     } else if (AI.state === "chase" && AI.f === G.floor && !G.inSafe && Math.hypot(G.px - AI.x, G.pz - AI.z) < 1.6 && sees) { // قريب خالص
@@ -4079,6 +4168,7 @@ function aiUpdate(now, dt) {
   G.lastMove = now;
   if (pd < 0.95 && !G.hidden && !G.inSafe) die(mTxt("مسكك بإيده.", "الحقنة دخلت في رقبتك.", "العصاية نزلت على كتفك.", "خرم تذكرتك."));
 }
+function aiSurface() { const r = roomAtP(AI.x, AI.z, AI.f), n = r ? r.name : ""; if (TRK && AI.f === TRK.f && AI.x > TRK.x0 && AI.x < TRK.x1) return "gravel"; if ((r && r.safe) || /أوضة سلمى|ماما|الولد|الضيوف|الصالون|المكتب|الناظر/.test(n)) return "carpet"; if (/الحمام|المطبخ|العيادة|المعمل|عمليات/.test(n) || MAP === "hospital") return "tile"; if (MAP === "metro3" || MAP === "school3") return "stone"; return "wood"; }
 function aiNearSpot() { const a = rnd(0, 6.28), r = rnd(2, 6); const x = AI.x + Math.cos(a) * r, z = AI.z + Math.sin(a) * r, k = cellOf(x, z, AI.f); return blocked[k] ? { x: AI.x, z: AI.z, f: AI.f } : { x, z, f: AI.f }; }
 function aiRelocate() {
   // لو فضلت تبصله كتير، النور بيقطع وبيختفي ويظهر في حتة تانية
@@ -4148,15 +4238,14 @@ function updateWeather(now, dt) {
 // ---- نَفَسك ----
 let breathNext = 0, breathIn = true;
 function updateBreath(now) {
-  if (G.state !== "play" || !AC) return;
+  if (G.state !== "play" || !AC || SET.breath === false) return;
   const st = G.stamina != null ? 1 - G.stamina / 100 : 0;
-  const k = Math.max(G.running ? 0.8 : 0, st * 0.9, (G.closeness - 0.35) * 1.4, G.hidden ? 0.45 : 0);
-  if (k < 0.25 || now < breathNext) return;
-  const heavy = k > 0.55;
-  const nm = (breathIn ? "breath_in" : "breath_out") + (heavy ? "_h" : "");
-  if (!playS(nm, { vol: 0.25 + k * 0.45, rate: rnd(0.95, 1.08) })) noiseHit(0.05 + k * 0.1, "bandpass", breathIn ? 1300 : 900, heavy ? 0.4 : 0.9);
-  breathNext = now + (heavy ? (breathIn ? 520 : 380) : (breathIn ? 1300 : 900)) * (1.25 - Math.min(1, k) * 0.4);
-  breathIn = !breathIn;
+  const k = Math.max(st > 0.7 ? (st - 0.7) * 3 : 0, G.closeness > 0.65 ? (G.closeness - 0.65) * 2.5 : 0);
+  if (k < 0.15 || now < breathNext) return;
+  // نَفَس واطي ومكتوم، مش ملفات
+  const v = 0.012 + Math.min(1, k) * 0.03;
+  noiseHit(v, "bandpass", breathIn ? 700 : 520, breathIn ? 0.45 : 0.6);
+  breathNext = now + (breathIn ? 700 : 1100) - Math.min(1, k) * 250; breathIn = !breathIn;
 }
 // ---- الكشاف: ٣ مراحل ----
 const FMODES = [
@@ -4301,6 +4390,7 @@ function baseSetup() {
 
 /* ---------- تشغيل القصة ---------- */
 function storyReset() {
+  G.cans = 2; chaseTips = 0;
   ST.on = true; ST.map = MAP; ST.hunt = false; ST.flags = new Set(); ST.codes = {}; ST.step = 0;
   ST.reg = ST.reg || {}; ST.R = ST.reg[MAP] || (ST.reg[MAP] = { items: {}, doors: {}, built: false }); ST.items = ST.R.items; ST.doors = ST.R.doors;
   const ck = stLoad();
