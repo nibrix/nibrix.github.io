@@ -52,7 +52,7 @@
   #stam { width: 116px; height: 6px; background: rgba(30,30,34,.6); border-radius: 3px; overflow: hidden; opacity: 0; transition: opacity .3s; }
   #stam.on { opacity: 1; }
   #stamFill { height: 100%; width: 100%; background: #a8d0a0; }
-  #rearFrame { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 50px); width: 136px; height: 78px; border: 2px solid rgba(200,190,180,.28); border-radius: 10px; display: none; box-shadow: 0 0 0 2000px rgba(0,0,0,0); }
+  #rearFrame { position: fixed; right: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); width: 118px; height: 66px; border: 2px solid rgba(200,190,180,.28); border-radius: 10px; display: none; box-shadow: 0 0 0 2000px rgba(0,0,0,0); }
   #rearFrame::after { content: ""; position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(rgba(60,255,110,.16), rgba(60,255,110,.16)), repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, rgba(0,0,0,0) 1px 3px); }
   #rearFrame span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: rgba(220,210,200,.55); }
   #battFill { height: 100%; width: 100%; background: #d8c27a; transition: width .3s; }
@@ -97,6 +97,9 @@
   .gbtn { position: fixed; border: 0; border-radius: 50%; font-family: inherit; display: none; color: #ddd; background: rgba(36,34,40,.82); width: 64px; height: 64px; font-size: 24px; }
   .gbtn.on { display: block; }
   #flashBtn { right: 20px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 84px); }
+  #runBtn { left: 24px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 150px); width: 58px; height: 58px; font-size: 24px; }
+  #runBtn.run { background: rgba(150,60,30,.85); }
+  @media (orientation: landscape) { #runBtn { left: auto; right: 180px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 12px); } }
   #canBtn { right: 96px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 12px); width: 56px; height: 56px; font-size: 15px; }
   #stunBar { position: fixed; left: 50%; top: 58%; width: 120px; height: 6px; margin-left: -60px; background: rgba(0,0,0,.6); border: 1px solid #fff4; border-radius: 4px; display: none; z-index: 6; pointer-events: none; }
   #stunBar.on { display: block; } #stunBar i { display: block; height: 100%; width: 0; background: #ffe7a0; border-radius: 3px; box-shadow: 0 0 8px #ffe7a0; }
@@ -187,6 +190,9 @@
   #keys .k-x { background: #3a1616; font-size: 16px; }
   #guide { position: fixed; top: calc(max(14px, env(safe-area-inset-top)) + 118px); left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 8px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,200,80,.35); border-radius: 26px; padding: 3px 12px 3px 4px; direction: ltr; pointer-events: none; z-index: 6; }
   #guide.on { display: flex; }
+  #guide { top: calc(max(10px, env(safe-area-inset-top)) + 54px); padding: 2px 10px 2px 3px; }
+  #guide svg { width: 32px; height: 32px; }
+  @media (orientation: landscape) { #guide { top: calc(max(8px, env(safe-area-inset-top)) + 4px); } }
   #gArrow { display: block; transition: transform .12s linear; filter: drop-shadow(0 0 6px rgba(255,170,40,.6)); }
   #gTxt { color: #fff; font-size: 13px; font-weight: bold; min-width: 34px; }
   #dawnHud { display: none; }
@@ -243,7 +249,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
+<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -262,7 +268,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v3.7.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v3.7.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -272,6 +278,7 @@
   <p>🎯 <b>في القصة:</b> مهمتك مكتوبة فوق، والسهم بيوديك. لمّ المفاتيح والحاجات اللي بتنوّر، ودوس على زرار الاستخدام علشان تفتح باب أو تحل لغز. كل باب بتفتحه نقطة حفظ.</p>
   <p>👁️ <b>الكائن في القصص:</b> بيلف في المكان على رجليه، وبيسمع خطوتك والأبواب والدروج، وبيشوفك أكتر في النور. لو شافك بيجري وراك. <b>بصّله وماترمشش وهو بيتجمد مكانه</b>... وأول ما ترمش بيجري ناحيتك. فوق على الشمال بتعرف هو بيعمل إيه.</p>
   <p>🚪 <b>الأبواب:</b> بتتفتح لوحدها لما تقرّب، وتقدر تقفلها بزرار. الكائن بيكسر الباب المقفول، وده بيأخّره رمشة.</p>
+  <p>🚶 <b>المشي والجري:</b> المشي العادي هادي. دوس زرار 🚶 يقلب 🏃 وتجري لحد ما نَفَسك يخلص أو تدوسه تاني. الجري بيعمل صوت ويسمعك من بعيد.</p>
   <p>🏃 <b>إزاي تهرب منه:</b> نوّر الكشاف في وشه ثانية ونص لحد ما الشريط يتملي، هيتعمى ٤ ثواني ويتوه عنك (بيصرف شوية بطارية، والكشاف البعيد بيعميه أسرع). اقفل باب وراك فيتأخر، أو ارمي علبة 🥫 بعيد فيروح يشوف الصوت. ولو ماشافكش وانت داخل، استخبى. ولما يتوه منك بيروح يدوّر في دور تاني.</p>
   <p>🔦 <b>الكشاف ٣ مراحل:</b> زرار المرحلة فوق الكشاف: 🔆 قريب واسع وبيوفّر البطارية، 🔦 عادي، 🎯 بعيد بيكشف آخر الطرقة بس بيخلّص البطارية بسرعة.</p>
   <p>🪔 <b>الأباجورة:</b> في الأوض أباجورات بتولّع من غير كهربا، فتقدر تطفي الكشاف وتريّحه. بس هي بترعش وتطفي لوحدها، وساعات بتتحرق خالص.</p>
@@ -386,8 +393,8 @@ const CFG = {
   graceMs: 5000,
   patienceMs: 10000,       // لو مارمشتش المدة دي، بيتحرك لوحده
   darkPatienceMs: 5000,    // والكشاف مطفي: أسرع
-  walkSpeed: 2.0,
-  runSpeed: 3.5,
+  walkSpeed: 1.45,
+  runSpeed: 3.3,
   battDrainPerSec: 0.9,   // % في الثانية
   groundOnly: false, mission: "", items: 0, bellMs: 0, trainMs: 0,
   girl: false, girlSpeed: 0.7, girlAfter: 0, story: "",
@@ -1952,7 +1959,7 @@ function startPlay() {
   G.official = MODE.kind === "daily" && !store.get("d_" + dayKey(), null);
   resetGame(); show(null);
   G.state = "play"; G.startTime = performance.now(); G.lastMove = G.startTime; G.nextEvent = G.startTime + rnd(18000, 30000);
-  $("hud").classList.add("on"); $("flashBtn").classList.add("on"); $("fModeBtn").classList.add("on"); $("flashBtn").classList.remove("dim"); applyFlashMode();
+  $("hud").classList.add("on"); $("flashBtn").classList.add("on"); $("fModeBtn").classList.add("on"); $("runBtn").classList.add("on"); G.runOn = false; updateRunBtn(); $("flashBtn").classList.remove("dim"); applyFlashMode();
   $("holdBtn").classList.toggle("on", !useCam); $("faceDot").classList.toggle("off", !useCam);
   $("joyHint").classList.add("on"); setTimeout(() => $("joyHint").classList.remove("on"), 6000);
   if (SET.gyro) askGyro();
@@ -2035,7 +2042,7 @@ $("flashBtn").addEventListener("pointerdown", e => {
 /* ---------- الموت والفوز ---------- */
 function die(msg, who) {
   if (G.state !== "play") return;
-  $("guide").classList.remove("on"); $("dawnHud").classList.remove("on"); DS.on = false; beacon.visible = false; $("aiHud").classList.remove("on"); $("fModeBtn").classList.remove("on");
+  $("guide").classList.remove("on"); $("dawnHud").classList.remove("on"); DS.on = false; beacon.visible = false; $("aiHud").classList.remove("on"); $("fModeBtn").classList.remove("on"); $("runBtn").classList.remove("on");
   G.state = "dead"; G.deathTime = performance.now(); G.deathMsg = msg || ""; G.killer = who || "monster";
   if (G.hidden) { G.hidden = null; hideLight.intensity = 0; $("slats").classList.remove("on"); $("breathBox").classList.remove("on"); }
   $("hideBtn").classList.remove("on");
@@ -2645,7 +2652,9 @@ function loop(now) {
     if (keys.KeyA || keys.ArrowLeft) mx = -1; if (keys.KeyD || keys.ArrowRight) mx = 1;
     let mag = Math.min(1, Math.hypot(mx, my));
     const canMove = !G.hidden && !$("keypad").classList.contains("on");
-    const running = canMove && mag > 0.93 && my < -0.75 && G.stamina > 0 && !G.tired; G.running = running;
+    const wantRun = G.runOn || keys.ShiftLeft || keys.ShiftRight;
+    const running = canMove && wantRun && mag > 0.3 && G.stamina > 0 && !G.tired; G.running = running;
+    if (G.runOn && G.tired) { G.runOn = false; updateRunBtn(); }
     let tvx = 0, tvz = 0;
     if (canMove && mag > 0.12) {
       const fx = -Math.sin(G.yaw), fz = -Math.cos(G.yaw), rx = Math.cos(G.yaw), rz = -Math.sin(G.yaw);
@@ -2661,7 +2670,7 @@ function loop(now) {
       const tryMove = (nx, nz) => { if (MODE.kind === "dawn") return false; const nf = floorAt(nx, nz, G.floor); if (hits(nx, nz, 0.25, G.floor) || (nf !== G.floor && hits(nx, nz, 0.25, nf))) return false; G.px = nx; G.pz = nz; G.floor = nf; return true; };
       if (!tryMove(G.px + G.vx * dt, G.pz)) G.vx *= 0.3;
       if (!tryMove(G.px, G.pz + G.vz * dt)) G.vz *= 0.3;
-      const ph = G.stepPhase; G.stepPhase += dt * 4.2 * sp2;
+      const ph = G.stepPhase; G.stepPhase += dt * (running ? 8.6 : 5.4) * Math.min(1.1, sp2 / (running ? CFG.runSpeed : CFG.walkSpeed));
       if (Math.floor(G.stepPhase / Math.PI) !== Math.floor(ph / Math.PI)) (MAPS[MAP] && MAPS[MAP].story ? myStepSurf() : sfx.myStep());
     }
     // الممرضة بتسمع الخطوات السريعة
@@ -2825,7 +2834,7 @@ let rulesSeen = false;
 function afterSetup() { if (!rulesSeen) { rulesSeen = true; show("sIntro"); } else showModes(); }
 (() => { const done = store.get("done", []); if (done.includes(4) && store.get("night", 0) < 5) store.set("night", 5); })();
 function showModes() {
-  aiStop(); $("fModeBtn").classList.remove("on"); $("stunBar").classList.remove("on"); document.body.classList.remove("dawnMode"); $("dawnHud").classList.remove("on"); $("guide").classList.remove("on"); ST.on = false; DS.on = false; beacon.visible = false; $("mapBtn").classList.remove("on");
+  aiStop(); $("fModeBtn").classList.remove("on"); $("runBtn").classList.remove("on"); $("stunBar").classList.remove("on"); document.body.classList.remove("dawnMode"); $("dawnHud").classList.remove("on"); $("guide").classList.remove("on"); ST.on = false; DS.on = false; beacon.visible = false; $("mapBtn").classList.remove("on");
   const tabs = $("chTabs"); tabs.innerHTML = "";
   for (const k of Object.keys(CH)) {
     let NLk = NL_OF(k), dn = store.get(KEY_PRE(k) + "done", []).length;
@@ -3004,6 +3013,8 @@ $("bEnding").addEventListener("click", showEnding);
 $("bNoteBack").addEventListener("click", () => { if (noteFrom === "game") resumeGame(); else showJournal(); });
 $("bSkip").addEventListener("click", endCine);
 $("pzCancel").addEventListener("click", () => { pzDone = null; closePuzzle(); });
+$("runBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state !== "play") return; G.runOn = !G.runOn; if (G.runOn && G.tired) { G.runOn = false; toast("نَفَسك مقطوع... استنى شوية", 1200); } updateRunBtn(); });
+function updateRunBtn() { const b = $("runBtn"); b.textContent = G.runOn ? "🏃" : "🚶"; b.classList.toggle("run", !!G.runOn); }
 $("canBtn").addEventListener("pointerdown", e => { e.stopPropagation(); throwCan(); });
 $("fModeBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state === "play") cycleFlash(); });
 $("mapBtn").addEventListener("pointerdown", e => { e.stopPropagation(); openMap(); });
@@ -3174,9 +3185,18 @@ function padChord(fr, dur, vol) {
     o.connect(g); g.connect(padBus); o.start(t); o.stop(t + dur + 0.1);
   }
 }
+let mbNext = 0, mbIdx = 0;
+const MB = [[659, 0], [587, 0], [523, 0], [494, 1], [440, 0], [523, 0], [494, 0], [415, 2], [440, 0], [0, 1], [330, 0], [392, 0], [440, 0], [494, 0], [523, 1], [494, 2]];
 function updateMusic(now) {
   if (!AC || AC.state !== "running") return;
   const inMenu = G.state === "menu";
+  if (inMenu && now > mbNext) {
+    // صندوق موسيقى هادي ومكسور شوية
+    const [f, hold] = MB[mbIdx]; mbIdx = (mbIdx + 1) % MB.length;
+    if (f) { const ff = f * (Math.random() < 0.08 ? 0.97 : 1); tone("triangle", ff * 2, ff * 2, 0.03, 1.6); tone("sine", ff * 4, ff * 4, 0.008, 0.9); tone("triangle", ff * 2, ff * 2, 0.01, 1.4, 0.38); }
+    if (mbIdx === 0) tone("sine", 110, 108, 0.05, 6);
+    mbNext = now + 620 * (1 + hold) + (mbIdx === 0 ? 2600 : 0);
+  }
   if (now > padNext) {
     const L = PADS[MAP.replace(/3$/, "")] || PADS.house; padIdx = (padIdx + 1) % L.length;
     const fear = G.state === "play" ? G.closeness : 0;
@@ -3563,7 +3583,7 @@ function genBld(d) {
       for (const c of FA_C) { container(c.x, c.z, f, c.kind, d.key, c.ax, c.w); const cc = CONTS[CONTS.length - 1]; cc.sx = c.sx || 0; cc.sz = c.sz || 0; }
       for (const e of FA_E) emitter(e.x, e.z, f, e.type, d.key);
       for (const l of FA_L) tableLamp(l.x, l.z, f, d.key, l.h);
-      if (d.windows && !(d.noWin || []).includes(f)) { const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), windowMat); wn.position.set(side === "w" ? d.X0 + 0.075 : d.X1 - 0.075, y + 1.65, (z0 + z1) / 2 + 1.5); wn.rotation.y = side === "w" ? Math.PI / 2 : -Math.PI / 2; scene.add(wn); const fr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.06), woodMat); fr.position.copy(wn.position); fr.rotation.y = wn.rotation.y; scene.add(fr); }
+      if (d.windows && !(d.noWin || []).includes(f)) { WINS.push({ x: side === "w" ? d.X0 : d.X1, z: (z0 + z1) / 2 + 1.5, f, map: d.key }); const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), windowMat); wn.position.set(side === "w" ? d.X0 + 0.075 : d.X1 - 0.075, y + 1.65, (z0 + z1) / 2 + 1.5); wn.rotation.y = side === "w" ? Math.PI / 2 : -Math.PI / 2; scene.add(wn); const fr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.06), woodMat); fr.position.copy(wn.position); fr.rotation.y = wn.rotation.y; scene.add(fr); }
       roomLight(r, f, side === "w", d.key, z1 - d.BD / 2, Math.random() < 0.25);
       roomDoor(side === "w" ? d.C0 : d.C1, z1 - d.BD / 2, f, "z", side === "w", d.key);
       const wx = side === "w" ? d.C0 + 0.08 : d.C1 - 0.08;
@@ -3872,7 +3892,26 @@ function surfaceAt() {
   if (MAP === "metro3" || MAP === "school3") return "stone";
   return "wood";
 }
+function noiseEnv(vol, type, freq, q, att, dur, when, dest) {
+  if (!AC) return; dest = dest || master; const t = AC.currentTime + (when || 0);
+  const src = AC.createBufferSource(); src.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + dur);
+  src.connect(f); f.connect(g); g.connect(dest); src.start(t, Math.random() * 1.5); src.stop(t + att + dur + 0.05);
+}
 function stepSound(s, v, dest, heavy) {
+  // خطوة: دقة الكعب التقيلة + احتكاك النعل بالأرض، من غير طقطقة
+  const r = rnd(0.88, 1.12), H = heavy ? 0.7 : 1;
+  const thud = { carpet: 120, wood: 150, tile: 190, stone: 170, gravel: 160, metal: 180 }[s] || 150;
+  noiseEnv(v * (s === "carpet" ? 0.7 : 1), "lowpass", thud * r * H, 0.7, 0.006, heavy ? 0.16 : 0.11, 0, dest);
+  tone("sine", 75 * r * H, 48 * H, v * 0.35, heavy ? 0.14 : 0.09, 0, dest);
+  if (s === "carpet") { noiseEnv(v * 0.18, "lowpass", 600 * r, 0.5, 0.02, 0.1, 0.03, dest); return; }
+  const sc = { wood: [700, 0.25], tile: [1500, 0.22], stone: [1100, 0.3], gravel: [2600, 0.45], metal: [1300, 0.22] }[s] || [800, 0.25];
+  noiseEnv(v * sc[1], "bandpass", sc[0] * r, 0.9, 0.025, s === "gravel" ? 0.16 : 0.09, 0.04, dest); // احتكاك
+  if (s === "gravel") noiseEnv(v * 0.25, "bandpass", 3800 * r, 1.2, 0.02, 0.12, 0.09, dest);
+  if (s === "metal") tone("triangle", 340 * r * H, 320 * r * H, v * 0.12, 0.3, 0, dest);
+  if (s === "wood" && Math.random() < (heavy ? 0.3 : 0.12)) tone("sawtooth", rnd(140, 190), rnd(95, 120), v * 0.07, rnd(0.3, 0.5), 0.06, dest);
+}
+function stepSoundOLD(s, v, dest, heavy) {
   const r = rnd(0.85, 1.15), h = heavy ? 0.6 : 1;
   const hit = (when, k) => {
     if (s === "carpet") { noiseHit(v * 0.55 * k, "lowpass", 220 * r, 0.09, when, dest); }
@@ -3888,7 +3927,7 @@ function stepSound(s, v, dest, heavy) {
 function myStepSurf() {
   const s = surfaceAt(), run = !!G.running;
   makeNoise(G.px, G.pz, G.floor, run ? 11 : s === "carpet" ? 1.6 : s === "wood" ? 4.2 : 3.4);
-  stepSound(s, run ? 0.2 : 0.13, null, false);
+  stepSound(s, run ? 0.26 : 0.17, null, false);
 }
 // ---- دروج ودواليب تتفتح وتدوّر فيها ----
 const CONTS = [];
@@ -4215,21 +4254,18 @@ function startRain() {
 function updateWeather(now, dt) {
   if (!AC) return;
   const M = MAPS[MAP]; const outdoor = M && M.story && MAP !== "metro3";
-  let want = 0;
-  if (G.state === "play" || G.state === "menu") {
-    if (outdoor) {
-      const B = M.bounds || { x0: -99, x1: 99, z0: -99, z1: 99 };
-      const edge = Math.min(G.px - B.x0, B.x1 - G.px, G.pz - B.z0, B.z1 - G.pz);
-      want = (G.floor === 0 && MAP === "house3") ? 0.05 : 0.1 + 0.28 * Math.max(0, 1 - edge / 4);
-      if (rainLP) rainLP.frequency.value = 900 + 2600 * Math.max(0, 1 - edge / 4);
-    } else if (MAP === "metro3") want = 0.03;
+  let want = 0, nearW = 99;
+  if (G.state === "play" && outdoor) {
+    for (const w of WINS) if (w.map === MAP && w.f === G.floor) nearW = Math.min(nearW, Math.hypot(w.x - G.px, w.z - G.pz));
+    want = 0.006 + 0.045 * Math.max(0, 1 - nearW / 3.5); // بيبان بس جنب الشباك
+    if (rainLP) rainLP.frequency.value = 700 + 1500 * Math.max(0, 1 - nearW / 3.5);
   }
   if (rainGain) rainGain.gain.value += (want - rainGain.gain.value) * Math.min(1, dt * 2);
   if (outdoor && G.state === "play" && now > thunderNext) {
     if (thunderNext) {
       // برق: النور بيبرق مرتين، وبعدين الرعد
       boostUntil = now + 90; setTimeout(() => { boostUntil = performance.now() + 140; }, 180);
-      const d = rnd(0.4, 2.2); if (!playS(pick(["thunder1", "thunder2"]), { vol: 0.9 - d * 0.2, delay: d })) tone("sine", 50, 30, 0.4, 3, d);
+      const d = rnd(0.6, 2.4); if (!playS(pick(["thunder1", "thunder2"]), { vol: 0.32 - d * 0.06, delay: d })) tone("sine", 50, 30, 0.15, 3, d);
       if (Math.random() < 0.3 && SET.vibrate !== false && navigator.vibrate) try { navigator.vibrate([0, d * 1000, 120]); } catch (e) {}
     }
     thunderNext = now + rnd(16000, 40000);
@@ -4260,7 +4296,7 @@ function applyFlashMode() {
 }
 function cycleFlash() { G.fmode = ((G.fmode == null ? 1 : G.fmode) + 1) % 3; applyFlashMode(); tone("square", 1800 + G.fmode * 300, 1800 + G.fmode * 300, 0.05, 0.04); toast(FMODES[G.fmode].name + (G.fmode === 0 ? " — بيوفّر البطارية" : G.fmode === 2 ? " — بيخلّص البطارية بسرعة" : ""), 1300); }
 // ---- أباجورات بتتولّع من غير كهربا، بس بترعش وتطفي ----
-const LAMPS = [];
+const LAMPS = [], WINS = [];
 function tableLamp(x, z, f, mapKey, h) {
   const g = new THREE.Group(); const y = f * FH + (h || 0.5);
   g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.04, 10), new THREE.MeshLambertMaterial({ color: 0x3a2a1a })), 0, 0.02, 0));
