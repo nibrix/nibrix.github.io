@@ -1,10 +1,11 @@
 // Service Worker لموقع نيبركس: بيخلي الموقع يفتح بسرعة ويشتغل لو النت ضعيف أو قاطع.
 // مهم: بيتعامل مع صفحات الموقع الرئيسية بس. فولدرات الألعاب والبرامج (blink/ و osta/ ...) ولوحة التحكم ما بيلمسهاش خالص،
 // وكل لعبة ليها الـ Service Worker بتاعها.
-var VER = "nbx-v1";
+var VER = "nbx-v2";
 var CORE = ["/", "index.html", "offline.html", "style.css", "pages.css", "common.js", "site.js", "favicon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest", "pwa.js"];
 // الملفات دي بتتغيّر من لوحة التحكم، فلازم دايماً نجيب أحدث نسخة من النت (والنسخة المحفوظة للطوارئ بس)
-var FRESH = /\/(data|posts|help)\.js$|\.html$|\/$|sitemap\.xml$/;
+// عشان أي تحديث ترفعه يظهر على طول: كل ملفات الموقع (الصفحات و JS و CSS) من النت الأول، والمحفوظ بس لو مفيش نت
+var FRESH = /\.(js|css|html|xml|webmanifest)$|\/$/;
 var NEVER = /\/(admin\.html|admin\.js|owner\.js|sw\.js|ads\.txt|google[\w]*\.html)$/;
 
 self.addEventListener("install", function (e) {

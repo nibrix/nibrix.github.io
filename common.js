@@ -25,6 +25,22 @@
     .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.version || "").localeCompare(String(a.version || ""), undefined, { numeric: true }); });
   var KIND = { launch: "منتج جديد", "new": "ميزة جديدة", improve: "تحسينات", fix: "إصلاحات" };
 
+  // تأمين: أي رابط جاي من البيانات لازم يكون http/https أو مسار جوه الموقع أو واتساب/تليفون/إيميل.
+  // أي حاجة تانية (زي javascript:) بتتلغي عشان محدش يقدر يحط كود ضار في رابط.
+  function safeUrl(u) {
+    u = String(u == null ? "" : u).trim();
+    if (!u) return "";
+    var c = u.replace(/[\u0000-\u0020\u007f-\u009f]/g, "").toLowerCase();
+    if (/^(https?:|mailto:|tel:|whatsapp:)/.test(c)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/.test(c)) return "#";
+    if (c.indexOf("//") === 0) return "https:" + u;
+    return u;
+  }
+  function U(s) { return esc(safeUrl(s)); }
+  window.NBXU = U;
+  // الألوان كمان: لون صحيح بس (#hex أو اسم لون)، عشان محدش يحط كود CSS في خانة اللون
+  window.NBXC = function (v, d) { v = String(v || "").trim(); return /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i.test(v) ? v : (d || "#34d399"); };
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -55,7 +71,7 @@
   function socials() {
     var so = S.socials || {};
     var out = SOCIAL.filter(function (x) { return so[x[0]]; }).map(function (x) {
-      return '<a class="soc" href="' + esc(so[x[0]]) + '" target="_blank" rel="noopener" aria-label="' + x[1] + '"' + ev("سوشيال", x[1]) + ">" + ICON[x[0]] + "</a>";
+      return '<a class="soc" href="' + NBXU(so[x[0]]) + '" target="_blank" rel="noopener" aria-label="' + x[1] + '"' + ev("سوشيال", x[1]) + ">" + ICON[x[0]] + "</a>";
     }).join("");
     return out ? '<div class="socs">' + out + "</div>" : "";
   }
@@ -68,7 +84,7 @@
       (POSTS.length ? '<a href="blog.html">المدونة</a>' : "") +
       '<a href="pricing.html">الأسعار</a><a href="' + (home ? "#contact" : "contact.html") + '">تواصل</a><a href="#" class="nav-install" data-install hidden>ثبّت التطبيق</a>';
     return '<header class="nav" id="siteNav"><div class="wrap"><a class="brand" href="' + (home ? "#top" : "/") + '">' +
-      (S.logo ? '<img src="' + esc(S.logo) + '" alt="">' : '<span class="dot">' + esc((S.name || "N").charAt(0)) + "</span>") +
+      (S.logo ? '<img src="' + NBXU(S.logo) + '" alt="">' : '<span class="dot">' + esc((S.name || "N").charAt(0)) + "</span>") +
       "<span>" + esc(S.name || "Nibrix") + (S.nameAr ? ' <small class="en">' + esc(S.nameAr) + "</small>" : "") + "</span></a>" +
       '<nav class="nlinks" id="navLinks">' + links + "</nav>" +
       '<button class="nburger" id="navBtn" type="button" aria-label="القايمة" aria-expanded="false">' + ICON.menu + "</button></div></header>";
@@ -78,7 +94,7 @@
     var P = (D.programs || []).filter(function (p) { return p.visible !== false; }).slice(0, 6);
     var wa = waLink();
     return '<footer class="rfoot"><div class="wrap"><div class="fcols">' +
-      '<div class="fcol fbrand"><a class="brand" href="/">' + (S.logo ? '<img src="' + esc(S.logo) + '" alt="">' : '<span class="dot">N</span>') +
+      '<div class="fcol fbrand"><a class="brand" href="/">' + (S.logo ? '<img src="' + NBXU(S.logo) + '" alt="">' : '<span class="dot">N</span>') +
       "<span>" + esc(S.name || "Nibrix") + (S.nameAr ? ' <small class="en">' + esc(S.nameAr) + "</small>" : "") + "</span></a>" +
       "<p>" + esc(S.tagline || "") + "</p>" + socials() + "</div>" +
       '<div class="fcol"><h4>' + esc(S.productsTitle || "منتجاتنا") + "</h4>" + P.map(function (p) { return '<a href="' + plink(p) + '">' + esc(p.name) + "</a>"; }).join("") + "</div>" +
@@ -124,6 +140,20 @@
     }
 
     if (window.NBXInstall) window.NBXInstall.refresh();
+    // شريط الإعلان (من لوحة التحكم ← بيانات الموقع)
+    var at = String(S.announceText || "").trim();
+    if (at && !document.getElementById("annBar")) {
+      var ak = "nbx_ann_" + at.length + "_" + at.slice(0, 20);
+      var hidden = false; try { hidden = localStorage.getItem("nbx_ann") === ak; } catch (e) {}
+      if (!hidden) {
+        var bar = document.createElement("div"); bar.id = "annBar"; bar.className = "annbar";
+        bar.innerHTML = '<div class="wrap"><span>' + esc(at) + "</span>" + (S.announceLink ? '<a href="' + U(S.announceLink) + '">' + esc(S.announceBtn || "اعرف أكتر") + " ←</a>" : "") +
+          '<button type="button" aria-label="قفل">✕</button></div>';
+        bar.querySelector("button").addEventListener("click", function () { bar.remove(); try { localStorage.setItem("nbx_ann", ak); } catch (e) {} });
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
+    }
+    if (window.NBXL) window.NBXL.run();
     var um = String(S.umamiId || "").match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
     if (um && !isPreview && !document.querySelector("script[data-website-id]")) {
       var us = document.createElement("script");
@@ -151,8 +181,8 @@
   function productBox(id) {
     var p = (D.programs || []).filter(function (x) { return x.id === id && x.visible !== false; })[0];
     if (!p) return "";
-    return '<a class="post-prod" style="--c:' + esc(p.color || "#34d399") + '" href="' + plink(p) + '"' + ev("فتح منتج", p.name, "من المدونة") + ">" +
-      '<span class="picon">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>" +
+    return '<a class="post-prod" style="--c:' + NBXC(p.color, "#34d399") + '" href="' + plink(p) + '"' + ev("فتح منتج", p.name, "من المدونة") + ">" +
+      '<span class="picon">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>" +
       "<span><b>" + esc(p.name) + "</b><small>" + esc(p.short || "") + '</small></span><span class="go">اعرف أكتر ←</span></a>';
   }
   function md(src) {
@@ -163,7 +193,7 @@
       var l = raw.trim(), m2;
       if (!l) { flushP(); flushL(); return; }
       if ((m2 = l.match(/^\{\{product:([\w-]+)\}\}$/))) { flushP(); flushL(); out.push(productBox(m2[1])); return; }
-      if ((m2 = l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))) { flushP(); flushL(); out.push('<figure><img src="' + esc(m2[2]) + '" alt="' + esc(m2[1]) + '" loading="lazy">' + (m2[1] ? "<figcaption>" + esc(m2[1]) + "</figcaption>" : "") + "</figure>"); return; }
+      if ((m2 = l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))) { flushP(); flushL(); out.push('<figure><img src="' + NBXU(m2[2]) + '" alt="' + esc(m2[1]) + '" loading="lazy">' + (m2[1] ? "<figcaption>" + esc(m2[1]) + "</figcaption>" : "") + "</figure>"); return; }
       if ((m2 = l.match(/^(#{2,3})\s+(.+)$/))) { flushP(); flushL(); out.push("<h" + m2[1].length + ">" + inline(m2[2]) + "</h" + m2[1].length + ">"); return; }
       if ((m2 = l.match(/^>\s?(.+)$/))) { flushP(); flushL(); out.push("<blockquote>" + inline(m2[1]) + "</blockquote>"); return; }
       if ((m2 = l.match(/^[-•*]\s+(.+)$/))) { flushP(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m2[1]); return; }
@@ -185,7 +215,7 @@
     return '<div class="postc-cov gen" style="--g1:' + c[0] + ";--g2:" + c[1] + '"><span class="gen-k">' + esc(p.category || "مدونة نيبركس") + "</span>" +
       '<svg class="gen-n" viewBox="0 0 120 120" aria-hidden="true"><path d="M32 88 V34 M80 88 V34" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".9"/><path d="M32 34 L80 88" stroke="' + c[0] + '" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M98 12 L100.6 19.4 L108 22 L100.6 24.6 L98 32 L95.4 24.6 L88 22 L95.4 19.4 Z" fill="' + c[0] + '"/></svg></div>';
   }
-  function cover(p, big) { return p.cover ? '<div class="postc-cov"><img src="' + esc(p.cover) + '" alt="" loading="lazy"></div>' : genCover(p, big); }
+  function cover(p, big) { return p.cover ? '<div class="postc-cov"><img src="' + NBXU(p.cover) + '" alt="" loading="lazy"></div>' : genCover(p, big); }
   function fmtDate(d) {
     var mo = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     var x = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -208,8 +238,8 @@
     var p = (D.programs || []).filter(function (x) { return x.id === u.product; })[0] || { id: u.product, name: u.product };
     var notes = String(u.notes || "").split("\n").map(function (x) { return x.replace(/^[-•*]\s*/, "").trim(); }).filter(Boolean);
     var k = KIND[u.kind] ? u.kind : "improve";
-    return '<article class="upd glass rv" style="--c:' + esc(p.color || "#34d399") + '" id="u-' + esc(u.id || "") + '">' +
-      '<div class="upd-h">' + (withProduct ? '<a class="upd-p" href="' + plink(p) + '"><span class="picon">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="">' : esc(String(p.name).charAt(0))) + "</span><b>" + esc(p.name) + "</b></a>" : "") +
+    return '<article class="upd glass rv" style="--c:' + NBXC(p.color, "#34d399") + '" id="u-' + esc(u.id || "") + '">' +
+      '<div class="upd-h">' + (withProduct ? '<a class="upd-p" href="' + plink(p) + '"><span class="picon">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="">' : esc(String(p.name).charAt(0))) + "</span><b>" + esc(p.name) + "</b></a>" : "") +
       (u.version ? '<span class="upd-v" dir="ltr">v' + esc(String(u.version).replace(/^v/i, "")) + "</span>" : "") +
       '<span class="upd-k k-' + k + '">' + KIND[k] + '</span><time datetime="' + esc(u.date) + '">' + fmtDate(u.date) + "</time></div>" +
       (u.title ? "<h3>" + esc(u.title) + "</h3>" : "") +
@@ -222,14 +252,14 @@
     var plans = (p.plans || []).filter(function (x) { return x && x.name; });
     var ask = waLink("السلام عليكم، عايز أعرف سعر " + p.name + (p.nameEn ? " (" + p.nameEn + ")" : ""));
     if (!plans.length) {
-      return '<div class="plan plan-ask glass" style="--c:' + esc(p.color || "#34d399") + '"><b>' + esc(p.price && !/تواصل/.test(p.price) ? p.price : "السعر عند الطلب") + "</b>" +
+      return '<div class="plan plan-ask glass" style="--c:' + NBXC(p.color, "#34d399") + '"><b>' + esc(p.price && !/تواصل/.test(p.price) ? p.price : "السعر عند الطلب") + "</b>" +
         "<p>" + (/مجان/.test(p.price || "") ? "متاح مجاناً. جرّبه دلوقتي." : "كلّمنا على واتساب ونبعتلك السعر والعروض المتاحة.") + "</p>" +
         (/مجان/.test(p.price || "") ? '<a class="btn btn-main" href="' + plink(p) + '">جرّبه دلوقتي</a>' : (ask ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + ask + '"' + ev("طلب سعر", p.name) + ">اطلب السعر</a>" : "")) + "</div>";
     }
     return plans.map(function (pl) {
       var feats = String(pl.features || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
       var buy = waLink("السلام عليكم، عايز أطلب " + p.name + " — باقة " + pl.name + (pl.price ? " (" + pl.price + (pl.period ? " " + pl.period : "") + ")" : ""));
-      return '<div class="plan glass' + (pl.badge ? " plan-hot" : "") + '" style="--c:' + esc(p.color || "#34d399") + '">' + (pl.badge ? '<span class="plan-badge">' + esc(pl.badge) + "</span>" : "") +
+      return '<div class="plan glass' + (pl.badge ? " plan-hot" : "") + '" style="--c:' + NBXC(p.color, "#34d399") + '">' + (pl.badge ? '<span class="plan-badge">' + esc(pl.badge) + "</span>" : "") +
         '<h4>' + esc(pl.name) + '</h4><div class="plan-price"><b>' + esc(pl.price || "—") + "</b>" + (pl.period ? "<span>" + esc(pl.period) + "</span>" : "") + "</div>" +
         (feats.length ? '<ul class="plan-f">' + feats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "") +
         (buy ? '<a class="btn ' + (pl.badge ? "btn-main" : "btn-ghost") + '" target="_blank" rel="noopener" href="' + buy + '"' + ev("طلب باقة", p.name, pl.name) + ">اطلب الباقة دي</a>" : "") + "</div>";
@@ -246,7 +276,7 @@
   function clients() { return (S.clients || []).filter(function (c) { return c && c.name; }); }
   function clientsFor(p) { return clients().filter(function (c) { return prodMatch(c, p); }); }
   function clientLogo(c) {
-    return '<span class="clogo">' + (c.logo ? '<img src="' + esc(c.logo) + '" alt="' + esc(c.name) + '" loading="lazy">' : "<b>" + esc(String(c.name).trim().charAt(0)) + "</b>") + "</span>";
+    return '<span class="clogo">' + (c.logo ? '<img src="' + NBXU(c.logo) + '" alt="' + esc(c.name) + '" loading="lazy">' : "<b>" + esc(String(c.name).trim().charAt(0)) + "</b>") + "</span>";
   }
   function guideLink(g) { return "guide.html?slug=" + encodeURIComponent(g.slug) + (isPreview ? "&preview=1" : ""); }
   function guidesFor(pid) {

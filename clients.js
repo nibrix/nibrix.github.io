@@ -25,8 +25,8 @@
       '<div class="clgrid">' + CL.map(function (c) {
         var p = prodOf(c);
         var inner = N.clientLogo(c) + '<b class="cname">' + esc(c.name) + "</b>" + (c.type ? "<small>" + esc(c.type) + "</small>" : "") +
-          (p ? '<span class="cprod" style="--c:' + esc(p.color || "#34d399") + '">' + esc(p.name) + "</span>" : "");
-        return c.link ? '<a class="glass ccard rv" data-p="' + esc(p ? p.id : "") + '" href="' + esc(c.link) + '" target="_blank" rel="noopener nofollow">' + inner + "</a>"
+          (p ? '<span class="cprod" style="--c:' + NBXC(p.color, "#34d399") + '">' + esc(p.name) + "</span>" : "");
+        return c.link ? '<a class="glass ccard rv" data-p="' + esc(p ? p.id : "") + '" href="' + NBXU(c.link) + '" target="_blank" rel="noopener nofollow">' + inner + "</a>"
           : '<div class="glass ccard rv" data-p="' + esc(p ? p.id : "") + '">' + inner + "</div>";
       }).join("") + "</div>";
   }
@@ -37,7 +37,7 @@
   }
   if (G.length) {
     html += '<h2 class="sec-title rv" style="margin-top:40px">من شغلنا</h2><div class="clgal">' + G.map(function (g, i) {
-      return '<figure class="rv"><button type="button" class="gshot" data-i="' + i + '"><img src="' + esc(g.image) + '" alt="' + esc(g.caption || "") + '" loading="lazy"></button>' + (g.caption ? "<figcaption>" + esc(g.caption) + "</figcaption>" : "") + "</figure>";
+      return '<figure class="rv"><button type="button" class="gshot" data-i="' + i + '"><img src="' + NBXU(g.image) + '" alt="' + esc(g.caption || "") + '" loading="lazy"></button>' + (g.caption ? "<figcaption>" + esc(g.caption) + "</figcaption>" : "") + "</figure>";
     }).join("") + "</div>";
   }
   if (!CL.length && !T.length && !G.length) {

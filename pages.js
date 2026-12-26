@@ -1,5 +1,6 @@
 // بيملا بيانات التواصل والمنتجات في صفحات المعلومات من data.js (نفس بيانات لوحة التحكم)
 (function () {
+  if (window.NBXL) window.NBXL.run();
   var D = window.SITE_DATA || { site: {}, programs: [], categories: [] };
   var S = D.site || {};
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -10,7 +11,7 @@
     else if (k === "email" && S.email) { el.href = "mailto:" + S.email; el.textContent = S.email; }
     else if (k === "phone" && S.phone) { el.href = "tel:" + S.phone; el.textContent = S.phone; }
     else if (k === "year") { el.textContent = new Date().getFullYear(); }
-    else if (k === "logo" && S.logo) { el.outerHTML = '<img src="' + esc(S.logo) + '" alt="">'; }
+    else if (k === "logo" && S.logo) { el.outerHTML = /^(https?:\/\/|\/|[\w.\/-]+$)/i.test(S.logo) ? '<img src="' + esc(S.logo) + '" alt="">' : el.outerHTML; }
   });
   document.querySelectorAll("[data-hide-empty]").forEach(function (el) {
     var k = el.getAttribute("data-hide-empty");

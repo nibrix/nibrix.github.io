@@ -14,7 +14,7 @@
   var catName = {}; C.forEach(function (c) { catName[c.id] = c.name; });
 
   function icon(p) {
-    return '<div class="picon">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="' + esc(p.name) + '" loading="lazy">' : esc((p.name || "?").trim().charAt(0))) + "</div>";
+    return '<div class="picon">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="' + esc(p.name) + '" loading="lazy">' : esc((p.name || "?").trim().charAt(0))) + "</div>";
   }
   function tags(p) {
     return '<div class="tags">' + N.freshTag(p) + (p.version ? '<span class="ver">الإصدار ' + esc(p.version) + "</span>" : "") +
@@ -22,7 +22,7 @@
       (p.price ? '<span class="tag price">' + esc(p.price) + "</span>" : "") + "</div>";
   }
   function card(p, cname) {
-    return '<a class="glass pcard rv" style="--c:' + esc(p.color || "#34d399") + '" href="' + N.plink(p) + '"' + ev("فتح منتج", p.name) +
+    return '<a class="glass pcard rv" style="--c:' + NBXC(p.color, "#34d399") + '" href="' + N.plink(p) + '"' + ev("فتح منتج", p.name) +
       ' data-q="' + esc((p.name + " " + (p.nameEn || "") + " " + (p.short || "") + " " + (cname || "")).toLowerCase()) + '">' +
       (p.badge ? '<span class="pbadge">' + esc(p.badge) + "</span>" : "") +
       '<div class="top">' + icon(p) + "<div><h3>" + esc(p.name) + '</h3><div class="en">' + esc(p.nameEn || "") + "</div></div></div>" +
@@ -53,12 +53,12 @@
   var F = P.filter(function (p) { return p.featured; })[0] || P.filter(function (p) { return (p.screenshots || []).length; })[0];
   if (F) {
     var fshot = (F.screenshots || [])[0];
-    html += '<section class="wrap"><div class="feat glass rv" style="--c:' + esc(F.color || "#34d399") + '">' +
+    html += '<section class="wrap"><div class="feat glass rv" style="--c:' + NBXC(F.color, "#34d399") + '">' +
       '<div class="feat-txt"><span class="feat-k">' + (F.featured ? "المنتج المميز" : "جرّب") + (catName[F.category] ? " · " + esc(catName[F.category]) : "") + "</span>" +
       '<div class="top">' + icon(F) + "<div><h2>" + esc(F.name) + '</h2><div class="en">' + esc(F.nameEn || "") + "</div></div></div>" +
       "<p>" + esc(F.short || "") + "</p>" + tags(F) +
       '<div class="actions" style="justify-content:flex-start"><a class="btn btn-main" href="' + N.plink(F) + '"' + ev("فتح منتج", F.name) + ">اكتشف " + esc(F.name) + "</a></div></div>" +
-      (fshot ? '<div class="feat-img"><img src="' + esc(fshot) + '" alt="' + esc(F.name) + '" loading="lazy"></div>' : "") + "</div></section>";
+      (fshot ? '<div class="feat-img"><img src="' + NBXU(fshot) + '" alt="' + esc(F.name) + '" loading="lazy"></div>' : "") + "</div></section>";
   }
 
   // ---------- المنتجات ----------

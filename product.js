@@ -29,8 +29,8 @@
   }
   function abs(u) { return !u ? "" : /^https?:/.test(u) ? u : SITE + String(u).replace(/^\//, ""); }
   function icon(p, cls) {
-    return '<div class="picon ' + (cls || "") + '" style="--c:' + esc(p.color || "#34d399") + '">' +
-      (p.icon ? '<img src="' + esc(p.icon) + '" alt="' + esc(p.name) + '">' : esc((p.name || "?").trim().charAt(0))) + "</div>";
+    return '<div class="picon ' + (cls || "") + '" style="--c:' + NBXC(p.color, "#34d399") + '">' +
+      (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="' + esc(p.name) + '">' : esc((p.name || "?").trim().charAt(0))) + "</div>";
   }
   function isWeb(d) {
     var u = String(d.url || "");
@@ -93,13 +93,13 @@
   // ---------- أزرار التحميل / الفتح ----------
   function actionBtns(big) {
     var out = webs.map(function (d) {
-      return '<a class="btn btn-main ' + (big ? "btn-lg" : "") + '" href="' + esc(d.url) + '"' + ev(isGame ? "العب" : "فتح التطبيق", P.name, d.label) + ">" +
+      return '<a class="btn btn-main ' + (big ? "btn-lg" : "") + '" href="' + NBXU(d.url) + '"' + ev(isGame ? "العب" : "فتح التطبيق", P.name, d.label) + ">" +
         (isGame ? "العب دلوقتي" : "افتح التطبيق") + (d.label && webs.length > 1 ? " — " + esc(d.label) : "") + "</a>";
     }).join("");
     out += dls.filter(function (d) { return !isWeb(d); }).map(function (d) {
       var ok = !!d.url;
       return '<a class="btn ' + (ok ? "btn-main" : "btn-ghost") + " " + (big ? "btn-lg" : "") + '" ' +
-        (ok ? 'href="' + esc(d.url) + '"' + ev("تحميل", P.name, d.label) : 'aria-disabled="true"') + ">" +
+        (ok ? 'href="' + NBXU(d.url) + '"' + ev("تحميل", P.name, d.label) : 'aria-disabled="true"') + ">" +
         (ok ? "تحميل " : "قريباً: ") + esc(d.label || "") + "</a>";
     }).join("");
     return out;
@@ -124,7 +124,7 @@
   if (related.length < 3) related = related.concat(ALL.filter(function (x) { return x.id !== P.id && x.category !== P.category; }));
   related = related.slice(0, 3);
 
-  html += nav + '<main class="prod" style="--c:' + esc(P.color || "#34d399") + '">';
+  html += nav + '<main class="prod" style="--c:' + NBXC(P.color, "#34d399") + '">';
   html += '<div class="wrap"><nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a><span>›</span>' +
     (cat ? '<a href="/#cat-' + esc(cat.id) + '">' + esc(cat.name) + "</a><span>›</span>" : "") + "<b>" + esc(P.name) + "</b></nav></div>";
 
@@ -142,7 +142,7 @@
 
   html += '<div class="wrap pgrid"><div class="pmain">';
   if (shots.length) html += '<section class="psec"><h2>صور من ' + (isGame ? "اللعبة" : "البرنامج") + '</h2><div class="pshots">' +
-    shots.map(function (s, i) { return '<button type="button" class="shot" data-i="' + i + '"><img loading="lazy" src="' + esc(s) + '" alt="' + esc(P.name) + " — صورة " + (i + 1) + '"></button>'; }).join("") + "</div></section>";
+    shots.map(function (s, i) { return '<button type="button" class="shot" data-i="' + i + '"><img loading="lazy" src="' + NBXU(s) + '" alt="' + esc(P.name) + " — صورة " + (i + 1) + '"></button>'; }).join("") + "</div></section>";
   if (yid) html += '<section class="psec"><h2>فيديو</h2><div class="pvideo"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="' + esc(P.name) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>';
   if (P.description) html += '<section class="psec"><h2>عن ' + esc(P.name) + '</h2><div class="pdesc">' +
     String(P.description).split(/\n\s*\n/).map(function (x) { return x.trim() ? "<p>" + esc(x.trim()) + "</p>" : ""; }).join("") + "</div></section>";
@@ -182,13 +182,13 @@
   html += "</div>";
 
   if (related.length) html += '<section class="wrap psec prel"><h2>ممكن يعجبك كمان</h2><div class="grid">' + related.map(function (r) {
-    return '<a class="glass pcard" style="--c:' + esc(r.color || "#34d399") + '" href="product.html?id=' + encodeURIComponent(r.id) + (isPreview ? "&preview=1" : "") + '"' + ev("فتح منتج", r.name) + '>' +
+    return '<a class="glass pcard" style="--c:' + NBXC(r.color, "#34d399") + '" href="product.html?id=' + encodeURIComponent(r.id) + (isPreview ? "&preview=1" : "") + '"' + ev("فتح منتج", r.name) + '>' +
       '<div class="top">' + icon(r) + "<div><h3>" + esc(r.name) + '</h3><div class="en">' + esc(r.nameEn || "") + "</div></div></div><p>" + esc(r.short || "") + "</p></a>";
   }).join("") + "</div></section>";
   html += "</main>" + foot;
   var first = webs[0] || exes[0];
   var mbar = first ? '<div class="mbar"><div class="mbar-in">' + icon(P) + '<div class="mbar-t"><b>' + esc(P.name) + "</b><small>" + esc(P.price || P.platform || "") + "</small></div>" +
-    '<a class="btn btn-main" href="' + esc(first.url) + '"' + ev(isWeb(first) ? (isGame ? "العب" : "فتح التطبيق") : "تحميل", P.name, first.label) + ">" +
+    '<a class="btn btn-main" href="' + NBXU(first.url) + '"' + ev(isWeb(first) ? (isGame ? "العب" : "فتح التطبيق") : "تحميل", P.name, first.label) + ">" +
     (isWeb(first) ? (isGame ? "العب دلوقتي" : "افتح") : "تحميل") + "</a></div></div>" : "";
   html += mbar + N.floating();
   document.getElementById("app").innerHTML = html;

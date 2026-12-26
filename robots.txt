@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /backups/
 Allow: /
 
 Sitemap: https://nibrix.github.io/sitemap.xml

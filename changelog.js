@@ -35,7 +35,7 @@
   // أحدث إصدار من كل منتج
   html += '<aside class="clside"><div class="glass clbox"><h3>أحدث الإصدارات</h3><div class="clvers">' + P.map(function (p) {
     var f = N.freshUpdate(p.id);
-    return '<a href="' + N.plink(p) + '" style="--c:' + esc(p.color || "#34d399") + '"><span class="picon">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>" +
+    return '<a href="' + N.plink(p) + '" style="--c:' + NBXC(p.color, "#34d399") + '"><span class="picon">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>" +
       "<span class=\"clv-t\"><b>" + esc(p.name) + "</b>" + (f ? '<small class="clv-new">' + (f.kind === "launch" ? "جديد" : "اتحدّث") + " " + N.fmtDate(f.date) + "</small>" : "<small>" + esc(p.platform || "") + "</small>") + "</span>" +
       (p.version ? '<span class="clv-v" dir="ltr">v' + esc(String(p.version).replace(/^v/i, "")) + "</span>" : "") + "</a>";
   }).join("") + "</div></div>" +

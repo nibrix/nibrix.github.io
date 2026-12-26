@@ -39,7 +39,7 @@
     '<header class="post-h">' + (G.category ? '<span class="postc-k">' + esc(G.category) + "</span>" : "") + "<h1>" + esc(G.title) + "</h1>" +
     (G.excerpt ? '<p class="lead">' + esc(G.excerpt) + "</p>" : "") +
     (prods.length ? '<div class="gprods"><span>الشرح ده بيخص:</span>' + prods.map(function (p) {
-      return '<a href="' + N.plink(p) + '" style="--c:' + esc(p.color || "#34d399") + '">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="">' : "") + esc(p.name) + "</a>";
+      return '<a href="' + N.plink(p) + '" style="--c:' + NBXC(p.color, "#34d399") + '">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="">' : "") + esc(p.name) + "</a>";
     }).join("") + "</div>" : "") + "</header>" +
     '<article class="post-body">' + N.md(G.body) + "</article>" +
     '<div class="gfb glass" id="gfb"><b>الشرح ده فادك؟</b><div class="gfb-b"><button type="button" class="btn btn-ghost btn-sm" data-fb="yes"' + N.ev("تقييم شرح", G.title, "أيوه") + '>أيوه، فادني</button>' +

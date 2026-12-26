@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>لوحة التحكم — Nibrix</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -72,6 +74,14 @@ textarea.body{min-height:360px;line-height:1.9;font-size:1rem}
 code{background:#0b1529;padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
 ol.steps{padding-right:20px;color:var(--muted);font-size:.9rem}
 ol.steps li{margin-bottom:4px}
+.lockbox{position:fixed;inset:0;z-index:100;background:rgba(5,10,20,.92);display:none;align-items:center;justify-content:center;padding:18px}
+.lockbox.on{display:flex}
+.lkin{background:#111a2e;border:1px solid #263251;border-radius:20px;padding:24px;max-width:400px;width:100%;text-align:center}
+.lkin label{text-align:right}
+.lkic{font-size:2.2rem}
+.lkin h2{margin:6px 0 8px}
+.lkmsg{color:#fca5a5;min-height:1.4em;margin:8px 0;font-weight:700}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -84,6 +94,7 @@ ol.steps li{margin-bottom:4px}
     <button class="tab" data-t="blog">المدونة</button>
     <button class="tab" data-t="help">المساعدة</button>
     <button class="tab" data-t="updates">الجديد</button>
+    <button class="tab" data-t="backups">النسخ الاحتياطية</button>
     <button class="tab" data-t="stats">الإحصائيات</button>
     <button class="tab" data-t="gh">الربط بـ GitHub</button>
   </div>
@@ -104,6 +115,12 @@ ol.steps li{margin-bottom:4px}
       <label>اللوجو</label>
       <div class="imgfield"><div class="pv" id="logoPv"></div><input data-s="logo" placeholder="images/logo.png"><button class="btn sm" data-upload="logo">رفع صورة</button></div>
       <div class="hint">سيبها فاضية لو مش عايز لوجو (هيظهر أول حرف من الاسم).</div>
+    </div>
+    <div class="card"><h2>شريط إعلان فوق الموقع</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:8px">جملة قصيرة بتظهر فوق كل صفحات الموقع، زي: «نزل إصدار جديد من خمس» أو «خصم 20% لآخر الشهر». سيبها فاضية عشان الشريط يختفي.</p>
+      <label>نص الإعلان</label><input data-s="announceText" placeholder="مثلاً: نزل تحديث جديد من مخزوني 🎉">
+      <div class="row"><div><label>رابط (اختياري)</label><input data-s="announceLink" dir="ltr" placeholder="product.html?id=makhzoni"></div>
+      <div><label>كلمة الزرار (اختياري)</label><input data-s="announceBtn" placeholder="شوف الجديد"></div></div>
     </div>
     <div class="card"><h2>التواصل</h2>
       <div class="row">
@@ -212,6 +229,19 @@ ol.steps li{margin-bottom:4px}
     </div>
   </section>
 
+  <!-- النسخ الاحتياطية -->
+  <section class="pane" id="pane-backups">
+    <div class="card"><h2>النسخ الاحتياطية</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">قبل كل مرة تدوس «نشر»، اللوحة بتاخد نسخة من بيانات الموقع زي ما كانت (المنتجات والمدونة والمساعدة) وتحفظها على GitHub في فولدر <code>backups</code>. لو حصل أي غلط، اختار نسخة ودوس «استرجاع»: هترجع كمسودة تراجعها، وبعدين تدوس «نشر». بيتحفظ آخر 30 نسخة.</p>
+      <div class="btns" style="margin:0 0 12px"><button class="btn main" id="bkNow">اعمل نسخة احتياطية دلوقتي</button><button class="btn" id="bkList">اعرض النسخ</button></div>
+      <div id="bkBox"><div class="empty">دوس «اعرض النسخ» عشان تشوف النسخ المحفوظة.</div></div>
+    </div>
+    <div class="card"><h2>نسخة على جهازك</h2>
+      <p class="hint" style="font-size:.9rem;margin-bottom:10px">تقدر كمان تنزّل نسخة كاملة من كل البيانات (بالمسودة اللي ما اتنشرتش) كملف على جهازك وتحتفظ بيها، وترجّعها في أي وقت.</p>
+      <div class="btns" style="margin:0"><button class="btn" id="bkExport">نزّل نسخة على جهازك</button><button class="btn" id="bkImport">رجّع نسخة من جهازك</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    </div>
+  </section>
+
   <!-- الإحصائيات -->
   <section class="pane" id="pane-stats">
     <div class="card"><h2>عدد التحميلات</h2>
@@ -237,9 +267,19 @@ ol.steps li{margin-bottom:4px}
       </div>
       <div class="row">
         <div><label>الفرع (Branch)</label><input id="ghBranch" dir="ltr" value="main"></div>
-        <div><label>التوكن (Token)</label><input id="ghToken" type="password" dir="ltr" autocomplete="off"></div>
+        <div><label>التوكن (Token)</label><input id="ghToken" type="password" dir="ltr" autocomplete="off" placeholder="سيبه فاضي لو متوصل خلاص"></div>
       </div>
       <div class="btns"><button class="btn main" id="ghConnect">ربط واختبار</button><button class="btn red" id="ghForget">فك الربط ومسح التوكن من الجهاز</button></div>
+    </div>
+    <div class="card"><h2>الأمان</h2>
+      <p id="secState" style="margin-bottom:8px">مش متوصل</p>
+      <ul class="steps" style="font-size:.9rem">
+        <li>التوكن بيتقفل بكود سري انت بتختاره، ومحدش يقدر ينشر من الجهاز ده من غير الكود.</li>
+        <li>اللوحة بتقفل لوحدها بعد 20 دقيقة من غير استخدام، ولو حد كتب الكود غلط 5 مرات بيستنى قبل ما يجرّب تاني.</li>
+        <li>قبل كل نشر بيتعمل <b>نسخة احتياطية</b> تلقائي من بيانات الموقع (تبويب «النسخ الاحتياطية»).</li>
+        <li>ما تبعتش التوكن أو الكود السري لأي حد، ولا في أي شات.</li>
+      </ul>
+      <div class="btns"><button class="btn" id="secChange">غيّر الكود السري</button><button class="btn" id="secLockNow">اقفل اللوحة دلوقتي</button></div>
     </div>
     <div class="card"><h2>إزاي تعمل التوكن</h2>
       <ol class="steps">
@@ -264,6 +304,15 @@ ol.steps li{margin-bottom:4px}
 </div></div>
 
 <div class="toast" id="toast"></div>
+<div class="lockbox" id="lockBox" role="dialog" aria-modal="true"><div class="lkin">
+  <div class="lkic">🔒</div><h2 id="lkTitle">لوحة التحكم مقفولة</h2><p id="lkHint" class="hint"></p>
+  <label>الكود السري</label><input id="lkPin" type="password" dir="ltr" autocomplete="off" inputmode="text">
+  <div id="lkPin2Row"><label>اكتب الكود تاني للتأكيد</label><input id="lkPin2" type="password" dir="ltr" autocomplete="off"></div>
+  <div id="lkMsg" class="lkmsg"></div>
+  <button class="btn main" id="lkGo" style="width:100%">تمام</button>
+  <button class="btn" id="lkSession" style="width:100%;margin-top:8px">مش عايز أحفظ التوكن على الجهاز ده</button>
+  <button class="btn" id="lkForget" style="width:100%;margin-top:8px">نسيت الكود</button>
+</div></div>
 <input type="file" id="filePick" accept="image/*" hidden>
 
 <script src="data.js"></script>

@@ -19,8 +19,8 @@
 
   html += '<section class="wrap prlist">' + P.map(function (p) {
     var cid = known[p.category] ? p.category : "_other";
-    return '<div class="prrow rv" data-c="' + esc(cid) + '" style="--c:' + esc(p.color || "#34d399") + '"><div class="prhead">' +
-      '<span class="picon">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>" +
+    return '<div class="prrow rv" data-c="' + esc(cid) + '" style="--c:' + NBXC(p.color, "#34d399") + '"><div class="prhead">' +
+      '<span class="picon">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>" +
       "<div><h2>" + esc(p.name) + (p.nameEn ? ' <small>' + esc(p.nameEn) + "</small>" : "") + "</h2><p>" + esc(p.short || "") + '</p></div><a class="prmore" href="' + N.plink(p) + '">التفاصيل ←</a></div>' +
       '<div class="plans">' + N.plansHtml(p) + "</div></div>";
   }).join("") + "</section>";

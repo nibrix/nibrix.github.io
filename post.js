@@ -39,7 +39,7 @@
     '<header class="post-h">' + (P.category ? '<span class="postc-k">' + esc(P.category) + "</span>" : "") + "<h1>" + esc(P.title) + "</h1>" +
     (P.excerpt ? '<p class="lead">' + esc(P.excerpt) + "</p>" : "") +
     '<div class="post-meta"><span>' + esc(S.nameAr || S.name || "نيبركس") + "</span><span>" + N.fmtDate(P.date) + "</span><span>" + N.readMins(P.body) + '</span></div></header>' +
-    (P.cover ? '<figure class="post-cov"><img src="' + esc(P.cover) + '" alt="' + esc(P.title) + '"></figure>' : "") +
+    (P.cover ? '<figure class="post-cov"><img src="' + NBXU(P.cover) + '" alt="' + esc(P.title) + '"></figure>' : "") +
     '<article class="post-body">' + N.md(P.body) + "</article>" +
     (P.product && P.body.indexOf("{{product:" + P.product + "}}") < 0 ? '<div class="post-end">' + N.md("{{product:" + P.product + "}}") + "</div>" : "") +
     '<div class="post-share"><span>عجبك المقال؟ شاركه:</span><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(P.title + " " + url) + '"' + N.ev("مشاركة مقال", P.title) + '>واتساب</a>' +

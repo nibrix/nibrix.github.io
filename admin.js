@@ -1,3 +1,5 @@
+// تأمين: لوحة التحكم ما تشتغلش جوه صفحة تانية (حماية من خدعة الـ clickjacking)
+if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) {} document.documentElement.innerHTML = ""; throw new Error("framed"); }
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -72,7 +74,17 @@
       g.repo = seg && !/\.html$/.test(seg) ? seg : location.hostname;
     }
     g.branch = g.branch || "main";
+    g.token = ssGet("gh_tok") || "";
     return g;
+  }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  // بيحفظ بيانات الربط على الجهاز. التوكن نفسه عمره ما بيتحفظ مكشوف: يا متشفّر بالكود السري، يا مش متحفظ خالص.
+  function saveGh() {
+    var o = { owner: gh.owner, repo: gh.repo, branch: gh.branch, ok: !!gh.ok };
+    if (gh.enc) o.enc = gh.enc;
+    try { localStorage.setItem("gh_cfg", JSON.stringify(o)); } catch (e) {}
+    ssSet("gh_tok", gh.token || null);
   }
   function ghReady() { return !!(gh.owner && gh.repo && gh.token && gh.ok); }
   function api(path, opt) {
@@ -105,17 +117,23 @@
     });
   }
   function setStatus() {
-    var s = $("#ghStatus");
-    if (ghReady()) { s.textContent = "متوصل: " + gh.owner + "/" + gh.repo; s.className = "status ok"; }
+    var s = $("#ghStatus"); s.onclick = null; s.style.cursor = "";
+    if (ghReady()) { s.textContent = "متوصل: " + gh.owner + "/" + gh.repo + (gh.enc ? " 🔒" : ""); s.className = "status ok"; }
+    else if (gh.enc && !gh.token) { s.textContent = "🔒 مقفول — دوس هنا وافتح"; s.className = "status"; s.style.cursor = "pointer"; s.onclick = function () { Lock.show("unlock"); }; }
     else { s.textContent = "مش متوصل بـ GitHub"; s.className = "status"; }
   }
   function connect(silent) {
     gh.owner = $("#ghOwner").value.trim(); gh.repo = $("#ghRepo").value.trim();
-    gh.branch = $("#ghBranch").value.trim() || "main"; gh.token = $("#ghToken").value.trim();
+    gh.branch = $("#ghBranch").value.trim() || "main"; gh.token = $("#ghToken").value.trim() || gh.token || "";
     if (!gh.owner || !gh.repo || !gh.token) { if (!silent) toast("كمّل اسم المستخدم والمستودع والتوكن", true); return Promise.resolve(false); }
     return api("").then(function (r) {
       if (r.permissions && r.permissions.push === false) throw new Error("التوكن ملوش صلاحية كتابة على المستودع");
-      gh.ok = true; localStorage.setItem("gh_cfg", JSON.stringify(gh)); setStatus();
+      var fresh = !!$("#ghToken").value.trim();
+      gh.ok = true; $("#ghToken").value = "";
+      if (fresh) { gh.enc = null; saveGh(); Lock.setup(); }
+      else saveGh();
+      renderSec();
+      setStatus();
       if (!silent) toast("تمام، اتربط بنجاح");
       return getFile("data.js").then(function (f) {
         if (f && f.content) { published = parseDataJs(unb64utf8(f.content)); if (!hasDraft()) { data = clone(published); renderAll(); } }
@@ -130,6 +148,97 @@
     }).catch(function (e) {
       gh.ok = false; setStatus(); if (!silent) toast("الربط فشل: " + e.message, true); return false;
     });
+  }
+
+
+  // ---------- قفل لوحة التحكم بكود سري ----------
+  // التوكن بيتشفّر بالكود السري (AES-GCM + PBKDF2) ومحدش يقدر يستخدمه من غير الكود، حتى لو حد فتح الجهاز أو قرا بيانات المتصفح.
+  // واللوحة بتقفل لوحدها بعد 20 دقيقة من غير استخدام.
+  var Lock = (function () {
+    var IDLE_MIN = 20, ITER = 250000, last = Date.now(), mode = "";
+    var te = new TextEncoder(), td = new TextDecoder();
+    function b64(buf) { var b = new Uint8Array(buf), s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+    function unb64(t) { var s = atob(t), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+    function key(pin, salt) {
+      return crypto.subtle.importKey("raw", te.encode(pin), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      });
+    }
+    function enc(token, pin) {
+      var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      return key(pin, salt).then(function (k) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, te.encode(token)); })
+        .then(function (c) { return { v: 1, s: b64(salt), i: b64(iv), c: b64(c), n: ITER }; });
+    }
+    function dec(e, pin) {
+      return key(pin, unb64(e.s)).then(function (k) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.i) }, k, unb64(e.c)); })
+        .then(function (p) { return td.decode(p); });
+    }
+    function fails() { try { return JSON.parse(localStorage.getItem("gh_fail") || '{"n":0,"t":0}'); } catch (e) { return { n: 0, t: 0 }; } }
+    function setFails(f) { try { if (f) localStorage.setItem("gh_fail", JSON.stringify(f)); else localStorage.removeItem("gh_fail"); } catch (e) {} }
+    function waitLeft() { var f = fails(); if (f.n < 5) return 0; var w = 30000 * Math.pow(2, Math.min(f.n - 5, 6)); return Math.max(0, f.t + w - Date.now()); }
+    var box = $("#lockBox");
+    function show(m) {
+      mode = m; box.classList.add("on"); box.dataset.mode = m;
+      $("#lkPin").value = ""; $("#lkPin2").value = ""; $("#lkMsg").textContent = "";
+      $("#lkTitle").textContent = m === "unlock" ? "لوحة التحكم مقفولة" : (m === "change" ? "غيّر الكود السري" : "اعمل كود سري للوحة التحكم");
+      $("#lkHint").textContent = m === "unlock" ? "اكتب الكود السري عشان تقدر تنشر وترفع صور." :
+        "الكود ده بيقفل التوكن بتاعك على الجهاز ده. حتى لو حد مسك الموبايل أو اللابتوب، مش هيقدر ينشر أي حاجة من غيره. اختار كود من 6 أرقام أو حروف على الأقل، وما تقولوش لحد.";
+      $("#lkPin2Row").hidden = m === "unlock"; $("#lkSession").hidden = m === "unlock"; $("#lkForget").hidden = m !== "unlock";
+      setTimeout(function () { $("#lkPin").focus(); }, 50);
+    }
+    function hide() { box.classList.remove("on"); mode = ""; }
+    function submit() {
+      var pin = $("#lkPin").value, msg = $("#lkMsg");
+      if (mode === "unlock") {
+        var w = waitLeft(); if (w) { msg.textContent = "محاولات غلط كتير. استنى " + Math.ceil(w / 1000) + " ثانية وجرّب تاني."; return; }
+        if (!pin) return;
+        msg.textContent = "بفتح...";
+        dec(gh.enc, pin).then(function (tok) {
+          setFails(null); gh.token = tok; saveGh(); hide(); setStatus(); last = Date.now();
+          connect(true); toast("اتفتحت");
+        }).catch(function () {
+          var f = fails(); f.n++; f.t = Date.now(); setFails(f);
+          msg.textContent = "الكود غلط" + (f.n >= 5 ? ". استنى شوية قبل ما تجرّب تاني." : " (" + f.n + " من 5)");
+        });
+        return;
+      }
+      if (pin.length < 6) { msg.textContent = "الكود لازم يكون 6 أرقام أو حروف على الأقل"; return; }
+      if (/^(\d)\1+$/.test(pin) || /^(123456|1234567|12345678|654321|000000|111111)$/.test(pin)) { msg.textContent = "الكود ده سهل يتخمّن، اختار كود تاني"; return; }
+      if (pin !== $("#lkPin2").value) { msg.textContent = "الكودين مش زي بعض"; return; }
+      if (!gh.token) { msg.textContent = "اربط GitHub الأول"; return; }
+      msg.textContent = "بقفل التوكن...";
+      enc(gh.token, pin).then(function (e) { gh.enc = e; saveGh(); hide(); setStatus(); toast("تمام، التوكن اتقفل بالكود السري"); renderSec(); });
+    }
+    function sessionOnly() {
+      gh.enc = null; try { localStorage.setItem("gh_cfg", JSON.stringify({ owner: gh.owner, repo: gh.repo, branch: gh.branch, ok: false })); } catch (e) {}
+      ssSet("gh_tok", gh.token || null); hide(); renderSec();
+      toast("التوكن مش هيتحفظ على الجهاز. هتكتبه تاني لما تقفل الصفحة.");
+    }
+    $("#lkGo").addEventListener("click", submit);
+    $("#lkPin").addEventListener("keydown", function (e) { if (e.key === "Enter") (mode === "unlock" ? submit() : $("#lkPin2").focus()); });
+    $("#lkPin2").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+    $("#lkSession").addEventListener("click", sessionOnly);
+    $("#lkForget").addEventListener("click", function () {
+      if (!confirm("هتمسح الربط من الجهاز ده، وهتحتاج تحط التوكن تاني وتعمل كود جديد. موافق؟")) return;
+      $("#ghForget").click(); switchTab("gh");
+    });
+    ["click", "keydown", "touchstart", "scroll"].forEach(function (ev) { document.addEventListener(ev, function () { last = Date.now(); }, { passive: true, capture: true }); });
+    setInterval(function () {
+      if (gh.enc && gh.token && Date.now() - last > IDLE_MIN * 60000) { gh.token = ""; ssSet("gh_tok", null); setStatus(); show("unlock"); }
+    }, 30000);
+    function start() {
+      // نسخ قديمة كانت بتحفظ التوكن مكشوف: نشفّره دلوقتي
+      var raw = {}; try { raw = JSON.parse(localStorage.getItem("gh_cfg") || "{}"); } catch (e) {}
+      if (raw.token && !raw.enc) { gh.token = raw.token; gh.ok = !!raw.ok; saveGh(); show("setup"); connect(true); return; }
+      if (gh.enc && !gh.token) { show("unlock"); return; }
+      if (gh.token) connect(true);
+    }
+    return { start: start, show: show, hide: hide, setup: function () { if (!gh.enc) show("setup"); }, change: function () { if (gh.token) show("change"); else toast("افتح اللوحة الأول", true); } };
+  })();
+  function renderSec() {
+    var el = $("#secState"); if (!el) return;
+    el.innerHTML = gh.enc ? '<b style="color:var(--ok,#34d399)">✔ التوكن مقفول بكود سري على الجهاز ده</b>' :
+      (gh.token ? '<b style="color:#f59e0b">التوكن مش متحفظ على الجهاز ده (هتكتبه تاني كل مرة)</b>' : "مش متوصل");
   }
 
   // ---------- الصور ----------
@@ -360,7 +469,7 @@
       '<div class="card"><h2>صور من البرنامج</h2><div class="thumbs">' + (shots || '<div class="hint">مفيش صور لسه</div>') + "</div>" +
       '<div class="btns"><button class="btn sm" id="upShot">+ رفع صورة</button></div></div>' +
 
-      '<div class="card"><div class="btns" style="margin:0"><button class="btn red" id="delProg">حذف البرنامج ده</button></div></div>';
+      '<div class="card"><div class="btns" style="margin:0"><button class="btn" id="dupProg">اعمل نسخة من المنتج ده</button><button class="btn red" id="delProg">حذف البرنامج ده</button></div></div>';
     p.plans = p.plans || [];
     listEditor($("#plansEd"), p.plans, [{ k: "name", label: "اسم الباقة", ph: "مثلاً: جهاز واحد / سنوي / مدى الحياة" }, { k: "price", label: "السعر", ph: "مثلاً: 1500 جنيه" },
       { k: "period", label: "المدة (اختياري)", ph: "مرة واحدة / في السنة / في الشهر" }, { k: "badge", label: "شارة (اختياري)", ph: "الأكثر طلباً" },
@@ -420,6 +529,12 @@
     else if (b.dataset.sd != null) { s.splice(+b.dataset.sd, 1); }
     else if (b.dataset.sl != null) { var i = +b.dataset.sl; if (i > 0) s.splice(i - 1, 0, s.splice(i, 1)[0]); }
     else if (b.dataset.sr != null) { var j = +b.dataset.sr; if (j < s.length - 1) s.splice(j + 1, 0, s.splice(j, 1)[0]); }
+    else if (b.id === "dupProg") {
+      var cp = clone(p); cp.id = (p.id || "p") + "-" + Date.now().toString(36).slice(-4); cp.name = (p.name || "") + " (نسخة)"; cp.visible = false; cp.featured = false;
+      data.programs.splice(current + 1, 0, cp); current++; saveDraft(); renderPrograms();
+      toast("اتعملت نسخة مخفية من المنتج. عدّل فيها وخليها «يظهر في الموقع» لما تخلص.");
+      $("#editor").scrollIntoView({ behavior: "smooth" }); return;
+    }
     else if (b.id === "delProg") {
       if (!confirm("متأكد إنك عايز تحذف «" + p.name + "» من الموقع؟")) return;
       data.programs.splice(current, 1); current = Math.max(0, current - 1);
@@ -770,10 +885,133 @@
   }
 
   // ---------- نشر ----------
+  // ---------- حماية البيانات قبل النشر ----------
+  // لو التعديل هيمسح جزء كبير من المنتجات أو المقالات، بنسأل الأول (عشان غلطة إيد ما تمسحش الموقع)
+  function sanityCheck() {
+    if (!data || typeof data !== "object" || !data.site || !Array.isArray(data.programs) || !Array.isArray(data.categories)) return "البيانات فيها مشكلة ومينفعش تتنشر. دوس «إلغاء المسودة» أو رجّع نسخة احتياطية.";
+    var warn = [];
+    var pp = (published.programs || []).length, np = data.programs.length;
+    if (pp && np < pp && (np === 0 || np <= pp / 2)) warn.push("عدد المنتجات هيقل من " + pp + " لـ " + np);
+    var op = (postsPub || []).length, npo = (posts || []).length;
+    if (op && npo < op && (npo === 0 || npo <= op / 2)) warn.push("عدد المقالات هيقل من " + op + " لـ " + npo);
+    var og = (helpPub || []).length, ng = (guides || []).length;
+    if (og && ng < og && (ng === 0 || ng <= og / 2)) warn.push("عدد الشروحات هيقل من " + og + " لـ " + ng);
+    var ids = {}, dup = "";
+    data.programs.forEach(function (p) { if (ids[p.id]) dup = p.id; ids[p.id] = 1; });
+    if (dup) return "فيه منتجين ليهم نفس الكود (" + dup + "). غيّر واحد منهم قبل النشر.";
+    if (warn.length && !confirm("تنبيه: " + warn.join("، ") + ".\nمتأكد إنك عايز تنشر؟ (هيتعمل نسخة احتياطية قبلها)")) return "cancel";
+    return "";
+  }
+  function stamp() {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds());
+  }
+  var BK_FILES = ["data.js", "posts.js", "help.js"], BK_KEEP = 30;
+  function backupNow() {
+    var dir = "backups/" + stamp(), saved = 0;
+    return BK_FILES.reduce(function (pr, f) {
+      return pr.then(function () {
+        return getFile(f).then(function (ex) {
+          if (!ex || !ex.content) return;
+          saved++;
+          return api("/contents/" + dir + "/" + f, { method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "نسخة احتياطية " + f, content: ex.content.replace(/\n/g, ""), branch: gh.branch }) });
+        });
+      });
+    }, Promise.resolve()).then(function () { pruneBackups(); return saved ? dir : ""; });
+  }
+  function listBackups() {
+    return api("/contents/backups?ref=" + encodeURIComponent(gh.branch), { allow404: true }).then(function (r) {
+      return (r || []).filter(function (x) { return x.type === "dir"; }).map(function (x) { return x.name; }).sort().reverse();
+    });
+  }
+  function pruneBackups() {
+    listBackups().then(function (ds) {
+      ds.slice(BK_KEEP, BK_KEEP + 3).forEach(function (d) {
+        api("/contents/backups/" + d + "?ref=" + encodeURIComponent(gh.branch), { allow404: true }).then(function (fs) {
+          (fs || []).forEach(function (f) {
+            api("/contents/" + f.path, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "مسح نسخة احتياطية قديمة", sha: f.sha, branch: gh.branch }) }).catch(function () {});
+          });
+        }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+  function bkLabel(d) {
+    var m = d.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})/);
+    return m ? m[3] + "/" + m[2] + "/" + m[1] + " — الساعة " + m[4] + ":" + m[5] : d;
+  }
+  function renderBackups() {
+    if (!ghReady()) { $("#bkBox").innerHTML = '<div class="empty">اربط GitHub (أو افتح القفل) الأول.</div>'; return; }
+    $("#bkBox").innerHTML = '<div class="empty">بجيب النسخ...</div>';
+    listBackups().then(function (ds) {
+      $("#bkBox").innerHTML = ds.length ? ds.map(function (d) {
+        return '<div class="li" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;min-width:160px">' + esc(bkLabel(d)) + "</b>" +
+          '<button class="btn sm" data-bkr="' + esc(d) + '">استرجاع</button><button class="btn sm" data-bkd="' + esc(d) + '">تنزيل</button></div>';
+      }).join("") : '<div class="empty">مفيش نسخ لسه. أول ما تنشر هيتعمل أول نسخة.</div>';
+    }).catch(function (e) { $("#bkBox").innerHTML = '<div class="empty">مقدرتش أجيب النسخ: ' + esc(e.message) + "</div>"; });
+  }
+  function readBackup(d) {
+    var out = {};
+    return BK_FILES.reduce(function (pr, f) {
+      return pr.then(function () { return getFile("backups/" + d + "/" + f).then(function (x) { if (x && x.content) out[f] = parseDataJs(unb64utf8(x.content)); }); });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+  function applyRestore(o, label) {
+    if (o.data) { if (!o.data.site || !Array.isArray(o.data.programs)) throw new Error("النسخة دي فيها مشكلة"); data = o.data; data.categories = data.categories || []; saveDraft(); current = 0; renderAll(); }
+    if (o.posts) { posts = o.posts; savePostsDraft(); curPost = 0; renderPosts(); }
+    if (o.guides) { guides = o.guides; saveHelpDraft(); curGuide = 0; renderGuides(); }
+    $("#draftBanner").classList.add("on");
+    toast("اترجعت نسخة " + label + " كمسودة. راجع الموقع بالمعاينة، وبعدين دوس «نشر».");
+  }
+  $("#bkList").addEventListener("click", renderBackups);
+  $("#bkNow").addEventListener("click", function () {
+    if (!ghReady()) { toast("اربط GitHub الأول", true); return; }
+    $("#barMsg").textContent = "بعمل نسخة احتياطية...";
+    backupNow().then(function (d) { $("#barMsg").textContent = ""; toast(d ? "اتعملت نسخة احتياطية" : "مفيش بيانات منشورة أعمل لها نسخة"); renderBackups(); })
+      .catch(function (e) { $("#barMsg").textContent = ""; toast("النسخة الاحتياطية فشلت: " + e.message, true); });
+  });
+  $("#bkBox").addEventListener("click", function (e) {
+    var r = e.target.closest("[data-bkr]"), dl = e.target.closest("[data-bkd]");
+    if (r) {
+      var d = r.dataset.bkr;
+      if (!confirm("هترجع بيانات الموقع زي ما كانت يوم " + bkLabel(d) + ". التعديلات اللي مش منشورة هتضيع. موافق؟")) return;
+      readBackup(d).then(function (o) { applyRestore({ data: o["data.js"], posts: o["posts.js"], guides: o["help.js"] }, bkLabel(d)); })
+        .catch(function (er) { toast("الاسترجاع فشل: " + er.message, true); });
+    }
+    if (dl) {
+      readBackup(dl.dataset.bkd).then(function (o) { downloadJson({ data: o["data.js"], posts: o["posts.js"], guides: o["help.js"] }, "nibrix-backup-" + dl.dataset.bkd + ".json"); });
+    }
+  });
+  function downloadJson(obj, name) {
+    obj.kind = "nibrix-backup"; obj.at = new Date().toISOString();
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+  }
+  $("#bkExport").addEventListener("click", function () { downloadJson({ data: data, posts: posts, guides: guides }, "nibrix-backup-" + stamp() + ".json"); });
+  $("#bkImport").addEventListener("click", function () { $("#bkFile").value = ""; $("#bkFile").click(); });
+  $("#bkFile").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    if (f.size > 5e6) { toast("الملف كبير زيادة عن اللزوم", true); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(fr.result);
+        if (o.kind !== "nibrix-backup" || !o.data) throw new Error("ده مش ملف نسخة احتياطية من نيبركس");
+        if (!confirm("هترجع النسخة دي كمسودة. التعديلات اللي مش منشورة هتضيع. موافق؟")) return;
+        applyRestore(o, "الملف");
+      } catch (er) { toast(er.message, true); }
+    };
+    fr.readAsText(f);
+  });
+
   $("#publish").addEventListener("click", function () {
-    if (!ghReady()) { toast("اربط GitHub الأول عشان تنشر، أو نزّل data.js وارفعه بنفسك", true); switchTab("gh"); return; }
-    var btn = this; btn.disabled = true; $("#barMsg").textContent = "جاري النشر...";
-    putFile("data.js", b64utf8(serialize(data)), "تحديث بيانات الموقع").then(function () {
+    if (!ghReady()) { toast(gh.enc ? "افتح القفل الأول بالكود السري" : "اربط GitHub الأول عشان تنشر، أو نزّل data.js وارفعه بنفسك", true); if (gh.enc) Lock.show("unlock"); else switchTab("gh"); return; }
+    var chk = sanityCheck(); if (chk) { if (chk !== "cancel") toast(chk, true); return; }
+    var btn = this; btn.disabled = true; $("#barMsg").textContent = "بعمل نسخة احتياطية وبعدين بنشر...";
+    backupNow().catch(function (e) {
+      if (!confirm("مقدرتش أعمل نسخة احتياطية (" + e.message + "). تنشر برضو؟")) throw new Error("اتلغى النشر");
+    }).then(function () { $("#barMsg").textContent = "جاري النشر..."; return putFile("data.js", b64utf8(serialize(data)), "تحديث بيانات الموقع"); }).then(function () {
       if (JSON.stringify(posts) === JSON.stringify(postsPub) && !localStorage.getItem("posts_draft")) return;
       return putFile("posts.js", b64utf8(serializePosts(posts)), "تحديث مقالات المدونة").then(function () { postsPub = clone(posts); });
     }).then(function () {
@@ -800,7 +1038,7 @@
     $$(".tab").forEach(function (x) { x.classList.toggle("on", x.dataset.t === t); });
     $$(".pane").forEach(function (x) { x.classList.toggle("on", x.id === "pane-" + t); });
   }
-  $$(".tab").forEach(function (x) { x.addEventListener("click", function () { switchTab(x.dataset.t); }); });
+  $$(".tab").forEach(function (x) { x.addEventListener("click", function () { switchTab(x.dataset.t); if (x.dataset.t === "backups" && ghReady()) renderBackups(); }); });
   function hasDraft() { try { return !!localStorage.getItem("site_draft"); } catch (e) { return false; } }
   function hasPostsDraft() { try { return !!localStorage.getItem("posts_draft"); } catch (e) { return false; } }
   $("#discardDraft").addEventListener("click", function () {
@@ -810,9 +1048,14 @@
     guides = clone(helpPub); curGuide = 0; renderGuides();
   });
   $("#ghConnect").addEventListener("click", function () { connect(false); });
+  $("#secChange").addEventListener("click", function () { Lock.change(); });
+  $("#secLockNow").addEventListener("click", function () {
+    if (!gh.enc) { toast("اعمل كود سري الأول", true); Lock.setup(); return; }
+    gh.token = ""; ssSet("gh_tok", null); setStatus(); Lock.show("unlock");
+  });
   $("#ghForget").addEventListener("click", function () {
-    localStorage.removeItem("gh_cfg"); gh = loadGh(); gh.token = ""; gh.ok = false;
-    $("#ghToken").value = ""; setStatus(); toast("اتفك الربط واتمسح التوكن من الجهاز ده");
+    localStorage.removeItem("gh_cfg"); ssSet("gh_tok", null); gh = loadGh(); gh.token = ""; gh.ok = false; gh.enc = null;
+    $("#ghToken").value = ""; setStatus(); Lock.hide(); toast("اتفك الربط واتمسح التوكن من الجهاز ده");
   });
 
   // ---------- بداية ----------
@@ -830,7 +1073,7 @@
   }
   renderGuides();
   $("#ghOwner").value = gh.owner || ""; $("#ghRepo").value = gh.repo || "";
-  $("#ghBranch").value = gh.branch || "main"; $("#ghToken").value = gh.token || "";
+  $("#ghBranch").value = gh.branch || "main"; $("#ghToken").value = "";
   renderAll(); setStatus();
-  if (gh.token) connect(true);
+  Lock.start(); renderSec();
 })();

@@ -4,7 +4,7 @@
   var P = (D.programs || []).filter(function (p) { return p.visible !== false; });
   var pm = location.search.match(/[?&]p=([^&#]+)/), selP = pm ? decodeURIComponent(pm[1]) : "";
   function norm(t) { return String(t || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }); }
-  function picon(p) { return '<span class="picon" style="--c:' + esc(p.color || "#34d399") + '">' + (p.icon ? '<img src="' + esc(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>"; }
+  function picon(p) { return '<span class="picon" style="--c:' + NBXC(p.color, "#34d399") + '">' + (p.icon ? '<img src="' + NBXU(p.icon) + '" alt="">' : esc(p.name.charAt(0))) + "</span>"; }
   var docI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
   function row(g) {
     return '<a class="hrow" href="' + N.guideLink(g) + '" data-q="' + esc(norm(g.title + " " + (g.excerpt || "") + " " + (g.category || "") + " " + (g.body || ""))) + '"' + N.ev("فتح شرح", g.title) + ">" +
