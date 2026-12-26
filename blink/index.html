@@ -131,11 +131,24 @@
   #whiteflash { position: fixed; inset: 0; background: #fff8e8; pointer-events: none; opacity: 0; }
   @keyframes bellPulse { from { opacity: .55; } to { opacity: 1; } }
   #obj { font-size: 12px; color: #e8d8c8; text-shadow: 0 0 6px #000; max-width: 200px; direction: rtl; text-align: left; }
+  @media (orientation: landscape) { #obj { max-width: 38vw; } }
+  #rotHint { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(5,4,6,.94); color: #e8d8c8; text-align: center; font-size: 17px; padding: 20px; }
+  #rotHint.on { display: flex; }
+  #rotHint .ph { font-size: 54px; animation: rotph 1.6s ease-in-out infinite; }
+  @keyframes rotph { 0%,30% { transform: rotate(0) } 60%,100% { transform: rotate(-90deg) } }
+  #rotHint button { border: 1px solid #6a5a48; background: transparent; color: #b8a890; border-radius: 12px; padding: 8px 16px; font-family: inherit; font-size: 13px; }
   #actBtn { left: 50%; transform: translateX(-50%); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 150px); width: auto; height: auto; border-radius: 14px; padding: 14px 22px; font-size: 17px; background: rgba(160,120,20,.9); color: #fff; }
   #joyHint.on { display: block; }
 
   .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; background: rgba(0,0,0,.93); gap: 14px; overflow-y: auto; }
   .screen.on { display: flex; }
+  .screen { justify-content: flex-start; } .screen > :first-child { margin-top: auto; } .screen > :last-child { margin-bottom: auto; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .screen { padding: 14px 24px; gap: 8px; }
+    .screen h1 { font-size: 38px; } .screen h2 { font-size: 22px; }
+    .screen p { line-height: 1.6; font-size: 14px; max-width: 640px; }
+    .screen .big { font-size: 16px; }
+  }
   .screen.glass { background: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.55) 38%, rgba(0,0,0,.9)); }
   .screen h1, .screen h2, .chCard b, .cl.big1 { font-family: "Lalezar", "Segoe UI", Tahoma, sans-serif; font-weight: normal; letter-spacing: 1px; }
   .screen h1 { animation: flick 6s infinite; }
@@ -227,7 +240,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
+<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -246,7 +259,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v3.6.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v3.6.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -1931,6 +1944,7 @@ function resetGame() {
   camera.position.set(G.px, G.py + 1.6, G.pz);
 }
 function startPlay() {
+  try { goLandscape(); } catch (e) {}
   G.official = MODE.kind === "daily" && !store.get("d_" + dayKey(), null);
   resetGame(); show(null);
   G.state = "play"; G.startTime = performance.now(); G.lastMove = G.startTime; G.nextEvent = G.startTime + rnd(18000, 30000);
@@ -2947,6 +2961,18 @@ $("bShare1").addEventListener("click", shareResult);
 $("bShare2").addEventListener("click", shareResult);
 $("bDailyShare").addEventListener("click", () => { if (!store.get("d_" + dayKey(), null)) return; MODE = { kind: "daily", idx: 0 }; shareResult(); });
 
+let rotKeep = false; const isTouch = matchMedia("(pointer: coarse)").matches;
+function goLandscape() {
+  if (!isTouch) return;
+  try {
+    const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    const p = !document.fullscreenElement && fs ? fs.call(el, { navigationUI: "hide" }) : null;
+    Promise.resolve(p).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape")).catch(() => {});
+  } catch (e) {}
+}
+function updateRotHint() { const on = isTouch && !rotKeep && G.state === "play" && innerHeight > innerWidth; $("rotHint").classList.toggle("on", on); }
+addEventListener("resize", updateRotHint); setInterval(updateRotHint, 700);
+$("rotKeep").addEventListener("click", () => { rotKeep = true; updateRotHint(); });
 function go() { if (AC && AC.state === "suspended") AC.resume(); startPlay(); }
 $("bStart").addEventListener("click", async () => {
   audioInit(); useCam = true;
@@ -3824,7 +3850,8 @@ function updateHands(now, dt, moving) {
   const bobX = moving ? Math.cos(G.stepPhase * 0.5) * 0.01 : 0;
   const shake = G.closeness > 0.6 ? (Math.random() - 0.5) * 0.006 * G.closeness : 0;
   const hh = 0.34 * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect;
-  handG.position.set(hw * 0.5 + handLagX + bobX + shake, -hh * 0.78 + handLagY + bob + shake, -0.34);
+  const wide = camera.aspect > 1.2; handG.scale.setScalar(wide ? 0.58 : 0.8);
+  handG.position.set(hw * (wide ? 0.6 : 0.5) + handLagX + bobX + shake, -hh * (wide ? 0.82 : 0.78) + handLagY + bob + shake, -0.34);
   handG.rotation.set(-handLagY * 2, handLagX * 2, -handLagX);
   handG.userData.lens.material.color.setHex(G.flashOn ? 0xfff4d8 : 0x2a2826);
   // لما البطارية تقل، الكشاف بيرعش
