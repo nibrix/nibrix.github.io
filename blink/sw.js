@@ -1,6 +1,6 @@
 // غمّضة | Blink — Service Worker بسيط: بيخلي اللعبة تتثبت على الشاشة الرئيسية
 // وبيجيب أحدث نسخة من النت الأول، ولو النت فصل بيفتح آخر نسخة متخزنة.
-const CACHE = "blink-v3.3.0";
+const CACHE = "blink-v3.4.0";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./privacy.html"];
 
 self.addEventListener("install", e => {
