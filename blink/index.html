@@ -107,9 +107,15 @@
   #bhHeld { margin-top: 6px; background: rgba(0,0,0,.45); padding: 4px 9px; border-radius: 10px; display: inline-block; }
   #blackout.spiritlow { opacity: .8; background: #2a0303; }
   body.desk #actBtn, body.desk #hideBtn { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 18px); padding: 7px 14px 7px 10px; font-size: 14px; border-radius: 10px; background: rgba(12,10,10,.72); border: 1px solid rgba(255,230,190,.25); box-shadow: none; }
-  body.desk #actBtn::before, body.desk #hideBtn::before { content: "E"; display: inline-block; font: bold 12px monospace; color: #1a1410; background: #f0dcb0; border-radius: 4px; padding: 1px 6px; margin-left: 8px; }
+  body.desk #actBtn::before, body.desk #hideBtn::before { content: var(--useKey, "E"); display: inline-block; font: bold 12px monospace; color: #1a1410; background: #f0dcb0; border-radius: 4px; padding: 1px 6px; margin-left: 8px; }
   body.desk #joyBase, body.desk #joyHint, body.desk #runBtn, body.desk #sneakBtn, body.desk #canBtn, body.desk #fModeBtn, body.desk #holdBtn, body.desk #flashBtn { display: none !important; }
   #keysHelp { position: fixed; left: 12px; bottom: 10px; z-index: 6; font-size: 11.5px; color: rgba(235,225,210,.62); text-shadow: 0 1px 2px #000; pointer-events: none; display: none; line-height: 1.7; }
+  .deskOnly { display: none; } body.desk .deskOnly { display: block; }
+  #keyList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; width: min(560px, 92vw); margin: 8px 0; }
+  .keyRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+  .keyRow button { min-width: 74px; font: bold 13px monospace; background: #f0dcb0; color: #1a1410; border: 0; border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+  .keyRow.wait button { background: #e04030; color: #fff; animation: kpulse .6s infinite alternate; } @keyframes kpulse { to { opacity: .5; } }
+  @media (max-width: 560px) { #keyList { grid-template-columns: 1fr; } }
   body.desk #keysHelp.on { display: block; } #keysHelp b { color: #f0dcb0; font-family: monospace; background: rgba(0,0,0,.45); padding: 0 4px; border-radius: 3px; margin: 0 2px; }
   #runBtn.run { background: rgba(150,60,30,.85); }
   @media (orientation: landscape) { #runBtn { left: auto; right: 180px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 12px); } }
@@ -281,7 +287,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.0.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.0.2 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -374,8 +380,17 @@
     <label class="chk"><input type="checkbox" id="sRear"> 🔁 كاميرا اللي ورايا</label>
     <label class="chk"><input type="checkbox" id="sInv"> ⇄ اعكس اتجاه اللف</label>
   </div>
+  <button class="btn alt deskOnly" id="bKeys">🎮 التحكم (زراير الكيبورد)</button>
   <button class="btn alt" id="bRecal">🎯 عيد المعايرة</button>
   <button class="btn" id="bSetBack">تمام</button>
+</div>
+<div class="screen glass" id="sKeys">
+  <h2>🎮 التحكم</h2>
+  <p style="font-size:13px;margin:0">دوس على أي مهمة، وبعدين دوس الزرار اللي عايزه ليها.</p>
+  <div id="keyList"></div>
+  <p id="keyMsg" style="font-size:13px;color:#e0b050;min-height:18px;margin:4px 0"></p>
+  <button class="btn alt" id="bKeysReset">↺ رجّع الزراير الأصلية</button>
+  <button class="btn" id="bKeysBack">تمام</button>
 </div>
 <div class="screen glass" id="sPause">
   <h2>⏸ وقفت</h2>
@@ -2259,29 +2274,63 @@ window.addEventListener("pointerup", endPtr); window.addEventListener("pointerca
 // كيبورد (للتجربة على الكمبيوتر)
 const keys = {};
 addEventListener("keydown", e => {
-  if (e.code === "Space" || e.code === "Tab") e.preventDefault();
-  const first = !keys[e.code]; keys[e.code] = true;
-  if (e.code === "Space" && !useCam && G.state === "play") onEyesClose(performance.now());
+  if (e.code === "Space" || e.code === "Tab" || (G.state === "play" && actOf(e.code))) e.preventDefault();
+  const first = !keys[e.code]; keys[e.code] = true; const A = actOf(e.code);
+  if (A === "eyes" && !useCam && G.state === "play") onEyesClose(performance.now());
   // الأرقام في القفل بالكيبورد
   if (first && $("pzBody").querySelector(".pzKey") && $("pzBody").offsetParent) { const m = e.code.match(/^(?:Digit|Numpad)(\d)$/); const ks = [...$("pzBody").querySelectorAll(".pzKey")];
     if (m) ks.find(b => b.textContent === AR[+m[1]])?.click(); else if (e.code === "Backspace") ks.find(b => b.textContent === "⌫")?.click(); else if (e.code === "Escape") $("pzCancel").click(); return; }
-  if (first && e.code === "Escape" && G.state === "play") { pauseGame(); return; }
+  if (first && (A === "pause" || e.code === "Escape") && G.state === "play") { pauseGame(); return; }
   if (!first || G.state !== "play") return;
-  if (e.code === "KeyF") $("flashBtn").dispatchEvent(new PointerEvent("pointerdown"));
-  if (e.code === "KeyE") keyInteract();
-  if (e.code === "KeyC") { G.sneak = true; G.runOn = false; updateRunBtn(); updateSneakBtn(); }
-  if (e.code === "KeyR") cycleFlash();
-  if (e.code === "KeyG") throwCan();
-  if (e.code === "KeyQ") quickTurn();
-  if (e.code === "KeyM" && typeof openMap === "function" && MODE.kind === "story") openMap();
+  if (A === "flash") $("flashBtn").dispatchEvent(new PointerEvent("pointerdown"));
+  if (A === "use") keyInteract();
+  if (A === "sneak") { G.sneak = true; G.runOn = false; updateRunBtn(); updateSneakBtn(); }
+  if (A === "fmode") cycleFlash();
+  if (A === "can") throwCan();
+  if (A === "turn") quickTurn();
+  if (A === "map" && typeof openMap === "function" && MODE.kind === "story") openMap();
 });
-addEventListener("keyup", e => { keys[e.code] = false; if (e.code === "Space" && !useCam) onEyesOpen(performance.now()); if (e.code === "KeyC") { G.sneak = false; updateSneakBtn(); } });
+addEventListener("keyup", e => { keys[e.code] = false; const A = actOf(e.code); if (A === "eyes" && !useCam) onEyesOpen(performance.now()); if (A === "sneak") { G.sneak = false; updateSneakBtn(); } });
 function keyInteract() {
   if (G.hidden) { exitHide(false); return; }
   if ($("actBtn").classList.contains("on")) { if (G.mission === "story") storyAct(); else deliver(); return; }
   if ($("lockBtn") && $("lockBtn").classList.contains("on")) { $("lockBtn").dispatchEvent(new PointerEvent("pointerdown")); return; }
   if (nearWardrobe) enterHide(nearWardrobe);
 }
+
+/* ---------- زراير الكيبورد (تتغير من الإعدادات) ---------- */
+const KEY_ACTIONS = [
+  ["fwd", "⬆️ قدام", "KeyW"], ["back", "⬇️ ورا", "KeyS"], ["left", "⬅️ شمال", "KeyA"], ["right", "➡️ يمين", "KeyD"],
+  ["run", "🏃 جري", "ShiftLeft"], ["sneak", "🤫 مشي بالراحة", "KeyC"], ["eyes", "👁️ غمّض", "Space"], ["use", "✋ تفاعل / استخبى", "KeyE"],
+  ["flash", "🔦 الكشاف", "KeyF"], ["fmode", "🔆 مرحلة الكشاف", "KeyR"], ["can", "🥫 ارمي علبة", "KeyG"], ["turn", "↩️ لف لورا", "KeyQ"],
+  ["map", "🗺️ الخريطة", "KeyM"], ["pause", "⏸ إيقاف", "Escape"],
+];
+let BINDS = Object.assign(Object.fromEntries(KEY_ACTIONS.map(a => [a[0], a[2]])), store.get("binds", {}));
+const kd = a => !!keys[BINDS[a]] || (a === "run" && BINDS.run === "ShiftLeft" && keys.ShiftRight);
+const actOf = code => { for (const k in BINDS) if (BINDS[k] === code) return k; if (code === "ShiftRight" && BINDS.run === "ShiftLeft") return "run"; return null; };
+function keyName(c) {
+  if (!c) return "—"; const m = { Space: "Space", ShiftLeft: "Shift", ShiftRight: "Shift يمين", ControlLeft: "Ctrl", ControlRight: "Ctrl يمين", AltLeft: "Alt", AltRight: "Alt يمين", Escape: "Esc", Enter: "Enter", Tab: "Tab", Backspace: "⌫", CapsLock: "Caps", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
+  return m[c] || c.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "Num ");
+}
+let keyWait = null;
+function drawKeys() {
+  const L = $("keyList"); L.innerHTML = "";
+  for (const [id, name] of KEY_ACTIONS) {
+    const row = document.createElement("div"); row.className = "keyRow" + (keyWait === id ? " wait" : "");
+    const t = document.createElement("span"); t.textContent = name; const b = document.createElement("button"); b.textContent = keyWait === id ? "دوس..." : keyName(BINDS[id]);
+    b.addEventListener("click", () => { keyWait = keyWait === id ? null : id; $("keyMsg").textContent = keyWait ? "دوس الزرار الجديد (أو Esc علشان تلغي)" : ""; drawKeys(); });
+    row.append(t, b); L.appendChild(row);
+  }
+}
+function setBind(id, code) {
+  const other = actOf(code);
+  if (other && other !== id) { BINDS[other] = BINDS[id]; $("keyMsg").textContent = `الزرار ده كان لـ«${KEY_ACTIONS.find(a => a[0] === other)[1]}»... بدّلناهم.`; }
+  else $("keyMsg").textContent = "";
+  BINDS[id] = code; store.set("binds", BINDS);
+  if (/^Control/.test(code)) $("keyMsg").textContent = "⚠️ خلي بالك: Ctrl مع W ممكن تقفل التاب في المتصفح.";
+  keyWait = null; drawKeys();
+}
+addEventListener("keydown", e => { if (!keyWait) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code === "Escape") { keyWait = null; $("keyMsg").textContent = ""; drawKeys(); return; } setBind(keyWait, e.code); }, true);
 
 /* ---------- الاستخباية في الدولاب ---------- */
 let WARDROBES = [
@@ -2701,11 +2750,11 @@ function loop(now) {
     G.yaw += (G.yawT - G.yaw) * kk; G.pitch += (G.pitchT - G.pitch) * kk;
     // المشي بنعومة
     let mx = joy.x, my = joy.y;
-    if (keys.KeyW || keys.ArrowUp) my = -1; if (keys.KeyS || keys.ArrowDown) my = 1;
-    if (keys.KeyA || keys.ArrowLeft) mx = -1; if (keys.KeyD || keys.ArrowRight) mx = 1;
+    if (kd("fwd") || keys.ArrowUp) my = -1; if (kd("back") || keys.ArrowDown) my = 1;
+    if (kd("left") || keys.ArrowLeft) mx = -1; if (kd("right") || keys.ArrowRight) mx = 1;
     let mag = Math.min(1, Math.hypot(mx, my));
     const canMove = !G.hidden && !$("keypad").classList.contains("on");
-    const wantRun = (G.runOn || keys.ShiftLeft || keys.ShiftRight) && !G.sneak && !(BH.on && G.eyesClosed);
+    const wantRun = (G.runOn || kd("run")) && !G.sneak && !(BH.on && G.eyesClosed);
     const running = canMove && wantRun && mag > 0.3 && G.stamina > 0 && !G.tired; G.running = running;
     if (G.runOn && G.tired) { G.runOn = false; updateRunBtn(); }
     G.sneakK = (G.sneakK || 0) + ((G.sneak ? 1 : 0) - (G.sneakK || 0)) * Math.min(1, dt * 8);
@@ -2986,6 +3035,11 @@ $("sRear").addEventListener("change", e => { SET.rear = e.target.checked; saveSe
 $("sGyro").addEventListener("change", async e => { SET.gyro = e.target.checked; if (SET.gyro) { await askGyro(); setTimeout(() => { if (!gyro.ok) toast("الموبايل ده مش بيدعم الحركة", 1800); }, 800); G.dragYaw = G.yawT - (gyro.yaw - gyro.base); G.dragPitch = 0; } saveSettings(); });
 $("sInv").addEventListener("change", e => { invertLook = e.target.checked; try { localStorage.setItem("db_invert", invertLook ? "1" : "0"); } catch (er) {} });
 $("bRecal").addEventListener("click", async () => { show("sCalib"); await calibrate(); showSettings(setReturn); });
+$("bKeys").addEventListener("click", () => { keyWait = null; $("keyMsg").textContent = ""; drawKeys(); show("sKeys"); });
+$("bKeysBack").addEventListener("click", () => { keyWait = null; show("sSettings"); applyUseKey(); });
+$("bKeysReset").addEventListener("click", () => { BINDS = Object.fromEntries(KEY_ACTIONS.map(a => [a[0], a[2]])); store.set("binds", BINDS); keyWait = null; $("keyMsg").textContent = "رجعت الزراير الأصلية"; drawKeys(); applyUseKey(); });
+function applyUseKey() { document.body.style.setProperty("--useKey", JSON.stringify(keyName(BINDS.use))); }
+applyUseKey();
 $("bSetBack").addEventListener("click", () => { if (setReturn === "pause") show("sPause"); else showModes(); });
 applySettings();
 
@@ -3080,7 +3134,8 @@ let khT = 0;
 function updateKeysHelp(now) {
   const el = $("keysHelp"); const on = G.state === "play" && !isTouch; el.classList.toggle("on", on); if (!on || now < khT) return; khT = now + 500;
   const fm = FMODES[G.fmode == null ? 1 : G.fmode].name;
-  const t = `<b>WASD</b> مشي · <b>Shift</b> جري${G.running ? " ✓" : ""} · <b>C</b> بالراحة${G.sneak ? " ✓" : ""} · <b>Space</b> غمّض · <b>E</b> تفاعل/استخبى<br><b>F</b> الكشاف · <b>R</b> ${fm} · <b>G</b> ارمي علبة (${AR_n(G.cans || 0)}) · <b>Q</b> لف لورا` + (MODE.kind === "story" ? " · <b>M</b> الخريطة" : "") + " · <b>Esc</b> إيقاف";
+  const K = a => `<b>${keyName(BINDS[a])}</b>`;
+  const t = `${K("fwd")}${K("left")}${K("back")}${K("right")} مشي · ${K("run")} جري${G.running ? " ✓" : ""} · ${K("sneak")} بالراحة${G.sneak ? " ✓" : ""} · ${K("eyes")} غمّض · ${K("use")} تفاعل/استخبى<br>${K("flash")} الكشاف · ${K("fmode")} ${fm} · ${K("can")} ارمي علبة (${AR_n(G.cans || 0)}) · ${K("turn")} لف لورا` + (MODE.kind === "story" ? ` · ${K("map")} الخريطة` : "") + ` · ${K("pause")} إيقاف`;
   if (el.innerHTML !== t) el.innerHTML = t;
 }
 function updateSneakBtn() { const b = $("sneakBtn"); b.classList.toggle("run", !!G.sneak); b.classList.toggle("on", BH.on && G.state === "play"); }
