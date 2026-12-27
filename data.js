@@ -50,7 +50,10 @@ window.SITE_DATA = {
     "testimonials": [],
     "socials": {},
     "clients": [],
-    "gallery": []
+    "gallery": [],
+    "announceText": "نزل تحديث جديد من خمس",
+    "announceLink": "product.html?id=khoms",
+    "announceBtn": "شوف الجديد"
   },
   "categories": [
     {
