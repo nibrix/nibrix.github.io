@@ -58,6 +58,25 @@
   #battFill { height: 100%; width: 100%; background: #d8c27a; transition: width .3s; }
   #battFill.low { background: #c33; }
   #rightHud { display: flex; gap: 10px; align-items: center; }
+  html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  #taskBtn { pointer-events: auto; background: rgba(30,30,36,.8); color: #ccc; border: 0; border-radius: 8px; width: 34px; height: 30px; font-size: 14px; display: none; position: relative; }
+  #taskBtn.on { display: inline-block; } #taskBtn.ping::after { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #e0b040; box-shadow: 0 0 6px #e0b040; }
+  #taskPanel { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 96px); transform: translate(-50%, -8px); width: min(330px, 86vw); background: rgba(10,9,9,.82); border: 1px solid rgba(240,220,176,.18); border-radius: 12px; padding: 8px 12px 6px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; backdrop-filter: blur(3px); }
+  #taskPanel.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  @media (orientation: landscape) { #taskPanel { top: calc(max(8px, env(safe-area-inset-top)) + 48px); } }
+  body.tasksOpen #toast { top: auto !important; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 84px); }
+  .tpHead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #f0dcb0; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 5px; margin-bottom: 4px; } .tpHead small { color: #a89880; font-weight: normal; }
+  #taskList { list-style: none; margin: 0; padding: 0; font-size: 13px; color: #e8dccb; }
+  #taskList li { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; line-height: 1.45; }
+  #taskList li .mk { flex: 0 0 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; margin-top: 1px; background: rgba(200,50,40,.25); color: #ff8070; border: 1px solid rgba(255,110,90,.35); }
+  #taskList li.done { color: #8f9a88; } #taskList li.done .tx { text-decoration: line-through; text-decoration-color: rgba(140,200,120,.7); }
+  #taskList li.done .mk { background: rgba(70,150,70,.3); color: #a8f090; border-color: rgba(140,220,120,.4); }
+  #taskList li.sub { padding-right: 24px; font-size: 12px; opacity: .85; }
+  #taskList li.flash { animation: tflash 1.2s; } @keyframes tflash { 0%,60% { background: rgba(120,220,100,.18); } 100% { background: transparent; } }
+  #taskList li .hint { display: block; font-size: 11px; color: #a89880; }
+  #taskList li.hold .tx::after { content: " ✋"; }
+  @media (max-height: 520px) { #taskPanel { width: min(290px, 60vw); padding: 5px 10px 4px; max-height: calc(100vh - 70px); overflow: auto; } #taskList { font-size: 11.5px; } #taskList li { padding: 1px 0; line-height: 1.3; } #taskList li .hint { font-size: 10px; display: inline; margin-right: 6px; } #taskList li .hint::before { content: "— "; } .tpHead { font-size: 12px; padding-bottom: 3px; } #taskList li .mk { flex-basis: 15px; height: 15px; font-size: 10px; } }
+  #blackout.wake { animation: wakeup 2.8s forwards; } @keyframes wakeup { 0% { opacity: 1; } 25% { opacity: .9; } 35% { opacity: 1; } 55% { opacity: .55; } 65% { opacity: .85; } 100% { opacity: 0; } }
   #mapBtn { pointer-events: auto; background: rgba(30,30,36,.8); color: #ccc; border: 0; border-radius: 8px; width: 34px; height: 30px; font-size: 14px; display: none; }
   #mapBtn.on { display: block; }
   #pauseBtn { pointer-events: auto; background: rgba(30,30,36,.8); color: #ccc; border: 0; border-radius: 8px; width: 34px; height: 30px; font-size: 14px; }
@@ -263,12 +282,12 @@
 
 <div id="hud">
   <div id="leftHud"><div id="found"></div><div id="obj"></div><div id="noise">👣 خطوتك عالية</div><div id="bell">🔔 الجرس! ادخل أوضة</div><div id="trainHud">🚇 القطر جاي... ماتبصّش على القضبان</div><div id="timer"></div><div id="batt"><div id="battFill"></div></div><div id="stam"><div id="stamFill"></div></div></div>
-  <div id="rightHud"><button id="invBtn">⇄ اعكس اللف</button><button id="mapBtn">🗺️</button><button id="pauseBtn">⏸</button><div id="faceDot"></div></div>
+  <div id="rightHud"><button id="invBtn">⇄ اعكس اللف</button><button id="taskBtn">📋</button><button id="mapBtn">🗺️</button><button id="pauseBtn">⏸</button><div id="faceDot"></div></div>
 </div>
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><div id="keysHelp"></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="sneakBtn">🤫</button><div id="bhHud"><div class="nz"><span>👂</span><div id="bhNoise"><i id="bhNoiseFill"></i></div></div><div id="bhHeld">✋ إيدك فاضية</div></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
+<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><div id="keysHelp"></div><div id="taskPanel"><div class="tpHead"><span>📋 المهمات</span><small id="tpDay"></small></div><ul id="taskList"></ul></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="sneakBtn">🤫</button><div id="bhHud"><div class="nz"><span>👂</span><div id="bhNoise"><i id="bhNoiseFill"></i></div></div><div id="bhHeld">✋ إيدك فاضية</div></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -287,7 +306,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.0.2 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.1.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -2216,6 +2235,7 @@ $("lockBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.m
 
 /* ---------- إيقاف مؤقت ---------- */
 function pauseGame() {
+  $("taskPanel").classList.remove("on");
   if (G.state !== "play") return;
   G.state = "pause"; G.pauseAt = performance.now();
   if (G.eyesClosed) { G.eyesClosed = false; $("blackout").classList.remove("on"); }
@@ -2289,6 +2309,7 @@ addEventListener("keydown", e => {
   if (A === "can") throwCan();
   if (A === "turn") quickTurn();
   if (A === "map" && typeof openMap === "function" && MODE.kind === "story") openMap();
+  if (A === "tasks") toggleTasks();
 });
 addEventListener("keyup", e => { keys[e.code] = false; const A = actOf(e.code); if (A === "eyes" && !useCam) onEyesOpen(performance.now()); if (A === "sneak") { G.sneak = false; updateSneakBtn(); } });
 function keyInteract() {
@@ -2303,7 +2324,7 @@ const KEY_ACTIONS = [
   ["fwd", "⬆️ قدام", "KeyW"], ["back", "⬇️ ورا", "KeyS"], ["left", "⬅️ شمال", "KeyA"], ["right", "➡️ يمين", "KeyD"],
   ["run", "🏃 جري", "ShiftLeft"], ["sneak", "🤫 مشي بالراحة", "KeyC"], ["eyes", "👁️ غمّض", "Space"], ["use", "✋ تفاعل / استخبى", "KeyE"],
   ["flash", "🔦 الكشاف", "KeyF"], ["fmode", "🔆 مرحلة الكشاف", "KeyR"], ["can", "🥫 ارمي علبة", "KeyG"], ["turn", "↩️ لف لورا", "KeyQ"],
-  ["map", "🗺️ الخريطة", "KeyM"], ["pause", "⏸ إيقاف", "Escape"],
+  ["map", "🗺️ الخريطة", "KeyM"], ["tasks", "📋 المهمات", "Tab"], ["pause", "⏸ إيقاف", "Escape"],
 ];
 let BINDS = Object.assign(Object.fromEntries(KEY_ACTIONS.map(a => [a[0], a[2]])), store.get("binds", {}));
 const kd = a => !!keys[BINDS[a]] || (a === "run" && BINDS.run === "ShiftLeft" && keys.ShiftRight);
@@ -3135,7 +3156,7 @@ function updateKeysHelp(now) {
   const el = $("keysHelp"); const on = G.state === "play" && !isTouch; el.classList.toggle("on", on); if (!on || now < khT) return; khT = now + 500;
   const fm = FMODES[G.fmode == null ? 1 : G.fmode].name;
   const K = a => `<b>${keyName(BINDS[a])}</b>`;
-  const t = `${K("fwd")}${K("left")}${K("back")}${K("right")} مشي · ${K("run")} جري${G.running ? " ✓" : ""} · ${K("sneak")} بالراحة${G.sneak ? " ✓" : ""} · ${K("eyes")} غمّض · ${K("use")} تفاعل/استخبى<br>${K("flash")} الكشاف · ${K("fmode")} ${fm} · ${K("can")} ارمي علبة (${AR_n(G.cans || 0)}) · ${K("turn")} لف لورا` + (MODE.kind === "story" ? ` · ${K("map")} الخريطة` : "") + ` · ${K("pause")} إيقاف`;
+  const t = `${K("fwd")}${K("left")}${K("back")}${K("right")} مشي · ${K("run")} جري${G.running ? " ✓" : ""} · ${K("sneak")} بالراحة${G.sneak ? " ✓" : ""} · ${K("eyes")} غمّض · ${K("use")} تفاعل/استخبى<br>${K("flash")} الكشاف · ${K("fmode")} ${fm} · ${K("can")} ارمي علبة (${AR_n(G.cans || 0)}) · ${K("turn")} لف لورا` + (MODE.kind === "story" ? ` · ${K("map")} الخريطة` : "") + (BH.on ? ` · ${K("tasks")} المهمات` : "") + ` · ${K("pause")} إيقاف`;
   if (el.innerHTML !== t) el.innerHTML = t;
 }
 function updateSneakBtn() { const b = $("sneakBtn"); b.classList.toggle("run", !!G.sneak); b.classList.toggle("on", BH.on && G.state === "play"); }
@@ -3143,6 +3164,7 @@ $("bDayGo").addEventListener("click", () => { clearTimeout(BH.dayT); go(); });
 $("canBtn").addEventListener("pointerdown", e => { e.stopPropagation(); throwCan(); });
 $("fModeBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state === "play") cycleFlash(); });
 $("mapBtn").addEventListener("pointerdown", e => { e.stopPropagation(); openMap(); });
+$("taskBtn").addEventListener("pointerdown", e => { e.stopPropagation(); toggleTasks(); });
 $("mapClose").addEventListener("click", () => { show(null); resumeGame(); });
 $("dawnL").addEventListener("pointerdown", e => { e.stopPropagation(); dawnToggle(0); });
 $("dawnR").addEventListener("pointerdown", e => { e.stopPropagation(); dawnToggle(1); });
@@ -3602,6 +3624,7 @@ function storyWin() {
   unlock("escape"); const A = { hospital: ["hospital1", "hospitalAll"], house3: ["nights"], school3: ["school1", "schoolAll"], metro3: ["metro1", "metroAll"] }[MODE.map] || []; A.forEach(unlock);
   $("winMsg").textContent = { hospital: "خرجت من باب المستشفى... وورا الإزاز، الممرضة كانت بتشاورلك تيجي تاني. جرّب المدرسة.", house3: "خرجت من باب البيت... والشارع كان فاضي، إلا من مستشفى نورها لسه والع. جرّب المستشفى.", school3: "خرجت من باب المدرسة... وتحت الأرض سمعت صوت قطر. جرّب المترو.", metro3: "فتحت باب الطوارئ... وسمعت صوتها: «تسعة...»" }[MODE.map] || "خرجت!";
   $("bNext").style.display = "none";
+  if (MODE.map === "house3" && BH.escapedDay) { const d = BH.escapedDay; $("winMsg").textContent = `هربت من البيت في اليوم ${AR_n(d)} من ٥` + (d === 1 ? " — ومن غير ما يمسكك ولا مرة!" : "") + " · والشارع كان فاضي... إلا من مستشفى نوره والع في آخره."; BH.on = false; }
   if (MODE.map === "metro3") { setTimeout(showEnding, 400); return; }
   show("sWin");
 }
@@ -4725,14 +4748,16 @@ function bhAfterReset() {
   const ms = [[67, -27, 0], [72, -21, 0], [62, -27, 1]][BH.st.day % 3]; placeMonsterAt(nearestFree(cellOf(ms[0], ms[1], ms[2])), "stand");
   BH.huntAt = performance.now() + (BH.st.day === 1 ? 9000 : 5000);
   if (BH.st.locks.elec) stFlag("power");
-  $("bhHud").classList.add("on");
+  $("bhHud").classList.add("on"); taskSig = "";
+  const bo = $("blackout"); bo.classList.remove("wake"); void bo.offsetWidth; bo.classList.add("wake"); setTimeout(() => bo.classList.remove("wake"), 2900);
+  setTimeout(() => { if (BH.on && G.state === "play") { drawTasks(); $("taskPanel").classList.add("on"); taskPinned = false; taskOpenUntil = performance.now() + 6500; } }, 2600);
   toast(BH.st.day === 1 ? "صحيت في أوضة ماما وبابا... وباب البيت تحت عليه ٥ أقفال" : `اليوم ${AR_n(BH.st.day)} من ٥... حاسب، هو بقى أذكى`, 3200);
 }
 function bhSave(pos) { store.set("ck_house3", { step: 0, flags: BH.st.locks.elec ? ["power"] : [], codes: {}, pos: pos || [BH_START.x, BH_START.z, BH_START.f, BH_START.yaw], bh: BH.st }); }
 function bhClear() { stClear("house3"); }
 // ---- إيدك: حاجة واحدة بس ----
 function updateHeld() {
-  const el = $("bhHeld"); const it = BH.held && BH_ITEMS[BH.held];
+  const el = $("bhHeld"); const it = BH.held && BH_ITEMS[BH.held]; setHeldView(BH.held);
   el.textContent = it ? `✋ ${it.icon} ${it.name}` : "✋ إيدك فاضية";
 }
 function bhTake(id) {
@@ -4827,8 +4852,77 @@ function bhUpdate(now, dt) {
   $("bhNoiseFill").style.width = (BH.noise * 100).toFixed(0) + "%"; $("bhNoiseFill").style.background = BH.noise > 0.55 ? "#e04030" : BH.noise > 0.25 ? "#e0b040" : "#8ab070";
   // الهدف فوق
   if (now > BH.hudT) { BH.hudT = now + 400; const n = Object.values(BH.st.locks).filter(Boolean).length; $("obj").textContent = `☀️ اليوم ${AR_n(BH.st.day)}/٥ · 🔒 الباب ${AR_n(n)}/٥` + (BH.st.knowCode ? ` · 🩸 ${arD(BH.st.code)}` : ""); }
+  updateTasks(now); updateHeldView(now); updateHeart(now);
   if (!ST.hunt && now > BH.huntAt) { ST.hunt = true; aiStart(); toast("سمعت خطوات تقيلة تحت... غمّض علشان تشوفه", 2600); }
 }
+// ---- قايمة المهمات ----
+let taskOpenUntil = 0, taskPinned = false, taskSig = "";
+function bhTasks() {
+  const st = BH.st, L = st.locks, it = st.items, H = BH.held;
+  const has = id => it[id] && (it[id].where === "hand" || it[id].where === "used");
+  return [
+    { t: "افتح القفل الحديد", done: L.pad, kids: [
+      { t: "لاقي المفتاح الصغير", done: has("smallkey") || st.deskOpen, hold: H === "smallkey" },
+      { t: "افتح درج المكتب (الدور الأرضي)", done: st.deskOpen },
+      { t: "ودّي المفتاح للباب", done: L.pad, hold: H === "key" } ] },
+    { t: "اقطع الجنزير", h: "محتاج كماشة", done: L.chain, hold: H === "pliers" },
+    { t: "شيل الخشب المدقوق", h: "محتاج شاكوش... وصوته عالي", done: L.boards, hold: H === "hammer" },
+    { t: "رجّع الكهربا", h: "ركّب فيوز في لوحة البدروم", done: L.elec, hold: H === "fuse" },
+    { t: "افتح قفل الأرقام", h: st.knowCode ? "الرقم: " + arD(st.code) : "الرقم مكتوب بالدم في أوضة... غمّض علشان تشوفه", done: L.keypad },
+    { t: "اهرب من باب البيت", done: !!stHas("escaped") },
+  ];
+}
+function drawTasks() {
+  const T = bhTasks(), UL = $("taskList"); const sig = JSON.stringify(T); if (sig === taskSig) return false;
+  const prev = taskSig ? JSON.parse(taskSig) : null; taskSig = sig;
+  UL.innerHTML = ""; let flashed = false;
+  const li = (o, sub, was) => {
+    const e = document.createElement("li"); e.className = (o.done ? "done" : "") + (sub ? " sub" : "") + (o.hold && !o.done ? " hold" : "");
+    if (was === false && o.done) { e.classList.add("flash"); flashed = true; }
+    e.innerHTML = `<span class="mk">${o.done ? "✓" : "✗"}</span><span class="tx">${o.t}${o.h && !o.done ? `<span class="hint">${o.h}</span>` : ""}</span>`; UL.appendChild(e);
+  };
+  T.forEach((o, i) => { li(o, false, prev && prev[i] ? prev[i].done : null); if (o.kids && !o.done) o.kids.forEach((k, j) => li(k, true, prev && prev[i] && prev[i].kids ? prev[i].kids[j].done : null)); });
+  const n = Object.values(BH.st.locks).filter(Boolean).length; $("tpDay").textContent = `اليوم ${AR_n(BH.st.day)}/٥ · الأقفال ${AR_n(n)}/٥`;
+  return flashed;
+}
+function toggleTasks(force) {
+  if (!BH.on) return; const p = $("taskPanel"); const on = force ?? !p.classList.contains("on");
+  if (on) { taskSig = ""; drawTasks(); taskPinned = !isTouch; taskOpenUntil = performance.now() + 7000; } else taskPinned = false;
+  p.classList.toggle("on", on); $("taskBtn").classList.remove("ping"); sfx.click();
+}
+function updateTasks(now) {
+  const p = $("taskPanel"), on = BH.on && G.state === "play";
+  $("taskBtn").classList.toggle("on", on);
+  if (!on) { p.classList.remove("on"); document.body.classList.remove("tasksOpen"); return; }
+  if (drawTasks()) { // مهمة خلصت: القايمة بتفتح لوحدها ثواني
+    p.classList.add("on"); taskOpenUntil = Math.max(taskOpenUntil, now + 3500); tone("triangle", 880, 1320, 0.05, 0.25);
+  }
+  if (p.classList.contains("on") && !taskPinned && now > taskOpenUntil) p.classList.remove("on");
+  document.body.classList.toggle("tasksOpen", p.classList.contains("on"));
+}
+// ---- الحاجة اللي في إيدك بتبان في إيدك الشمال ----
+const heldView = new THREE.Group(); camera.add(heldView);
+function setHeldView(id) {
+  heldView.clear(); if (!id) return;
+  const c = BH.meshes[id].clone(true); c.visible = true; c.position.set(0, 0, 0); c.rotation.set(0.5, 0.6, -0.3);
+  c.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.depthTest = false; o.renderOrder = 990; } });
+  c.scale.setScalar(0.62); heldView.add(c);
+}
+function updateHeldView(now) {
+  heldView.visible = !!BH.held && G.state === "play" && !G.hidden && BH.spirit < 0.5;
+  if (!heldView.visible) return;
+  const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.34, hw = hh * camera.aspect, wide = camera.aspect > 1.2;
+  heldView.position.set(-hw * (wide ? 0.66 : 0.6), -hh * 0.8 + Math.sin(G.stepPhase) * 0.006, -0.34); heldView.rotation.y = Math.sin(now / 900) * 0.05;
+}
+// ---- دقات القلب لما يقرب ----
+let hbNext = 0;
+function updateHeart(now) {
+  if (!AC || !AI.on || G.state !== "play") return;
+  const c = G.closeness; if (c < 0.5 || now < hbNext) return;
+  const v = 0.04 + (c - 0.5) * 0.16; tone("sine", 58, 40, v, 0.12); tone("sine", 52, 36, v * 0.7, 0.12, 0.17);
+  hbNext = now + 1100 - (c - 0.5) * 1300;
+}
+
 function bhAfterDeath() {
   const st = BH.st; st.day++;
   if (st.day > 5) { bhClear(); BH.on = false; $("deadMsg").textContent = "عدّت الخمس أيام... ومحدش بيخرج من البيت ده."; recordCheck(); fillStats("deadStats"); show("sDead"); return; }
