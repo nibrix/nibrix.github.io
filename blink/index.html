@@ -268,7 +268,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v3.7.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v3.8.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -1441,8 +1441,12 @@ const skinDark = new THREE.MeshLambertMaterial({ color: 0x1a1816 });
 const hairMat = new THREE.MeshLambertMaterial({ color: 0x030303 });
 function bone(len, r0, r1, mat, up) {
   const g = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, len, 7), mat || skin);
-  m.position.y = up ? len / 2 : -len / 2; g.add(m); return g;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, len, 12, 3), mat || skin);
+  // عضلة خفيفة في النص وعقدة في الآخر علشان الجسم يبان لحم مش مواسير
+  const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { const yy = pa.getY(i) / len + 0.5, bulge = 1 + Math.sin(yy * Math.PI) * 0.18 + Math.sin(Math.atan2(pa.getZ(i), pa.getX(i)) * 3 + len * 9) * 0.03; pa.setX(i, pa.getX(i) * bulge); pa.setZ(i, pa.getZ(i) * bulge); } m.geometry.computeVertexNormals();
+  m.position.y = up ? len / 2 : -len / 2; g.add(m);
+  if (r1 > 0.006) { const j = new THREE.Mesh(new THREE.SphereGeometry(r1 * 1.05, 10, 8), mat || skin); j.position.y = up ? len : -len; g.add(j); }
+  return g;
 }
 const monster = new THREE.Group();
 const hips = new THREE.Group(); monster.add(hips);
@@ -1450,6 +1454,9 @@ hips.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), skinDark));
 const spine = bone(0.85, 0.13, 0.09, skin, true); hips.add(spine);
 // ضلوع باينة
 for (let k = 0; k < 5; k++) { const rib = new THREE.Mesh(new THREE.TorusGeometry(0.115 - k * 0.004, 0.008, 4, 10, Math.PI), skinDark); rib.position.set(0, 0.42 + k * 0.08, 0.02); rib.rotation.set(0, -Math.PI / 2, Math.PI / 2); rib.scale.set(1, 0.6, 1); spine.add(rib); }
+{ const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(0.085 + Math.sin(t * Math.PI * 0.9 + 0.2) * 0.07 - (t > 0.85 ? (t - 0.85) * 0.5 : 0), t * 0.82)); }
+  const cage = new THREE.Mesh(new THREE.LatheGeometry(pts, 16), skin); cage.scale.z = 0.72; cage.position.y = 0.04; spine.add(cage);
+  for (const sx of [-1, 1]) { const sb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), skin); sb.scale.set(1.2, 0.7, 0.9); sb.position.set(sx * 0.17, 0.82, 0); spine.add(sb); } }
 const chest = new THREE.Group(); chest.position.y = 0.85; spine.add(chest);
 const neck = bone(0.3, 0.035, 0.05, skin, true); chest.add(neck);
 const headG = new THREE.Group(); headG.position.y = 0.3; neck.add(headG);
@@ -2810,7 +2817,7 @@ function loop(now) {
   }
 
   updateDust(dt, G.yaw - (G.lastYawD ?? G.yaw)); G.lastYawD = G.yaw;
-  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateCan(now); updateCanBtn(); updateContainers(now); updateEmitters(now);
+  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateCan(now); updateCanBtn(); updateBeam(); updateContainers(now); updateEmitters(now);
   { const mv = G.stepPhase !== G._sp; G._sp = G.stepPhase; updateHands(now, dt, mv); }
   if (G.state !== "play") { if (beacon.visible) beacon.visible = false; $("guide").classList.remove("on"); }
   { const FL = MAP === "hospital" && H3 ? H3.floors : (MAPS[MAP] && MAPS[MAP].floors); if (FL) for (let f = 0; f < FL.length; f++) FL[f].visible = f === G.floor; }
@@ -2818,6 +2825,12 @@ function loop(now) {
   renderRear();
   adaptRes(now);
 }
+const skinBump = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); g.lineCap = "round";
+  for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${Math.random() < 0.5 ? "40,40,40" : "200,200,200"},${rnd(.2, .5)})`; g.lineWidth = rnd(0.6, 2.2); g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += rnd(-18, 18); y += rnd(4, 22); g.lineTo(x, y); } g.stroke(); }
+  noise(g, w, h, 6000, .35, false); noise(g, w, h, 3000, .3, true); }, [2, 3]);
+setTimeout(() => { realify(scene);
+  if (SET.q !== "low") for (const m of [skin, skinDark, headSkin]) if (m.isMeshStandardMaterial) { const nt = normalFromImage(skinBump.image, 3.5).clone(); nt.repeat.set(2, 3); nt.needsUpdate = true; m.normalMap = nt; m.normalScale.set(0.7, 0.7); m.roughness = 0.72; m.needsUpdate = true; }
+}, 50);
 requestAnimationFrame(loop);
 
 addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -3324,7 +3337,7 @@ function buildHospital3() {
     floors.push(takeChildren(from));
   }
   curF = 0;
-  const grp = new THREE.Group(); floors.forEach(g => grp.add(g)); scene.add(grp);
+  const grp = new THREE.Group(); floors.forEach(g => grp.add(g)); scene.add(grp); realify(grp);
   const walls = wallMeshes.slice(walls0);
   H3 = { floors, group: grp, rooms, wards, walls };
   const OLDH = MAPS.hospital;
@@ -3561,7 +3574,7 @@ function genBld(d) {
     curWallMat = d.wallMat; curLintelMat = d.lintel;
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(d.X1 - d.X0, d.Z1 - d.Z0), d.floorMat); fl.rotation.x = -Math.PI / 2; fl.position.set((d.X0 + d.X1) / 2, y + 0.002, (d.Z0 + d.Z1) / 2); scene.add(fl);
     const ce = new THREE.Mesh(new THREE.PlaneGeometry(d.X1 - d.X0, d.Z1 - d.Z0), d.ceilMat); ce.rotation.x = Math.PI / 2; ce.position.set((d.X0 + d.X1) / 2, y + H, (d.Z0 + d.Z1) / 2); scene.add(ce);
-    const LZ = d.Z1 - d.LD;
+    const LZ = d.Z1 - d.LD; const TB = new TrimBuilder();
     seg("z", d.X0, d.Z0, d.Z1); seg("z", d.X1, d.Z0, d.Z1); seg("x", d.Z0, d.X0, d.X1);
     seg("x", d.Z1, d.X0, d.X1);
     seg("x", LZ, d.X0, d.C0); seg("x", LZ, d.C1, d.X1);
@@ -3584,6 +3597,7 @@ function genBld(d) {
       for (const e of FA_E) emitter(e.x, e.z, f, e.type, d.key);
       for (const l of FA_L) tableLamp(l.x, l.z, f, d.key, l.h);
       if (d.windows && !(d.noWin || []).includes(f)) { WINS.push({ x: side === "w" ? d.X0 : d.X1, z: (z0 + z1) / 2 + 1.5, f, map: d.key }); const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), windowMat); wn.position.set(side === "w" ? d.X0 + 0.075 : d.X1 - 0.075, y + 1.65, (z0 + z1) / 2 + 1.5); wn.rotation.y = side === "w" ? Math.PI / 2 : -Math.PI / 2; scene.add(wn); const fr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.06), woodMat); fr.position.copy(wn.position); fr.rotation.y = wn.rotation.y; scene.add(fr); }
+      TB.room(r.x0, r.x1, z0, z1, y, [{ axis: "z", pos: side === "w" ? d.C0 : d.C1, c: z1 - d.BD / 2, w: DOOR + 0.16 }]);
       roomLight(r, f, side === "w", d.key, z1 - d.BD / 2, Math.random() < 0.25);
       roomDoor(side === "w" ? d.C0 : d.C1, z1 - d.BD / 2, f, "z", side === "w", d.key);
       const wx = side === "w" ? d.C0 + 0.08 : d.C1 - 0.08;
@@ -3597,12 +3611,16 @@ function genBld(d) {
     for (let z = LZ - 3; z > d.Z0; z -= 8) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 1.3), Math.random() < 0.5 ? tubeOn : tubeOff); t.position.set((d.C0 + d.C1) / 2, y + H - 0.03, z); scene.add(t); }
     const fs = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.45), new THREE.MeshBasicMaterial({ map: canvasTex(256, 80, (g, w, h) => { g.fillStyle = "#1a1612"; g.fillRect(0, 0, w, h); g.fillStyle = "#e8e0d0"; g.font = "bold 40px Tahoma"; g.textAlign = "center"; g.fillText(d.link.names[f], w / 2, 56); }, null) }));
     fs.position.set((d.C0 + d.C1) / 2, y + 2.35, LZ + 0.07); scene.add(fs);
+    { const cg = [{ axis: "x", pos: LZ, c: (d.C0 + d.C1) / 2, w: d.C1 - d.C0 + 0.1 }]; for (let k = 0; k < F.w.length; k++) for (const px of [d.C0, d.C1]) cg.push({ axis: "z", pos: px, c: LZ - d.BD * k - d.BD / 2, w: DOOR + 0.16 });
+      TB.room(d.C0, d.C1, d.Z0, LZ, y, cg);
+      TB.room(d.X0 + 3, d.X1, LZ, d.Z1, y, [{ axis: "x", pos: LZ, c: (d.C0 + d.C1) / 2, w: d.C1 - d.C0 + 0.1 }, { axis: "z", pos: d.X0 + 3, c: LZ + d.LD / 2, w: DOOR + 0.16 }, { axis: "x", pos: d.Z1, c: (d.C0 + d.C1) / 2, w: DOOR + 0.3 }]);
+      TB.build(); }
     if (F.deco) F.deco(f, y);
     curWallMat = wallMat; curLintelMat = lintelMat;
     floors.push(takeChildren(from));
   }
   curF = 0;
-  const grp = new THREE.Group(); floors.forEach(g => grp.add(g)); scene.add(grp);
+  const grp = new THREE.Group(); floors.forEach(g => grp.add(g)); scene.add(grp); realify(grp);
   const LZ = d.Z1 - d.LD;
   const link = { x: d.X0 + 1.5, z: LZ + d.LD / 2, label: "🪜 السلم", stairs: true, ...d.link };
   const M = { rooms, wardrobes: wards, girlHomes: d.girlHomes, start: d.start, exit: [(d.C0 + d.C1) / 2, 1.05, d.Z1 - 0.07], monsterStart: d.monsterStart, wander: d.wander, targets: {}, lamp: d.lamp, bulb: d.bulb, bulbPos: d.bulbPos, tvPos: d.tvPos, tvColor: 0x9affb0, group: grp, walls: wallMeshes.slice(w0), startMsg: d.startMsg, bounds: { x0: d.X0, x1: d.X1, z0: d.Z0, z1: d.Z1, nf: d.floors.length, lifts: [{ x0: d.X0 + 0.2, x1: d.X0 + 2.8, z0: LZ + 0.2, z1: d.Z1 - 0.2 }] }, story: true, link, floors, trk: d.trk || null, startF: d.startF || 0, huntStep: d.huntStep };
@@ -3730,6 +3748,7 @@ const RDOORS = []; // أبواب الأوض (بتتفتح وتتقفل)
 const rdMat = new THREE.MeshLambertMaterial({ map: canvasTex(128, 256, (g, w, h) => { g.fillStyle = "#4a3020"; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 6) { g.fillStyle = `rgba(20,10,0,${rnd(.1, .3)})`; g.fillRect(x, 0, 2, h); } g.strokeStyle = "#24160c"; g.lineWidth = 5; g.strokeRect(14, 16, w - 28, h / 2 - 26); g.strokeRect(14, h / 2 + 8, w - 28, h / 2 - 26); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, h - 30, w, 30); }, null) });
 const knobMat = new THREE.MeshLambertMaterial({ color: 0xa08040, emissive: 0x201000 });
 function roomDoor(x, z, f, axis, intoNeg, mapKey) {
+  doorFrame(x, z, f, axis);
   // الباب بيلف حوالين مفصّلة في طرفه
   const piv = new THREE.Group(); const y = f * FH;
   const w = DOOR - 0.04;
@@ -4286,8 +4305,8 @@ function updateBreath(now) {
 // ---- الكشاف: ٣ مراحل ----
 const FMODES = [
   { name: "🔆 قريب", angle: 0.95, dist: 11, int: 20, pen: 0.85, drain: 0.45 },
-  { name: "🔦 عادي", angle: 0.45, dist: 24, int: 30, pen: 0.5, drain: 1.0 },
-  { name: "🎯 بعيد", angle: 0.2, dist: 45, int: 70, pen: 0.25, drain: 2.3 },
+  { name: "🔦 عادي", angle: 0.45, dist: 24, int: 30, pen: 0.72, drain: 1.0 },
+  { name: "🎯 بعيد", angle: 0.2, dist: 45, int: 70, pen: 0.45, drain: 2.3 },
 ];
 function applyFlashMode() {
   const m = FMODES[G.fmode == null ? 1 : G.fmode];
@@ -4324,6 +4343,119 @@ function lampLights(now) {
   return out;
 }
 function inLampLight(x, z, f) { for (const L of LAMPS) if (L.on && L.map === MAP && L.f === f && Math.hypot(L.x - x, L.z - z) < 3.2) return true; return false; }
+
+
+/* ================= واقعية أكتر: خامات بنتوءات ولمعة، نعل وزوايا مضلّمة، براويز أبواب، شعاع الكشاف ================= */
+const NORM_CACHE = new Map();
+function normalFromImage(img, strength) {
+  if (NORM_CACHE.has(img)) return NORM_CACHE.get(img);
+  const w = Math.min(img.width, 256), h = Math.min(img.height, 256);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, w, h); const src = g.getImageData(0, 0, w, h).data;
+  const L = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) L[i] = (src[i * 4] * 0.3 + src[i * 4 + 1] * 0.59 + src[i * 4 + 2] * 0.11) / 255;
+  const out = g.createImageData(w, h), o = out.data, s = strength || 2.2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xl = (x - 1 + w) % w, xr = (x + 1) % w, yu = (y - 1 + h) % h, yd = (y + 1) % h;
+    const dx = (L[y * w + xr] - L[y * w + xl]) * s, dy = (L[yd * w + x] - L[yu * w + x]) * s;
+    const nz = 1 / Math.sqrt(dx * dx + dy * dy + 1), i = (y * w + x) * 4;
+    o[i] = (-dx * nz * 0.5 + 0.5) * 255; o[i + 1] = (dy * nz * 0.5 + 0.5) * 255; o[i + 2] = nz * 255; o[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  NORM_CACHE.set(img, t); return t;
+}
+const _stdDefaults = new THREE.MeshStandardMaterial();
+let REAL_FLOOR = null, REAL_TILE = null, REAL_METAL = null;
+function toStandard(m) {
+  if (!m || !m.isMeshLambertMaterial || m.userData.real || m === hairMat) return;
+  if (!REAL_FLOOR) { REAL_FLOOR = [floorTex, sFloorTex, hFloorTex, mFloorTex].map(t => t.source); REAL_TILE = [tileTex.source]; REAL_METAL = [metalMat, ironMat, railMat, brass, knobMat, mirrorMat]; }
+  m.userData.real = true;
+  Object.setPrototypeOf(m, THREE.MeshStandardMaterial.prototype);
+  m.isMeshLambertMaterial = false; m.isMeshStandardMaterial = true; m.type = "MeshStandardMaterial";
+  for (const k of ["roughnessMap", "metalnessMap", "envMap", "envMapIntensity", "normalMapType", "flatShading"]) if (m[k] === undefined) m[k] = _stdDefaults[k];
+  m.normalScale = new THREE.Vector2(1, 1); m.defines = { STANDARD: "" };
+  m.roughness = 0.9; m.metalness = 0;
+  if (m.map && m.map.image && m.map.image.getContext) {
+    const src = m.map.source, fl = REAL_FLOOR.includes(src), tl = REAL_TILE.includes(src);
+    const nt = normalFromImage(m.map.image, fl ? 2.6 : tl ? 1.6 : 3.0).clone();
+    nt.repeat.copy(m.map.repeat); nt.offset.copy(m.map.offset); nt.wrapS = m.map.wrapS; nt.wrapT = m.map.wrapT; nt.needsUpdate = true;
+    m.normalMap = nt; m.normalScale.set(fl ? 0.9 : 1.1, fl ? 0.9 : 1.1);
+    if (fl) m.roughness = 0.55; if (tl) m.roughness = 0.32;
+  }
+  if (!m.map && m.color.r + m.color.g + m.color.b < 0.12) m.roughness = 1;
+  if (REAL_METAL.includes(m)) { m.metalness = 0.65; m.roughness = 0.42; }
+  if (m === mirrorMat) { m.metalness = 0.9; m.roughness = 0.12; }
+  m.needsUpdate = true;
+}
+function isChildOf(o, p) { while (o) { if (o === p) return true; o = o.parent; } return false; }
+function realify(root) {
+  if (SET.q === "low") return;
+  (root || scene).traverse(o => { if (!o.isMesh) return; if (typeof handG !== "undefined" && isChildOf(o, handG)) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) toStandard(m); });
+}
+// ---- تضليل الزوايا (AO مزيّف) ونعل الحيطان، شبكة واحدة لكل مبنى ----
+const aoTex = canvasTex(4, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(0,0,0,.62)"); gr.addColorStop(0.45, "rgba(0,0,0,.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+const trimMat = new THREE.MeshLambertMaterial({ color: 0x2a1c12 });
+function TrimBuilder() { this.p = []; this.u = []; this.i = []; this.bp = []; this.bi = []; }
+TrimBuilder.prototype.quad = function (a, b, c, d) { // a,b جنب الحيطة (غامق)، c,d بعيد (فاتح)
+  const n = this.p.length / 3; this.p.push(...a, ...b, ...c, ...d); this.u.push(0, 1, 1, 1, 1, 0, 0, 0); this.i.push(n, n + 1, n + 2, n, n + 2, n + 3, n, n + 2, n + 1, n, n + 3, n + 2);
+};
+TrimBuilder.prototype.box = function (x0, y0, z0, x1, y1, z1) {
+  const n = this.bp.length / 3;
+  for (const q of [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]) this.bp.push(...q);
+  for (const f of [[0, 2, 1, 0, 3, 2], [4, 5, 6, 4, 6, 7], [0, 4, 7, 0, 7, 3], [1, 2, 6, 1, 6, 5], [3, 7, 6, 3, 6, 2]]) this.bi.push(...f.map(v => v + n));
+};
+TrimBuilder.prototype.room = function (x0, x1, z0, z1, y, gaps) {
+  const e = 0.004, wF = 0.5, wC = 0.35, wK = 0.3;
+  const run = (axis, pos, a, b, fn) => {
+    let segs = [[a, b]];
+    for (const g of (gaps || [])) if (g.axis === axis && Math.abs(g.pos - pos) < 0.2) { const g0 = g.c - g.w / 2, g1 = g.c + g.w / 2; segs = segs.flatMap(([s0, s1]) => g1 <= s0 || g0 >= s1 ? [[s0, s1]] : [[s0, g0], [g1, s1]].filter(([p, q]) => q - p > 0.05)); }
+    for (const [s0, s1] of segs) fn(s0, s1);
+  };
+  const X0 = x0 + 0.065, X1 = x1 - 0.065, Z0 = z0 + 0.065, Z1 = z1 - 0.065, yF = y + e, yC = y + H - e;
+  run("x", z0, X0, X1, (a, b) => { this.quad([a, yF, Z0], [b, yF, Z0], [b, yF, Z0 + wF], [a, yF, Z0 + wF]); this.box(a, y, Z0, b, y + 0.11, Z0 + 0.02); });
+  run("x", z1, X0, X1, (a, b) => { this.quad([b, yF, Z1], [a, yF, Z1], [a, yF, Z1 - wF], [b, yF, Z1 - wF]); this.box(a, y, Z1 - 0.02, b, y + 0.11, Z1); });
+  run("z", x0, Z0, Z1, (a, b) => { this.quad([X0, yF, b], [X0, yF, a], [X0 + wF, yF, a], [X0 + wF, yF, b]); this.box(X0, y, a, X0 + 0.02, y + 0.11, b); });
+  run("z", x1, Z0, Z1, (a, b) => { this.quad([X1, yF, a], [X1, yF, b], [X1 - wF, yF, b], [X1 - wF, yF, a]); this.box(X1 - 0.02, y, a, X1, y + 0.11, b); });
+  this.quad([X1, yC, Z0], [X0, yC, Z0], [X0, yC, Z0 + wC], [X1, yC, Z0 + wC]);
+  this.quad([X0, yC, Z1], [X1, yC, Z1], [X1, yC, Z1 - wC], [X0, yC, Z1 - wC]);
+  this.quad([X0, yC, Z0], [X0, yC, Z1], [X0 + wC, yC, Z1], [X0 + wC, yC, Z0]);
+  this.quad([X1, yC, Z1], [X1, yC, Z0], [X1 - wC, yC, Z0], [X1 - wC, yC, Z1]);
+  for (const [cx, cz, sx, sz] of [[X0, Z0, 1, 1], [X1, Z0, -1, 1], [X0, Z1, 1, -1], [X1, Z1, -1, -1]]) {
+    this.quad([cx, y, cz + e * sz], [cx, y + H, cz + e * sz], [cx + wK * sx, y + H, cz + e * sz], [cx + wK * sx, y, cz + e * sz]);
+    this.quad([cx + e * sx, y + H, cz], [cx + e * sx, y, cz], [cx + e * sx, y, cz + wK * sz], [cx + e * sx, y + H, cz + wK * sz]);
+  }
+};
+TrimBuilder.prototype.build = function () {
+  if (!this.p.length) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i);
+  const ao = new THREE.Mesh(g, aoMat); ao.renderOrder = 1; scene.add(ao);
+  const b = new THREE.BufferGeometry(); b.setAttribute("position", new THREE.Float32BufferAttribute(this.bp, 3)); b.setIndex(this.bi); b.computeVertexNormals();
+  scene.add(new THREE.Mesh(b, trimMat));
+};
+// برواز الباب من الناحيتين
+const frameMat = new THREE.MeshLambertMaterial({ color: 0x24170e });
+function doorFrame(x, z, f, axis) {
+  const y = f * FH, jw = 0.07, dp = T + 0.06, hh = DOOR_H + 0.07;
+  const add = (w, h, d, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frameMat); m.position.set(px, py, pz); scene.add(m); };
+  if (axis === "z") { add(dp, hh, jw, x, y + hh / 2, z - DOOR / 2 - jw / 2); add(dp, hh, jw, x, y + hh / 2, z + DOOR / 2 + jw / 2); add(dp, jw, DOOR + jw * 2, x, y + DOOR_H + jw / 2, z); }
+  else { add(jw, hh, dp, x - DOOR / 2 - jw / 2, y + hh / 2, z); add(jw, hh, dp, x + DOOR / 2 + jw / 2, y + hh / 2, z); add(DOOR + jw * 2, jw, dp, x, y + DOOR_H + jw / 2, z); }
+}
+// شعاع الكشاف في الغبار
+const beamTex = canvasTex(8, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,235,200,0)"); gr.addColorStop(0.25, "rgba(255,235,200,.0)"); gr.addColorStop(0.55, "rgba(255,235,200,.7)"); gr.addColorStop(1, "rgba(255,235,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const beamMat = new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+const beamGeo = new THREE.ConeGeometry(1, 1, 24, 1, true); beamGeo.translate(0, -0.5, 0); beamGeo.rotateX(Math.PI / 2);
+const beam = new THREE.Mesh(beamGeo, beamMat); camera.add(beam); beam.position.set(0, -0.06, 0); beam.renderOrder = 2; beam.visible = false;
+const spill = new THREE.SpotLight(0xffe2c0, 0, 14, 1.15, 1.0, 1.3); spill.position.set(0.15, -0.15, 0); camera.add(spill); spill.target.position.set(0, 0, -1); camera.add(spill.target);
+function updateBeam() {
+  const m = FMODES[G.fmode == null ? 1 : G.fmode];
+  spill.intensity = G.flashOn && SET.q !== "low" ? flash.intensity * 0.13 : 0; spill.angle = Math.min(1.2, m.angle * 2.4); spill.distance = m.dist * 0.55;
+  const on = false;
+  beam.visible = on; if (!on) return;
+  const L = Math.min(flash.distance * 0.45, 9), r = Math.tan(flash.angle * 0.8) * L;
+  beam.scale.set(r, r, L); beamMat.opacity = (0.03 + (G.fmode === 2 ? 0.025 : 0)) * Math.min(1, flash.intensity / 30);
+}
 
 /* ---------- قصص البيت والمدرسة والمترو ---------- */
 const RMn = (n, f) => MAPS[MAP].rooms.find(r => r.name === n && r.f === f);
@@ -4664,7 +4796,7 @@ function buildDawn() {
   const hair = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.25, 0.7, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x050505, side: THREE.DoubleSide })); hair.position.y = -0.18; girlWin.add(hair);
   for (const ex of [-0.05, 0.05]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); e.position.set(ex, 0.02, 0.15); girlWin.add(e); }
   girlWin.position.set(DWX - 0.4, 1.55, DWZ - 2.25); girlWin.visible = false; scene.add(girlWin);
-  const grp = takeChildren(from);
+  const grp = takeChildren(from); realify(grp);
   DW = { group: grp, dL, dR, girlWin, walls: wallMeshes.slice(w0) };
   MAPS.dawn = { rooms: [{ id: 200, name: "الأوضة", x0: DWX - 2, x1: DWX + 2, z0: DWZ - 2, z1: DWZ + 2, f: 0 }], wardrobes: [], girlHomes: [[DWX, DWZ, 0]], start: [DWX, DWZ + 0.4], exit: [DWX, 0, DWZ + 10], monsterStart: [DWX - 10, DWZ], wander: [[DWX, DWZ, 0]], targets: {}, lamp: MAPS.house.lamp, bulb: MAPS.house.bulb, bulbPos: [DWX, 2.6, DWZ], tvPos: [DWX, 1, DWZ - 1.6], tvColor: 0x203040, group: grp, walls: DW.walls, startMsg: "", bounds: { x0: DWX - 12, x1: DWX + 12, z0: DWZ - 4, z1: DWZ + 4, nf: 1 } };
   return DW;
