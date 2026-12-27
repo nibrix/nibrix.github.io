@@ -106,6 +106,11 @@
   #bhNoise { width: 120px; height: 7px; background: rgba(0,0,0,.55); border: 1px solid #fff3; border-radius: 4px; overflow: hidden; } #bhNoiseFill { display: block; height: 100%; width: 0; background: #8ab070; transition: background .2s; }
   #bhHeld { margin-top: 6px; background: rgba(0,0,0,.45); padding: 4px 9px; border-radius: 10px; display: inline-block; }
   #blackout.spiritlow { opacity: .8; background: #2a0303; }
+  body.desk #actBtn, body.desk #hideBtn { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 18px); padding: 7px 14px 7px 10px; font-size: 14px; border-radius: 10px; background: rgba(12,10,10,.72); border: 1px solid rgba(255,230,190,.25); box-shadow: none; }
+  body.desk #actBtn::before, body.desk #hideBtn::before { content: "E"; display: inline-block; font: bold 12px monospace; color: #1a1410; background: #f0dcb0; border-radius: 4px; padding: 1px 6px; margin-left: 8px; }
+  body.desk #joyBase, body.desk #joyHint, body.desk #runBtn, body.desk #sneakBtn, body.desk #canBtn, body.desk #fModeBtn, body.desk #holdBtn, body.desk #flashBtn { display: none !important; }
+  #keysHelp { position: fixed; left: 12px; bottom: 10px; z-index: 6; font-size: 11.5px; color: rgba(235,225,210,.62); text-shadow: 0 1px 2px #000; pointer-events: none; display: none; line-height: 1.7; }
+  body.desk #keysHelp.on { display: block; } #keysHelp b { color: #f0dcb0; font-family: monospace; background: rgba(0,0,0,.45); padding: 0 4px; border-radius: 3px; margin: 0 2px; }
   #runBtn.run { background: rgba(150,60,30,.85); }
   @media (orientation: landscape) { #runBtn { left: auto; right: 180px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 12px); } }
   #canBtn { right: 96px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 12px); width: 56px; height: 56px; font-size: 15px; }
@@ -257,7 +262,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="sneakBtn">🤫</button><div id="bhHud"><div class="nz"><span>👂</span><div id="bhNoise"><i id="bhNoiseFill"></i></div></div><div id="bhHeld">✋ إيدك فاضية</div></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
+<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><div id="keysHelp"></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="sneakBtn">🤫</button><div id="bhHud"><div class="nz"><span>👂</span><div id="bhNoise"><i id="bhNoiseFill"></i></div></div><div id="bhHeld">✋ إيدك فاضية</div></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -276,7 +281,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.0.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.0.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -1969,7 +1974,7 @@ function resetGame() {
   $("mapBtn").classList.toggle("on", MODE.kind === "story"); G.inSafe = false; $("safeHud").classList.remove("on"); $("sameFloor").classList.remove("on");
   for (const d of RDOORS) { d.open = true; setRoomDoor(d, false, "silent"); d.ang = 0; d.piv.rotation.y = 0; d.held = 0; }
   for (const L of RLIGHTS) { L.on = false; L.fix.material = lampOff; } G.inLight = false;
-  for (const L of LAMPS) { L.on = false; L.dead = false; L.shade.material.emissive.setHex(0); }
+  for (const L of LAMPS) { L.on = false; L.dead = false; L.shade.material.emissive.setHex(0); L.glow.material.opacity = 0; L.bulb.material.color.setHex(0x2a2418); }
   for (const c of CONTS) { c.searched = false; c.t = 0; c.dr.position.copy(c.base); }
   if (MODE.kind === "story") storyReset();
   if (MODE.kind === "dawn") dawnReset();
@@ -2253,8 +2258,30 @@ const endPtr = e => {
 window.addEventListener("pointerup", endPtr); window.addEventListener("pointercancel", endPtr);
 // كيبورد (للتجربة على الكمبيوتر)
 const keys = {};
-addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "Space" && !useCam && G.state === "play") onEyesClose(performance.now()); if (e.code === "KeyF") $("flashBtn").dispatchEvent(new PointerEvent("pointerdown")); });
-addEventListener("keyup", e => { keys[e.code] = false; if (e.code === "Space" && !useCam) onEyesOpen(performance.now()); });
+addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "Tab") e.preventDefault();
+  const first = !keys[e.code]; keys[e.code] = true;
+  if (e.code === "Space" && !useCam && G.state === "play") onEyesClose(performance.now());
+  // الأرقام في القفل بالكيبورد
+  if (first && $("pzBody").querySelector(".pzKey") && $("pzBody").offsetParent) { const m = e.code.match(/^(?:Digit|Numpad)(\d)$/); const ks = [...$("pzBody").querySelectorAll(".pzKey")];
+    if (m) ks.find(b => b.textContent === AR[+m[1]])?.click(); else if (e.code === "Backspace") ks.find(b => b.textContent === "⌫")?.click(); else if (e.code === "Escape") $("pzCancel").click(); return; }
+  if (first && e.code === "Escape" && G.state === "play") { pauseGame(); return; }
+  if (!first || G.state !== "play") return;
+  if (e.code === "KeyF") $("flashBtn").dispatchEvent(new PointerEvent("pointerdown"));
+  if (e.code === "KeyE") keyInteract();
+  if (e.code === "KeyC") { G.sneak = true; G.runOn = false; updateRunBtn(); updateSneakBtn(); }
+  if (e.code === "KeyR") cycleFlash();
+  if (e.code === "KeyG") throwCan();
+  if (e.code === "KeyQ") quickTurn();
+  if (e.code === "KeyM" && typeof openMap === "function" && MODE.kind === "story") openMap();
+});
+addEventListener("keyup", e => { keys[e.code] = false; if (e.code === "Space" && !useCam) onEyesOpen(performance.now()); if (e.code === "KeyC") { G.sneak = false; updateSneakBtn(); } });
+function keyInteract() {
+  if (G.hidden) { exitHide(false); return; }
+  if ($("actBtn").classList.contains("on")) { if (G.mission === "story") storyAct(); else deliver(); return; }
+  if ($("lockBtn") && $("lockBtn").classList.contains("on")) { $("lockBtn").dispatchEvent(new PointerEvent("pointerdown")); return; }
+  if (nearWardrobe) enterHide(nearWardrobe);
+}
 
 /* ---------- الاستخباية في الدولاب ---------- */
 let WARDROBES = [
@@ -2726,8 +2753,8 @@ function loop(now) {
     } else {
       nearWardrobe = null;
       camera.getWorldDirection(tmpV);
-      for (const w of WARDROBES) { if (w.f !== G.floor) continue; const ex = w.x - G.px, ez = w.z - G.pz, el = Math.hypot(ex, ez); if (el < 1.5 && (ex * tmpV.x + ez * tmpV.z) / el > 0.5) nearWardrobe = w; }
-      $("hideBtn").classList.toggle("on", !!nearWardrobe && !$("lockBtn").classList.contains("on") && !$("actBtn").classList.contains("on"));
+      for (const w of WARDROBES) { if (w.f !== G.floor) continue; const ex = w.x - G.px, ez = w.z - G.pz, el = Math.hypot(ex, ez); if (el < 1.5 && (ex * tmpV.x + ez * tmpV.z) / el > 0.3) nearWardrobe = w; }
+      $("hideBtn").classList.toggle("on", G.mission !== "story" && !!nearWardrobe && !$("lockBtn").classList.contains("on") && !$("actBtn").classList.contains("on"));
     }
     // البنت
     if (G.girlPending && survSecs() >= CFG.girlAfter) { G.girlPending = false; girlReset(true, 0); sfx.giggle(girl.position.x, girl.position.z, girl.position.y); toast("فيه حد تاني دخل البيت...", 2400); }
@@ -2837,7 +2864,7 @@ function loop(now) {
   }
 
   updateDust(dt, G.yaw - (G.lastYawD ?? G.yaw)); G.lastYawD = G.yaw;
-  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateCan(now); updateCanBtn(); updateBeam(); if (!BH.on || G.state !== "play") { $("bhHud").classList.remove("on"); $("sneakBtn").classList.remove("on"); } else { $("bhHud").classList.add("on"); $("sneakBtn").classList.add("on"); } updateContainers(now); updateEmitters(now);
+  updateMenuCam(now); updateMusic(now); updateRoomLights(now); updateWeather(now, dt); updateBreath(now); updateCan(now); updateCanBtn(); updateBeam(); updateKeysHelp(now); if (!BH.on || G.state !== "play") { $("bhHud").classList.remove("on"); $("sneakBtn").classList.remove("on"); } else { $("bhHud").classList.add("on"); $("sneakBtn").classList.add("on"); } updateContainers(now); updateEmitters(now);
   { const mv = G.stepPhase !== G._sp; G._sp = G.stepPhase; updateHands(now, dt, mv); }
   if (G.state !== "play") { if (beacon.visible) beacon.visible = false; $("guide").classList.remove("on"); }
   { const FL = MAP === "hospital" && H3 ? H3.floors : (MAPS[MAP] && MAPS[MAP].floors); if (FL) for (let f = 0; f < FL.length; f++) FL[f].visible = f === G.floor; }
@@ -3007,7 +3034,7 @@ $("bShare1").addEventListener("click", shareResult);
 $("bShare2").addEventListener("click", shareResult);
 $("bDailyShare").addEventListener("click", () => { if (!store.get("d_" + dayKey(), null)) return; MODE = { kind: "daily", idx: 0 }; shareResult(); });
 
-let rotKeep = false; const isTouch = matchMedia("(pointer: coarse)").matches;
+let rotKeep = false; const isTouch = matchMedia("(pointer: coarse)").matches; if (!isTouch) document.body.classList.add("desk");
 function goLandscape() {
   if (!isTouch) return;
   try {
@@ -3049,6 +3076,13 @@ $("pzCancel").addEventListener("click", () => { pzDone = null; closePuzzle(); })
 $("runBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state !== "play") return; G.runOn = !G.runOn; if (G.runOn) { G.sneak = false; updateSneakBtn(); } if (G.runOn && G.tired) { G.runOn = false; toast("نَفَسك مقطوع... استنى شوية", 1200); } updateRunBtn(); });
 function updateRunBtn() { const b = $("runBtn"); b.textContent = G.runOn ? "🏃" : "🚶"; b.classList.toggle("run", !!G.runOn); }
 $("sneakBtn").addEventListener("pointerdown", e => { e.stopPropagation(); if (G.state !== "play") return; G.sneak = !G.sneak; if (G.sneak) { G.runOn = false; updateRunBtn(); } updateSneakBtn(); });
+let khT = 0;
+function updateKeysHelp(now) {
+  const el = $("keysHelp"); const on = G.state === "play" && !isTouch; el.classList.toggle("on", on); if (!on || now < khT) return; khT = now + 500;
+  const fm = FMODES[G.fmode == null ? 1 : G.fmode].name;
+  const t = `<b>WASD</b> مشي · <b>Shift</b> جري${G.running ? " ✓" : ""} · <b>C</b> بالراحة${G.sneak ? " ✓" : ""} · <b>Space</b> غمّض · <b>E</b> تفاعل/استخبى<br><b>F</b> الكشاف · <b>R</b> ${fm} · <b>G</b> ارمي علبة (${AR_n(G.cans || 0)}) · <b>Q</b> لف لورا` + (MODE.kind === "story" ? " · <b>M</b> الخريطة" : "") + " · <b>Esc</b> إيقاف";
+  if (el.innerHTML !== t) el.innerHTML = t;
+}
 function updateSneakBtn() { const b = $("sneakBtn"); b.classList.toggle("run", !!G.sneak); b.classList.toggle("on", BH.on && G.state === "play"); }
 $("bDayGo").addEventListener("click", () => { clearTimeout(BH.dayT); go(); });
 $("canBtn").addEventListener("pointerdown", e => { e.stopPropagation(); throwCan(); });
@@ -3880,7 +3914,7 @@ function updateRoomLights(now) {
   LPOOL.forEach((l, i) => {
     const L = src[i];
     if (!L) { l.intensity = 0; return; }
-    l.position.set(L.x, L.y, L.z); l.distance = L.d;
+    l.position.set(L.x, L.y, L.z); l.distance = L.d; l.color.setHex(L.lamp ? 0xffa452 : 0xffd9a0); l.decay = L.lamp ? 2 : 1.6;
     let k = L.k; if (G.closeness > 0.7 && Math.random() < 0.05) k *= 0.2;
     l.intensity = k;
   });
@@ -4352,24 +4386,29 @@ function tableLamp(x, z, f, mapKey, h) {
   g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.04, 10), new THREE.MeshLambertMaterial({ color: 0x3a2a1a })), 0, 0.02, 0));
   g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 6), new THREE.MeshLambertMaterial({ color: 0x5a4a30 })), 0, 0.16, 0));
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.16, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x8a7050, side: THREE.DoubleSide, emissive: 0x000000 })); shade.position.y = 0.34; g.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: 0x2a2418 })); bulb.position.y = 0.31; g.add(bulb);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampGlowTex(), color: 0xffb060, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); glow.scale.set(0.9, 0.9, 1); glow.position.y = 0.32; g.add(glow);
   g.position.set(x, y, z); scene.add(g);
-  LAMPS.push({ x, z, f, y: y + 0.34, map: mapKey, on: false, until: 0, dead: false, shade, r: null });
+  LAMPS.push({ x, z, f, y: y + 0.34, map: mapKey, on: false, until: 0, dead: false, shade, bulb, glow, r: null, startT: 0 });
 }
+let _lgt = null; function lampGlowTex() { if (!_lgt) _lgt = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,220,160,1)"); gr.addColorStop(0.25, "rgba(255,170,90,.45)"); gr.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); return _lgt; }
 function nearLamp() { for (const L of LAMPS) if (L.map === MAP && L.f === G.floor && Math.hypot(L.x - G.px, L.z - G.pz) < 1.3) return L; return null; }
 function lampToggle(L) {
   if (L.dead) { toast("اللمبة اتحرقت...", 1200); tone("square", 300, 200, 0.04, 0.05); return; }
-  L.on = !L.on; L.until = performance.now() + rnd(35000, 80000); tone("square", 2400, 2200, 0.05, 0.03);
-  L.shade.material.emissive.setHex(L.on ? 0x6a4a20 : 0x000000); makeNoise(L.x, L.z, L.f, 3);
+  L.on = !L.on; L.until = performance.now() + rnd(35000, 80000); L.startT = performance.now(); noiseHit(0.12, "highpass", 3500, 0.02); tone("square", 1900, 1700, 0.035, 0.025); if (L.on) tone("sine", 120, 120, 0.012, 0.6, 0.05);
+  L.shade.material.emissive.setHex(L.on ? 0x6a4a20 : 0x000000); if (!L.on) { L.glow.material.opacity = 0; L.bulb.material.color.setHex(0x2a2418); } makeNoise(L.x, L.z, L.f, 2.5);
 }
 function lampLights(now) {
   const out = [];
   for (const L of LAMPS) {
     if (!L.on || L.map !== MAP) continue;
-    const left = L.until - now; let k = 1;
+    const left = L.until - now, since = now - L.startT; let k = 1;
+    if (since < 450) k = Math.random() < 0.5 ? rnd(0.05, 0.5) : 1;   // بتولّع وهي بترعش
     if (left < 3500) k = Math.random() < 0.35 ? rnd(0, 0.4) : 1; // بترعش قبل ما تطفي
-    if (left <= 0) { L.on = false; L.shade.material.emissive.setHex(0); if (Math.random() < 0.3) L.dead = true; if (L.f === G.floor && Math.hypot(L.x - G.px, L.z - G.pz) < 8) { toast(L.dead ? "الأباجورة اتحرقت..." : "الأباجورة طفت لوحدها", 1500); noiseHit(0.08, "highpass", 3000, 0.04); } continue; }
+    L.glow.material.opacity = 0.55 * k; L.bulb.material.color.setHex(k > 0.5 ? 0xffe0a0 : 0x5a4020);
+    if (left <= 0) { L.on = false; L.shade.material.emissive.setHex(0); L.glow.material.opacity = 0; L.bulb.material.color.setHex(0x2a2418); if (Math.random() < 0.3) L.dead = true; if (L.f === G.floor && Math.hypot(L.x - G.px, L.z - G.pz) < 8) { toast(L.dead ? "الأباجورة اتحرقت..." : "الأباجورة طفت لوحدها", 1500); noiseHit(0.08, "highpass", 3000, 0.04); } continue; }
     L.shade.material.emissive.setHex(k > 0.5 ? 0x6a4a20 : 0x100804);
-    if (L.f === G.floor) out.push({ x: L.x, z: L.z, y: L.y, k: k * 1.1, d: 5.5, lamp: true });
+    if (L.f === G.floor) out.push({ x: L.x, z: L.z, y: L.y - 0.02, k: k * (1.25 + Math.sin(now / 90 + L.x) * 0.04), d: 5.2, lamp: true });
   }
   return out;
 }
@@ -4661,12 +4700,13 @@ function bhOpenLock(k, noise, msg) {
   const n = Object.values(BH.st.locks).filter(Boolean).length; bhSave([G.px, G.pz, G.floor, G.yaw]);
   if (n === 5) setTimeout(() => toast("🚪 كل الأقفال اتفتحت... اهرب!", 2600), 1200);
 }
-function bhAct() {
-  const near = (p, r) => p.f === G.floor && Math.hypot(p.x - G.px, p.z - G.pz) < r;
+function bhAct() { BH._p = null; const a = bhActRaw(); if (a && a.x == null && BH._p) { a.x = BH._p.x; a.z = BH._p.z; } return a; }
+function bhActRaw() {
+  const near = (p, r) => { const ok = p.f === G.floor && Math.hypot(p.x - G.px, p.z - G.pz) < r; if (ok) BH._p = p; return ok; };
   // حاجة على الأرض
   let best = null, bd = 1.15;
   for (const id in BH_ITEMS) { const it = BH.st.items[id]; if (it.where !== "world" || it.f !== G.floor) continue; const d = Math.hypot(it.x - G.px, it.z - G.pz); if (d < bd) { bd = d; best = id; } }
-  if (best) return { label: `✋ خد ${BH_ITEMS[best].icon} ${BH_ITEMS[best].name}` + (BH.held ? " (وسيب اللي معاك)" : ""), fn: () => bhTake(best) };
+  if (best) return { label: `✋ خد ${BH_ITEMS[best].icon} ${BH_ITEMS[best].name}` + (BH.held ? " (وسيب اللي معاك)" : ""), fn: () => bhTake(best), x: BH.st.items[best].x, z: BH.st.items[best].z };
   if (near(BH_DOOR, 1.7)) {
     const L = BH.st.locks, h = BH.held && BH_ITEMS[BH.held];
     if (h && h.lock && !L[h.lock]) {
@@ -4855,13 +4895,8 @@ function storyUpdate(now, dt) {
     }
   }
   // زرار الاستخدام
-  stActive = BH.on && !G.hidden ? bhAct() : null;
-  if (!stActive && !G.hidden) for (const a of ST.acts) { if ((a.f === -1 || a.f === G.floor) && a.when() && Math.hypot(a.x - G.px, a.z - G.pz) < a.r) { stActive = a; break; } }
   const nd = updateRoomDoors(now, dt); updateSafe(now, dt); updateAwareness(now); aiUpdate(now, dt);
-  if (!stActive && !G.hidden) { const lp = nearLamp(); if (lp) stActive = { label: lp.on ? "🪔 اطفي الأباجورة" : "🪔 ولّع الأباجورة", fn: () => lampToggle(lp) }; }
-  if (!stActive && !G.hidden) { const sw = nearSwitch(); if (sw) stActive = { label: sw.on ? "💡 اطفي النور" : "💡 ولّع النور", fn: () => { if (!stHas("power")) { tone("square", 400, 400, 0.05, 0.05); toast("الكهربا قاطعة...", 1200); return; } setRoomLight(sw, !sw.on); } }; }
-  if (!stActive && !G.hidden) { const ct = nearContainer(); if (ct) stActive = { label: ct.kind === "drawer" ? "🔍 دوّر في الدرج" : "🔍 افتح الدولاب", fn: () => searchContainer(ct) }; }
-  if (!stActive && nd && !G.hidden) stActive = nd.open ? { label: "🚪 اقفل الباب", fn: () => { setRoomDoor(nd, false, "player"); nd.held = performance.now() + 6000; } } : { label: "🚪 افتح الباب", fn: () => { nd.held = 0; setRoomDoor(nd, true, "player"); } };
+  stActive = G.hidden ? null : pickAct(nd);
   const ab = $("actBtn"); if (stActive) { if (ab.textContent !== stActive.label) ab.textContent = stActive.label; ab.classList.add("on"); } else ab.classList.remove("on");
   // الخطوات
   const s = ST.steps[ST.step];
@@ -4888,6 +4923,28 @@ function storyUpdate(now, dt) {
   } else { gd.classList.remove("on"); beacon.visible = false; }
 }
 function storyAct() { if (stActive) { sfx.click(); stActive.fn(); } }
+// كل الحاجات اللي حواليك بتتنافس، واللي انت باصص عليها وأقرب ليك هي اللي بتكسب
+function pickAct(nd) {
+  const C = [], fy = G.floor * FH;
+  const add = (o, x, z, y) => { if (!o) return; o.x = o.x ?? x; o.z = o.z ?? z; o.y = o.y ?? (y ?? fy + 1.0); C.push(o); };
+  if (BH.on) { const a = bhAct(); if (a) add(a, a.x, a.z, /^✋/.test(a.label) ? fy + 0.05 : /الدرج/.test(a.label) ? fy + 0.7 : fy + 1.2); }
+  for (const a of ST.acts) if ((a.f === -1 || a.f === G.floor) && a.when() && Math.hypot(a.x - G.px, a.z - G.pz) < a.r) add({ label: a.label, fn: a.fn, id: a.id }, a.x, a.z, fy + 1.0);
+  const lp = nearLamp(); if (lp) add({ label: lp.dead ? "🪔 الأباجورة محروقة" : lp.on ? "🪔 اطفي الأباجورة" : "🪔 ولّع الأباجورة", fn: () => lampToggle(lp) }, lp.x, lp.z, lp.y);
+  const sw = nearSwitch(); if (sw) add({ label: sw.on ? "💡 اطفي النور" : "💡 ولّع النور", fn: () => { if (!stHas("power")) { tone("square", 400, 400, 0.05, 0.05); toast("الكهربا قاطعة...", 1200); return; } setRoomLight(sw, !sw.on); } }, sw.sx, sw.sz, fy + 1.3);
+  const ct = nearContainer(); if (ct) add({ label: ct.kind === "drawer" ? "🔍 دوّر في الدرج" : "🔍 افتح الدولاب", fn: () => searchContainer(ct) }, ct.x, ct.z, fy + (ct.kind === "drawer" ? 0.25 : 1.0));
+  if (nd) add(nd.open ? { label: "🚪 اقفل الباب", fn: () => { setRoomDoor(nd, false, "player"); nd.held = performance.now() + 6000; } } : { label: "🚪 افتح الباب", fn: () => { nd.held = 0; setRoomDoor(nd, true, "player"); } }, nd.x, nd.z, fy + 1.1);
+  if (nearWardrobe) { const w = nearWardrobe; add({ label: w.type === "bed" ? "🛏️ استخبى تحت السرير" : w.type === "curtain" ? "🪟 استخبى ورا الستارة" : "🚪 استخبى في الدولاب", fn: () => enterHide(w) }, w.x, w.z, fy + (w.type === "bed" ? 0.35 : 1.0)); }
+  if (C.length < 2) return C[0] || null;
+  // اللي انت باصص عليه بالظبط (فوق/تحت كمان) وأقرب ليك هو اللي بيكسب
+  camera.getWorldDirection(_fw); const cp = camera.position;
+  let best = null, bs = 1e9;
+  for (const o of C) {
+    const dx = o.x - cp.x, dy = o.y - cp.y, dz = o.z - cp.z, d3 = Math.hypot(dx, dy, dz) || 1, dot = (dx * _fw.x + dy * _fw.y + dz * _fw.z) / d3;
+    const sc = Math.hypot(dx, dz) * Math.pow(2.1 - dot, 2);
+    if (sc < bs) { bs = sc; best = o; }
+  }
+  return best;
+}
 /* ---------- علامة منوّرة في مكان المهمة (بتبان من ورا الحيطة) ---------- */
 const beacon = new THREE.Group();
 const bMat = new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, fog: false });
