@@ -65,6 +65,7 @@
   #escBar { position: fixed; left: 50%; bottom: 30%; transform: translateX(-50%); width: min(320px, 70vw); text-align: center; color: #ffd0c0; font-weight: bold; font-size: 15px; text-shadow: 0 2px 6px #000; display: none; z-index: 20; pointer-events: none; }
   #escBar.on { display: block; animation: escP .5s infinite alternate; } @keyframes escP { to { transform: translateX(-50%) scale(1.04); } }
   #escBar div { height: 10px; background: rgba(0,0,0,.6); border: 1px solid #ff6a4a88; border-radius: 6px; margin-top: 6px; overflow: hidden; } #escFill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c03020, #ff8a40); }
+  .rh { font-size: 15px; color: #f0dcb0; margin: 14px 0 4px; border-bottom: 1px solid rgba(240,220,176,.15); padding-bottom: 4px; }
   #taskBtn { pointer-events: auto; background: rgba(30,30,36,.8); color: #ccc; border: 0; border-radius: 8px; width: 34px; height: 30px; font-size: 14px; display: none; position: relative; }
   #taskBtn.on { display: inline-block; } #taskBtn.ping::after { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #e0b040; box-shadow: 0 0 6px #e0b040; }
   #taskPanel { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 96px); transform: translate(-50%, -8px); width: min(330px, 86vw); background: rgba(10,9,9,.82); border: 1px solid rgba(240,220,176,.18); border-radius: 12px; padding: 8px 12px 6px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; backdrop-filter: blur(3px); }
@@ -293,7 +294,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div id="joyHint">الدايرة دي للمشي 👇 · وأي حتة تانية للبص</div>
 <div id="rearFrame"><span>↻ ورا · رؤية ليلية</span></div>
-<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><div id="keysHelp"></div><div id="escBar"><span>🚪 بتزقّ الباب...</span><div><i id="escFill"></i></div></div><div id="taskPanel"><div class="tpHead"><span>📋 المهمات</span><small id="tpDay"></small></div><ul id="taskList"></ul></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="sneakBtn">🤫</button><div id="bhHud"><div class="nz"><span>👂</span><div id="bhNoise"><i id="bhNoiseFill"></i></div></div><div id="bhHeld">✋ إيدك فاضية</div></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
+<div id="rotHint"><div class="ph">📱</div><div><b>لِف الموبايل بالعرض</b><br><span style="font-size:13px;color:#a89880">اللعبة معمولة تتلعب بالعرض. لو مش بتلف، شغّل «التدوير التلقائي» من فوق.</span></div><button id="rotKeep">كمّل بالطول</button></div><div id="keysHelp"></div><div id="escBar"><span>🚪 بتزقّ الباب...</span><div><i id="escFill"></i></div></div><div id="taskPanel"><div class="tpHead"><span>📋 المهمات</span><small id="tpDay"></small></div><ul id="taskList"></ul></div><button class="gbtn" id="runBtn">🚶</button><button class="gbtn" id="sneakBtn">🤫</button><div id="bhHud"><div class="nz"><span>👂 صوتك</span><div id="bhNoise"><i id="bhNoiseFill"></i></div></div><div id="bhHeld">✋ إيدك فاضية</div></div><button class="gbtn" id="canBtn">🥫 2</button><div id="stunBar"><i></i></div><button class="gbtn" id="flashBtn">🔦</button><button class="gbtn" id="fModeBtn">🔦 عادي</button>
 <button class="gbtn" id="holdBtn">✊<br>غمّض</button>
 <button class="gbtn" id="lockBtn">🔒 القفل</button>
 <button class="gbtn" id="hideBtn">🚪 استخبى</button>
@@ -312,35 +313,27 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.5.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.6.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
   <h2>القواعد</h2>
-  <p>👁️ <b>الكائن بيتحرك ناحيتك كل ما ترمش.</b> ممكن يطلع من أي حتة: من وراك، أو على الأرض، أو في السقف. وهو صبور، بس مش للأبد، وفي الضلمة صبره أقل.</p>
-  <p>🎧 <b>اسمعه.</b> صوت خطواته جاي من الاتجاه اللي هو فيه.</p>
-  <p>🎯 <b>في القصة:</b> مهمتك مكتوبة فوق، والسهم بيوديك. لمّ المفاتيح والحاجات اللي بتنوّر، ودوس على زرار الاستخدام علشان تفتح باب أو تحل لغز. كل باب بتفتحه نقطة حفظ.</p>
-  <p>👁️ <b>الكائن في القصص:</b> بيلف في المكان على رجليه، وبيسمع خطوتك والأبواب والدروج، وبيشوفك أكتر في النور. لو شافك بيجري وراك. <b>بصّله وماترمشش وهو بيتجمد مكانه</b>... وأول ما ترمش بيجري ناحيتك. فوق على الشمال بتعرف هو بيعمل إيه.</p>
-  <p>🚪 <b>الأبواب:</b> بتتفتح لوحدها لما تقرّب، وتقدر تقفلها بزرار. الكائن بيكسر الباب المقفول، وده بيأخّره رمشة.</p>
-  <p>🚶 <b>المشي والجري:</b> المشي العادي هادي. دوس زرار 🚶 يقلب 🏃 وتجري لحد ما نَفَسك يخلص أو تدوسه تاني. الجري بيعمل صوت ويسمعك من بعيد.</p>
-  <p>🏃 <b>إزاي تهرب منه:</b> نوّر الكشاف في وشه ثانية ونص لحد ما الشريط يتملي، هيتعمى ٤ ثواني ويتوه عنك (بيصرف شوية بطارية، والكشاف البعيد بيعميه أسرع). اقفل باب وراك فيتأخر، أو ارمي علبة 🥫 بعيد فيروح يشوف الصوت. ولو ماشافكش وانت داخل، استخبى. ولما يتوه منك بيروح يدوّر في دور تاني.</p>
-  <p>🔦 <b>الكشاف ٣ مراحل:</b> زرار المرحلة فوق الكشاف: 🔆 قريب واسع وبيوفّر البطارية، 🔦 عادي، 🎯 بعيد بيكشف آخر الطرقة بس بيخلّص البطارية بسرعة.</p>
-  <p>🪔 <b>الأباجورة:</b> في الأوض أباجورات بتولّع من غير كهربا، فتقدر تطفي الكشاف وتريّحه. بس هي بترعش وتطفي لوحدها، وساعات بتتحرق خالص.</p>
-  <p>🌧️ <b>الجو:</b> مطر ورعد برا، والبرق بينوّر البيت لثانية. نَفَسك بيعلى لما تجري أو لما يقرب منك، والموبايل بيهتز مع خطواته لما يبقى قريب.</p>
-  <p>💡 <b>النور والدروج:</b> بعد ما الكهربا ترجع، تقدر تولّع نور الأوض من المفتاح اللي جنب الباب. وانت في النور، هو مابيستعجلش زي ما بيعمل في الضلمة. ودوّر في الدروج والدواليب، ممكن تلاقي بطارية أو ورقة.</p>
-  <p>🛡️ <b>أوضة الأمان:</b> هو مابيدخلهاش. بتحفظ اللعبة، والبطارية بتتشحن جواها. مكانها بالأخضر على الخريطة.</p>
-  <p>🌙 <b>لحد الفجر:</b> اصمد في الأوضة لحد ٦ الصبح. نوّر على الكائن وهو في الطرقة يرجع، أو اقفل الباب (بيصرف بطارية).</p>
-  <p>✨ <b>الأرقام بتظهر لثواني بعد ما تفتح عينك.</b> الخربشة على الحيطة معناها إن فيه رقم هنا. لما تشوف الرقم، بيتسجل فوق لوحده.</p>
-  <p>🔦 <b>البطارية بتخلص.</b> فيه بطارية واحدة بس متخبية. ولو طفيت الكشاف، هو بيتحرك أسرع.</p>
-  <p>🏥 <b>في المستشفى فيه الممرضة:</b> بتتحرك لما ترمش زي التاني، بس كمان <b>بتسمع</b>. لو مشيت بسرعة وانت قريب منها هتجيلك، فزق الجويستيك نصه بس.</p>
-  <p>🏫 <b>في المدرسة فيه الناظر:</b> بيتحرك لما ترمش، ولما <b>الجرس يضرب</b> معاك ٧ ثواني تدخل أي أوضة (فصل، مكتبة، معمل...). لو الجرس خلص وانت في الطرقة أو المدخل، هتلاقيه وراك.</p>
-  <p>🚇 <b>في المترو فيه الكمسري:</b> بيتحرك لما ترمش. ولما تسمع القطر جاي، <b>بص بعيد عن القضبان</b> أو ادخل أوضة. لو نور القطر جه في عينك، هتتعمي ثانية وهو هيقرب.</p>
-  <p>🚪 <b>تقدر تستخبى في الدولاب.</b> لو هو بعيد مش هيعرف إنت فين، بس نفَسك محدود.</p>
-  <p>👧 <b>من الليلة ٦ فيه البنت.</b> دي عكسه: بتتحرك لما ماتبقاش باصص عليها والنور عليها. نوّر عليها ثانيتين وهتختفي.</p>
-  <p>🔁 <b>الشاشة الصغيرة اللي فوق بتوريك اللي وراك.</b> دوس عليها تلف وراك بسرعة.</p>
-  <p>🏃 <b>زق الجويستيك لآخره لقدام علشان تجري.</b> بس هو بيسمع صوت الجري.</p>
-  <p>🪜 <b>فيه دور تاني.</b> السلم في الصالة. بعض الليالي فيها فيوزات أو عرايس لازم تلاقيهم بدل الرقم.</p>
-  <p>🕹️ <b>الدايرة اللي تحت على الشمال للمشي، وأي حتة تانية في الشاشة للبص.</b> ولو عايز تلف بجسمك، فعّل "بص بحركة الموبايل" من الإعدادات.</p>
+  <h3 class="rh">📖 القصص: البيت، المستشفى، المدرسة، المترو</h3>
+  <p>🙈 <b>الكائن أعمى... بس بيسمع كل حاجة.</b> خطوتك، والأبواب، والدروج، والحاجات اللي بتقع. المؤشر اللي فيه 👂 فوق على الشمال بيوريك صوتك إنت عالي قد إيه.</p>
+  <p>👁️ <b>لو قريب منك وقدامك هتشوفه بعينك.</b> لو بعيد أو ورا حيطة أو في دور تاني، <b>غمّض</b> (أو دوس Space) وهتشوفه أحمر من ورا الحيطان، ومعاه لمعة الحاجات المستخبية والرقم المكتوب بالدم. بس وانت مغمّض بتمشي بالراحة.</p>
+  <p>🔒 <b>الباب عليه ٥ أقفال.</b> كل قفل محتاج حاجة لازم تلاقيها. إيدك بتشيل حاجة واحدة بس. افتح 📋 المهمات علشان تعرف فاضل إيه.</p>
+  <p>🤫 <b>امشي بالراحة</b> علشان ماتعملش صوت. الجري صوته عالي. خلي بالك من الخشب اللي بيزيّق والإزاز المكسور.</p>
+  <p>🥫 <b>العلب والراديو</b> بيلهوه: ارميهم بعيد وهو هيروح على صوتهم. و🧹 المقشة بتكنس الإزاز.</p>
+  <p>🛏️ <b>استخبى</b> في الدولاب أو تحت السرير أو ورا الستارة. لو سمعك وانت داخل هيدوّر هناك. و🛡️ <b>أوضة الأمان</b> مابيدخلهاش.</p>
+  <p>☀️ <b>لو مسكك</b> بتصحى تاني يوم، والأقفال اللي فتحتها بتفضل مفتوحة. عدد الأيام على حسب الصعوبة اللي اخترتها.</p>
+  <p>🚪 <b>الباب الأخير تقيل:</b> لازم تفضل تزقّه ٣ ثواني ونص وهو جاي عليك.</p>
+  <p>🔔 <b>المدرسة:</b> لما الجرس يضرب ادخل أي أوضة قبل ما يخلص، وإلا الناظر هيسمعك. 🚇 <b>المترو:</b> لما القطر يعدّي، ماتبصّش على نوره (أو غمّض) وإلا هيعميك، وماتقفش على القضبان.</p>
+  <h3 class="rh">🌙 الليالي والتحدي اليومي والبقاء</h3>
+  <p>👁️ هنا الكائن بيتحرك ناحيتك <b>كل ما ترمش</b>. الأرقام بتظهر لثواني بعد ما تفتح عينك، والخربشة على الحيطة معناها إن فيه رقم. 👧 والبنت عكسه: بتتحرك لما ماتبقاش باصص عليها، نوّر عليها ثانيتين وهتختفي.</p>
+  <h3 class="rh">🎮 التحكم</h3>
+  <p>📱 الدايرة اللي تحت على الشمال للمشي، وأي حتة تانية في الشاشة للبص. 🏃 جري، 🤫 بالراحة، 🔦 الكشاف ومراحله، 🥫 ارمي، ✊ غمّض، وزرار التفاعل بيظهر لما تقرّب من حاجة. الشاشة الصغيرة فوق بتوريك اللي وراك.</p>
+  <p>⌨️ على الكمبيوتر الزراير مكتوبة تحت على الشمال، وتقدر تغيّرها من ⚙️ الإعدادات ← 🎮 التحكم.</p>
+  <p>🎧 العب بسماعات في أوضة ضلمة.</p>
   <button class="btn" id="bGo">فهمت</button>
 </div>
 <div class="screen glass" id="sModes" style="justify-content:flex-start;padding-top:36px">
@@ -2207,6 +2200,7 @@ function dailyRecord(won, secs) {
 }
 function survSecs() { return Math.round(((G.state === "dead" ? G.deathTime : performance.now()) - G.startTime - (G.pausedTotal || 0)) / 1000); }
 function fillStats(id) {
+  if (BH.st && BH_CFG[MODE.map] && MODE.kind === "story") { const n = Object.values(BH.st.locks).filter(Boolean).length; $(id).innerHTML = `<div><b>${AR_n(BH.st.day)}</b><span>يوم</span></div><div><b>${fmtT(BH.st.time || 0)}</b><span>وقت</span></div><div><b>${AR_n(n)}/٥</b><span>أقفال</span></div>`; return; }
   const secs = survSecs();
   const f = digits.filter(d => d.found).length;
   const third = MODE.kind === "survival" ? `<div><b>${store.get("best", 0)}</b><span>أحسن وقت</span></div>` : `<div><b>${f}/${G.nDigits}</b><span>أرقام لقيتها</span></div>`;
@@ -2809,7 +2803,7 @@ function loop(now) {
       if (!tryMove(G.px + G.vx * dt, G.pz)) G.vx *= 0.3;
       if (!tryMove(G.px, G.pz + G.vz * dt)) G.vz *= 0.3;
       const ph = G.stepPhase; G.stepPhase += dt * (running ? 8.6 : 5.4) * Math.min(1.1, sp2 / (running ? CFG.runSpeed : CFG.walkSpeed));
-      if (Math.floor(G.stepPhase / Math.PI) !== Math.floor(ph / Math.PI)) { (MAPS[MAP] && MAPS[MAP].story ? myStepSurf() : sfx.myStep()); if (BH.on) bhStepNoise(running); }
+      if (Math.floor(G.stepPhase / Math.PI) !== Math.floor(ph / Math.PI)) if (sp2 > 0.35) { (MAPS[MAP] && MAPS[MAP].story ? myStepSurf() : sfx.myStep()); if (BH.on) bhStepNoise(running); }
     }
     // الممرضة بتسمع الخطوات السريعة
     if (MAP === "hospital" && !running && !BH.on) {
@@ -3392,6 +3386,14 @@ function updateMenuCam(now) {
   camera.rotation.set(-0.03 + Math.sin(now / 3700) * 0.02, Math.sin(now / 6100) * 0.16, Math.sin(now / 4300) * 0.006);
   if (camera.fov !== 70) { camera.fov = 70; camera.updateProjectionMatrix(); }
 }
+const BH_TIPS = [
+  "💡 هو أعمى: لو وقفت مكانك ساكت، ممكن يعدّي جنبك.",
+  "💡 غمّض كتير علشان تعرف هو فين... بس ماتمشيش وانت مغمّض كتير.",
+  "💡 الشاكوش صوته عالي: خليه آخر حاجة، وجهّز مكان تستخبى فيه.",
+  "💡 ارمي علبة في الناحية التانية قبل ما تفتح قفل.",
+  "💡 اللمعة البنفسجي وانت مغمّض: حاجات سلمى... والنهاية السرية.",
+  "💡 افتح 📋 المهمات علشان تعرف فاضل إيه.",
+];
 const TIPS = [
   "💡 لما تحس إنه قريب، ماترمشش... ولف بالراحة.",
   "💡 الكشاف بيخليه أصبر. لو طفيته، بيتحرك أسرع.",
@@ -3693,7 +3695,7 @@ function openStory(fresh) {
   const I = STORY_INFO[CHAPTER];
   $("nightTitle").textContent = fresh || !store.get("ck_" + key, null) ? I[0] : "كمّل من آخر نقطة حفظ";
   $("nightStory").textContent = I[1]; $("nightRule").textContent = I[2];
-  $("nightTip").textContent = pick(TIPS);
+  $("nightTip").textContent = pick(BH_CFG[key] ? BH_TIPS : TIPS);
   const showD = !!BH_CFG[key] && !store.get("ck_" + key, null); $("diffRow").classList.toggle("on", showD); if (showD) drawDiff();
   show("sNight");
 }
@@ -3912,13 +3914,15 @@ function buildStation(f, y, rooms, wards) {
   const tg = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.5, 30), [new THREE.MeshBasicMaterial({ map: trainTex }), new THREE.MeshBasicMaterial({ map: trainTex }), new THREE.MeshBasicMaterial({ color: 0x3a3a36 }), new THREE.MeshBasicMaterial({ color: 0x3a3a36 }), new THREE.MeshBasicMaterial({ color: 0xfff6d0 }), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })]);
   body.position.y = 0.4; tg.add(body);
-  const tl = new THREE.PointLight(0xfff0c8, 0, 14, 1.4); tl.position.set(0, 1, 0); tg.add(tl);
+  const tl = new THREE.PointLight(0xfff0c8, 0, 18, 1.2); tl.position.set(0, 1, 0); tg.add(tl);
+  for (const zf of [-15.05, 15.05]) for (const hx of [-0.9, 0.9]) { const hl = new THREE.Mesh(new THREE.CircleGeometry(0.18, 16), new THREE.MeshBasicMaterial({ color: 0xfff6d8 })); hl.position.set(hx, 0.2, zf); hl.rotation.y = zf > 0 ? 0 : Math.PI; tg.add(hl); const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: auraTex, color: 0xfff0c0, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); gl.scale.set(2.2, 2.2, 1); gl.position.set(hx, 0.2, zf + (zf > 0 ? 0.1 : -0.1)); tg.add(gl); }
   tg.position.set(133.5, y - 0.9 + 0.9, -90); tg.visible = false; scene.add(tg);
   MTR = { tg, tl, y };
   curWallMat = wallMat; curLintelMat = lintelMat;
 }
 /* ---------- القطر في المترو الجديد ---------- */
 function updateTrain3(now, dt) {
+  $("whiteflash").style.opacity = now < (G.blindUntil || 0) ? Math.min(1, (G.blindUntil - now) / 900).toFixed(2) : "0";
   if (!MTR || !CFG.trainMs || G.state !== "play" || !ST.hunt) return;
   const onTracks = G.floor === 1 && G.px > 131 && G.px < 136 && G.pz < -8 && G.pz > -48;
   if (G.trainPass >= 0) {
@@ -3926,18 +3930,22 @@ function updateTrain3(now, dt) {
     MTR.tg.visible = true; MTR.tg.position.z = G.trainDir > 0 ? -95 + t * 110 : 15 - t * 110; MTR.tl.intensity = 9;
     G.trainShake = G.floor === 1 ? Math.max(0, 1 - Math.abs(MTR.tg.position.z - G.pz) / 30) : 0;
     if (onTracks && Math.abs(MTR.tg.position.z - G.pz) < 16) { G.trainPass = -1; MTR.tg.visible = false; die("القطر خبطك وانت على القضبان.", "monster"); return; }
-    if (!G.trainChecked && t > 0.45) {
-      G.trainChecked = true;
-      const nearP = G.floor === 1 && G.px > 126 && G.px < 131 && G.pz < -8, farP = G.floor === 1 && G.px > 136 && G.pz < -8;
+    if (!G.trainChecked && t > 0.3 && t < 0.75) {
+      const nearP = G.floor === 1 && G.px > 124 && G.px < 131 && G.pz < -6, farP = G.floor === 1 && G.px > 136 && G.pz < -6;
       const dirx = -Math.sin(G.yaw), facing = (nearP && dirx > 0.3) || (farP && dirx < -0.3);
-      if (facing && !G.hidden) { G.blindUntil = now + 1400; moveMonster(3, false); toast("نور القطر عماك... وهو قرّب", 2200); }
+      if (facing && !G.hidden && !G.eyesClosed && Math.abs(MTR.tg.position.z - G.pz) < 24) { G.trainChecked = true; G.blindUntil = now + 1800; if (BH.on) { makeNoise(G.px, G.pz, G.floor, 14); BH.lastLoud = now; } else moveMonster(3, false); toast("نور القطر عماك... واتخبطت في حاجة وعملت صوت", 2200); noiseHit(0.3, "lowpass", 400, 0.3); }
+    }
+    if (!G.trainChecked && t >= 0.75) {
+      G.trainChecked = true;
+      const nearP = G.floor === 1 && G.px > 124 && G.px < 131 && G.pz < -6, farP = G.floor === 1 && G.px > 136 && G.pz < -6;
+      if (false) {}
       else if (nearP || farP) { const n = store.get("trainSafe", 0) + 1; store.set("trainSafe", n); if (n >= 5) unlock("train"); }
     }
     if (t >= 1) { G.trainPass = -1; MTR.tg.visible = false; MTR.tl.intensity = 0; G.trainShake = 0; G.trainT = CFG.trainMs * rnd(0.85, 1.15); $("trainHud").classList.remove("on"); }
     return;
   }
   G.trainT -= dt * 1000;
-  if (G.trainT <= 6000 && !G.trainWarn) { G.trainWarn = true; if (G.floor === 1) sfx.train(); $("trainHud").textContent = onTracks ? "🚇 القطر جاي! اطلع من القضبان!" : "🚇 القطر جاي... ماتبصّش على القضبان"; $("trainHud").classList.add("on"); }
+  if (G.trainT <= 6000 && !G.trainWarn) { G.trainWarn = true; if (G.floor === 1) sfx.train(); $("trainHud").textContent = onTracks ? "🚇 القطر جاي! اطلع من القضبان!" : "🚇 القطر جاي... ماتبصّش على نوره (أو غمّض)"; $("trainHud").classList.add("on"); }
   if (G.trainT <= 0) { G.trainWarn = false; G.trainPass = 0; G.trainChecked = false; G.trainDir = Math.random() < 0.5 ? 1 : -1; }
   $("whiteflash").style.opacity = now < (G.blindUntil || 0) ? Math.min(1, (G.blindUntil - now) / 900).toFixed(2) : "0";
 }
@@ -4231,7 +4239,7 @@ function aiStart() {
 }
 function aiStop() { AI.on = false; $("aiHud").classList.remove("on"); }
 function aiSetHud() {
-  const t = (BH.on ? { patrol: "👣 ماشي في البيت", investigate: "👂 سمع صوت", chase: "‼️ جاي على الصوت!", search: "👃 بيشمشم مكان الصوت" } : { patrol: "👣 بيلف في المكان", investigate: "👂 سمع حاجة", chase: "‼️ شافك!", search: "🔍 بيدوّر عليك" })[AI.state] || "";
+  const t = (BH.on ? { patrol: "👣 بيلف في المكان", investigate: "👂 سمع حاجة وراح يشوفها", chase: "‼️ جاي جري على صوت!", search: "👃 بيشمشم مكان الصوت" } : { patrol: "👣 بيلف في المكان", investigate: "👂 سمع حاجة", chase: "‼️ شافك!", search: "🔍 بيدوّر عليك" })[AI.state] || "";
   const el = $("aiHud"); if (el.textContent !== t) el.textContent = t; el.className = "on " + AI.state;
 }
 function aiGo(state, tgt) { if (AI.state !== state) { AI.state = state; aiSetHud(); if (state === "chase" && performance.now() - AI.chaseSnd > 20000) { AI.chaseSnd = performance.now(); spottedSting(); chaseTip(); } } if (tgt) { AI.target = tgt; AI.pathT = 0; } }
@@ -4305,7 +4313,7 @@ function spottedSting() {
   noiseHit(0.12, "lowpass", 380, 0.5); tone("sine", 62, 44, 0.25, 0.5); flickerUntil = performance.now() + 250;
 }
 let chaseTips = 0;
-function chaseTip() { if (chaseTips >= 3) return; chaseTips++; toast(["🔦 نوّر في وشه ثانية ونص... هيتعمى وتهرب", "🚪 اقفل باب وراك، أو 🥫 ارمي علبة بعيد", "🛏️ استخبى لو ماشافكش وانت داخل"][chaseTips - 1], 2600); }
+function chaseTip() { if (chaseTips >= 3) return; chaseTips++; if (BH.on) { toast(["🤫 هو أعمى: اقف مكانك أو امشي بالراحة", "🥫 ارمي علبة بعيد علشان يجري على صوتها", "🛏️ استخبى... بس مش قدامه"][chaseTips - 1], 2600); return; } toast(["🔦 نوّر في وشه ثانية ونص... هيتعمى وتهرب", "🚪 اقفل باب وراك، أو 🥫 ارمي علبة بعيد", "🛏️ استخبى لو ماشافكش وانت داخل"][chaseTips - 1], 2600); }
 const _hw = new THREE.Vector3();
 function aiFlashStun(now, dt, watched) {
   const bar = $("stunBar");
