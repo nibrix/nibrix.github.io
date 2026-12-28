@@ -20,7 +20,8 @@
       "namespace": "android_app",
       "package_name": "com.nibrix.blink",
       "sha256_cert_fingerprints": [
-        "E5:55:C1:B1:8F:4C:CA:20:98:02:48:9D:57:C2:B5:8F:63:2F:38:C8:64:A2:EE:47:4F:49:AD:C5:A0:21:83:9E"
+        "E5:55:C1:B1:8F:4C:CA:20:98:02:48:9D:57:C2:B5:8F:63:2F:38:C8:64:A2:EE:47:4F:49:AD:C5:A0:21:83:9E",
+        "DA:F1:59:79:A2:FD:F7:68:AA:38:47:68:EB:14:49:A1:B1:9C:C6:3C:C8:88:52:DA:2B:CB:46:33:79:8E:09:90"
       ]
     }
   }
