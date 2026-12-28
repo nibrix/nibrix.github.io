@@ -11,5 +11,17 @@
         "CB:8F:91:0F:F5:32:4F:12:68:35:70:F7:54:0D:F4:AB:E2:79:E4:31:A3:DA:8B:42:95:EF:8D:66:D9:AD:7F:BF"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nibrix.blink",
+      "sha256_cert_fingerprints": [
+        "E5:55:C1:B1:8F:4C:CA:20:98:02:48:9D:57:C2:B5:8F:63:2F:38:C8:64:A2:EE:47:4F:49:AD:C5:A0:21:83:9E"
+      ]
+    }
   }
 ]
