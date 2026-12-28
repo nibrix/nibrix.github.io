@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>غمّضة | Blink — لعبة رعب | Nibrix</title>
-<meta name="description" content="لعبة رعب 3D مصرية بتشتغل بكاميرا موبايلك: الكائن مابيتحركش غير لما ترمش بجد. بيت ومستشفى ومدرسة ومحطة مترو، ٢٨ ليلة و٤ كائنات وحكاية كاملة. مجانية من نيبركس.">
+<meta name="description" content="لعبة رعب 3D مصرية: كائن أعمى بيسمع كل حركة. غمّض عينك علشان تشوفه من ورا الحيطان، ولاقي الحاجات وافتح ٥ أقفال قبل ما الأيام تخلص. بيت ومستشفى ومدرسة ومحطة مترو. مجانية من نيبركس.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nibrix | نيبركس">
-<meta property="og:title" content="غمّضة | Blink 👁️ — هو مابيتحركش غير لما ترمش">
-<meta property="og:description" content="لعبة رعب بالكاميرا: كل رمشة حقيقية بتقرّبه منك. تقدر تهرب؟">
+<meta property="og:title" content="غمّضة | Blink 👁️ — أعمى... بس سامع كل حاجة">
+<meta property="og:description" content="لعبة رعب 3D: امشي بالراحة، غمّض علشان تشوفه، وافتح ٥ أقفال قبل ما يمسكك. تقدر تهرب؟">
 <meta property="og:url" content="https://nibrix.github.io/blink/">
 <meta property="og:image" content="https://nibrix.github.io/blink/cover.png">
 <meta property="og:image:width" content="1200">
@@ -307,13 +307,13 @@
 <div class="screen on glass" id="sMenu">
   <h1>غمّضة</h1>
   <p style="letter-spacing:8px;color:#8a1a1a;font-size:15px;margin-top:-10px;direction:ltr">BLINK</p>
-  <p class="big">هو مابيتحركش غير لما ترمش</p>
-  <p>٤ قصص في ٤ أماكن كبيرة، و٤ كائنات، ووضع «لحد الفجر».<br>كل رمشة حقيقية من عينك... بتقرّبه منك.</p>
+  <p class="big">أعمى... بس سامع كل حاجة</p>
+  <p>٤ قصص في ٤ أماكن كبيرة، و٤ كائنات، ووضع «لحد الفجر».<br>غمّض عينك بجد علشان تشوفه من ورا الحيطان... بس وانت مغمّض هو بيقرّب.</p>
   <button class="btn" id="bStart">ابدأ بالكاميرا</button>
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.6.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.7.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -419,7 +419,7 @@
   <button class="btn alt" id="bPauseSet">⚙️ الإعدادات</button>
   <button class="btn alt" id="bQuit">القايمة</button>
 </div>
-<div class="screen" id="sDay"><h1 id="dayTitle">اليوم ٢</h1><p id="dayMsg"></p><button class="btn" id="bDayGo">صحيت...</button></div>
+<div class="screen" id="sDay"><h1 id="dayTitle">اليوم ٢</h1><p id="dayMsg"></p><button class="btn" id="bDayGo">صحيت...</button><button class="btn alt" id="bDayAd" style="display:none">🎬 شوف إعلان... واليوم ده مايتحسبش</button></div>
 <div class="screen" id="sDead"><h1>وصلك.</h1><p id="deadMsg"></p><p id="recordMsg" style="color:#e0b050"></p><div class="stats" id="deadStats"></div><button class="btn" id="bRetry1">حاول تاني</button><button class="btn alt" id="bShare1">📤 شارك نتيجتك</button><button class="btn alt" id="bMenu1">القايمة</button></div>
 <div class="screen" id="sWin"><h2>🚪 خرجت!</h2><p id="winMsg">المرة دي.</p><div class="stats" id="winStats"></div><button class="btn" id="bNext">الليلة اللي بعدها</button><button class="btn alt" id="bShare2">📤 شارك نتيجتك</button><button class="btn alt" id="bRetry2">العب تاني</button><button class="btn alt" id="bMenu2">القايمة</button></div>
 
@@ -5232,7 +5232,53 @@ function bhAfterDeath() {
   if (BH.held) { const p = BH.deathPos || { x: G.px, z: G.pz, f: G.floor }; st.items[BH.held] = { where: "world", x: p.x, z: p.z, f: p.f }; BH.held = null; }
   bhAddTraps(st.day); bhSave();
   $("dayTitle").textContent = `اليوم ${AR_n(st.day)}`; $("dayMsg").textContent = st.day === bhD().days ? "آخر يوم. لو مسكك النهارده... خلاص." : (["", "", "صحيت تاني في نفس السرير... وعلى الأرض إزاز مكسور ماكانش موجود.", "حد حط لعب في الطرقة... كأنه عايز يسمعك.", "هو بقى أسرع. وبيسمع أحسن.", "البيت بقى أهدى من الأول... وده أوحش.", "سمعته بيعد أيامك على الحيطة."][st.day] || "");
-  show("sDay"); clearTimeout(BH.dayT); BH.dayT = setTimeout(() => { if ($("sDay").classList.contains("on")) go(); }, 4200);
+  show("sDay"); clearTimeout(BH.dayT); BH.dayT = setTimeout(() => { if ($("sDay").classList.contains("on")) go(); }, Ads.on ? 6500 : 4200); adDayOffer();
+}
+
+// ===== الإعلانات (Google H5 Games Ads) — بتتشغل وتتقفل من ملف ads.json =====
+const Ads = { on: false, ready: false, busy: false, pass: false, cfg: null };
+function adsMute() { Ads.busy = true; if (AC && AC.state === "running") { AC.suspend(); Ads.muted = true; } }
+function adsUnmute() { Ads.busy = false; if (AC && Ads.muted && G.state !== "pause") AC.resume(); Ads.muted = false; }
+(async () => {
+  try {
+    const r = await fetch("ads.json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+    const c = await r.json(); Ads.cfg = c; if (!c || !c.on || !/^ca-pub-\d{10,}$/.test(c.client || "")) return;
+    window.adsbygoogle = window.adsbygoogle || []; window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
+    const s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + c.client;
+    s.setAttribute("data-ad-client", c.client); s.setAttribute("data-ad-frequency-hint", (c.every || 120) + "s");
+    if (c.test) s.setAttribute("data-adbreak-test", "on");
+    s.onload = () => { Ads.on = true; window.adConfig({ preloadAdBreaks: "on", sound: "on", onReady: () => { Ads.ready = true; } }); };
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
+// إعلان بين الشاشات: بيظهر بس لو جوجل شايفة إن ده وقت مناسب، وبعدها اللعبة بتكمّل
+function adNext(name, done) {
+  let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(t); adsUnmute(); done(); };
+  if (!Ads.on) { done(); return; }
+  let started = false; const t = setTimeout(() => { if (!started) end(); }, 2500);
+  try { window.adBreak({ type: "next", name, beforeAd: () => { started = true; adsMute(); }, afterAd: adsUnmute, adBreakDone: end }); } catch (e) { end(); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#bRetry1,#bRetry2,#bMenu1,#bMenu2,#bNext,#bDayGo");
+  if (!b || Ads.pass || !Ads.on) return;
+  if (b.id === "bDayGo" && BH.rewarded) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (b.id === "bDayGo") clearTimeout(BH.dayT);
+  adNext(b.id, () => { Ads.pass = true; b.click(); Ads.pass = false; });
+}, true);
+// إعلان بمكافأة: شوف إعلان... واليوم ده مايتحسبش (مرتين بالكتير في كل محاولة)
+function adDayOffer() {
+  const btn = $("bDayAd"); btn.style.display = "none"; BH.rewarded = false;
+  const st = BH.st; if (!Ads.on || !st || (st.refunds || 0) >= 2 || st.day <= 1) return;
+  try {
+    window.adBreak({ type: "reward", name: "day_refund",
+      beforeAd: adsMute, afterAd: adsUnmute,
+      beforeReward: showAdFn => { if (!$("sDay").classList.contains("on")) return; clearTimeout(BH.dayT); btn.style.display = ""; btn.onclick = () => { btn.style.display = "none"; showAdFn(); }; },
+      adDismissed: () => { toast("الإعلان ماكملش... واليوم اتحسب", 2000); },
+      adViewed: () => { BH.rewarded = true; st.refunds = (st.refunds || 0) + 1; st.day = Math.max(1, st.day - 1); bhSave(); $("dayTitle").textContent = `اليوم ${AR_n(st.day)}`; $("dayMsg").textContent = "🎬 اليوم ده مااتحسبش عليك... بس هو لسه فاكرك."; },
+      adBreakDone: () => {} });
+  } catch (e) {}
 }
 
 STORY_SETUP.house3 = () => bhSetup();
