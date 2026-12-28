@@ -68,7 +68,7 @@ window.SITE_DATA = {
     },
     {
       "id": "cmxp328hy",
-      "name": "ادوات",
+      "name": "أدوات",
       "desc": "ادوات تقدر تستفاد منها"
     }
   ],
@@ -156,7 +156,7 @@ window.SITE_DATA = {
       "price": "تواصل معنا",
       "showCta": true,
       "ctaText": "استفسار على واتساب",
-      "name": "الاسطي",
+      "name": "الأسطى",
       "nameEn": "Osta",
       "visible": true,
       "version": "2.28.0",
@@ -174,7 +174,8 @@ window.SITE_DATA = {
         }
       ],
       "featured": true,
-      "badge": "تحديث جديد"
+      "badge": "تحديث جديد",
+      "plans": []
     },
     {
       "id": "file-zero",
