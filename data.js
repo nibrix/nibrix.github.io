@@ -51,9 +51,9 @@ window.SITE_DATA = {
     "socials": {},
     "clients": [],
     "gallery": [],
-    "announceText": "نزل تحديث جديد من خمس",
-    "announceLink": "product.html?id=khoms",
-    "announceBtn": "شوف الجديد"
+    "announceText": "",
+    "announceLink": "",
+    "announceBtn": ""
   },
   "categories": [
     {
