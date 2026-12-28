@@ -309,7 +309,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه موبايلك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.2.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.4.0 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -515,7 +515,10 @@ const ACH = [
   { id: "dark", t: "صاحب الضلمة", d: "اخرج والكشاف مطفي أغلب الوقت" },
   { id: "nights", t: "عدّيت كل الليالي", d: "خلّص الليالي العشرة" },
   { id: "salma", t: "سر سلمى", d: "اهرب من البيت ومعاك حاجات سلمى التلاتة" },
-  { id: "nightmare", t: "كابوس", d: "اهرب من البيت على صعوبة كابوس" },
+  { id: "nurseEyes", t: "عيون الممرضة", d: "اهرب من المستشفى ومعاك ملف سلمى كله" },
+  { id: "schoolSecret", t: "الفصل الأخير", d: "اهرب من المدرسة ومعاك حاجات سلمى" },
+  { id: "metroSecret", t: "المحطة الجاية", d: "اهرب من المترو ومعاك حاجات سلمى" },
+  { id: "nightmare", t: "كابوس", d: "اهرب من أي مكان على صعوبة كابوس" },
   { id: "upstairs", t: "طلعت فوق", d: "اطلع الدور التاني" },
   { id: "hospital1", t: "خرجت من المستشفى", d: "اكسب أول ليلة في المستشفى" },
   { id: "hospitalAll", t: "اتشفيت", d: "خلّص ليالي المستشفى الستة" },
@@ -2647,6 +2650,7 @@ function updateBell(now, dt) {
         const n = store.get("bellSafe", 0) + 1; store.set("bellSafe", n); if (n >= 5) unlock("bell");
         toast("سمعت عصايته بتخبط على الباب... وعدّى", 2000);
         sfx.monsterStep(G.px > 0 ? 0.3 : -0.3, G.pz, 0.6, 0);
+      } else if (BH.on) { makeNoise(G.px, G.pz, G.floor, 99); BH.lastLoud = now; toast("الجرس خلص وانت في الطرقة... الناظر سمعك وجاي!", 2400); tone("sine", 220, 110, 0.15, 1.0);
       } else {
         // الناظر شافك في الطرقة: بيظهر وراك على طول
         bfs(cellOf(G.px, G.pz, G.floor));
@@ -2805,12 +2809,12 @@ function loop(now) {
       if (Math.floor(G.stepPhase / Math.PI) !== Math.floor(ph / Math.PI)) { (MAPS[MAP] && MAPS[MAP].story ? myStepSurf() : sfx.myStep()); if (BH.on) bhStepNoise(running); }
     }
     // الممرضة بتسمع الخطوات السريعة
-    if (MAP === "hospital" && !running) {
+    if (MAP === "hospital" && !running && !BH.on) {
       const loud = sp2 > 1.15;
       G.walkNoise = loud ? (G.walkNoise || 0) + dt : Math.max(0, (G.walkNoise || 0) - dt * 0.6);
       $("noise").classList.toggle("on", loud);
       if (G.walkNoise > 1.8) { G.walkNoise = 0; if (G.closeness > 0.35 && now - G.startTime > CFG.graceMs) { moveMonster(1, false); if (!G.walkWarned) { G.walkWarned = true; toast("سمعت خطوتك... امشي بالراحة", 1800); } } }
-    } else $("noise").classList.toggle("on", running && MAP === "hospital");
+    } else $("noise").classList.toggle("on", running && MAP === "hospital" && !BH.on);
     if (!running) { G.stamina = Math.min(100, (G.stamina ?? 100) + 14 * dt); if (G.stamina > 35) G.tired = false; }
     $("stam").classList.toggle("on", G.stamina < 99); $("stamFill").style.width = G.stamina + "%"; $("stamFill").style.background = G.tired ? "#c44" : "#a8d0a0";
     G.py = yAt(G.px, G.pz, G.floor);
@@ -3402,6 +3406,29 @@ let H3 = null;
 const H3X0 = 30, H3X1 = 50, H3Z0 = -36, H3Z1 = 0, H3C0 = 38.8, H3C1 = 41.2;
 const LIFT = { x0: 46.7, x1: 50, z0: -4.4, z1: 0, door: [46.6, -2.2] };
 function h3Room(f, side, k) { const z1 = -6 - 6 * k, z0 = z1 - 6; return side === "w" ? { x0: H3X0, x1: H3C0, z0, z1, f } : { x0: H3C1, x1: H3X1, z0, z1, f }; }
+
+// ---- تطوير المستشفى: أبواب حقيقية، نور بمفتاح، شبابيك، دروج، استخباية تحت السراير، أباجورات، أصوات ----
+function h3Extra(name, r, west, f, rid, wards, TB, k) {
+  const y = f * FH, zc = (r.z0 + r.z1) / 2, dz = -9 - 6 * k, fx = v => west ? v : -v, lookIn = west ? -Math.PI / 2 : Math.PI / 2, ox = west ? r.x0 + 0.9 : r.x1 - 0.9, mx = (r.x0 + r.x1) / 2;
+  roomDoor(west ? H3C0 : H3C1, dz, f, "z", west, "hospital");
+  roomLight(r, f, west, "hospital", dz, Math.random() < 0.3);
+  TB.room(r.x0, r.x1, r.z0, r.z1, y, [{ axis: "z", pos: west ? H3C0 : H3C1, c: dz, w: DOOR + 0.16 }]);
+  const wx = west ? r.x0 : r.x1; WINS.push({ x: wx, z: zc + 1.5, f, map: "hospital" });
+  const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), windowMat); wn.position.set(west ? wx + 0.075 : wx - 0.075, y + 1.65, zc + 1.5); wn.rotation.y = west ? Math.PI / 2 : -Math.PI / 2; scene.add(wn);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.06), metalMat); fr.position.copy(wn.position); fr.rotation.y = wn.rotation.y; scene.add(fr);
+  const cab = (cx, cz, h, mat) => { addBox(cx, h / 2, cz, 0.44, h, 0.46, mat); container(cx + fx(0.24), cz, f, "drawer", "hospital", "x", 0.34); CONTS[CONTS.length - 1].sx = west ? 1 : -1; };
+  if (/عنبر|الطوارئ|الإفاقة|الرعاية/.test(name)) {
+    for (const dzb of [-1.8, 1.2]) { const bx = ox + fx(0.2), bz = zc + dzb; wards.push({ x: bx, z: bz, front: [bx + fx(1.25), bz], yaw: lookIn, cy: 0.28, type: "bed", label: "تحت السرير", room: rid, f }); cab(west ? r.x0 + 0.3 : r.x1 - 0.3, bz + 1.15, 0.6, woodMat); }
+    wards.push({ x: ox + fx(1.1), z: zc + 0.2, front: [ox + fx(2.1), zc + 0.2], yaw: lookIn, cy: 0.95, type: "curtain", label: "ورا الستارة", room: rid, f });
+    emitter(mx, zc, f, "clock", "hospital");
+  } else if (/الحمامات/.test(name)) emitter(west ? r.x0 + 1 : r.x1 - 1, zc, f, "drip", "hospital");
+  else if (/الكهربا|المولّد/.test(name)) emitter(ox, zc, f, "hum", "hospital");
+  else if (!/عمليات|الأشعة|الأجهزة/.test(name)) {
+    cab(west ? r.x0 + 0.3 : r.x1 - 0.3, r.z1 - 0.45, 1.1, metalMat);
+    if (/الأمن/.test(name)) tableLamp(ox, zc - 0.9, f, "hospital", 0.76);
+    else if (!/الصيدلية|الدوا|الدم|المخزن|السجلات|الأرشيف|التعقيم|المعمل|الكشف|الكافيتريا|الاجتماعات|استراحة|الانتظار/.test(name)) tableLamp(mx + 0.55, zc, f, "hospital", 0.76);
+  }
+}
 function buildHospital3() {
   if (H3) return H3;
   const RN = [
@@ -3434,7 +3461,7 @@ function buildHospital3() {
   }
   for (let f = 0; f < 4; f++) {
     curF = f; const from = scene.children.length; curWallMat = hWallMat; curLintelMat = hLintel;
-    const y = f * FH;
+    const y = f * FH; const TB = new TrimBuilder();
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(H3X1 - H3X0, H3Z1 - H3Z0), flMat); fl.rotation.x = -Math.PI / 2; fl.position.set((H3X0 + H3X1) / 2, y + 0.002, (H3Z0 + H3Z1) / 2); scene.add(fl);
     const ce = new THREE.Mesh(new THREE.PlaneGeometry(H3X1 - H3X0, H3Z1 - H3Z0), ceMat); ce.rotation.x = Math.PI / 2; ce.position.set((H3X0 + H3X1) / 2, y + H, (H3Z0 + H3Z1) / 2); scene.add(ce);
     seg("z", H3X0, H3Z0, H3Z1); seg("z", H3X1, H3Z0, -4.4); seg("x", H3Z0, H3X0, H3X1);
@@ -3453,11 +3480,15 @@ function buildHospital3() {
       const rr = { id: 100 + f * 10 + (side === "w" ? 0 : 5) + k, name, ...r };
       const wx = side === "w" ? H3C0 + 0.08 : H3C1 - 0.08;
       rr.spots = () => [{ p: [side === "w" ? rnd(31, 37.5) : rnd(42.5, 49), y + rnd(1.5, 2.0), r.z0 + 0.08], ry: 0 }];
-      rooms.push(rr); furnish(name, r, side === "w");
+      rooms.push(rr); furnish(name, r, side === "w"); h3Extra(name, r, side === "w", f, rr.id, wards, TB, k);
       const ns = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.3), new THREE.MeshBasicMaterial({ map: signMat(name, "#1a2420", "#c8d8c8") })); ns.position.set(wx, y + 2.45, -9 - 6 * k); ns.rotation.y = side === "w" ? Math.PI / 2 : -Math.PI / 2; scene.add(ns);
       const tb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 1.2), Math.random() < 0.3 ? tubeOn : tubeOff); tb.position.set((r.x0 + r.x1) / 2, y + H - 0.03, (r.z0 + r.z1) / 2); scene.add(tb);
     }
     rooms.push({ id: 100 + f * 10 + 9.5, name: "الصالة", x0: H3X0, x1: LIFT.x0 - 0.2, z0: -6, z1: 0, f, spots: () => [{ p: [rnd(31, 37), y + rnd(1.5, 2.0), -0.08], ry: Math.PI }] });
+    { const cg = [{ axis: "x", pos: -6, c: 40, w: H3C1 - H3C0 + 0.1 }]; for (let k = 0; k < 5; k++) for (const px of [H3C0, H3C1]) cg.push({ axis: "z", pos: px, c: -9 - 6 * k, w: DOOR + 0.16 });
+      TB.room(H3C0, H3C1, H3Z0, -6, y, cg);
+      TB.room(H3X0, LIFT.x0 - 0.1, -6, 0, y, [{ axis: "x", pos: -6, c: 40, w: H3C1 - H3C0 + 0.1 }, { axis: "x", pos: 0, c: 40, w: 2.2 }, { axis: "z", pos: LIFT.x0 - 0.1, c: LIFT.door[1], w: 1.4 }]);
+      TB.build(); }
     // دواليب للاستخباية
     const LK = [["w", 1], ["e", 3], ["w", 4], ["e", 0]];
     for (const [sd, k] of LK) { const x = sd === "w" ? 38.2 : 41.8, z = -12 - 6 * k + 0.6; addBox(x, 1.0, z, 0.8, 2.0, 1.0, lockerMat); wards.push({ x, z, front: [sd === "w" ? x - 0.95 : x + 0.95, z], yaw: sd === "w" ? Math.PI / 2 : -Math.PI / 2, room: 100 + f * 10 + (sd === "w" ? 0 : 5) + k, f }); }
@@ -3490,7 +3521,7 @@ function buildHospital3() {
     targets: {}, lamp: OLDH.lamp, bulb: OLDH.bulb, bulbPos: [40, 2.6, -3], tvPos: [35.5, 1.2, -2.6], tvColor: 0x9affb0,
     group: grp, walls, startMsg: "المستشفى... والباب اتقفل وراك",
     bounds: { x0: H3X0, x1: H3X1, z0: H3Z0, z1: H3Z1, nf: 4, lifts: [LIFT] }, story: true,
-    link: { x: 48.3, z: -2.2, label: "🛗 الأسانسير", names: ["الدور الأرضي", "الدور الأول", "الدور التاني", "الدور التالت"], allowed: f => f <= 1 || stHas("got:card"), hint: () => stHas("got:card") ? "اختار الدور" : "الدورين التاني والتالت محتاجين كارت", lockMsg: () => "محتاج كارت الأسانسير" },
+    link: { x: 48.3, z: -2.2, label: "🛗 الأسانسير", names: ["الدور الأرضي", "الدور الأول", "الدور التاني", "الدور التالت"], allowed: f => BH.on || f <= 1 || stHas("got:card"), hint: () => stHas("got:card") ? "اختار الدور" : "الدورين التاني والتالت محتاجين كارت", lockMsg: () => "محتاج كارت الأسانسير" },
   };
   setTimeout(() => { if (typeof tagShadows === "function") tagShadows(); }, 0);
   return H3;
@@ -3539,7 +3570,7 @@ function stLoad() { return store.get("ck_" + ST.map, null); }
 function stClear(map) { store.set("ck_" + map, null); }
 /* ---------- تعريف قصة المستشفى ---------- */
 let STORY_SETUP = {};
-STORY_SETUP.hospital = () => {
+STORY_SETUP.hospitalold = () => {
   const R = (f, sd, k) => h3Room(f, sd, k), C = r => [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2];
   if (!ST.R.built) {
     ST.R.built = true;
@@ -3633,22 +3664,23 @@ function storyWin() {
   unlock("escape"); const A = { hospital: ["hospital1", "hospitalAll"], house3: ["nights"], school3: ["school1", "schoolAll"], metro3: ["metro1", "metroAll"] }[MODE.map] || []; A.forEach(unlock);
   $("winMsg").textContent = { hospital: "خرجت من باب المستشفى... وورا الإزاز، الممرضة كانت بتشاورلك تيجي تاني. جرّب المدرسة.", house3: "خرجت من باب البيت... والشارع كان فاضي، إلا من مستشفى نورها لسه والع. جرّب المستشفى.", school3: "خرجت من باب المدرسة... وتحت الأرض سمعت صوت قطر. جرّب المترو.", metro3: "فتحت باب الطوارئ... وسمعت صوتها: «تسعة...»" }[MODE.map] || "خرجت!";
   $("bNext").style.display = "none";
-  if (MODE.map === "house3" && BH.escapedDay) {
-    const d = BH.escapedDay, D = BH.escDiff || "normal", t = BH.escTime || 0, bk = "bh_best_" + D, best = store.get(bk, 0), rec = !best || t < best; if (rec) store.set(bk, t);
+  if (BH_CFG[MODE.map] && BH.escapedDay) {
+    const d = BH.escapedDay, D = BH.escDiff || "normal", t = BH.escTime || 0, bk = "bh_best_" + (MODE.map === "house3" ? "" : MODE.map + "_") + D, best = store.get(bk, 0), rec = !best || t < best; if (rec) store.set(bk, t);
     const secret = BH.escSalma === 3;
-    $("winMsg").textContent = (secret ? "⭐ النهاية السرية: خرجت ومعاك حاجات سلمى... ولما بصيت ورا، شفتها واقفة في شباك أوضتها فوق، بتشاورلك تيجي. سلمى عمرها ما خرجت من البيت ده. · " : "")
+    const CF = BH_CFG[MODE.map];
+    $("winMsg").textContent = (secret ? CF.secret + " · " : "")
       + `هربت في اليوم ${AR_n(d)} من ${AR_n(BH_DIFF[D].days)} (${BH_DIFF[D].name}) · ⏱ وقتك ${fmtT(t)}` + (rec ? " — 🏆 أحسن وقت!" : ` — أحسن وقت ${fmtT(best)}`) + (d === 1 ? " · ومن غير ما يمسكك ولا مرة!" : "")
-      + (secret ? "" : " · والشارع كان فاضي... إلا من مستشفى نوره والع في آخره.");
-    if (secret) unlock("salma"); if (D === "nightmare") unlock("nightmare"); BH.on = false; }
+      + (secret ? "" : " · " + CF.normalEnd);
+    if (secret) unlock(CF.secretAch); if (D === "nightmare") unlock("nightmare"); BH.on = false; }
   if (MODE.map === "metro3") { setTimeout(showEnding, 400); return; }
   show("sWin");
 }
 const SK = ch => ch === "hospital" ? "hospital" : ch + "3";
 const STORY_INFO = {
   house: ["بيتكم القديم", "باب البيت عليه ٥ أقفال. والكائن اللي جوه أعمى... بس بيسمع كل حاجة.", "عينك مفتوحة: مش هتشوفه، هتسمع خطواته بس. غمّض: هتشوفه أحمر من ورا الحيطان، وتشوف الحاجات المستخبية والرقم المكتوب بالدم... بس وانت مغمّض بتمشي بالراحة. إيدك تشيل حاجة واحدة بس. امشي 🤫 علشان ماتعملش صوت، وخلي بالك من الخشب اللي بيزيّق. لو مسكك، بتصحى تاني يوم... وأيامك معدودة على حسب الصعوبة اللي تختارها تحت."],
-  hospital: ["مستشفى الغمّضة", "٤ أدوار، وأسانسير مقطوع عنه الكهربا، وممرضة بتسمع كل خطوة.", "مهمتك مكتوبة فوق، والسهم بيوديك. افتح الأبواب واحد ورا التاني وحل الألغاز... ولما ترمش، هي بتقرب. امشي بالراحة، علشان هي بتسمع."],
-  school: ["المدرسة", "٣ أدوار وفصول ومعامل، والناظر بيلف بعصايته.", "مهمتك فوق والسهم بيوديك. ولما الجرس يضرب، ادخل أي أوضة قبل ما يخلص... وإلا هتلاقيه وراك."],
-  metro: ["محطة الغمّضة", "محطة ورصيفين وقضبان، وبدروم صيانة تحت. والكمسري ماشي بفانوسه.", "تقدر تنزل القضبان وتعدّي للرصيف التاني من السلالم الصغيرة... بس لو القطر جه وانت عليها، هيخبطك. ولما يعدّي، ماتبصّش على نوره."],
+  hospital: ["مستشفى الغمّضة", "٤ أدوار وأسانسير، وباب المستشفى عليه ٥ أقفال. والممرضة رابطة عينيها... بس بتسمع كل حاجة.", "زي البيت: عينك مفتوحة مش هتشوفها، هتسمع عجلها وخطواتها. غمّض علشان تشوفها حمرا من ورا الحيطان، وتشوف الحاجات المستخبية والرقم المكتوب بالدم. الأسانسير شغال بس صوته عالي... والبلاط المكسور في الطرقات بيخبط. لو مسكتك، بتصحى تاني يوم."],
+  school: ["المدرسة", "٣ أدوار وفصول ومعامل، وباب المدرسة عليه ٥ أقفال. والناظر لابس نضارة سودا... ومبيشوفش، بس بيسمع.", "زي البيت: هتسمع عصايته وهي بتخبط، وغمّض علشان تشوفه أحمر من ورا الحيطان. ولما الجرس يضرب، ادخل أي أوضة قبل ما يخلص... وإلا هيسمعك ويجي على مكانك."],
+  metro: ["محطة الغمّضة", "محطة ورصيفين وقضبان، وبدروم صيانة تحت. باب الطوارئ في آخر الرصيف التاني عليه ٥ أقفال.", "الكمسري عينيه مخيطة... بيسمع بس. تقدر تنزل القضبان من السلالم الصغيرة وتعدّي للرصيف التاني، بس لو القطر جه وانت عليها هيخبطك... وصوته بيغطي على خطواتك، استغله."],
 };
 function openStory(fresh) {
   if (!store.get("cine_" + CHAPTER, false)) { store.set("cine_" + CHAPTER, true); playCine(CINE[CHAPTER] || CINE.intro, () => openStory(fresh), { big: true }); return; }
@@ -3659,7 +3691,7 @@ function openStory(fresh) {
   $("nightTitle").textContent = fresh || !store.get("ck_" + key, null) ? I[0] : "كمّل من آخر نقطة حفظ";
   $("nightStory").textContent = I[1]; $("nightRule").textContent = I[2];
   $("nightTip").textContent = pick(TIPS);
-  const showD = key === "house3" && !store.get("ck_" + key, null); $("diffRow").classList.toggle("on", showD); if (showD) drawDiff();
+  const showD = !!BH_CFG[key] && !store.get("ck_" + key, null); $("diffRow").classList.toggle("on", showD); if (showD) drawDiff();
   show("sNight");
 }
 function drawDiff() { const cur = store.get("bh_diff", "normal"); for (const b of $("diffRow").querySelectorAll("button")) b.classList.toggle("sel", b.dataset.d === cur); }
@@ -3801,7 +3833,7 @@ function buildStoryMap(key) {
         { w: ["فصل ٢/أ", "فصل ٢/ب", "معمل العلوم", "الحمامات", "المخزن"], e: ["فصل ٣/أ", "فصل ٣/ب", "معمل الكمبيوتر", "أوضة الرسم", "أوضة الموسيقى"], deco: (f, y) => { decal(scribbleTex("الجرس = هو جاي", "#4a0a0a", 70), 1.8, 0.9, new THREE.Vector3(98.9, y + 1.7, -22), Math.PI / 2); } },
         { w: ["فصل ٤/أ", "فصل ٤/ب", "الأرشيف", "الحمامات", "المخزن"], e: ["فصل ٥/أ", "فصل ٥/ب", "قاعة الاجتماعات", "أوضة الأخصائي", "المخزن"], deco: (f, y) => { decal(portraitTex, 0.8, 1.0, new THREE.Vector3(101.1, y + 1.75, -26), -Math.PI / 2); } },
       ],
-      lockers: [["w", 3], ["e", 2], ["w", 0]], link: { names: ["الدور الأرضي", "الدور الأول", "الدور التاني"], allowed: f => f === 0 || (f === 1 && stHas("kf1")) || (f === 2 && stHas("power")), lockMsg: f => f === 1 ? "باب السلم مقفول... المفتاح مع الناظر" : "الدور التاني ضلمة وبابه كهربا... شغّل الكهربا الأول" },
+      lockers: [["w", 3], ["e", 2], ["w", 0]], link: { names: ["الدور الأرضي", "الدور الأول", "الدور التاني"], allowed: f => BH.on || f === 0 || (f === 1 && stHas("kf1")) || (f === 2 && stHas("power")), lockMsg: f => f === 1 ? "باب السلم مقفول... المفتاح مع الناظر" : "الدور التاني ضلمة وبابه كهربا... شغّل الكهربا الأول" },
       girlHomes: [[94, -33, 2], [106, -21, 2], [94, -15, 1], [106, -27, 1]], start: [100, -1.8], monsterStart: [100, -33], wander: [[100, -15, 0], [100, -25, 1], [100, -20, 2]],
       lamp: old.lamp, bulb: old.bulb, bulbPos: [100, 2.6, -3], tvPos: [95, 1.2, -21], startMsg: "صحيت في مدرسة فاضية... والجرس بيضرب", startF: 0, huntStep: 1 });
   } else if (key === "metro") {
@@ -3811,7 +3843,7 @@ function buildStoryMap(key) {
         { w: ["مخزن المعدات", "غرفة المضخات", "غرفة الكهربا", "النفق القديم", "مخزن القضبان"], e: ["أوضة العمال", "غرفة التهوية", "الورشة", "الإشارات القديمة", "مخزن"], deco: (f, y) => { decal(scribbleTex("القطر مابيقفش", "#5a0a0a", 70), 2.2, 1.1, new THREE.Vector3(143.92, y + 1.7, -4), -Math.PI / 2); } },
         { custom: (f, y, rooms, wards) => buildStation(f, y, rooms, wards) },
       ],
-      lockers: [["w", 1], ["e", 3], ["e", 0]], link: { names: ["بدروم الصيانة", "المحطة"], allowed: f => f === 1 || stHas("got:card"), lockMsg: () => "باب البدروم بيتفتح بكارت الصيانة" },
+      lockers: [["w", 1], ["e", 3], ["e", 0]], link: { names: ["بدروم الصيانة", "المحطة"], allowed: f => BH.on || f === 1 || stHas("got:card"), lockMsg: () => "باب البدروم بيتفتح بكارت الصيانة" },
       girlHomes: [[124, -40, 1], [140, -40, 1], [124, -20, 0], [140, -28, 0]], start: [128.5, -2.5], monsterStart: [132, -44, 0], startF: 1, huntStep: 4, wander: [[128.5, -30, 1], [132, -30, 0], [140, -35, 1]],
       lamp: old.lamp, bulb: old.bulb, bulbPos: [128.5, 5.6, -20], tvPos: [123, 4.2, -14], startMsg: "صحيت في محطة مترو مهجورة... وصوت قطر جاي من النفق", trk: { x0: 131, x1: 136, z0: -48, z1: -8, f: 1 } });
   }
@@ -3823,7 +3855,9 @@ let MTR = null;
 function buildStation(f, y, rooms, wards) {
   const X0 = 120, X1 = 144, Z0 = -48, Z1 = 0;
   curWallMat = mWallMat; curLintelMat = mLintel;
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), new THREE.MeshLambertMaterial({ map: mFloorTex })); fl.rotation.x = -Math.PI / 2; fl.position.set((X0 + X1) / 2, y + 0.002, (Z0 + Z1) / 2); scene.add(fl);
+  // الأرضية حوالين القضبان بس (قبل كده كانت مغطية القضبان)
+  const flMat = new THREE.MeshLambertMaterial({ map: mFloorTex });
+  for (const [ax0, ax1, az0, az1] of [[X0, 131, Z0, Z1], [136, X1, Z0, Z1], [131, 136, -8, Z1]]) { const fp = new THREE.Mesh(new THREE.PlaneGeometry(ax1 - ax0, az1 - az0), flMat); fp.rotation.x = -Math.PI / 2; fp.position.set((ax0 + ax1) / 2, y + 0.002, (az0 + az1) / 2); scene.add(fp); }
   const ce = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), new THREE.MeshLambertMaterial({ color: 0x24231f })); ce.rotation.x = Math.PI / 2; ce.position.set((X0 + X1) / 2, y + H + 0.6, (Z0 + Z1) / 2); scene.add(ce);
   seg("z", X0, Z0, Z1); seg("z", X1, Z0, Z1); seg("x", Z0, X0, X1); seg("x", Z1, X0, X1);
   // الصالة فوق (z من -8 لـ 0)، وحيطة بينها وبين الرصيفين: فتحة على الرصيف القريب بس
@@ -3842,7 +3876,15 @@ function buildStation(f, y, rooms, wards) {
   for (const ex of [131, 136]) { for (const [a, b] of [[-48, -44], [-42, -14], [-12, -8]]) colliders.push({ x0: ex - 0.08, x1: ex + 0.08, z0: a, z1: b, f }); }
   const pit = new THREE.Mesh(new THREE.PlaneGeometry(5, 40), new THREE.MeshLambertMaterial({ map: pitTex })); pit.rotation.x = -Math.PI / 2; pit.position.set(133.5, y - 0.89, -28); scene.add(pit);
   for (const ex of [131, 136]) { const wl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 40), new THREE.MeshLambertMaterial({ color: 0x5a5850 })); wl.position.set(ex, y - 0.45, -28); scene.add(wl); const ed = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 40), new THREE.MeshLambertMaterial({ color: 0xc8a020, emissive: 0x1a1400 })); ed.rotation.x = -Math.PI / 2; ed.position.set(ex + (ex === 131 ? -0.13 : 0.13), y + 0.008, -28); scene.add(ed); }
-  for (const x of [132.8, 134.2]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 40), railMat); r.position.set(x, y - 0.85, -28); scene.add(r); }
+  // السكة: فلنكات خشب، وقضبان حديد، وزلط، وقضيب كهربا تالت
+  { const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.08, 0.22), new THREE.MeshLambertMaterial({ color: 0x3a2a1c }), 66);
+    const mt = new THREE.Matrix4(); for (let i = 0; i < 66; i++) { mt.makeTranslation(133.5, y - 0.86, -47.6 + i * 0.6); ties.setMatrixAt(i, mt); } scene.add(ties);
+    const bal = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 40), new THREE.MeshLambertMaterial({ map: pitTex, color: 0x8a8578 })); bal.position.set(133.5, y - 0.9, -28); scene.add(bal);
+    for (const x of [132.78, 134.22]) { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 40), railMat); rl.position.set(x, y - 0.76, -28); scene.add(rl); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 40), new THREE.MeshStandardMaterial({ color: 0xb0b4b8, metalness: 0.9, roughness: 0.3 })); hd.position.set(x, y - 0.69, -28); scene.add(hd); }
+    const third = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 40), new THREE.MeshLambertMaterial({ color: 0x6a5a3a })); third.position.set(135.3, y - 0.78, -28); scene.add(third);
+    const warn = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 40), new THREE.MeshBasicMaterial({ color: 0xc8a020 })); warn.rotation.x = -Math.PI / 2; warn.position.set(135.3, y - 0.725, -28); scene.add(warn);
+    for (const z of [-8.1, -47.9]) { const tn = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.2), new THREE.MeshBasicMaterial({ color: 0x050505 })); tn.position.set(133.5, y - 0.1, z); tn.rotation.y = z > -20 ? Math.PI : 0; scene.add(tn); }
+    for (const z of [-12, -24, -36]) { const sg = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xc02010 })); sg.position.set(136.2, y + 0.3, z); scene.add(sg); } }
   for (const [a, b] of [[-44, -42], [-14, -12]]) for (const ex of [131, 136]) for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, b - a), colMat); st.position.set(ex + (ex === 131 ? 0.2 + k * 0.33 : -0.2 - k * 0.33), y - 0.15 - k * 0.3, (a + b) / 2); scene.add(st); }
   for (const z of [-8.08, -47.92]) decal(tunnelTex, 5, 2.8, new THREE.Vector3(133.5, y + 0.5, z), z > -20 ? Math.PI : 0);
   for (const z of [-18, -30, -40]) decal(stationTex, 2.6, 0.65, new THREE.Vector3(143.92, y + 2.05, z), -Math.PI / 2);
@@ -3955,13 +3997,12 @@ function doorOnPath(path) {
 /* ---------- أوضة الأمان ---------- */
 function roomAtP(x, z, f) { return ROOMS.find(r => (r.f || 0) === f && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1); }
 function updateSafe(now, dt) {
-  if (BH.on) { if (G.inSafe) { G.inSafe = false; $("safeHud").classList.remove("on"); } return; }
   const r = G.state === "play" && !G.hidden ? roomAtP(G.px, G.pz, G.floor) : null;
   const inS = !!(r && r.safe);
   if (inS && !G.inSafe) {
     G.inSafe = true; sfx.safe(); $("safeHud").classList.add("on");
-    toast("🛡️ أوضة الأمان: هو مابيقدرش يدخل هنا. ارتاح... والبطارية بتتشحن", 2600);
-    if (G.mission === "story" && ST.on) stSave();
+    toast(BH.on ? "🛡️ أوضة الأمان: مابيقدرش يدخل هنا... بس لو سمعك هيستناك برا" : "🛡️ أوضة الأمان: هو مابيقدرش يدخل هنا. ارتاح... والبطارية بتتشحن", 2600);
+    if (G.mission === "story" && ST.on && !BH.on) stSave();
     if (monster.visible && roomAtP(monster.position.x, monster.position.z, Math.round(monster.position.y / FH)) === r) placeMonsterAt(farCell(), "stand");
   } else if (!inS && G.inSafe) { G.inSafe = false; $("safeHud").classList.remove("on"); toast("خرجت من أوضة الأمان...", 1300); }
   if (G.inSafe && G.battery < 100) { G.battery = Math.min(100, G.battery + 7 * dt); updateBattery(); }
@@ -4171,7 +4212,6 @@ const AI = { on: false, state: "patrol", x: 0, z: 0, f: 0, yaw: 0, target: null,
 const AI_SPEED = { patrol: 1.05, investigate: 1.7, search: 1.35, chase: 2.55, lunge: 4.2 };
 let safeMask = null;
 function buildSafeMask() {
-  if (BH.on) { safeMask = null; return; }
   safeMask = new Uint8Array(NN * NF);
   for (const r of ROOMS) if (r.safe) for (let x = r.x0 + 0.1; x < r.x1; x += CELL / 2) for (let z = r.z0 + 0.1; z < r.z1; z += CELL / 2) safeMask[cellOf(x, z, r.f || 0)] = 1;
 }
@@ -4660,10 +4700,8 @@ STORY_SETUP.house3old = () => {
   ];
 };
 
-/* ================= v4: البيت — ٥ أيام. كائن أعمى بيسمع بس، ومش بيبان غير وانت مغمّض ================= */
-const BH_START = { x: 63.4, z: -15, f: 2, yaw: -Math.PI / 2 }; // أوضة ماما وبابا
-const BH_DOOR = { x: 67, z: -0.9, f: 1 }, BH_FUSE = { x: 71.8, z: -9, f: 0 }, BH_DESK = { x: 71, z: -7.9, f: 1 };
-const BH_ITEMS = {
+/* ================= v4: الأماكن بطريقة اللعب الجديدة — كائن أعمى بيسمع بس، ومش بيبان غير وانت مغمّض ================= */
+const BH_ITEMS_BASE = {
   smallkey: { name: "مفتاح صغير", icon: "🗝️", to: "desk" },
   key: { name: "مفتاح القفل", icon: "🔑", to: "door", lock: "pad" },
   pliers: { name: "كماشة", icon: "🔧", to: "door", lock: "chain" },
@@ -4672,8 +4710,85 @@ const BH_ITEMS = {
   radio: { name: "راديو", icon: "📻", to: "use" },
   broom: { name: "مقشة", icon: "🧹", to: "glass" },
 };
-const BH_LOCKS = { pad: "القفل الحديد", chain: "الجنزير", boards: "الخشب المدقوق", keypad: "قفل الأرقام", elec: "القفل الكهربا" };
-const bhIsOn = () => MAP === "house3" && MODE.kind === "story";
+const BH_CFG = {
+  house3: {
+    start: { x: 63.4, z: -15, f: 2, yaw: -Math.PI / 2 }, door: { x: 67, z: -0.9, f: 1 }, fuse: { x: 71.8, z: -9, f: 0 }, desk: { x: 71, z: -7.9, f: 1 },
+    doorFace: { x: 67, f: 1, z: -0.15 }, cx: 67, nf: 3, codeMinF: 1,
+    hall: { x0: 66.3, x1: 67.7, z0: -29, z1: -6.5, lx0: 64.5, lx1: 73, lz0: -5.4, lz1: -1.6 },
+    monsters: [[67, -27, 0], [72, -21, 0], [62, -27, 1]],
+    items: {}, locks: { pad: "القفل الحديد", chain: "الجنزير", boards: "الخشب المدقوق", keypad: "قفل الأرقام", elec: "القفل الكهربا" },
+    deskName: "درج المكتب", deskWhere: "الدور الأرضي", fuseWhere: "لوحة الكهربا في البدروم", place: "البيت", exitName: "باب البيت", escapeLbl: "🚪 اهرب من البيت!",
+    startMsg: "صحيت في أوضة ماما وبابا... وباب البيت تحت عليه ٥ أقفال", huntMsg: "سمعت خطوات تقيلة تحت... غمّض علشان تشوفه", creak: "wood",
+    collectTitle: "حاجات سلمى", collect: {
+      toy: { name: "دبدوب سلمى", icon: "🧸", note: ["دبدوب سلمى", "مكتوب على رجله بقلم أحمر:\n«ده بيحرسني لما أغمّض»\n\nالفرو محروق من ناحية واحدة... كأن حد مسكه بإيد سخنة."] },
+      photo: { name: "صورة العيلة", icon: "🖼️", note: ["صورة العيلة", "إنت وسلمى وماما وبابا قدام البيت.\n\nوش سلمى متشخبط عليه بالأحمر،\nومكتوب تحته بخط عيل صغير:\n«هي مش بتحب حد يبصلها»"] },
+      diary: { name: "دفتر سلمى", icon: "📔", note: ["دفتر سلمى", "«كل ليلة بيجي ويقف جنب السرير.\nلو فتحت عيني بيستخبى... لو غمّضت بشوفه.\n\nماما قالت أبطّل أغمّض.\nبس أنا لازم أشوفه... علشان أعرف هو فين.»\n\nآخر صفحة فاضية، إلا من كلمة واحدة: «تعالى»."] },
+    },
+    secret: "⭐ النهاية السرية: خرجت ومعاك حاجات سلمى... ولما بصيت ورا، شفتها واقفة في شباك أوضتها فوق، بتشاورلك تيجي. سلمى عمرها ما خرجت من البيت ده.",
+    normalEnd: "والشارع كان فاضي... إلا من مستشفى نوره والع في آخره.", secretAch: "salma",
+  },
+  hospital: {
+    start: { x: 35, z: -27, f: 1, yaw: -Math.PI / 2 }, door: { x: 40, z: -0.9, f: 0 }, fuse: { x: 31.8, z: -33, f: 0 }, desk: { x: 48.2, z: -9, f: 0 },
+    doorFace: { x: 40, f: 0, z: -0.15 }, cx: 40, nf: 4, codeMinF: 1,
+    hall: { x0: 39.3, x1: 40.7, z0: -35, z1: -6.6, lx0: 31, lx1: 45, lz0: -5.4, lz1: -1.2 },
+    monsters: [[40, -33, 3], [40, -30, 2], [34, -33, 0]],
+    items: { smallkey: { name: "كارت الموظف", icon: "🪪" }, key: { name: "مفتاح الكاتينة" }, pliers: { name: "مقص الجبس", icon: "✂️" }, hammer: { name: "مطرقة الطوارئ" }, radio: { name: "راديو الاستقبال" } },
+    locks: { pad: "الكاتينة", chain: "الجنزير", boards: "الألواح المدقوقة", keypad: "قفل الأرقام", elec: "القفل الكهربا" },
+    deskName: "درج مكتب الأمن", deskWhere: "الدور الأرضي", fuseWhere: "لوحة الكهربا في الدور الأرضي", place: "المستشفى", exitName: "باب المستشفى", escapeLbl: "🚪 اهرب من المستشفى!",
+    startMsg: "صحيت على سرير في عنبر الأطفال... وباب المستشفى تحت عليه ٥ أقفال", huntMsg: "سمعت عجل ترولي بيتزق في الطرقة... غمّض علشان تشوفها", creak: "tile",
+    collectTitle: "ملف سلمى", collect: {
+      band: { name: "سوار سلمى", icon: "🏷️", note: ["سوار المستشفى", "سوار بلاستيك صغير:\n«سلمى — عنبر الأطفال — سرير ٧»\n\nوعلى ضهره بقلم جاف، بخط مرتعش:\n«الممرضة مابتنامش»"] },
+      xray: { name: "أشعة سلمى", icon: "🩻", note: ["صورة أشعة", "أشعة على راس طفلة.\n\nمكان العينين فيه نقطتين بيضا منوّرين...\nوالدكتور كاتب تحتها:\n«مش عارفين نفسّر. المريضة بتقول إنها بتشوف وهي مغمّضة.»"] },
+      tape: { name: "شريط تسجيل", icon: "📼", note: ["شريط التسجيل", "صوت الممرضة، واطي ومخنوق:\n«كل ما سلمى تغمّض، بتقول إنها شايفاني ورا الحيطة...\nأنا ربطت عيني علشان ماشوفهاش تاني.\nبس دلوقتي... أنا اللي بسمعها.»"] },
+    },
+    secret: "⭐ النهاية السرية: خرجت ومعاك ملف سلمى كامل... ولما بصيت ورا، الممرضة كانت واقفة ورا الإزاز. فكّت الرباط من على عينيها... وكانت عينيها هي عينين سلمى.",
+    normalEnd: "والممرضة كانت بتشاورلك من ورا الإزاز تيجي تاني.", secretAch: "nurseEyes",
+  },
+  school3: {
+    start: { x: 94.4, z: -15, f: 2, yaw: -Math.PI / 2 }, door: { x: 100, z: -0.9, f: 0 }, fuse: { x: 94.4, z: -33, f: 0 }, desk: { x: 105.6, z: -14.2, f: 0 },
+    doorFace: { x: 100, f: 0, z: -0.15 }, cx: 100, nf: 3, codeMinF: 1,
+    hall: { x0: 99.3, x1: 100.7, z0: -35, z1: -6.6, lx0: 94, lx1: 109, lz0: -5.4, lz1: -1.2 },
+    monsters: [[100, -33, 0], [100, -27, 2], [95, -21, 1]],
+    items: { smallkey: { name: "مفتاح الدولاب", icon: "🗝️" }, key: { name: "مفتاح البوابة" }, pliers: { name: "قصّافة", icon: "✂️" }, hammer: { name: "شاكوش البوّاب" }, radio: { name: "راديو الإذاعة" } },
+    locks: { pad: "قفل البوابة", chain: "الجنزير", boards: "الخشب المدقوق", keypad: "قفل الأرقام", elec: "القفل الكهربا" },
+    deskName: "دولاب الناظر", deskWhere: "الدور الأرضي", fuseWhere: "غرفة الكهربا في الدور الأرضي", place: "المدرسة", exitName: "باب المدرسة", escapeLbl: "🚪 اهرب من المدرسة!",
+    startMsg: "صحيت على دكة في فصل ٤/ب... وباب المدرسة تحت عليه ٥ أقفال", huntMsg: "سمعت عصاية بتخبط في الطرقة... غمّض علشان تشوفه", creak: "wood",
+    collectTitle: "حاجات سلمى في المدرسة", collect: {
+      notebook: { name: "كراسة سلمى", icon: "📒", note: ["كراسة سلمى", "صفحة كاملة مكتوب فيها بخط صغير:\n«مش هغمّض في الحصة»\n«مش هغمّض في الحصة»\n«مش هغمّض في الحصة»\n\nوفي آخر سطر، بخط مرتعش:\n«الأستاذ قال لو غمّضت هيعرف... هو بيسمع.»"] },
+      classphoto: { name: "صورة الفصل", icon: "🖼️", note: ["صورة فصل ١/ب", "كل العيال باصين للكاميرا...\nإلا سلمى: مغمّضة وبتضحك.\n\nووراها في آخر الفصل، راجل طويل لابس نضارة سودا."] },
+      absence: { name: "كشف الغياب", icon: "📋", note: ["كشف الغياب", "سلمى: غياب... غياب... غياب... غياب.\n\nوتحت، بخط الناظر:\n«البنت دي مش بتغيب.\nهي بتستخبى في المدرسة بالليل.»"] },
+    },
+    secret: "⭐ النهاية السرية: خرجت ومعاك حاجات سلمى... والجرس ضرب لوحده. بصيت ورا، لقيت الناظر واقف في الشباك بيشاورلك، وجنبه بنت صغيرة ماسكة إيده.",
+    normalEnd: "والجرس فضل يضرب ورايا لحد ما بعدت... وتحت الأرض سمعت صوت قطر.", secretAch: "schoolSecret",
+  },
+  metro3: {
+    start: { x: 138.5, z: -28, f: 0, yaw: Math.PI / 2 }, door: { x: 140.5, z: -47.2, f: 1 }, fuse: { x: 122.5, z: -28, f: 0 }, desk: { x: 123, z: -14, f: 1 },
+    doorFace: { x: 140.5, f: 1, z: -47.85, rot: Math.PI }, cx: 132, nf: 2, codeMinF: 0,
+    hall: { x0: 131.3, x1: 132.7, z0: -46, z1: -9, lx0: 124, lx1: 143, lz0: -7, lz1: -1.2 },
+    hallF: { 1: { x0: 126.8, x1: 130.4, z0: -46, z1: -10, lx0: 124, lx1: 143, lz0: -7, lz1: -1.2 } },
+    noRooms: ["الصالة", "الرصيف", "الرصيف التاني"],
+    monsters: [[132, -44, 0], [128.5, -40, 1], [140, -40, 1]],
+    items: { smallkey: { name: "كارت الصيانة", icon: "💳" }, key: { name: "مفتاح الطوارئ" }, pliers: { name: "قصّافة", icon: "✂️" }, hammer: { name: "مطرقة القضبان" }, radio: { name: "راديو المحطة" } },
+    locks: { pad: "قفل الطوارئ", chain: "الجنزير", boards: "الخشب المدقوق", keypad: "قفل الأرقام", elec: "القفل الكهربا" },
+    deskName: "درج مكتب ناظر المحطة", deskWhere: "المحطة", fuseWhere: "غرفة الكهربا في بدروم الصيانة", place: "المحطة", exitName: "باب الطوارئ", escapeLbl: "🚪 اهرب من باب الطوارئ!",
+    startMsg: "صحيت في ورشة بدروم الصيانة... وباب الطوارئ في آخر الرصيف التاني عليه ٥ أقفال. وخلي بالك من القطر!", huntMsg: "سمعت صوت مفاتيح بتخبط في بعض... غمّض علشان تشوفه", creak: "tile",
+    collectTitle: "حاجات سلمى في المترو", collect: {
+      ticket: { name: "تذكرة سلمى", icon: "🎫", note: ["تذكرة قديمة", "تذكرة مخرومة مرة واحدة.\nالتاريخ: نفس يوم ما سلمى اختفت.\n\nوعلى ضهرها مكتوب بقلم رصاص:\n«المحطة الجاية: الغمّضة»"] },
+      linemap: { name: "خريطة الخط", icon: "🗺️", note: ["خريطة خط المترو", "خريطة الخط كله... وفيها محطة زيادة مش موجودة في أي خريطة تانية.\n\nجنبها بالقلم الأحمر:\n«هنا بينزل اللي غمّض»"] },
+      keychain: { name: "ميدالية سلمى", icon: "🧸", note: ["ميدالية مفاتيح", "ميدالية عليها دبدوب صغير... نفس دبدوب البيت.\n\nالكمسري كان ماسكها في إيده وهو بيعدّ:\n«تسعة... عشرة...»"] },
+    },
+    secret: "⭐ النهاية السرية: فتحت باب الطوارئ ومعاك حاجات سلمى كلها... وآخر قطر وقف قدامك وفتح بابه. جوه، سلمى قاعدة لوحدها، بتشاورلك: «تعالى... المحطة الجاية بيتنا».",
+    normalEnd: "وسمعت القطر جاي من ورايا... ومابصّتش.", secretAch: "metroSecret",
+  },
+};
+let BHC = BH_CFG.house3, BH_START, BH_DOOR, BH_FUSE, BH_DESK, BH_ITEMS = BH_ITEMS_BASE, BH_LOCKS = BH_CFG.house3.locks, SALMA = BH_CFG.house3.collect;
+function bhUseCfg(key, boot) {
+  BHC = BH_CFG[key]; BH_START = BHC.start; BH_DOOR = BHC.door; BH_FUSE = BHC.fuse; BH_DESK = BHC.desk;
+  if (!boot && MAP === key && typeof nearestFree === "function" && NN) for (const p of [BH_FUSE, BH_DESK, BH_START]) { if (p._ok) continue; const c = nearestFree(cellOf(p.x, p.z, p.f)); if (c >= 0 && blocked[cellOf(p.x, p.z, p.f)]) { p.x = cellX(c); p.z = cellZ(c); } p._ok = true; } BH_LOCKS = BHC.locks; SALMA = BHC.collect;
+  BH_ITEMS = Object.fromEntries(Object.keys(BH_ITEMS_BASE).map(k => [k, Object.assign({}, BH_ITEMS_BASE[k], BHC.items[k] || {})]));
+}
+bhUseCfg("house3", true);
+const bhIsOn = () => !!BH_CFG[MAP] && MODE.kind === "story";
 // ================= إضافات البيت: صعوبة، راديو، مقشة، حاجات سلمى، وقت، صوت مكتوم =================
 const BH_DIFF = {
   easy: { days: 7, spd: 0.85, hear: 0.85, auras: true, name: "سهل" },
@@ -4681,7 +4796,7 @@ const BH_DIFF = {
   nightmare: { days: 3, spd: 1.15, hear: 1.2, auras: false, name: "كابوس" },
 };
 const bhD = () => BH_DIFF[(BH.st && BH.st.diff) || "normal"] || BH_DIFF.normal;
-const SALMA = {
+const SALMA_OLD = {
   toy: { name: "دبدوب سلمى", icon: "🧸", note: ["دبدوب سلمى", "مكتوب على رجله بقلم أحمر:\n«ده بيحرسني لما أغمّض»\n\nالفرو محروق من ناحية واحدة... كأن حد مسكه بإيد سخنة."] },
   photo: { name: "صورة العيلة", icon: "🖼️", note: ["صورة العيلة", "إنت وسلمى وماما وبابا قدام البيت.\n\nوش سلمى متشخبط عليه بالأحمر،\nومكتوب تحته بخط عيل صغير:\n«هي مش بتحب حد يبصلها»"] },
   diary: { name: "دفتر سلمى", icon: "📔", note: ["دفتر سلمى", "«كل ليلة بيجي ويقف جنب السرير.\nلو فتحت عيني بيستخبى... لو غمّضت بشوفه.\n\nماما قالت أبطّل أغمّض.\nبس أنا لازم أشوفه... علشان أعرف هو فين.»\n\nآخر صفحة فاضية، إلا من كلمة واحدة: «تعالى»."] },
@@ -4689,16 +4804,21 @@ const SALMA = {
 function bhEnsure(st) {
   // حفظ قديم من نسخة قبل كده؟ نكمّله
   if (!st.diff) st.diff = "normal";
-  const rooms = MAPS.house3.rooms.filter(r => !(r.f === BH_START.f && r.x0 < BH_START.x && r.x1 > BH_START.x && r.z0 < BH_START.z && r.z1 > BH_START.z));
+  const rooms = MAPS[MAP].rooms.filter(r => !(r.f === BH_START.f && r.x0 < BH_START.x && r.x1 > BH_START.x && r.z0 < BH_START.z && r.z1 > BH_START.z));
   for (const id of ["radio", "broom"]) if (!st.items[id]) st.items[id] = Object.assign({ where: "world" }, bhSpot(pick(rooms)));
-  if (!st.salma) { st.salma = {}; for (const k in SALMA) st.salma[k] = Object.assign({ got: false }, bhSpot(pick(rooms))); }
+  if (!st.salma) st.salma = {}; for (const k in SALMA) if (!st.salma[k]) st.salma[k] = Object.assign({ got: false }, bhSpot(pick(rooms)));
   if (st.radioUses == null) st.radioUses = 2;
   if (st.time == null) st.time = 0;
   return st;
 }
 function salmaMesh(k) {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); k = ({ notebook: "diary", classphoto: "photo", absence: "paper", ticket: "paper", linemap: "paper", keychain: "toy" })[k] || k;
+  if (k === "paper") { g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.004, 0.29), bhM(0xd8d0b8)), 0, 0.004, 0)); for (let i = 0; i < 5; i++) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.005, 0.008), bhM(0x3a3028)), 0, 0.006, -0.1 + i * 0.045)); }
+  else
   if (k === "toy") { const b = bhM(0x7a5434); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), b), 0, 0.09, 0)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), b), 0, 0.22, 0)); for (const s of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), b), s * 0.05, 0.28, 0)); }
+  else if (k === "band") { g.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 16), bhM(0xd8e0e8)), 0, 0.012, 0)).children.at(-1).rotation.x = Math.PI / 2; g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.004, 0.03), bhM(0xffffff)), 0.05, 0.02, 0)); }
+  else if (k === "xray") { g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.006, 0.36), bhM(0x1a2a38, 0x0a1a2a)), 0, 0.004, 0)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0x8ab0c8, transparent: true, opacity: 0.5 })), 0, 0.006, -0.02)).children.at(-1).scale.y = 0.05; }
+  else if (k === "tape") { g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.065), bhM(0x1a1a1a)), 0, 0.01, 0)); for (const s of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 10), bhM(0xc8c0b0)), s * 0.025, 0.012, 0)); }
   else if (k === "photo") { g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.015, 0.26), bhM(0x3a2414)), 0, 0.01, 0)); g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.017, 0.21), bhM(0xa89070)), 0, 0.012, 0)); }
   else { g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.23), bhM(0x8a1a1a)), 0, 0.02, 0)); g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.037, 0.21), bhM(0xe8e0d0)), 0.008, 0.02, 0)); }
   g.rotation.y = rnd(0, 6.28); scene.add(g); return g;
@@ -4722,30 +4842,31 @@ function bhRadioUpdate(now) {
     tone("square", f, f, 0.06, 0.3, 0, d); noiseHit(0.05, "bandpass", 3000, 0.35, 0, d);
   }
 }
-function bhSalmaGot() { return Object.values(BH.st.salma || {}).filter(s => s.got).length; }
+function bhSalmaGot() { return Object.keys(SALMA).filter(k => BH.st.salma && BH.st.salma[k] && BH.st.salma[k].got).length; }
 const fmtT = s => { s = Math.floor(s); return AR_n(String(Math.floor(s / 60)).padStart(2, "0")) + ":" + AR_n(String(s % 60).padStart(2, "0")); };
 
 function bhNewState() {
-  const rooms = MAPS.house3.rooms.filter(r => !(r.f === BH_START.f && r.x0 < BH_START.x && r.x1 > BH_START.x && r.z0 < BH_START.z && r.z1 > BH_START.z));
-  const conts = CONTS.map((c, i) => [c, i]).filter(([c]) => c.map === "house3");
+  const rooms = MAPS[MAP].rooms.filter(r => !(r.f === BH_START.f && r.x0 < BH_START.x && r.x1 > BH_START.x && r.z0 < BH_START.z && r.z1 > BH_START.z));
+  const conts = CONTS.map((c, i) => [c, i]).filter(([c]) => c.map === MAP);
   const usedC = new Set(), items = {};
   for (const id of ["smallkey", "pliers", "hammer", "fuse"]) {
     if (conts.length && Math.random() < 0.45) { let ci; for (let t = 0; t < 20; t++) { const [, i] = pick(conts); if (!usedC.has(i)) { ci = i; break; } } if (ci != null) { usedC.add(ci); const c = CONTS[ci]; items[id] = { where: "cont", cx: c.x, cz: c.z, cf: c.f }; continue; } }
     items[id] = Object.assign({ where: "world" }, bhSpot(pick(rooms)));
   }
   items.key = { where: "desk" };
-  const cr = pick(MAPS.house3.rooms.filter(r => r.f >= 1 && !(r.f === BH_START.f && r.x0 < BH_START.x && r.x1 > BH_START.x && r.z0 < BH_START.z && r.z1 > BH_START.z)));
-  const creaks = []; for (let f = 0; f < 3; f++) for (let i = 0; i < 4; i++) creaks.push(bhHallSpot(f));
+  const cr = pick(MAPS[MAP].rooms.filter(r => r.f >= BHC.codeMinF && r.name !== "الصالة" && !(BHC.noRooms || []).includes(r.name) && !(r.f === BH_START.f && r.x0 < BH_START.x && r.x1 > BH_START.x && r.z0 < BH_START.z && r.z1 > BH_START.z)));
+  const creaks = []; for (let f = 0; f < BHC.nf; f++) for (let i = 0; i < 4; i++) creaks.push(bhHallSpot(f));
   let code = ""; for (let i = 0; i < 4; i++) code += i === 0 ? 1 + ((Math.random() * 9) | 0) : (Math.random() * 10) | 0;
-  return bhEnsure({ diff: store.get("bh_diff", "normal"), day: 1, locks: { pad: false, chain: false, boards: false, keypad: false, elec: false }, items, code, knowCode: false, deskOpen: false, codeRoom: MAPS.house3.rooms.indexOf(cr), creaks, traps: [] });
+  return bhEnsure({ diff: store.get("bh_diff", "normal"), day: 1, locks: { pad: false, chain: false, boards: false, keypad: false, elec: false }, items, code, knowCode: false, deskOpen: false, codeRoom: MAPS[MAP].rooms.indexOf(cr), creaks, traps: [] });
 }
 function bhSpot(r) {
   for (let t = 0; t < 40; t++) { const x = rnd(r.x0 + 0.7, r.x1 - 0.7), z = rnd(r.z0 + 0.7, r.z1 - 0.7); if (!blocked[cellOf(x, z, r.f)] && !hits(x, z, 0.3, r.f)) return { x, z, f: r.f }; }
   return { x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, f: r.f };
 }
 function bhHallSpot(f) {
-  for (let t = 0; t < 40; t++) { const lobby = Math.random() < 0.3; const x = lobby ? rnd(64.5, 73) : rnd(66.3, 67.7), z = lobby ? rnd(-5.4, -1.6) : rnd(-29, -6.5); if (!blocked[cellOf(x, z, f)] && !hits(x, z, 0.3, f) && Math.hypot(x - BH_DOOR.x, z - BH_DOOR.z) > 1.5) return [x, z, f]; }
-  return [67, -15, f];
+  const Hh = (BHC.hallF && BHC.hallF[f]) || BHC.hall;
+  for (let t = 0; t < 40; t++) { const lobby = Math.random() < 0.3; const x = lobby ? rnd(Hh.lx0, Hh.lx1) : rnd(Hh.x0, Hh.x1), z = lobby ? rnd(Hh.lz0, Hh.lz1) : rnd(Hh.z0, Hh.z1); if (!blocked[cellOf(x, z, f)] && !hits(x, z, 0.3, f) && (f !== BH_DOOR.f || Math.hypot(x - BH_DOOR.x, z - BH_DOOR.z) > 1.5)) return [x, z, f]; }
+  return [(Hh.x0 + Hh.x1) / 2, (Hh.z0 + Hh.z1) / 2, f];
 }
 const BH = { on: false, st: null, built: false, meshes: {}, auras: {}, spirit: 0, noise: 0, held: null, huntAt: 0, ghost: false, codeMesh: null, trapMeshes: [], creakMeshes: [], lastLoud: 0, hudT: 0, hear: 1, spd: 1 };
 // ---- أشكال الحاجات ----
@@ -4764,21 +4885,22 @@ const auraTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradie
 function bhAura() { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: auraTex, color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); s.scale.set(0.7, 0.7, 1); s.renderOrder = 996; s.visible = false; scene.add(s); return s; }
 // ---- الأقفال على الباب ----
 function bhBuildDoor() {
-  const y = 1 * FH, z = -0.15, L = {};
+  const DF = BHC.doorFace, y = DF.f * FH, z = DF.z, X = DF.x - 67, L = {};
   const iron = bhM(0x5a5c60), rust = bhM(0x6a3a20), wood = bhM(0x5a3a1e);
-  L.pad = new THREE.Group(); L.pad.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.04), bhM(0x8a7020)), 0, 0, 0)); L.pad.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 10, Math.PI), iron), 0, 0.045, 0)); L.pad.position.set(67.45, y + 1.0, z);
-  L.chain = new THREE.Group(); for (let i = 0; i < 9; i++) { const k = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.009, 5, 10), iron); k.position.set(66.6 + i * 0.1, y + 1.35 - i * 0.03, z - 0.01); k.rotation.y = i % 2 ? Math.PI / 2 : 0; L.chain.add(k); }
-  L.boards = new THREE.Group(); for (const [hy, rz] of [[1.75, 0.12], [0.55, -0.09]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.04), wood); b.position.set(67, y + hy, z - 0.02); b.rotation.z = rz; L.boards.add(b); for (const s of [-0.55, 0.55]) L.boards.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.02, 6), iron), 67 + s, y + hy + s * rz, z - 0.05)).children.at(-1).rotation.x = Math.PI / 2; }
-  L.keypad = new THREE.Group(); L.keypad.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.04), bhM(0x1a1c1e)), 0, 0, 0)); L.keypad.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x3a8a4a })), 0, 0.06, -0.021)); L.keypad.children.at(-1).rotation.y = Math.PI; L.keypad.position.set(66.35, y + 1.2, z);
-  L.elec = new THREE.Group(); L.elec.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.06), rust), 0, 0, 0)); const led = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a1a })); led.position.set(0.06, 0.03, -0.032); L.elec.add(led); L.elec.led = led; L.elec.position.set(67.5, y + 1.6, z);
-  for (const k in L) scene.add(L[k]);
-  BH.lockMeshes = L;
+  L.pad = new THREE.Group(); L.pad.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.04), bhM(0x8a7020)), 0, 0, 0)); L.pad.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 10, Math.PI), iron), 0, 0.045, 0)); L.pad.position.set(67.45 + X, y + 1.0, z);
+  L.chain = new THREE.Group(); for (let i = 0; i < 9; i++) { const k = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.009, 5, 10), iron); k.position.set(66.6 + X + i * 0.1, y + 1.35 - i * 0.03, z - 0.01); k.rotation.y = i % 2 ? Math.PI / 2 : 0; L.chain.add(k); }
+  L.boards = new THREE.Group(); for (const [hy, rz] of [[1.75, 0.12], [0.55, -0.09]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.04), wood); b.position.set(67 + X, y + hy, z - 0.02); b.rotation.z = rz; L.boards.add(b); for (const s of [-0.55, 0.55]) L.boards.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.02, 6), iron), 67 + X + s, y + hy + s * rz, z - 0.05)).children.at(-1).rotation.x = Math.PI / 2; }
+  L.keypad = new THREE.Group(); L.keypad.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.04), bhM(0x1a1c1e)), 0, 0, 0)); L.keypad.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x3a8a4a })), 0, 0.06, -0.021)); L.keypad.children.at(-1).rotation.y = Math.PI; L.keypad.position.set(66.35 + X, y + 1.2, z);
+  L.elec = new THREE.Group(); L.elec.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.06), rust), 0, 0, 0)); const led = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a1a })); led.position.set(0.06, 0.03, -0.032); L.elec.add(led); L.elec.led = led; L.elec.position.set(67.5 + X, y + 1.6, z);
+  const G0 = new THREE.Group(); G0.position.set(DF.x, 0, DF.z); G0.rotation.y = DF.rot || 0; scene.add(G0);
+  for (const k in L) { L[k].position.x -= DF.x; L[k].position.z -= DF.z; G0.add(L[k]); }
+  return L;
 }
 // ---- الكود بالدم (بيبان بس وانت مغمّض) ----
 function bhCodeMesh() {
   const tex = canvasTex(512, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = "bold 150px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "rgba(255,40,30,.95)"; g.shadowColor = "rgba(255,0,0,.9)"; g.shadowBlur = 24; g.fillText(arD(BH.st.code), w / 2, h / 2); g.shadowBlur = 0; for (let i = 0; i < 26; i++) { g.fillStyle = "rgba(200,20,15,.8)"; g.fillRect(rnd(60, w - 60), rnd(h * 0.6, h * 0.75), rnd(2, 5), rnd(15, 70)); } }, null);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
-  const r = MAPS.house3.rooms[BH.st.codeRoom] || MAPS.house3.rooms[0], west = r.x1 <= 66.5;
+  const r = MAPS[MAP].rooms[BH.st.codeRoom] || MAPS[MAP].rooms[0], west = r.x1 <= BHC.cx;
   m.position.set(west ? r.x0 + 0.08 : r.x1 - 0.08, r.f * FH + 1.55, (r.z0 + r.z1) / 2); m.rotation.y = west ? Math.PI / 2 : -Math.PI / 2; m.visible = false; m.renderOrder = 997; scene.add(m);
   m.userData.room = r; return m;
 }
@@ -4792,25 +4914,27 @@ function bhTrapMesh(t) {
 }
 function bhCreakMesh(c) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(c[0], c[2] * FH + 0.006, c[1]); scene.add(m); return m; }
 function bhAddTraps(day) {
-  const add = (t, n) => { for (let i = 0; i < n; i++) { const [x, z, f] = bhHallSpot((Math.random() * 3) | 0); BH.st.traps.push({ t, x, z, f }); } };
+  const add = (t, n) => { for (let i = 0; i < n; i++) { const [x, z, f] = bhHallSpot((Math.random() * BHC.nf) | 0); BH.st.traps.push({ t, x, z, f }); } };
   if (day >= 2) add("glass", 3); if (day >= 3) add("toy", 2); if (day >= 4) add("glass", 2);
 }
 // ---- تجهيز اليوم ----
 function bhSetup() {
-  BH.on = true;
+  BH.on = true; bhUseCfg(MAP);
+  for (const id in ST.doors) stDoorSet(id, true, true); // أبواب القصة القديمة مفتوحة
   const ck = stLoad(); BH.st = ck && ck.bh ? bhEnsure(ck.bh) : bhNewState(); BH.radio = null;
-  if (!BH.built) { BH.built = true; bhBuildDoor(); for (const id in BH_ITEMS) { BH.meshes[id] = bhItemMesh(id); BH.auras[id] = bhAura(); } }
+  if (!BH.built) { BH.built = true; for (const id in BH_ITEMS) { BH.meshes[id] = bhItemMesh(id); BH.auras[id] = bhAura(); } }
+  BH.lockSets = BH.lockSets || {}; if (!BH.lockSets[MAP]) BH.lockSets[MAP] = bhBuildDoor(); BH.lockMeshes = BH.lockSets[MAP];
   if (BH.codeMesh) { scene.remove(BH.codeMesh); BH.codeMesh = null; } BH.codeMesh = bhCodeMesh();
   for (const k in (BH.salmaM || {})) scene.remove(BH.salmaM[k]); BH.salmaM = {}; BH.salmaA = BH.salmaA || {};
-  for (const k in BH.st.salma) { const S = BH.st.salma[k]; const m = salmaMesh(k); m.position.set(S.x, S.f * FH + 0.01, S.z); m.visible = !S.got; BH.salmaM[k] = m; if (!BH.salmaA[k]) { BH.salmaA[k] = bhAura(); BH.salmaA[k].material.color.setHex(0xc890ff); } }
+  for (const k in BH.st.salma) { if (!SALMA[k]) continue; const S = BH.st.salma[k]; const m = salmaMesh(k); m.position.set(S.x, S.f * FH + 0.01, S.z); m.visible = !S.got; BH.salmaM[k] = m; if (!BH.salmaA[k]) { BH.salmaA[k] = bhAura(); BH.salmaA[k].material.color.setHex(0xc890ff); } }
   for (const m of BH.trapMeshes.concat(BH.creakMeshes)) scene.remove(m); BH.trapMeshes = BH.st.traps.map(bhTrapMesh); BH.creakMeshes = BH.st.creaks.map(bhCreakMesh);
-  for (const id in BH.st.items) { const it = BH.st.items[id]; if (it.where === "cont") { const c = bhCont(it); if (!c || c.searched) BH.st.items[id] = Object.assign({ where: "world" }, bhSpot(pick(MAPS.house3.rooms))); } else if (it.where === "hand") BH.st.items[id] = Object.assign({ where: "world" }, bhSpot(pick(MAPS.house3.rooms))); }
+  for (const id in BH.st.items) { const it = BH.st.items[id]; if (it.where === "cont") { const c = bhCont(it); if (!c || c.searched) BH.st.items[id] = Object.assign({ where: "world" }, bhSpot(pick(MAPS[MAP].rooms))); } else if (it.where === "hand") BH.st.items[id] = Object.assign({ where: "world" }, bhSpot(pick(MAPS[MAP].rooms))); }
   BH.held = null; bhApply();
   for (const k in BH.lockMeshes) BH.lockMeshes[k].visible = !BH.st.locks[k];
   const d = BH.st.day, D = bhD(); BH.hear = (1 + (d - 1) * 0.12) * D.hear; BH.spd = (1 + (d - 1) * 0.07) * D.spd;
   ST.acts = []; liftAct();
   ST.steps = [{ t: "", at: () => bhTarget(), done: () => false }];
-  MAPS.house3.huntStep = 99;
+  MAPS[MAP].huntStep = 99;
 }
 function bhApply() {
   for (const id in BH_ITEMS) {
@@ -4822,16 +4946,16 @@ function bhApply() {
 function bhAfterReset() {
   G.px = BH_START.x; G.pz = BH_START.z; G.floor = BH_START.f; G.py = G.floor * FH; setYaw(BH_START.yaw); G.pitch = G.pitchT = 0;
   ST.hunt = false; aiStop(); G.sneak = false; G.held = null; updateSneakBtn();
-  const ms = [[67, -27, 0], [72, -21, 0], [62, -27, 1]][BH.st.day % 3]; placeMonsterAt(nearestFree(cellOf(ms[0], ms[1], ms[2])), "stand");
+  const ms = BHC.monsters[BH.st.day % BHC.monsters.length]; placeMonsterAt(nearestFree(cellOf(ms[0], ms[1], ms[2])), "stand");
   BH.huntAt = performance.now() + (BH.st.day === 1 ? 9000 : 5000);
   if (BH.st.locks.elec) stFlag("power");
   $("bhHud").classList.add("on"); taskSig = "";
   const bo = $("blackout"); bo.classList.remove("wake"); void bo.offsetWidth; bo.classList.add("wake"); setTimeout(() => bo.classList.remove("wake"), 2900);
   setTimeout(() => { if (BH.on && G.state === "play") { drawTasks(); $("taskPanel").classList.add("on"); taskPinned = false; taskOpenUntil = performance.now() + 6500; } }, 2600);
-  toast(BH.st.day === 1 ? "صحيت في أوضة ماما وبابا... وباب البيت تحت عليه ٥ أقفال" : `اليوم ${AR_n(BH.st.day)} من ${AR_n(bhD().days)}... حاسب، هو بقى أذكى`, 3200);
+  toast(BH.st.day === 1 ? BHC.startMsg : `اليوم ${AR_n(BH.st.day)} من ${AR_n(bhD().days)}... حاسب، هو بقى أذكى`, 3200);
 }
-function bhSave(pos) { store.set("ck_house3", { step: 0, flags: BH.st.locks.elec ? ["power"] : [], codes: {}, pos: pos || [BH_START.x, BH_START.z, BH_START.f, BH_START.yaw], bh: BH.st }); }
-function bhClear() { stClear("house3"); }
+function bhSave(pos) { store.set("ck_" + MAP, { step: 0, flags: BH.st.locks.elec ? ["power"] : [], codes: {}, pos: pos || [BH_START.x, BH_START.z, BH_START.f, BH_START.yaw], bh: BH.st }); }
+function bhClear() { stClear(MAP); }
 // ---- إيدك: حاجة واحدة بس ----
 function updateHeld() {
   const el = $("bhHeld"); const it = BH.held && BH_ITEMS[BH.held]; setHeldView(BH.held);
@@ -4840,7 +4964,7 @@ function updateHeld() {
 function bhTake(id) {
   if (BH.held) bhDrop(0.5);
   BH.st.items[id] = { where: "hand" }; BH.held = id; BH.meshes[id].visible = false; updateHeld();
-  sfx.found(); toast(`✋ مسكت ${BH_ITEMS[id].icon} ${BH_ITEMS[id].name}` + (BH_ITEMS[id].to === "door" ? " — ودّيه للباب" : BH_ITEMS[id].to === "fuse" ? " — ودّيه لوحة الكهربا في البدروم" : " — بيفتح درج المكتب"), 2200);
+  sfx.found(); toast(`✋ مسكت ${BH_ITEMS[id].icon} ${BH_ITEMS[id].name}` + ({ door: " — ودّيه للباب", fuse: " — ودّيه " + BHC.fuseWhere, desk: " — بيفتح " + BHC.deskName, use: " — شغّله وسيبه في حتة علشان يلهيه", glass: " — بيكنس الإزاز المكسور" }[BH_ITEMS[id].to] || ""), 2200);
   makeNoise(G.px, G.pz, G.floor, 2);
 }
 function bhDrop(ahead) {
@@ -4863,7 +4987,7 @@ function bhActRaw() {
   // حاجة على الأرض
   let best = null, bd = 1.15;
   for (const id in BH_ITEMS) { const it = BH.st.items[id]; if (it.where !== "world" || it.f !== G.floor) continue; const d = Math.hypot(it.x - G.px, it.z - G.pz); if (d < bd) { bd = d; best = id; } }
-  for (const k in BH.st.salma) { const S = BH.st.salma[k]; if (!S.got && S.f === G.floor && Math.hypot(S.x - G.px, S.z - G.pz) < 1.1) return { label: `⭐ خد ${SALMA[k].icon} ${SALMA[k].name}`, x: S.x, z: S.z, fn: () => { S.got = true; BH.salmaM[k].visible = false; sfx.found(); bhNoise(1.5); const n = bhSalmaGot(); toast(`⭐ حاجات سلمى ${AR_n(n)}/٣`, 1600); openNoteText(SALMA[k].note[0], SALMA[k].note[1]); } }; }
+  for (const k in BH.st.salma) { if (!SALMA[k]) continue; const S = BH.st.salma[k]; if (!S.got && S.f === G.floor && Math.hypot(S.x - G.px, S.z - G.pz) < 1.1) return { label: `⭐ خد ${SALMA[k].icon} ${SALMA[k].name}`, x: S.x, z: S.z, fn: () => { S.got = true; BH.salmaM[k].visible = false; sfx.found(); bhNoise(1.5); const n = bhSalmaGot(); toast(`⭐ ${BHC.collectTitle} ${AR_n(n)}/٣`, 1600); openNoteText(SALMA[k].note[0], SALMA[k].note[1]); } }; }
   if (BH.held === "broom") { let tb = -1, td = 1.3; BH.st.traps.forEach((t, i) => { if (t.t === "glass" && t.f === G.floor) { const d = Math.hypot(t.x - G.px, t.z - G.pz); if (d < td) { td = d; tb = i; } } });
     if (tb >= 0) { const t = BH.st.traps[tb]; return { label: "🧹 اكنس الإزاز", x: t.x, z: t.z, fn: () => { scene.remove(BH.trapMeshes[tb]); BH.trapMeshes.splice(tb, 1); BH.st.traps.splice(tb, 1); noiseHit(0.12, "highpass", 2500, 0.5); bhNoise(2); toast("🧹 كنست الإزاز", 1200); } }; } }
   if (best) return { label: `✋ خد ${BH_ITEMS[best].icon} ${BH_ITEMS[best].name}` + (BH.held ? " (وسيب اللي معاك)" : ""), fn: () => bhTake(best), x: BH.st.items[best].x, z: BH.st.items[best].z };
@@ -4871,12 +4995,12 @@ function bhActRaw() {
     const L = BH.st.locks, h = BH.held && BH_ITEMS[BH.held];
     if (h && h.lock && !L[h.lock]) {
       const id = BH.held;
-      if (id === "key") return { label: "🔓 افتح القفل بالمفتاح", fn: () => { bhUse(id); bhOpenLock("pad", 3, "🔓 القفل الحديد اتفتح"); } };
-      if (id === "pliers") return { label: "✂️ اقطع الجنزير بالكماشة", fn: () => { bhUse(id); tone("square", 300, 120, 0.12, 0.4); bhOpenLock("chain", 7, "⛓️ الجنزير اتقطع... الصوت كان عالي شوية"); } };
-      if (id === "hammer") return { label: "🔨 شيل الخشب بالشاكوش (صوته عالي!)", fn: () => { bhUse(id); for (let i = 0; i < 4; i++) noiseHit(0.5, "lowpass", 500, 0.15, i * 0.28); bhOpenLock("boards", 16, "🪵 شلت الخشب... والبيت كله سمع! استخبى"); } };
+      if (id === "key") return { label: `🔓 افتح ${BH_LOCKS.pad} بـ${BH_ITEMS.key.name}`, fn: () => { bhUse(id); bhOpenLock("pad", 3, `🔓 ${BH_LOCKS.pad} اتفتح`); } };
+      if (id === "pliers") return { label: `✂️ اقطع ${BH_LOCKS.chain} بـ${BH_ITEMS.pliers.name}`, fn: () => { bhUse(id); tone("square", 300, 120, 0.12, 0.4); bhOpenLock("chain", 7, `⛓️ ${BH_LOCKS.chain} اتقطع... الصوت كان عالي شوية`); } };
+      if (id === "hammer") return { label: `🔨 شيل ${BH_LOCKS.boards} بـ${BH_ITEMS.hammer.name} (صوته عالي!)`, fn: () => { bhUse(id); for (let i = 0; i < 4; i++) noiseHit(0.5, "lowpass", 500, 0.15, i * 0.28); bhOpenLock("boards", 16, `🪵 شلت ${BH_LOCKS.boards}... و${BHC.place} كله سمع! استخبى`); } };
     }
     if (!L.keypad) return { label: "🔢 قفل الأرقام", fn: () => openPuzzle("keypad", { code: BH.st.code, title: BH.st.knowCode ? `قفل الأرقام — شفت الرقم: ${arD(BH.st.code)}` : "قفل الأرقام (الرقم مكتوب في حتة... وانت مغمّض)" }, () => bhOpenLock("keypad", 2, "🔢 قفل الأرقام اتفتح")) };
-    if (Object.values(L).every(Boolean)) return { label: "🚪 اهرب من البيت!", fn: () => { bhClear(); BH.escapedDay = BH.st.day; BH.escDiff = BH.st.diff; BH.escTime = BH.st.time; BH.escSalma = bhSalmaGot(); stFlag("escaped"); win(); } };
+    if (Object.values(L).every(Boolean)) return { label: BHC.escapeLbl, fn: () => { bhClear(); BH.escapedDay = BH.st.day; BH.escDiff = BH.st.diff; BH.escTime = BH.st.time; BH.escSalma = bhSalmaGot(); stFlag("escaped"); win(); } };
     const left = Object.keys(L).filter(k => !L[k]).map(k => BH_LOCKS[k]).join("، ");
     return { label: `🔒 الباب (${AR_n(Object.values(L).filter(Boolean).length)}/٥)`, fn: () => toast("لسه: " + left, 2600) };
   }
@@ -4885,17 +5009,17 @@ function bhActRaw() {
     return { label: "⚡ لوحة الكهربا", fn: () => toast("ناقصها فيوز...", 1500) };
   }
   if (near(BH_DESK, 1.3) && !BH.st.deskOpen) {
-    if (BH.held === "smallkey") return { label: "🗄️ افتح الدرج بالمفتاح الصغير", fn: () => { bhUse("smallkey"); BH.st.deskOpen = true; bhNoise(3); setTimeout(() => bhTake("key"), 400); } };
-    return { label: "🗄️ الدرج المقفول", fn: () => { tone("square", 260, 240, 0.05, 0.08); bhNoise(2); toast("مقفول... محتاج مفتاح صغير", 1500); } };
+    if (BH.held === "smallkey") return { label: `🗄️ افتح ${BHC.deskName} بـ${BH_ITEMS.smallkey.name}`, fn: () => { bhUse("smallkey"); BH.st.deskOpen = true; bhNoise(3); setTimeout(() => bhTake("key"), 400); } };
+    return { label: `🗄️ ${BHC.deskName} (مقفول)`, fn: () => { tone("square", 260, 240, 0.05, 0.08); bhNoise(2); toast(`مقفول... محتاج ${BH_ITEMS.smallkey.name}`, 1500); } };
   }
   if (BH.held === "radio") return { label: BH.st.radioUses > 0 ? "📻 شغّل الراديو وسيبه هنا" : "📻 بطارية الراديو خلصت", low: true, x: G.px - Math.sin(G.yaw) * 1.0, z: G.pz - Math.cos(G.yaw) * 1.0, fn: bhRadioPlace };
   return null;
 }
 function bhTarget() {
   if (!BH.held) return null; const t = BH_ITEMS[BH.held].to;
-  return t === "door" ? [BH_DOOR.x, BH_DOOR.z, BH_DOOR.f] : t === "fuse" ? [BH_FUSE.x, BH_FUSE.z, BH_FUSE.f] : [BH_DESK.x, BH_DESK.z, BH_DESK.f];
+  return t === "door" ? [BH_DOOR.x, BH_DOOR.z, BH_DOOR.f] : t === "fuse" ? [BH_FUSE.x, BH_FUSE.z, BH_FUSE.f] : t === "desk" ? [BH_DESK.x, BH_DESK.z, BH_DESK.f] : null;
 }
-function bhCont(it) { return CONTS.find(c => c.map === "house3" && c.f === it.cf && Math.abs(c.x - it.cx) < 0.05 && Math.abs(c.z - it.cz) < 0.05); }
+function bhCont(it) { return CONTS.find(c => c.map === MAP && c.f === it.cf && Math.abs(c.x - it.cx) < 0.05 && Math.abs(c.z - it.cz) < 0.05); }
 function bhContItem(c) { for (const id in BH.st.items) { const it = BH.st.items[id]; if (it.where === "cont" && bhCont(it) === c) return id; } return null; }
 // ---- عالم التغميض ----
 const ghostMat = new THREE.MeshBasicMaterial({ color: 0xff4a2a, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, fog: false });
@@ -4919,11 +5043,11 @@ function bhUpdate(now, dt) {
     const d = Math.hypot(p[0] - G.px, p[1] - G.pz); a.visible = d < 11; a.position.set(p[0], p[2] * FH + p[3], p[1]); a.material.opacity = sp * (0.35 + 0.25 * Math.sin(now / 300 + p[0])) * Math.max(0, 1 - d / 11);
   }
   // الرقم المكتوب بالدم
-  const cm = BH.codeMesh; if (cm) { cm.visible = sp > 0.1; cm.material.opacity = sp; const r = cm.userData.room; if (sp > 0.6 && !BH.st.knowCode && r.f === G.floor && Math.hypot(cm.position.x - G.px, cm.position.z - G.pz) < 5) { BH.st.knowCode = true; tone("sine", 220, 110, 0.12, 1.2); toast(`🩸 مكتوب على الحيطة: ${arD(BH.st.code)} — حفظته`, 3200); } }
+  const cm = BH.codeMesh; if (cm) { cm.visible = sp > 0.1; cm.material.opacity = sp; const r = cm.userData.room; if (sp > 0.6 && !BH.st.knowCode && r.f === G.floor && (Math.hypot(cm.position.x - G.px, cm.position.z - G.pz) < 5 || (G.px > r.x0 && G.px < r.x1 && G.pz > r.z0 && G.pz < r.z1))) { BH.st.knowCode = true; tone("sine", 220, 110, 0.12, 1.2); toast(`🩸 مكتوب على الحيطة: ${arD(BH.st.code)} — حفظته`, 3200); } }
   // خشب بيزيّق وفخاخ
   const moving = Math.hypot(G.vx, G.vz) > 0.25 && !G.hidden;
   if (moving) {
-    BH.st.creaks.forEach((c, i) => { if (c[2] === G.floor && Math.hypot(c[0] - G.px, c[1] - G.pz) < 0.42 && now > (BH["cr" + i] || 0)) { BH["cr" + i] = now + 1500; tone("sawtooth", rnd(150, 200), rnd(90, 120), G.sneak ? 0.04 : 0.11, 0.55); bhNoise(G.sneak ? 2.5 : 7); } });
+    BH.st.creaks.forEach((c, i) => { if (c[2] === G.floor && Math.hypot(c[0] - G.px, c[1] - G.pz) < 0.42 && now > (BH["cr" + i] || 0)) { BH["cr" + i] = now + 1500; if (BHC.creak === "tile") { noiseHit(G.sneak ? 0.05 : 0.16, "bandpass", 1700, 0.06); tone("triangle", 520, 480, G.sneak ? 0.02 : 0.06, 0.12, 0.05); } else tone("sawtooth", rnd(150, 200), rnd(90, 120), G.sneak ? 0.04 : 0.11, 0.55); bhNoise(G.sneak ? 2.5 : 7); } });
     BH.st.traps.forEach((t, i) => { if (t.f === G.floor && Math.hypot(t.x - G.px, t.z - G.pz) < 0.45 && now > (t.cd || 0)) { t.cd = now + 1200;
       if (t.t === "glass") { for (let k = 0; k < 5; k++) noiseHit(0.22, "highpass", 4000, 0.04, k * 0.03); bhNoise(G.sneak ? 4 : 10); toast("إزاز مكسور!", 900); }
       else { tone("square", 1400, 900, 0.15, 0.25); tone("square", 1200, 1600, 0.1, 0.2, 0.15); bhNoise(10); t.x -= Math.sin(G.yaw) * 0.9; t.z -= Math.cos(G.yaw) * 0.9; BH.trapMeshes[i].position.set(t.x, t.f * FH, t.z); toast("دُست على لعبة!", 900); } } });
@@ -4934,9 +5058,9 @@ function bhUpdate(now, dt) {
   // الهدف فوق
   if (now > BH.hudT) { BH.hudT = now + 400; const n = Object.values(BH.st.locks).filter(Boolean).length; $("obj").textContent = `☀️ اليوم ${AR_n(BH.st.day)}/${AR_n(bhD().days)} · 🔒 الباب ${AR_n(n)}/٥` + (BH.st.knowCode ? ` · 🩸 ${arD(BH.st.code)}` : ""); }
   BH.st.time = (BH.st.time || 0) + dt; bhRadioUpdate(now);
-  for (const k in BH.st.salma) { const S = BH.st.salma[k], a = BH.salmaA[k]; const d = Math.hypot(S.x - G.px, S.z - G.pz); a.visible = !S.got && S.f === G.floor && sp > 0.2 && d < 11 && bhD().auras; if (a.visible) { a.position.set(S.x, S.f * FH + 0.25, S.z); a.material.opacity = sp * 0.45 * Math.max(0, 1 - d / 11); } }
+  for (const k in BH.st.salma) { if (!SALMA[k]) continue; const S = BH.st.salma[k], a = BH.salmaA[k]; const d = Math.hypot(S.x - G.px, S.z - G.pz); a.visible = !S.got && S.f === G.floor && sp > 0.2 && d < 11 && bhD().auras; if (a.visible) { a.position.set(S.x, S.f * FH + 0.25, S.z); a.material.opacity = sp * 0.45 * Math.max(0, 1 - d / 11); } }
   updateTasks(now); updateHeldView(now); updateHeart(now);
-  if (!ST.hunt && now > BH.huntAt) { ST.hunt = true; aiStart(); toast("سمعت خطوات تقيلة تحت... غمّض علشان تشوفه", 2600); }
+  if (!ST.hunt && now > BH.huntAt) { ST.hunt = true; aiStart(); toast(BHC.huntMsg, 2600); }
 }
 // ---- قايمة المهمات ----
 let taskOpenUntil = 0, taskPinned = false, taskSig = "";
@@ -4944,16 +5068,16 @@ function bhTasks() {
   const st = BH.st, L = st.locks, it = st.items, H = BH.held;
   const has = id => it[id] && (it[id].where === "hand" || it[id].where === "used");
   return [
-    { t: "افتح القفل الحديد", done: L.pad, kids: [
-      { t: "لاقي المفتاح الصغير", done: has("smallkey") || st.deskOpen, hold: H === "smallkey" },
-      { t: "افتح درج المكتب (الدور الأرضي)", done: st.deskOpen },
-      { t: "ودّي المفتاح للباب", done: L.pad, hold: H === "key" } ] },
-    { t: "اقطع الجنزير", h: "محتاج كماشة", done: L.chain, hold: H === "pliers" },
-    { t: "شيل الخشب المدقوق", h: "محتاج شاكوش... وصوته عالي", done: L.boards, hold: H === "hammer" },
-    { t: "رجّع الكهربا", h: "ركّب فيوز في لوحة البدروم", done: L.elec, hold: H === "fuse" },
+    { t: `افتح ${BH_LOCKS.pad}`, done: L.pad, kids: [
+      { t: `لاقي ${BH_ITEMS.smallkey.name}`, done: has("smallkey") || st.deskOpen, hold: H === "smallkey" },
+      { t: `افتح ${BHC.deskName} (${BHC.deskWhere})`, done: st.deskOpen },
+      { t: `ودّي ${BH_ITEMS.key.name} للباب`, done: L.pad, hold: H === "key" } ] },
+    { t: `اقطع ${BH_LOCKS.chain}`, h: `محتاج ${BH_ITEMS.pliers.name}`, done: L.chain, hold: H === "pliers" },
+    { t: `شيل ${BH_LOCKS.boards}`, h: `محتاج ${BH_ITEMS.hammer.name}... وصوته عالي`, done: L.boards, hold: H === "hammer" },
+    { t: "رجّع الكهربا", h: `ركّب فيوز في ${BHC.fuseWhere}`, done: L.elec, hold: H === "fuse" },
     { t: "افتح قفل الأرقام", h: st.knowCode ? "الرقم: " + arD(st.code) : "الرقم مكتوب بالدم في أوضة... غمّض علشان تشوفه", done: L.keypad },
-    { t: "اهرب من باب البيت", done: !!stHas("escaped") },
-    { t: `⭐ اختياري: حاجات سلمى (${AR_n(bhSalmaGot())}/٣)`, h: "لو لقيتهم قبل ما تهرب... هتعرف الحقيقة", done: bhSalmaGot() === 3, kids: Object.keys(SALMA).map(k => ({ t: SALMA[k].icon + " " + SALMA[k].name, done: !!(st.salma && st.salma[k].got) })) },
+    { t: `اهرب من ${BHC.exitName}`, done: !!stHas("escaped") },
+    { t: `⭐ اختياري: ${BHC.collectTitle} (${AR_n(bhSalmaGot())}/٣)`, h: "لو لقيتهم قبل ما تهرب... هتعرف الحقيقة", done: bhSalmaGot() === 3, kids: Object.keys(SALMA).map(k => ({ t: SALMA[k].icon + " " + SALMA[k].name, done: !!(st.salma && st.salma[k] && st.salma[k].got) })) },
   ];
 }
 function drawTasks() {
@@ -5009,7 +5133,7 @@ function updateHeart(now) {
 
 function bhAfterDeath() {
   const st = BH.st; st.day++;
-  if (st.day > bhD().days) { bhClear(); BH.on = false; $("deadMsg").textContent = `عدّت الـ${AR_n(bhD().days)} أيام... ومحدش بيخرج من البيت ده.`; recordCheck(); fillStats("deadStats"); show("sDead"); return; }
+  if (st.day > bhD().days) { bhClear(); BH.on = false; $("deadMsg").textContent = `عدّت الـ${AR_n(bhD().days)} أيام... ومحدش بيخرج من ${BHC.place} ده.`; recordCheck(); fillStats("deadStats"); show("sDead"); return; }
   if (BH.held) { const p = BH.deathPos || { x: G.px, z: G.pz, f: G.floor }; st.items[BH.held] = { where: "world", x: p.x, z: p.z, f: p.f }; BH.held = null; }
   bhAddTraps(st.day); bhSave();
   $("dayTitle").textContent = `اليوم ${AR_n(st.day)}`; $("dayMsg").textContent = st.day === bhD().days ? "آخر يوم. لو مسكك النهارده... خلاص." : (["", "", "صحيت تاني في نفس السرير... وعلى الأرض إزاز مكسور ماكانش موجود.", "حد حط لعب في الطرقة... كأنه عايز يسمعك.", "هو بقى أسرع. وبيسمع أحسن.", "البيت بقى أهدى من الأول... وده أوحش.", "سمعته بيعد أيامك على الحيطة."][st.day] || "");
@@ -5017,7 +5141,10 @@ function bhAfterDeath() {
 }
 
 STORY_SETUP.house3 = () => bhSetup();
-STORY_SETUP.school3 = () => {
+STORY_SETUP.hospital = () => bhSetup();
+STORY_SETUP.school3 = () => bhSetup();
+STORY_SETUP.metro3 = () => bhSetup();
+STORY_SETUP.school3old = () => {
   if (!ST.R.built) { ST.R.built = true; stDoor("arch", 98.8, -21, 2, "z", 1.1, "الأرشيف");
     for (const [n, id, east] of [["فصل ٢/أ", "b1", 0], ["فصل ٢/ب", "b2", 0], ["فصل ٣/أ", "b3", 1]]) { const [x, z] = RC(RMn(n, 1)); stItem(id, "file", east ? x - 2.4 : x + 2.4, z - 1.0, 1, "كراسة"); }
     const [kx, kz] = RC(RMn("الأرشيف", 2)); stItem("kmain", "key", kx + 2.1, kz, 2, "مفتاح البوابة"); }
@@ -5046,7 +5173,7 @@ STORY_SETUP.school3 = () => {
     { t: "انزل واخرج من باب المدرسة!", at: [100, -0.9, 0], done: () => stHas("escaped") },
   ];
 };
-STORY_SETUP.metro3 = () => {
+STORY_SETUP.metro3old = () => {
   if (!ST.R.built) { ST.R.built = true; stDoor("off", 126, -14, 1, "z", 1.1, "مكتب الناظر"); stDoor("sig", 139, -25, 1, "z", 1.1, "غرفة الإشارات");
     stItem("card", "card", 123, -12.2, 1, "كارت الصيانة");
     stItem("f1", "fuse", 128.5, -12, 0, "فيوز"); stItem("f2", "fuse", 136.5, -28, 0, "فيوز"); stItem("f3", "fuse", 128.5, -44, 0, "فيوز");
