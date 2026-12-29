@@ -1,8 +1,8 @@
 الملف صفر — طريقة الرفع على نيبركس
 
-1) ارفع فولدر file-zero كله زي ما هو جوه مستودع nibrix.github.io
-   (يعني الملفات تبقى في: nibrix.github.io/file-zero/)
-2) اللعبة هتشتغل على: https://nibrix.github.io/file-zero/
+1) ارفع فولدر file-zero كله زي ما هو جوه مستودع nibrix.net
+   (يعني الملفات تبقى في: nibrix.net/file-zero/)
+2) اللعبة هتشتغل على: https://nibrix.net/file-zero/
 3) حط رابط اللعبة في قسم الألعاب في موقع نيبركس.
 
 قبل الرفع:

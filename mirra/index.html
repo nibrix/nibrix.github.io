@@ -8,8 +8,8 @@
 <meta name="description" content="انظر في المرآة… اختبار شخصية غامض يقرأك من اختياراتك وتردّدك، ويكشف لك وجهك الآخر.">
 <meta property="og:title" content="مِرآة — اعرف شخصيتك… ووجهك الآخر">
 <meta property="og:description" content="اختبار شخصية غامض يقرأك من اختياراتك وتردّدك. هل أنت مستعد لرؤية ظلّك؟">
-<meta property="og:image" content="https://nibrix.github.io/mirra/og.jpg">
-<meta property="og:url" content="https://nibrix.github.io/mirra/">
+<meta property="og:image" content="https://nibrix.net/mirra/og.jpg">
+<meta property="og:url" content="https://nibrix.net/mirra/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
@@ -899,7 +899,7 @@ document.addEventListener('pointerdown',e=>{const r=document.createElement('div'
 /* ==================== v2: التوافق برابط ==================== */
 function encInv(o){try{return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'')}catch(e){return''}}
 function decInv(s){try{const o=JSON.parse(decodeURIComponent(escape(atob(s))));return o&&ARCH[o.a]&&DARK[o.d]&&/^[EI][NS][TF][JP]$/.test(o.c)?(o.n=String(o.n||'').slice(0,20),o.g=o.g==='f'?'f':'m',o):null}catch(e){return null}}
-function inviteURL(){const r=S.res;return 'https://nibrix.github.io/mirra/?m='+encInv({n:S.name||'',g:S.g,a:r.arch,c:r.code,d:r.dark})}
+function inviteURL(){const r=S.res;return 'https://nibrix.net/mirra/?m='+encInv({n:S.name||'',g:S.g,a:r.arch,c:r.code,d:r.dark})}
 function compat(r,o){let k=0;for(let i=0;i<4;i++)if(r.code[i]===o.c[i])k++;
   let p=52+k*8+(r.code[0]!==o.c[0]?6:0)+hsh([S.name,o.n].sort().join('|'))%9;p=Math.max(48,Math.min(97,p));
   const ig=o.g||'m',on=o.n||G('{هذا الشخص|هذه الشخصية}');
@@ -995,7 +995,7 @@ function openDeep(){show('s-deep');$('deep').innerHTML=deepHTML();swell(1.4,.1);
 
 function openPay(){if(PLAY)return;show('s-pay');const A=ARCH[S.res.arch];tick();
   const secs=['خريطة روحك','قوّتك الخفيّة','طريقك في العمل','في الحبّ: من يناسبك ومن يؤذيك','علاقتك بالمال','ظلّك بالتفصيل وكيف {تروّضه|تروّضينه}','سنتك القادمة من يوم ميلادك','رسالة المرآة إليك وحدك'];
-  const wa=CFG.whatsapp?`https://wa.me/${CFG.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(`مرحبًا نيبركس 🔮 عايز كود "التحليل العميق" في لعبة مِرآة. نمطي: ${G(A.n)} (${S.res.code})`)}`:'https://nibrix.github.io/';
+  const wa=CFG.whatsapp?`https://wa.me/${CFG.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(`مرحبًا نيبركس 🔮 عايز كود "التحليل العميق" في لعبة مِرآة. نمطي: ${G(A.n)} (${S.res.code})`)}`:'https://nibrix.net/';
   $('pay').innerHTML=`
    <div class="hero" style="padding-top:0"><div class="glyph" style="color:${A.c};font-size:64px">${A.gl}</div><div class="chapn">التحليل العميق</div>
    <p class="tag" style="margin-top:8px">${G('المرآة رأت فيك أكثر بكثير مما {قالته|قالته} لك…<br>ثمانية أبواب لم تُفتح بعد.')}</p></div>
@@ -1148,9 +1148,9 @@ async function miniShare(m,r){try{await document.fonts.ready}catch(e){}const W=1
   x.fillStyle='#bdb3dd';x.font='40px Tajawal';if(S.name)x.fillText(S.name,W/2,560);
   x.fillStyle=m.c;x.font='700 92px "Reem Kufi",Tajawal';x.fillText(G(m.r[r][0]),W/2,690);
   x.fillStyle='#ece6ff';x.font='40px Tajawal';wrap(x,G(m.r[r][1]),W/2,800,880,62);
-  x.fillStyle='#7d7599';x.font='32px Tajawal';x.fillText('nibrix.github.io/mirra ← اعرف شخصيتك',W/2,1262);
+  x.fillStyle='#7d7599';x.font='32px Tajawal';x.fillText('nibrix.net/mirra ← اعرف شخصيتك',W/2,1262);
   c.toBlob(async bl=>{const f=new File([bl],'mirra.png',{type:'image/png'});
-    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'مِرآة',text:`${m.n}: ${G(m.r[r][0])}… اكتشف نفسك: https://nibrix.github.io/mirra/`});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'مِرآة',text:`${m.n}: ${G(m.r[r][0])}… اكتشف نفسك: https://nibrix.net/mirra/`});return}}catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='mirra.png';a.click()},'image/png')}
 
 /* --- ألبوم البطاقات --- */
@@ -1312,7 +1312,7 @@ function zodScreen(tab){const p=touchDay();show('s-zod');const C=$('zodC'),sg=my
   else{body=`<div class="card"><h3>توافق الأبراج</h3><div class="bsel" style="grid-template-columns:1fr 1fr"><div><label>برجك</label><select id="zA">${ZOD.map((q,i)=>`<option value="${i}" ${i===sg?'selected':''}>${q[0]}</option>`).join('')}</select></div><div><label>برج الطرف التاني</label><select id="zB">${ZOD.map((q,i)=>`<option value="${i}" ${i===(sg+4)%12?'selected':''}>${q[0]}</option>`).join('')}</select></div></div><button class="btn" id="zGo">احسب التوافق</button><div id="zRes"></div></div>`}
   C.innerHTML=G(`<div class="zhead"><div class="glyph" style="font-size:56px;color:var(--gold)">${z[1]}</div><h1 class="arch kufi" style="font-size:30px">${z[0]}</h1><p class="small">${x.r} · ${z[2]}</p><button class="linkb" id="zChange">غيّر البرج</button></div><div class="chips">${chips}</div>${body}`);
   C.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{tick();zodScreen(b.dataset.z)});$('zChange').onclick=()=>{tick();zodScreen('pick')};
-  if($('zShare'))$('zShare').onclick=()=>{const h=horo(sg,0);const txt=`✦ برج ${z[0]} اليوم ✦\n${h.open}\n${h.gen}\nالحب: ${h.love}\nرقم الحظ ${h.num} · لون ${h.col}\n\nحظّك اليوم من مِرآة: https://nibrix.github.io/mirra/`;
+  if($('zShare'))$('zShare').onclick=()=>{const h=horo(sg,0);const txt=`✦ برج ${z[0]} اليوم ✦\n${h.open}\n${h.gen}\nالحب: ${h.love}\nرقم الحظ ${h.num} · لون ${h.col}\n\nحظّك اليوم من مِرآة: https://nibrix.net/mirra/`;
     if(navigator.share)navigator.share({title:'مِرآة',text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toast('اتنسخ… ابعته لمين ما تحب')}catch(e){}}};
   if($('zGo'))$('zGo').onclick=async()=>{const a=+$('zA').value,b=+$('zB').value,pc=zcompat(a,b);heart(true,600);await sleep(1000);heart(false);impact(.3);
     const band=pc>=80?'انسجام نادر… الطاقتان تكمّلان بعضهما.':pc>=65?'توافق جميل يحتاج قليلًا من الصبر والفهم.':pc>=50?'اختلاف واضح… لكنه قد يصنع علاقة غنية لو احترم كلٌّ منكما الآخر.':'طاقتان مختلفتان جدًا… العلاقة ممكنة، لكنها تحتاج جهدًا من الطرفين.';
@@ -1379,7 +1379,7 @@ document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{tick();({h
 /* ==================== الإعدادات ==================== */
 let lastScreen='s-splash';
 $('cog').onclick=()=>{const on=document.querySelector('.screen.on');if(on&&on.id!=='s-about')lastScreen=on.id;tick();
-  const wa=CFG.whatsapp?`https://wa.me/${CFG.whatsapp.replace(/\D/g,'')}`:'https://nibrix.github.io/';
+  const wa=CFG.whatsapp?`https://wa.me/${CFG.whatsapp.replace(/\D/g,'')}`:'https://nibrix.net/';
   $('about').innerHTML=`<div class="hero" style="padding-top:0"><div class="glyph" style="font-size:54px;color:var(--acc)">◈</div><h1 class="arch kufi" style="font-size:30px">مِرآة</h1><p class="small">الإصدار ${VERSION} · من Nibrix</p></div>
   <div class="card" style="animation-delay:100ms"><h3>الصوت</h3><button class="btn" id="aSnd">${sndOn?'إيقاف الصوت 🔇':'تشغيل الصوت 🔊'}</button></div>
   <div class="card" style="animation-delay:200ms"><h3>عن مِرآة</h3><p>رحلة غامضة عبر سبعة أختام، تقرأ شخصيتك من اختياراتك وتردّدك، وتكشف لك وجهك الآخر.</p><p class="small" style="margin-top:6px">للتسلية والتأمّل في الذات، وليست تشخيصًا نفسيًّا.</p></div>
@@ -1467,7 +1467,7 @@ async function shareCard(){const r=S.res,A=ARCH[r.arch],C=CODE[r.code];
   x.fillStyle='#fff';x.font='700 70px "Reem Kufi"';x.direction='ltr';x.fillText(r.code.split('').join('  '),W/2,1070);x.direction='rtl';
   x.fillStyle='#e8c77a';x.font='38px Tajawal';x.fillText(G(C[0]),W/2,1130);
   const BI=birthInfo(S.birth);if(BI){x.fillStyle='#bdb3dd';x.font='34px Tajawal';x.fillText(`برج ${BI.z[0]} · رقم مساري ${BI.lp} · وُلدتُ يوم ${BI.wd}`,W/2,1190)}
-  x.fillStyle='#7d7599';x.font='32px Tajawal';x.fillText('nibrix.github.io/mirra ← اعرف شخصيتك',W/2,1262);
+  x.fillStyle='#7d7599';x.font='32px Tajawal';x.fillText('nibrix.net/mirra ← اعرف شخصيتك',W/2,1262);
   c.toBlob(async bl=>{const f=new File([bl],'mirra.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'مِرآة',text:'هذا ما رأته المرآة فيّ… جرّب أنت واعرف ما بيننا: '+inviteURL()});return}}catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='mirra.png';a.click()},'image/png');

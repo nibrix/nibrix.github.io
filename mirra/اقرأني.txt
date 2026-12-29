@@ -1,11 +1,11 @@
 مِرآة — اعرف شخصيتك (Nibrix) — الإصدار 4.0.0
 
-الرفع على nibrix.github.io:
+الرفع على nibrix.net:
 1) فك الضغط عن mirra.zip، هيطلعلك فولدر اسمه mirra.
 2) افتح github.com/nibrix/nibrix.github.io
 3) دوس Add file ثم Upload files، واسحب فولدر mirra كله زي ما هو.
 4) دوس Commit changes، واستنى دقيقة أو اتنين.
-5) اللعبة هتشتغل على: https://nibrix.github.io/mirra/
+5) اللعبة هتشتغل على: https://nibrix.net/mirra/
 
 الملفات:
 - index.html ............ اللعبة نفسها

@@ -181,7 +181,7 @@ window.SITE_DATA = {
         {
           "label": "نسخة تجريبية",
           "note": "كل الاجزة",
-          "url": "https://nibrix.github.io/osta/"
+          "url": "https://nibrix.net/osta/"
         }
       ],
       "featured": true,
@@ -247,7 +247,7 @@ window.SITE_DATA = {
         {
           "label": "نسخة تجريبية",
           "note": "كل الاجهزة",
-          "url": "https://nibrix.github.io/file-zero/"
+          "url": "https://nibrix.net/file-zero/"
         }
       ],
       "featured": false
@@ -300,7 +300,7 @@ window.SITE_DATA = {
         {
           "label": "نسخة تجريبية",
           "note": "كل الاجهزة",
-          "url": "https://nibrix.github.io/meen-fina/"
+          "url": "https://nibrix.net/meen-fina/"
         }
       ],
       "featured": false
@@ -344,7 +344,7 @@ window.SITE_DATA = {
         {
           "label": "نسخة مجانية",
           "note": "كل الاجهزة",
-          "url": "https://nibrix.github.io/mirra/"
+          "url": "https://nibrix.net/mirra/"
         }
       ],
       "featured": false
@@ -395,7 +395,7 @@ window.SITE_DATA = {
         {
           "label": "العب من المتصفح",
           "note": "موبايل أو كمبيوتر",
-          "url": "https://nibrix.github.io/blink/"
+          "url": "https://nibrix.net/blink/"
         }
       ],
       "featured": false,
