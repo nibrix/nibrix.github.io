@@ -169,7 +169,7 @@
     t = t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, txt, url) {
       if (!/^(https?:\/\/|\/|[\w.-]+\.html|#)/i.test(url)) return txt;
-      var ext = /^https?:/i.test(url) && url.indexOf("nibrix.github.io") < 0;
+      var ext = /^https?:/i.test(url) && !/^https?:\/\/(www\.)?nibrix\.(net|github\.io)(\/|$)/i.test(url);
       return '<a href="' + url + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + txt + "</a>";
     });
     // الكلام الإنجليزي جوه الجمل العربي يتعرض صح (زي System type و 64-bit)

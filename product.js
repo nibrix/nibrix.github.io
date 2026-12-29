@@ -11,7 +11,7 @@
   var m = location.search.match(/[?&](?:id|p)=([^&#]+)/);
   var pid = m ? decodeURIComponent(m[1]) : "";
   var P = ALL.filter(function (p) { return p.id === pid; })[0];
-  var SITE = "https://nibrix.github.io/";
+  var SITE = "https://nibrix.net/";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {

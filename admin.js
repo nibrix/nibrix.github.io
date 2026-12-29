@@ -866,7 +866,7 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 
   // ---------- خريطة الموقع ----------
   function buildSitemap(d) {
-    var base = "https://nibrix.github.io/", day = new Date().toISOString().slice(0, 10);
+    var base = "https://nibrix.net/", day = new Date().toISOString().slice(0, 10);
     var urls = ["", "pricing.html", "changelog.html", "clients.html", "about.html", "contact.html", "privacy.html", "terms.html"];
     var live = (posts || []).filter(function (p) { return p.slug && p.title && p.published !== false; });
     var lg = (guides || []).filter(function (g) { return g.slug && g.title && g.published !== false; });
@@ -876,7 +876,7 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
       if (p.visible === false) return;
       urls.push("product.html?id=" + encodeURIComponent(p.id));
       (p.downloads || []).forEach(function (x) {
-        var u = String(x.url || "");
+        var u = String(x.url || "").replace(/^https?:\/\/(www\.)?nibrix\.github\.io\//i, base);
         if (u.indexOf(base) === 0 && !/\.(exe|msi|zip|apk)$/i.test(u)) { var r = u.slice(base.length); if (urls.indexOf(r) < 0) urls.push(r); }
       });
     });

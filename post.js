@@ -1,6 +1,6 @@
 // صفحة المقال: بتقرا المقال من posts.js حسب ?slug= في الرابط
 (function () {
-  var N = window.NBX, S = N.S, esc = N.esc, POSTS = N.POSTS, SITE = "https://nibrix.github.io/";
+  var N = window.NBX, S = N.S, esc = N.esc, POSTS = N.POSTS, SITE = "https://nibrix.net/";
   var m = location.search.match(/[?&]slug=([^&#]+)/);
   var slug = m ? decodeURIComponent(m[1]) : "";
   var P = POSTS.filter(function (p) { return p.slug === slug; })[0];

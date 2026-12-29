@@ -1,6 +1,6 @@
 // صفحة الشرح: بتقرا الشرح من help.js حسب ?slug=
 (function () {
-  var N = window.NBX, D = N.D, S = N.S, esc = N.esc, HELP = N.HELP, SITE = "https://nibrix.github.io/";
+  var N = window.NBX, D = N.D, S = N.S, esc = N.esc, HELP = N.HELP, SITE = "https://nibrix.net/";
   var m = location.search.match(/[?&]slug=([^&#]+)/), slug = m ? decodeURIComponent(m[1]) : "";
   var G = HELP.filter(function (g) { return g.slug === slug; })[0];
   var P = (D.programs || []).filter(function (p) { return p.visible !== false; });
