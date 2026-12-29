@@ -1,6 +1,6 @@
 غمّضة | Blink — لعبة رعب بالكاميرا
-النسخة: v4.7.1
-الرابط: https://nibrix.github.io/blink/
+النسخة: v4.7.2
+الرابط: https://nibrix.net/blink/
 
 الملفات:
 - index.html            اللعبة كلها

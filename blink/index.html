@@ -16,12 +16,12 @@
 <meta property="og:site_name" content="Nibrix | نيبركس">
 <meta property="og:title" content="غمّضة | Blink 👁️ — أعمى... بس سامع كل حاجة">
 <meta property="og:description" content="لعبة رعب 3D: امشي بالراحة، غمّض علشان تشوفه، وافتح ٥ أقفال قبل ما يمسكك. تقدر تهرب؟">
-<meta property="og:url" content="https://nibrix.github.io/blink/">
-<meta property="og:image" content="https://nibrix.github.io/blink/cover.png">
+<meta property="og:url" content="https://nibrix.net/blink/">
+<meta property="og:image" content="https://nibrix.net/blink/cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://nibrix.github.io/blink/cover.png">
+<meta name="twitter:image" content="https://nibrix.net/blink/cover.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -319,7 +319,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه جهازك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v4.7.1 · <a href="https://nibrix.github.io" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v4.7.2 · <a href="https://nibrix.net" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -3089,7 +3089,7 @@ function shareInfo() {
     big = r.won ? `خرجت في ${r.secs} ثانية` : `وصلني بعد ${r.secs} ثانية`;
   } else if (MODE.kind === "survival") { title = "وضع الصمود"; big = `صمدت ${r.secs} ثانية`; }
   else { title = `الليلة ${AR_n(MODE.idx + 1)} — ${curNights()[MODE.idx].title}`; big = G.state === "win" ? `خرجت في ${r.secs} ثانية` : `وصلني بعد ${r.secs} ثانية`; }
-  const text = `غمّضة | Blink 👁️\n${title}: ${big} — ${r.blinks} رمشة\nتقدر تعمل أحسن؟ 👇\nhttps://nibrix.github.io/blink/`;
+  const text = `غمّضة | Blink 👁️\n${title}: ${big} — ${r.blinks} رمشة\nتقدر تعمل أحسن؟ 👇\nhttps://nibrix.net/blink/`;
   return { title, big, sub: `${r.blinks} رمشة  ·  تقدر تعمل أحسن؟`, text };
 }
 function makeCard(i) {
@@ -3106,7 +3106,7 @@ function makeCard(i) {
   g.shadowBlur = 0; g.fillStyle = "#a8968a"; g.font = `bold 42px ${ar}`; g.fillText(i.title, 540, 720);
   g.fillStyle = "#fff"; g.shadowColor = "#800"; g.shadowBlur = 20; g.font = `900 76px ${ar}`; g.fillText(i.big, 540, 820);
   g.shadowBlur = 0; g.fillStyle = "#c9b8aa"; g.font = `38px ${ar}`; g.fillText(i.sub, 540, 895);
-  g.fillStyle = "#8a7d72"; g.font = "34px Arial, sans-serif"; g.direction = "ltr"; g.fillText("nibrix.github.io/blink", 540, 1030);
+  g.fillStyle = "#8a7d72"; g.font = "34px Arial, sans-serif"; g.direction = "ltr"; g.fillText("nibrix.net/blink", 540, 1030);
   return c;
 }
 async function shareResult() {
