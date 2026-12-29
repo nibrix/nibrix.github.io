@@ -1,5 +1,16 @@
 window.SITE_POSTS = [
   {
+    "slug": "post-my92bbs2",
+    "title": "مقال جديد",
+    "category": "",
+    "date": "2026-12-29",
+    "product": "",
+    "cover": "",
+    "excerpt": "",
+    "body": "",
+    "published": true
+  },
+  {
     "slug": "protect-shop-data",
     "title": "بيانات محلك ممكن تضيع في ثانية.. 6 خطوات تحميها",
     "category": "أصحاب المحلات",
