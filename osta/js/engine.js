@@ -1,4 +1,4 @@
-/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
+/*! © 2026 Nibrix (nibrix.net) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta engine: formulas, parts, cutting optimizers, costing. No DOM here. */
 (function (root) {
   'use strict';

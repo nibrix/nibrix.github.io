@@ -1,4 +1,4 @@
-/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
+/*! © 2026 Nibrix (nibrix.net) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta (الأسطى) - workshop app by Nibrix */
 (function () {
   'use strict';
@@ -38,7 +38,7 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.29.0';
+  const APP_VERSION = '2.30.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
@@ -424,7 +424,7 @@
   };
   // ---------- pro helpers used across the app ----------
   function shopLogo(sz) { return proOK('brand') && db.settings.shopLogo ? '<img class="slogo" style="max-width:' + (sz * 1.8) + 'px;max-height:' + sz + 'px" src="' + esc(db.settings.shopLogo) + '" alt="">' : logoSvg(sz); }
-  function madeWith() { return proOK('brand') ? '' : '<div class="dmade">اتعمل بتطبيق الأسطى • nibrix.github.io/osta</div>'; }
+  function madeWith() { return proOK('brand') ? '' : '<div class="dmade">اتعمل بتطبيق الأسطى • nibrix.net/osta</div>'; }
   function remBox(j, cls) {
     if (!proOK('rem')) return '<button class="fchk inline lockrow ' + (cls || '') + '" data-pro="rem">♻️ استخدم البواقي اللي في المخزن الأول ' + lockTag + '</button>';
     return '<label class="fchk inline ' + (cls || '') + '"><input type="checkbox" data-rem' + (j.useRemnants !== false ? ' checked' : '') + '> استخدم البواقي اللي في المخزن الأول</label>';
@@ -2835,7 +2835,8 @@
     if (onb.step === 0) {
       h = '<div class="wel"><div class="wlogo">' + logoSvg(96) + '</div><h1>' + esc(C.welcomeTitle) + '</h1><p>' + esc(C.welcomeText) + '</p>' +
         '<ul class="wfeat"><li>📏 ارفع المقاسات والبرنامج يطلّع القطع</li><li>✂️ أحسن طريقة تقطيع بأقل هالك</li><li>📄 عرض سعر جاهز للعميل</li><li>💰 تابع شغلك وفلوسك وعمالك</li></ul>' +
-        '<button class="btn pri big" data-next>يلا نبدأ</button></div>';
+        '<button class="btn pri big" data-next>يلا نبدأ</button>' +
+        '<button class="btn ghost" data-wimp style="margin-top:10px">📂 عندك نسخة احتياطية من قبل؟ رجّعها</button><input type="file" id="wimpf" accept=".json,application/json" hidden></div>';
     } else if (onb.step === 1) {
       h = '<div class="wstep"><div class="dots"><i class="on"></i><i></i></div><h2>بياناتك</h2><p class="hint">البيانات دي بتظهر في عروض الأسعار بتاعتك.</p>' +
         [['name', 'اسمك', 'text', 'مثال: محمد أحمد'], ['shop', 'اسم الورشة / المحل', 'text', 'مثال: ورشة الأمانة'], ['phone', 'رقم الموبايل', 'tel', '01xxxxxxxxx'], ['city', 'المحافظة / المدينة', 'text', 'مثال: الجيزة']]
@@ -2850,6 +2851,8 @@
     app().innerHTML = '<main class="page onbp">' + h + '</main>';
     const grab = () => ['name', 'shop', 'phone', 'city'].forEach(k => { const el = $('#o_' + k); if (el) onb[k] = el.value.trim(); });
     on('[data-prev]', 'click', () => { grab(); onb.step--; routes.welcome(); });
+    on('[data-wimp]', 'click', () => $('#wimpf').click());
+    { const wf = $('#wimpf'); if (wf) wf.onchange = e => importBackup(e.target.files[0]); }
     on('[data-next]', 'click', () => {
       grab();
       if (onb.step === 1) {
@@ -2904,7 +2907,7 @@
       (PLAY ? '<div class="card"><div class="ch"><b>الأسطى برو</b></div><p>' + (isPro() ? '⭐ مشترك في الأسطى برو' : ENT.noads ? '🚫 الإعلانات متشالة' : '📱 النسخة المجانية — كل الشغل الأساسي مجاني') + '</p>' + (proGate() ? '<a class="btn ghost" href="#/pro">⭐ ' + (isPro() ? 'تفاصيل الاشتراك' : 'اعرف الأسطى برو') + '</a>' : '') + '</div>' : '<div class="card"><div class="ch"><b>الترخيص</b></div><p>' + (st.licensed ? (st.life ? '✅ مفعّل مدى الحياة' : '✅ مفعّل حتى ' + st.expDate.toLocaleDateString('ar-EG')) : st.trial ? '⏳ فترة تجربة — باقي ' + st.daysLeft + ' يوم' : '⛔ غير مفعّل') + '</p><a class="btn ghost" href="#/license">🔑 صفحة التفعيل</a></div>') +
       '<div class="card"><div class="ch"><b>🛡️ الخصوصية والأمان</b></div><p class="hint">شغلك وعملاءك وحساباتك محفوظين على موبايلك بس — مش بنرفعهم لأي سيرفر، ومحدش يقدر يشوفهم، ولا حتى Nibrix.</p>' + (hasCrypto() ? '<button class="btn ghost" data-pin>' + (pinInfo() ? '🔒 القفل شغال — تغيير أو شيل الرقم السري' : '🔒 اقفل البرنامج برقم سري') + '</button>' : '') + '<div class="row2"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">🔒 سياسة الخصوصية</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">📜 شروط الاستخدام</a></div></div>' +
       '<div class="card"><div class="ch"><b>🔄 التحديثات</b><small>نسختك: ' + APP_VERSION + '</small></div>' + (updWaiting ? '<button class="btn pri" data-updnow>⬇️ في تحديث جاهز — حدّث دلوقتي</button>' : '<button class="btn ghost" data-updchk>🔎 دوّر على تحديث</button>') + '</div>' +
-      '<p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix | nibrix.github.io</p>', { back: st.ok ? '/home' : '/license' });
+      '<p class="ver">الأسطى ' + APP_VERSION + ' — Nibrix | nibrix.net</p>', { back: st.ok ? '/home' : '/license' });
     on('[data-updchk]', 'click', checkUpdate);
     on('[data-updnow]', 'click', () => { updShown = false; offerUpdate(updWaiting, true); });
     on('[data-s]', 'change', (e, el) => { S[el.dataset.s] = el.dataset.num !== undefined ? toNum(el.value) : el.value; save(); toast('اتحفظ'); });
@@ -2993,7 +2996,7 @@
       toast(r.kind === 'C' ? '✅ اتفتحت الصنايع الزيادة' : 'تم التفعيل ✅'); go('/home');
     });
   };
-  // رابط التفعيل: nibrix.github.io/osta/#/activate/KEY
+  // رابط التفعيل: nibrix.net/osta/#/activate/KEY
   routes.activate = async function (key) {
     if (PLAY) return go('/home');
     page('تفعيل الأسطى', '<div class="card lic"><div class="licm">⏳ بنتأكد من المفتاح…</div></div>', { back: '/home' });

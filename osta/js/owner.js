@@ -1,4 +1,4 @@
-/*! © 2026 Nibrix (nibrix.github.io) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
+/*! © 2026 Nibrix (nibrix.net) — الأسطى | Osta. All rights reserved. Unauthorized copying, modification, redistribution or reverse-engineering is prohibited. */
 /* Osta owner panel (Nibrix): manage catalog.json (specialties, materials, templates, config) on GitHub */
 (function () {
   'use strict';
@@ -184,7 +184,7 @@
       '<div class="card"><div class="ch"><b>🔑 التوكن</b><small>بيتحفظ على الجهاز ده بس</small></div><div class="fgrid">' +
       '<label class="field"><span>GitHub Token</span><input id="c_tok" type="password" dir="ltr" value="' + esc(c.tok) + '" placeholder="ghp_..." autocomplete="off"></label></div><label class="fchk"><input type="checkbox" data-show> إظهار التوكن</label><label class="fchk"><input type="checkbox" id="c_rem"' + (c.remember ? ' checked' : '') + '> تذكّر التوكن على الجهاز ده (شيل العلامة لو الجهاز مش بتاعك — هيتمسح أول ما تقفل الصفحة)</label>' +
       '<div class="row2"><button class="btn pri" data-test>🔎 حفظ واختبار التوكن</button>' + (c.tok ? '<button class="btn ghost danger" data-forget>🗑️ مسح التوكن من الجهاز</button>' : '') + '</div>' +
-      '<p class="hint">🔐 الأأمن: <b>Fine-grained token</b> من github.com/settings/personal-access-tokens/new — Repository access: <b>Only select repositories ← nibrix.github.io</b> بس، Permissions ← Repository ← <b>Contents: Read and write</b> بس، ومدة صلاحية 90 يوم. كده لو التوكن اتسرق، مش هيقدر يلمس غير ملفات الموقع ده. متبعتهوش لحد ولا تكتبه في أي شات.</p></div>' +
+      '<p class="hint">🔐 الأأمن: <b>Fine-grained token</b> من github.com/settings/personal-access-tokens/new — Repository access: <b>Only select repositories ← nibrix.github.io</b> (اسم المستودع زي ما هو) بس، Permissions ← Repository ← <b>Contents: Read and write</b> بس، ومدة صلاحية 90 يوم. كده لو التوكن اتسرق، مش هيقدر يلمس غير ملفات الموقع ده. متبعتهوش لحد ولا تكتبه في أي شات.</p></div>' +
       '<div class="card"><div class="ch"><b>📁 المستودع</b><small>متغيّرهاش إلا لو عارف بتعمل إيه</small></div><div class="fgrid">' +
       '<label class="field half"><span>المستودع</span><input id="c_repo" dir="ltr" value="' + esc(c.repo) + '"></label><label class="field half"><span>الفرع</span><input id="c_branch" dir="ltr" value="' + esc(c.branch) + '"></label>' +
       '<label class="field"><span>مسار ملف الكتالوج</span><input id="c_path" dir="ltr" value="' + esc(c.path) + '"></label></div><button class="btn ghost" data-savec>💾 حفظ</button></div>' +
@@ -207,7 +207,7 @@
     return '<div class="card"><div class="ch"><b>📱 ربط تطبيق جوجل بلاي</b><small>بيخلّي التطبيق يفتح من غير شريط المتصفح</small></div>' +
       '<label class="field"><span>بصمات الختم (SHA-256) — كل بصمة في سطر</span><textarea id="fps" rows="3" dir="ltr" style="font-family:monospace;font-size:12px">' + esc(fps) + '</textarea></label>' +
       '<p class="hint">البصمة الأولى من PWABuilder موجودة. بعد أول رفع على جوجل بلاي: Play Console ← التطبيق ← <b>Test and release ← App integrity ← App signing</b> ← انسخ <b>SHA-256 certificate fingerprint</b> وحطها في سطر جديد ودوس الزرار تاني.</p>' +
-      '<div class="row2"><button class="btn pri" data-pllink>🔗 ارفع ملف الربط</button><a class="btn ghost" target="_blank" rel="noopener" href="https://' + esc(conn().repo.split('/')[1] || 'nibrix.github.io') + '/.well-known/assetlinks.json">👀 اتأكد</a></div></div>';
+      '<div class="row2"><button class="btn pri" data-pllink>🔗 ارفع ملف الربط</button><a class="btn ghost" target="_blank" rel="noopener" href="https://' + 'nibrix.net/.well-known/assetlinks.json">👀 اتأكد</a></div></div>';
   }
   async function publishPlayLink() {
     const lines = (($('#fps') || {}).value || '').toUpperCase().split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
@@ -223,7 +223,7 @@
     return '<div class="card"><div class="ch"><b>💰 ربط جوجل أدسنس</b><small>إثبات إن الموقع بتاعك (ads.txt)</small></div>' +
       '<label class="field"><span>Publisher ID من أدسنس</span><input id="adspub" dir="ltr" value="' + esc(g.adsClient || '') + '" placeholder="ca-pub-1234567890123456"></label>' +
       '<p class="hint">هتلاقيه في أدسنس ← الحساب ← معلومات الحساب (رقم الناشر). الزرار بيحفظه في إعدادات الإعلانات ويرفع ملف <b>ads.txt</b> في أول الموقع. بعدها اعمل «نشر للمستخدمين».</p>' +
-      '<div class="row2"><button class="btn pri" data-adstxt>📤 ارفع ads.txt</button><a class="btn ghost" target="_blank" rel="noopener" href="https://' + esc(conn().repo.split('/')[1] || 'nibrix.github.io') + '/ads.txt">👀 اتأكد</a></div></div>';
+      '<div class="row2"><button class="btn pri" data-adstxt>📤 ارفع ads.txt</button><a class="btn ghost" target="_blank" rel="noopener" href="https://' + 'nibrix.net/ads.txt">👀 اتأكد</a></div></div>';
   }
   async function publishAdsTxt() {
     let v = (($('#adspub') || {}).value || '').trim().replace(/\s/g, '');

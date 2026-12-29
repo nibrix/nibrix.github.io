@@ -1,4 +1,4 @@
-Osta (الأسطى) — Copyright (c) 2026 Nibrix (nibrix.github.io). All rights reserved.
+Osta (الأسطى) — Copyright (c) 2026 Nibrix (nibrix.net). All rights reserved.
 
 This software, its source code, design, logo, smart templates and deduction
 formulas are proprietary to Nibrix. The source is published on GitHub Pages only
