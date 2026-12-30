@@ -343,7 +343,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه جهازك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v5.3.1 · <a href="https://nibrix.net" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v5.3.2 · <a href="https://nibrix.net" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -457,7 +457,21 @@
 <script>
   document.getElementById("bStart").disabled = true; document.getElementById("bNoCam").disabled = true;
   setTimeout(function () { if (!window.__booted) document.getElementById("bootMsg").textContent = "⚠️ اللعبة مااتحملتش. اتأكد إن النت شغال وحدّث الصفحة."; }, 15000);
-  if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  if ("serviceWorker" in navigator) addEventListener("load", function () {
+    var hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      // كل ما اللعبة ترجع قدامك (فتحتها من الخلفية) تدوّر على تحديث
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); });
+      setInterval(function () { reg.update().catch(function () {}); }, 15 * 60 * 1000);
+    }).catch(function () {});
+    // لما نسخة جديدة تنزل: لو إنت في القايمة بتتحدث على طول، ولو بتلعب بتستنى لحد ما ترجع للقايمة
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadCtl) { hadCtl = true; return; }
+      window.__updReady = true;
+      var tryReload = function () { if (window.__canReload && window.__canReload()) { location.reload(); return true; } return false; };
+      if (!tryReload()) { var t = setInterval(function () { if (tryReload()) clearInterval(t); }, 2000); }
+    });
+  });
 </script>
 <script type="module">
 import * as THREE from "./vendor/three.module.js";
@@ -6848,6 +6862,7 @@ function useMap(name) {
 useMap("house");
 tagShadows();
 camera.position.copy(START); placeDigits(3); placeBatteries(1);
+window.__canReload = () => G.state !== "play" && !document.querySelector("#sCine.on, #sPuzzle.on, #sNote.on");
 window.__booted = true; $("bStart").disabled = false; $("bNoCam").disabled = false; $("bootMsg").textContent = ""; menuScene(CHAPTER === "dawn" ? "dawn" : SK(CHAPTER));
 </script>
 </body>
