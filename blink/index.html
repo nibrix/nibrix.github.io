@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
-  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; touch-action: none; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; color: #e8e2da; -webkit-tap-highlight-color: transparent; }
   canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
@@ -200,7 +200,7 @@
   #actBtn { left: 50%; transform: translateX(-50%); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 150px); width: auto; height: auto; border-radius: 14px; padding: 14px 22px; font-size: 17px; background: rgba(160,120,20,.9); color: #fff; }
   #joyHint.on { display: block; }
 
-  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; background: rgba(0,0,0,.93); gap: 14px; overflow-y: auto; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; background: rgba(0,0,0,.93); gap: 14px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
   .screen.on { display: flex; }
   .screen { justify-content: flex-start; } .screen > :first-child { margin-top: auto; } .screen > :last-child { margin-bottom: auto; }
   @media (orientation: landscape) and (max-height: 520px) {
@@ -343,7 +343,7 @@
   <button class="btn alt" id="bNoCam">العب من غير كاميرا</button>
   <p class="note">🔒 الكاميرا بتشتغل جوه جهازك بس، ومفيش أي صورة بتتبعت لأي مكان. <a href="privacy.html" style="color:#8b847c">سياسة الخصوصية</a><br>🎧 العب بسماعات وفي مكان ضلمة.</p>
   <p class="note" id="bootMsg">بنحمّل اللعبة...</p>
-  <p class="note" style="margin-top:8px">v5.3.0 · <a href="https://nibrix.net" style="color:#8b847c">Nibrix | نيبركس</a></p>
+  <p class="note" style="margin-top:8px">v5.3.1 · <a href="https://nibrix.net" style="color:#8b847c">Nibrix | نيبركس</a></p>
 </div>
 <div class="screen" id="sCalib"><h2 id="calTitle">لحظة...</h2><p class="big" id="calText">بنجهّز الكاميرا</p></div>
 <div class="screen glass" id="sIntro">
@@ -3188,6 +3188,10 @@ $("bShare2").addEventListener("click", shareResult);
 $("bDailyShare").addEventListener("click", () => { if (!store.get("d_" + dayKey(), null)) return; MODE = { kind: "daily", idx: 0 }; shareResult(); });
 
 let rotKeep = false; const isTouch = matchMedia("(pointer: coarse)").matches; if (!isTouch) document.body.classList.add("desk");
+// مفيش سحب لتحت يعمل ريفريش للصفحة، ولا زووم بالصباعين
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) { e.preventDefault(); return; } const t = e.target, sc = t && t.closest && t.closest(".screen.on, #taskPanel, #nightList, .scrollable"); if (!sc || sc.scrollHeight <= sc.clientHeight + 2) e.preventDefault(); }, { passive: false });
+document.addEventListener("gesturestart", e => e.preventDefault());
+document.addEventListener("dblclick", e => e.preventDefault());
 function goLandscape() {
   if (!isTouch) return;
   try {
