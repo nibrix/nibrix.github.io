@@ -359,7 +359,7 @@ window.SITE_DATA = {
       "name": "غمّضة",
       "nameEn": "| Blink",
       "visible": true,
-      "version": "5.3.2",
+      "version": "6.0.0",
       "color": "#750808",
       "icon": "images/1797715384502-icon.png",
       "short": "لعبة رعب 3D: كائن أعمى بيسمع كل خطوة. غمّض علشان تشوفه، وافتح ٥ أقفال واهرب.",
