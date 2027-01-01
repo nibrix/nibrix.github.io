@@ -214,7 +214,7 @@ window.SITE_DATA = {
       "nameEn": "Oblack",
       "visible": true,
       "version": "1.6.0",
-      "platform": "ويندوز",
+      "platform": "ويندوز وأندرويد",
       "price": "",
       "color": "#17632f",
       "icon": "images/1798828169389-icon-512.png",
