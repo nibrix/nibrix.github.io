@@ -290,3 +290,5 @@ a.link{display:inline-flex;align-items:center}
 #mayBox{display:grid;gap:10px}
 @media(min-width:1000px){.hero .leaf{display:none}}
 body.noNav .nav{display:none!important}@media(max-width:619px){.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.steps{margin:0;padding-inline-start:22px;display:grid;gap:10px;line-height:1.7}

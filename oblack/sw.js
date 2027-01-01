@@ -1,7 +1,7 @@
 /* © 2027 نيبركس Nibrix، كل الحقوق محفوظة. TERMS.txt */
 /* غيّر رقم النسخة مع كل تحديث */
-const PREFIX = 'oblack-', CACHE = PREFIX + '0.9.0';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'LICENSES.txt', 'TERMS.txt', 'img/table-free.webp', 'img/table-busy.webp', 'img/leaf.webp', 'img/cup.webp', 'img/chair.webp', 'img/coins.webp', 'qr-lib.js', 'm.html', 'm.css', 'm.js', 'm-lib.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'fonts/readex-pro-arabic-wght-normal.woff2', 'fonts/readex-pro-latin-wght-normal.woff2'];
+const PREFIX = 'oblack-', CACHE = PREFIX + '0.9.1';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'LICENSES.txt', 'TERMS.txt', 'ios.html', 'img/table-free.webp', 'img/table-busy.webp', 'img/leaf.webp', 'img/cup.webp', 'img/chair.webp', 'img/coins.webp', 'qr-lib.js', 'm.html', 'm.css', 'm.js', 'm-lib.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'fonts/readex-pro-arabic-wght-normal.woff2', 'fonts/readex-pro-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 /* بيمسح كاش البرنامج ده بس، من غير ما يلمس باقي برامج نيبركس على نفس الدومين */
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith(PREFIX) && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
