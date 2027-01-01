@@ -214,7 +214,7 @@ window.SITE_DATA = {
       "nameEn": "Oblack",
       "visible": true,
       "version": "1.6.0",
-      "platform": "ويندوز وأندرويد",
+      "platform": "ويندوز وأندرويد وآيفون",
       "price": "",
       "color": "#17632f",
       "icon": "images/1798828169389-icon-512.png",
@@ -247,6 +247,11 @@ window.SITE_DATA = {
           "label": "نسخة أندرويد",
           "note": "أندرويد 7 أو أحدث",
           "url": "https://github.com/nibrix/nibrix.github.io/releases/download/oblack-1.6.0/Oblack_Android.apk"
+        },
+        {
+          "label": "نسخة أيفون",
+          "note": "آيفون وآيباد",
+          "url": "https://nibrix.net/oblack/ios.html"
         }
       ],
       "showCta": true,
