@@ -1,3 +1,4 @@
+/* © 2027 نيبركس Nibrix، كل الحقوق محفوظة. TERMS.txt */
 @font-face{font-family:Readex;src:url(fonts/readex-pro-arabic-wght-normal.woff2) format("woff2");font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:Readex;src:url(fonts/readex-pro-latin-wght-normal.woff2) format("woff2");font-weight:160 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 :root{--bg:#f8ece0;--card:#fffaf4;--ink:#34190d;--soft:#755341;--line:#ead8c7;--mint:#17632f;--deep:#0f4a24;--pale:#dcebd6;--tea:#a63c22;--teapale:#f8ddd2}
@@ -280,3 +281,12 @@ dialog{border-radius:24px}dialog h2{color:var(--deep);font-weight:700}
 .people b{color:var(--deep)}
 .link{color:var(--mint)}.note .link{color:inherit}
 @media(max-width:360px){.top{padding-left:62px}.thumb{width:84px}}
+a.link{display:inline-flex;align-items:center}
+
+/* شاشات الصلاحيات */
+.solo{max-width:560px}.ticket.hot{border-color:var(--mint);box-shadow:0 0 0 2px var(--mint);opacity:1}.ticket.acct .total{margin:10px 0 12px}.what2{margin-top:8px;overflow-wrap:anywhere}
+.lines.plain li{font-size:17px}.pic.ask .chipy{background:#b4540a;color:#fff}.pic.ask .chipy::after,.pic.ask .chipy::before{background:#fff}
+.askNote a{font-size:17px;font-weight:600;display:inline-block;padding:8px 4px}
+#mayBox{display:grid;gap:10px}
+@media(min-width:1000px){.hero .leaf{display:none}}
+body.noNav .nav{display:none!important}@media(max-width:619px){.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}}

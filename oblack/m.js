@@ -1,23 +1,2 @@
-'use strict';
-/* منيو الزبون: يا إما البيانات جوه الكود نفسه، يا إما بتيجي من جهاز الكاشير على الواي فاي */
-(async () => {
-  const $ = id => document.getElementById(id), el = (t, x) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; return e; };
-  const fail = m => { $('list').replaceChildren(Object.assign(el('p', m), { className: 'msg' })); };
-  let name = '', groups = [];
-  try {
-    const h = location.hash.slice(1);
-    if (h) {
-      const bin = atob(h.replace(/-/g, '+').replace(/_/g, '/')), text = new TextDecoder().decode(window.Unpack(Uint8Array.from(bin, c => c.charCodeAt(0))));
-      const rows = text.split('\n'); name = rows.shift();
-      for (const r of rows) { if (r[0] === '#') groups.push([r.slice(1), []]); else { const i = r.lastIndexOf('|'); groups[groups.length - 1][1].push([r.slice(0, i), +r.slice(i + 1)]); } }
-    } else { const r = await fetch('/api/menu', { cache: 'no-store' }); if (!r.ok) throw 0; ({ name, groups } = await r.json()); }
-  } catch { return fail('المنيو مش راضي يفتح. اتأكد إنك على واي فاي المكان، أو اسأل الويتر.'); }
-  if (name) { $('name').textContent = name; document.title = name; }
-  if (!groups.length) return fail('المنيو لسه بيتجهّز.');
-  $('list').replaceChildren(); let n = 0;
-  for (const [cat, items] of groups) {
-    const id = 'g' + n++, h = el('h2', cat), ul = el('ul'), a = el('a', cat); h.id = id; a.href = '#'; a.onclick = e => { e.preventDefault(); h.scrollIntoView(); };
-    for (const [x, p] of items) { const li = el('li'); li.append(el('span', x), el('i'), el('b', (p / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج')); ul.append(li); }
-    $('cats').append(a); $('list').append(h, ul);
-  }
-})();
+/* © 2027 نيبركس Nibrix، كل الحقوق محفوظة. TERMS.txt */
+"use strict";(async()=>{const e=e=>document.getElementById(e),t=(e,t)=>{const n=document.createElement(e);return void 0!==t&&(n.textContent=t),n},n=n=>{e("list").replaceChildren(Object.assign(t("p",n),{className:"msg"}))};let c="",o=[];try{const e=location.hash.slice(1);if(e){const t=atob(e.replace(/-/g,"+").replace(/_/g,"/")),n=(new TextDecoder).decode(window.Unpack(Uint8Array.from(t,e=>e.charCodeAt(0)))).split("\n");c=n.shift();for(const e of n)if("#"===e[0])o.push([e.slice(1),[]]);else{const t=e.lastIndexOf("|");o[o.length-1][1].push([e.slice(0,t),+e.slice(t+1)])}}else{const e=await fetch("/api/menu",{cache:"no-store"});if(!e.ok)throw 0;({name:c,groups:o}=await e.json())}}catch{return n("المنيو مش راضي يفتح. اتأكد إنك على واي فاي المكان، أو اسأل الويتر.")}if(c&&(e("name").textContent=c,document.title=c),!o.length)return n("المنيو لسه بيتجهّز.");e("list").replaceChildren();let s=0;for(const[n,c]of o){const o="g"+s++,a=t("h2",n),i=t("ul"),l=t("a",n);a.id=o,l.href="#",l.onclick=e=>{e.preventDefault(),a.scrollIntoView()};for(const[e,n]of c){const c=t("li");c.append(t("span",e),t("i"),t("b",(n/100).toLocaleString("en-US",{maximumFractionDigits:2})+" ج")),i.append(c)}e("cats").append(l),e("list").append(a,i)}})();
