@@ -38,7 +38,7 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.31.0';
+  const APP_VERSION = '2.31.1';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
   // تطبيق الأندرويد الأصلي (OstaAndroid): نفس نسخة جوجل بلاي، بس الإعلانات AdMob والدفع من جوه التطبيق

@@ -88,7 +88,11 @@
     d = d || {};
     if (d.files && d.files.length) {
       var f = d.files[0];
-      return blobToB64(f).then(function (b64) { return call('file.share', { name: f.name || 'file', mime: f.type || 'application/octet-stream', data: b64, text: d.text || '' }); });
+      // بنحفظ نسخة في التنزيلات (Download/Osta) الأول، وبعدين نفتح قايمة المشاركة
+      return blobToB64(f).then(function (b64) {
+        var meta = { name: f.name || 'file', mime: f.type || 'application/octet-stream', data: b64 };
+        return call('file.save', meta).catch(function () {}).then(function () { return call('file.share', Object.assign({ text: d.text || '' }, meta)); });
+      });
     }
     return call('text.share', { text: [d.title, d.text, d.url].filter(Boolean).join('\n') });
   };
