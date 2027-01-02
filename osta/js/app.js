@@ -38,10 +38,12 @@
     return Object.assign({}, t, { labor: '(' + sp.u + ')*' + (Math.round(nr * 100) / 100) });
   }
   E.setTplHook(lrApply);
-  const APP_VERSION = '2.30.0';
+  const APP_VERSION = '2.31.0';
   const DB_KEY = 'osta_db', LIC_KEY = 'osta_lic', CAT_KEY = 'osta_cat';
   // Google Play build (Trusted Web Activity): free with ads, no key / outside payment inside the app (Play payments policy)
-  const PLAY = (() => { try { if (/[?&]src=play\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
+  // تطبيق الأندرويد الأصلي (OstaAndroid): نفس نسخة جوجل بلاي، بس الإعلانات AdMob والدفع من جوه التطبيق
+  const NATIVE = !!(window.OstaNative && window.OstaApp);
+  const PLAY = (() => { try { if (NATIVE || /[?&]src=(play|app)\b/.test(location.search) || String(document.referrer).indexOf('android-app://') === 0) localStorage.setItem('osta_play', '1'); return localStorage.getItem('osta_play') === '1'; } catch (e) { return false; } })();
   const $ = (s, r) => (r || document).querySelector(s);
   const app = () => $('#app');
 
@@ -77,7 +79,7 @@
   const NEW_SPECS = ['pvc'];
   function addNewSpecs(c) { const del = new Set(((c.config || {}).specsDel) || []); const d0 = D.defaultCatalog(); NEW_SPECS.forEach(id => { if (!c.specialties.some(x => x.id === id) && !del.has(id)) { const ds = d0.specialties.find(x => x.id === id); if (ds) c.specialties.push(ds); } }); return c; }
   function cat() { if (CAT) return CAT; try { CAT = JSON.parse(localStorage.getItem(CAT_KEY)); } catch (e) { CAT = null; } if (!CAT || !Array.isArray(CAT.specialties)) CAT = D.defaultCatalog(); return addNewSpecs(cleanCat(CAT)); }
-  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0, hidden: Array.isArray(c.hidden) ? c.hidden : [], defaults: c.defaults || {}, proFree: Array.isArray(c.proFree) ? c.proFree : [], adRoutes: Array.isArray(c.adRoutes) && c.adRoutes.length ? c.adRoutes : ['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'], ann: c.ann || {}, pushPrices: !!c.pushPrices, crafts: c.crafts || {} }; }
+  function cfg() { const c = cat().config || {}; return { whatsapp: c.whatsapp || (window.OSTA_CONFIG || {}).whatsapp || '', trialDays: Number(c.trialDays) || 14, welcomeTitle: c.welcomeTitle || 'أهلاً بيك في الأسطى', welcomeText: c.welcomeText || '', allowSpecChange: c.allowSpecChange !== false, adsOn: !!c.adsOn, adsClient: String(c.adsClient || '').trim(), admobBanner: String(c.admobBanner || '').trim(), adSlots: c.adSlots || {}, billingOn: !!c.billingOn, ackUrl: String(c.ackUrl || '').trim(), skus: c.skus || {}, noAdDays: c.noAdDays === undefined || c.noAdDays === '' ? 3 : Number(c.noAdDays) || 0, hidden: Array.isArray(c.hidden) ? c.hidden : [], defaults: c.defaults || {}, proFree: Array.isArray(c.proFree) ? c.proFree : [], adRoutes: Array.isArray(c.adRoutes) && c.adRoutes.length ? c.adRoutes : ['home', 'jobs', 'more', 'stock', 'customers', 'cash', 'works', 'catalogs'], ann: c.ann || {}, pushPrices: !!c.pushPrices, crafts: c.crafts || {} }; }
   async function fetchCat() {
     try {
       const r = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
@@ -302,6 +304,7 @@
     document.querySelectorAll('.nav a[data-n="calc"],.nav a[data-n="stock"]').forEach(a => { a.style.display = hid(a.dataset.n) ? 'none' : ''; });
     fn.apply(null, parts.slice(1));
     try { adsFill(); } catch (e) {}
+    try { nativeAds(); } catch (e) {}
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.n === navOf(name)));
   }
   function navOf(n) { if (['jobs', 'job', 'item', 'quote', 'cutsheet', 'smart', 'smartrep', 'kitchen'].includes(n)) return 'jobs'; if (n === 'calc') return 'calc'; if (['stock', 'mat'].includes(n)) return 'stock'; if (n === 'home') return 'home'; return 'more'; }
@@ -313,11 +316,17 @@
     const a = $('[data-topact]'); if (a && opt.onAction) a.onclick = opt.onAction;
   }
   // ---------- ads (AdSense, set from the owner panel) ----------
-  function adsOn() { const c = cfg(); if (!c.adsOn || !/^ca-pub-\d{10,}$/.test(c.adsClient || '') || !navigator.onLine) return false; if (Date.now() - firstRun() < c.noAdDays * 864e5) return false; if (PLAY) return !(proGate() && (ENT.pro || ENT.noads)); const st = licStatus(); return !st.licensed; }
+  function adsOn() { const c = cfg(); if (NATIVE || !c.adsOn || !/^ca-pub-\d{10,}$/.test(c.adsClient || '') || !navigator.onLine) return false; if (Date.now() - firstRun() < c.noAdDays * 864e5) return false; if (PLAY) return !(proGate() && (ENT.pro || ENT.noads)); const st = licStatus(); return !st.licensed; }
   function adBox(slotKey) {
     if (!adsOn()) return ''; const c = cfg(); const slot = (c.adSlots || {})[slotKey] || (c.adSlots || {}).def || '';
     if (!/^\d{6,}$/.test(slot)) return '';
     return '<div class="adwrap noprint"><small>إعلان' + (proGate() ? ' • <a href="#/pro/noads">إزالة الإعلانات</a>' : '') + '</small><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(c.adsClient) + '" data-ad-slot="' + esc(slot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
+  }
+  // شريط إعلانات AdMob تحت البرنامج (في تطبيق الأندرويد بس)
+  function nativeAds() {
+    if (!NATIVE) return; const c = cfg();
+    const on = c.adsOn && /^ca-app-pub-\d{10,}\/\d{6,}$/.test(c.admobBanner) && db.spec && Date.now() - firstRun() >= c.noAdDays * 864e5 && !(proGate() && (ENT.pro || ENT.noads));
+    window.OstaApp.banner(on ? c.admobBanner : '');
   }
   function adsFill() {
     if (!adsOn()) return; const c = cfg();
@@ -2836,7 +2845,8 @@
       h = '<div class="wel"><div class="wlogo">' + logoSvg(96) + '</div><h1>' + esc(C.welcomeTitle) + '</h1><p>' + esc(C.welcomeText) + '</p>' +
         '<ul class="wfeat"><li>📏 ارفع المقاسات والبرنامج يطلّع القطع</li><li>✂️ أحسن طريقة تقطيع بأقل هالك</li><li>📄 عرض سعر جاهز للعميل</li><li>💰 تابع شغلك وفلوسك وعمالك</li></ul>' +
         '<button class="btn pri big" data-next>يلا نبدأ</button>' +
-        '<button class="btn ghost" data-wimp style="margin-top:10px">📂 عندك نسخة احتياطية من قبل؟ رجّعها</button><input type="file" id="wimpf" accept=".json,application/json" hidden></div>';
+        '<button class="btn ghost" data-wimp style="margin-top:10px">📂 عندك نسخة احتياطية من قبل؟ رجّعها</button><input type="file" id="wimpf" accept=".json,application/json" hidden>' +
+        (NATIVE ? '<button class="btn ghost" data-wmove style="margin-top:10px">📲 كان عندك شغل على النسخة القديمة؟ انقله</button>' : '') + '</div>';
     } else if (onb.step === 1) {
       h = '<div class="wstep"><div class="dots"><i class="on"></i><i></i></div><h2>بياناتك</h2><p class="hint">البيانات دي بتظهر في عروض الأسعار بتاعتك.</p>' +
         [['name', 'اسمك', 'text', 'مثال: محمد أحمد'], ['shop', 'اسم الورشة / المحل', 'text', 'مثال: ورشة الأمانة'], ['phone', 'رقم الموبايل', 'tel', '01xxxxxxxxx'], ['city', 'المحافظة / المدينة', 'text', 'مثال: الجيزة']]
@@ -2852,6 +2862,7 @@
     const grab = () => ['name', 'shop', 'phone', 'city'].forEach(k => { const el = $('#o_' + k); if (el) onb[k] = el.value.trim(); });
     on('[data-prev]', 'click', () => { grab(); onb.step--; routes.welcome(); });
     on('[data-wimp]', 'click', () => $('#wimpf').click());
+    on('[data-wmove]', 'click', () => modal('<h3>📲 نقل شغلك من النسخة القديمة</h3><p class="hint">شغلك القديم لسه محفوظ في متصفح Chrome على موبايلك. انقله في 3 خطوات:</p><ol class="hint"><li>دوس «افتح Chrome» تحت — هيفتح الأسطى القديم.</li><li>من الإعدادات اعمل <b>نسخة احتياطية</b> (بتتحفظ في التنزيلات).</li><li>ارجع هنا ودوس «📂 رجّع نسخة احتياطية» واختار الملف.</li></ol><button class="btn pri big" data-oc>افتح Chrome</button><button class="btn ghost" data-c>إلغاء</button>', w => { w.querySelector('[data-c]').onclick = closeModal; w.querySelector('[data-oc]').onclick = () => { closeModal(); window.OstaApp.openExternal('https://nibrix.net/osta/index.html#/settings').catch(() => toast('افتح nibrix.net/osta من Chrome')); }; }));
     { const wf = $('#wimpf'); if (wf) wf.onchange = e => importBackup(e.target.files[0]); }
     on('[data-next]', 'click', () => {
       grab();

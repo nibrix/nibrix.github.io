@@ -250,6 +250,7 @@
       '<label class="fchk"><input type="checkbox" data-cfc="adsOn"' + (g.adsOn ? ' checked' : '') + '> تشغيل الإعلانات</label>' +
       '<label class="field"><span>Publisher ID (من AdSense)</span><input data-cf="adsClient" dir="ltr" value="' + esc(g.adsClient || '') + '" placeholder="ca-pub-1234567890123456"></label>' +
       '<label class="field"><span>رقم الإعلان (Ad unit / slot ID)</span><input data-cfa="def" dir="ltr" inputmode="numeric" value="' + esc((g.adSlots || {}).def || '') + '" placeholder="1234567890"></label>' +
+      '<label class="field"><span>📱 رقم إعلان AdMob — بانر (لتطبيق الأندرويد)</span><input data-cf="admobBanner" dir="ltr" value="' + esc(g.admobBanner || '') + '" placeholder="ca-app-pub-1234567890123456/1234567890"></label>' +
       '<label class="field half"><span>أيام من غير إعلانات للمستخدم الجديد</span><input data-cf="noAdDays" data-n inputmode="numeric" value="' + esc(g.noAdDays === undefined ? 3 : g.noAdDays) + '"></label></div>' +
       '<p class="hint">الإعلانات بتظهر في شريط صغير تحت في الشاشات الهادية بس (الرئيسية، الشغل، المخزن، العملاء، الخزنة، الأعمال، الكتالوجات). مش بتظهر خالص في تقارير التقطيع ولا وهو بيرسم أو بيدخّل مقاسات، ولا في عرض السعر والفاتورة اللي بتروح للعميل.</p></div>' +
       '<div class="card"><div class="ch"><b>⭐ الأسطى برو (الدفع من جوجل بلاي)</b><small>اشتراك شهري/سنوي + إزالة الإعلانات بدفعة واحدة</small></div><div class="fgrid">' +
